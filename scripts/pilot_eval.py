@@ -17,7 +17,7 @@ import numpy as np
 from catch.calibrate import conformal_threshold
 from catch.detectors.catch_net import CatchDetector
 from catch.detectors.physics_checks import PhysicsChecks
-from catch.score import bootstrap_ci, first_alarm, held_score, in_time
+from catch.score import PERSIST_ROWS, bootstrap_ci, first_alarm, held_score, in_time
 from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.truth import STATE_NAMES, contact_state
@@ -77,11 +77,14 @@ RIGHT_NAMES = {"drop": {"drop"}, "missed grasp": {"missed grasp"},
                "never reached": {"lost contact"}}
 
 
-def evaluate(job, k, score_fn, name_fn, thresholds):
-    """Score one detector on the left-out job's test sets. thresholds: {"calibrated": x}."""
+def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
+    """Score one detector on the left-out job's test sets. thresholds: {"calibrated": x}.
+
+    rows: how many 10 ms rows the score must stay above the threshold for an alarm.
+    """
     clean = [(e, s) for e, s, _ in episodes(job, "clean", k) if e["success"][-1]]
     clean_scores = [score_fn(s) for _, s in clean]
-    clean_max = np.array([held_score(sc).max() for sc in clean_scores])
+    clean_max = np.array([held_score(sc, rows).max() for sc in clean_scores])
     thr = dict(thresholds)
     thr["five_percent_on_test"] = float(np.quantile(clean_max, 0.95))    # the spec's main number
     out = {"clean_runs": len(clean)}
@@ -99,7 +102,7 @@ def evaluate(job, k, score_fn, name_fn, thresholds):
             onsets = [onset(job, name, e) for e, _ in failed]
             scores = [score_fn(s) for _, s in failed]
             for point, t in thr.items():
-                alarms = [first_alarm(sc, t) for sc in scores]
+                alarms = [first_alarm(sc, t, rows) for sc in scores]
                 starts = [int(e["mishap_row"]) for e, _ in failed]
                 caught = np.array([in_time(a, o[0], m) for a, o, m in zip(alarms, onsets, starts)], dtype=float)
                 res[f"alarms_before_mishap@{point}"] = int(sum(a is not None and a < m for a, m in zip(alarms, starts)))
@@ -128,8 +131,8 @@ def state_accuracy(det, job, k):
             "balanced_accuracy": float(np.mean(list(recall.values())))}
 
 
-def calibrated(job, k, score_fn, alpha=0.05):
-    maxima = [held_score(score_fn(s)).max() for e, s, _ in episodes(job, "calib", k) if e["success"][-1]]
+def calibrated(job, k, score_fn, alpha=0.05, rows=PERSIST_ROWS):
+    maxima = [held_score(score_fn(s), rows).max() for e, s, _ in episodes(job, "calib", k) if e["success"][-1]]
     return conformal_threshold(maxima, alpha)
 
 
@@ -150,7 +153,7 @@ EVERY_LEVEL = ["catch", "catch_job_expect", "catch_job_expect_hand_force_only", 
 EXPECT_RUNS = 50
 
 
-def run_fold(job, k, variants):
+def run_fold(job, k, variants, seed=0, also_rows=None):
     others = [j for j in PRACTICE if j != job]
     result, dets, felt_nets = {}, {}, {}
     for variant in variants:
@@ -161,16 +164,19 @@ def run_fold(job, k, variants):
             det, entry = PhysicsChecks().fit([s for s, _ in train]), {}
         else:
             det = CatchDetector(use_arm=opt.get("use_arm", True), use_tips=opt.get("use_tips", False),
-                                use_torque=opt.get("use_torque", True), seed=0)
+                                use_torque=opt.get("use_torque", True), seed=seed)
             own = [s for e, s, _ in episodes(job, "train", k)[:EXPECT_RUNS]] if opt.get("job_expect") else None
             key = (opt.get("use_arm", True), opt.get("use_tips", False), opt.get("use_torque", True), bool(opt.get("train_all")))
             det.fit(train, expect_runs=own, felt_net=felt_nets.get(key))      # variants with the same F share it
             felt_nets[key] = det.F
             entry = {"contact_state": state_accuracy(det, job, k)}
         entry.update(evaluate(job, k, det.score, det.name, {"calibrated": calibrated(job, k, det.score)}))
+        if also_rows:       # the same detector with a longer persistence rule
+            thr = {"calibrated": calibrated(job, k, det.score, rows=also_rows)}
+            entry[f"persist_{also_rows}_rows"] = evaluate(job, k, det.score, None, thr, rows=also_rows)
         result[variant], dets[variant] = entry, det
         print(f"  {job} k={k} {variant}: {time.time() - t0:.0f} s", flush=True)
-    for a_name in ("catch", "catch_job_expect"):
+    for a_name in ("catch", "catch_job_expect", "catch_job_expect_gripper_only"):
         if a_name in dets and "physics_checks" in dets:
             a, b = dets[a_name], dets["physics_checks"]
             ta, tb = calibrated(job, k, a.score, 0.025), calibrated(job, k, b.score, 0.025)   # half the budget each
