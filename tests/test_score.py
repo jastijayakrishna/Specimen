@@ -25,6 +25,11 @@ def test_alarm_counts_as_in_time_up_to_half_a_second_after_onset():
     assert not in_time(alarm=151, onset=100) and not in_time(alarm=None, onset=100)
 
 
+def test_alarm_before_an_injected_mishap_is_a_false_alarm_not_a_catch():
+    assert not in_time(alarm=40, onset=100, not_before=60)
+    assert in_time(alarm=60, onset=100, not_before=60)
+
+
 def test_summarize_reports_catch_rate_false_alarms_and_reaction_time():
     out = summarize(fail_alarms=[110, None, 300, 90], fail_onsets=[100, 100, 100, 100], clean_alarms=[None, None, 5, None])
     assert out["catch_rate"] == 0.5 and out["false_alarm_rate"] == 0.25
