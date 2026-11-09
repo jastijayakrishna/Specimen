@@ -1,0 +1,181 @@
+"""Feasibility pilot, part 2: train and score detectors on demo replays (amendment A4).
+
+For each practice job in turn, detectors are built from the other two jobs' successful
+replays, thresholds come from 40 successful replays of the left-out job, and the test is
+that job's clean, drop and bump replays. Not a Phase 1 result: replays are open-loop and
+this is the CPU simulator.
+
+Run: uv run python scripts/pilot_eval.py     (writes results/pilot/pilot.json and REPORT.md)
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from catch.calibrate import conformal_threshold
+from catch.detectors.catch_net import CatchDetector
+from catch.detectors.physics_checks import PhysicsChecks
+from catch.score import bootstrap_ci, first_alarm, held_score, in_time
+from catch.sense.errors import sense
+from catch.sense.model import model_for_job
+from catch.truth import STATE_NAMES, contact_state
+from catch.world import CONTACT_N, JOBS, PRACTICE, SIM_HZ, seed
+
+DATA, OUT = Path("data/pilot"), Path("results/pilot")
+LEVELS = (0, 1, 2, 4)
+SETS = {"train": range(0, 200), "calib": range(200, 240), "clean": range(240, 340),
+        "drop": range(340, 440), "bump": range(440, 540)}
+_cache = {}
+
+
+def episodes(job, name, k):
+    """[(raw episode, sensed signals at error level k, true contact state)] for one set."""
+    key = (job, name, k)
+    if key not in _cache:
+        model, out = model_for_job(job), []
+        for i in SETS[name]:
+            path = DATA / job / f"{name}_{i}.npz"
+            if not path.exists():
+                continue
+            e = dict(np.load(path))
+            s = sense(e, model, k, np.random.default_rng(seed("pilot", job, i) + 1000 * k + 7))
+            out.append((e, s, contact_state(e["robot_contact_n"], e["grasp"], e["obj_contact_n"])))
+        _cache[key] = out
+    return _cache[key]
+
+
+def reach_deadline(job):
+    """Row by which 90% of the job's successful runs have first touched something (truth, grading only)."""
+    firsts = [int(np.argmax(e["robot_contact_n"] >= CONTACT_N)) for e, _, _ in episodes(job, "train", 0)
+              if (e["robot_contact_n"] >= CONTACT_N).any()]
+    return int(np.quantile(firsts, 0.9))
+
+
+def onset(job, name, e):
+    """(row, kind): when the trouble starts in a failed mishap episode (spec section 7, simplified)."""
+    row = int(e["mishap_row"])
+    if name == "drop":
+        return row, "drop"
+    touch = np.flatnonzero(e["robot_contact_n"][row:] >= CONTACT_N)
+    first_touch = row + int(touch[0]) if len(touch) else None
+    if JOBS[job].grasp:
+        closing = np.flatnonzero(e["target"][row:, 7] < 0.0)
+        close_row = row + int(closing[0]) if len(closing) else len(e["q"]) - 1
+        if first_touch is not None and first_touch < close_row:
+            return first_touch, "contact"
+        return close_row, "missed grasp"
+    deadline = reach_deadline(job)
+    if first_touch is not None and first_touch <= deadline:
+        return first_touch, "contact"
+    return max(deadline, row), "never reached"
+
+
+RIGHT_NAMES = {"drop": {"drop"}, "missed grasp": {"missed grasp"},
+               "contact": {"unexpected contact", "hit something while carrying", "bump"},
+               "never reached": {"lost contact"}}
+
+
+def evaluate(job, k, score_fn, name_fn, thresholds):
+    """Score one detector on the left-out job's test sets. thresholds: {"calibrated": x}."""
+    clean = [(e, s) for e, s, _ in episodes(job, "clean", k) if e["success"][-1]]
+    clean_scores = [score_fn(s) for _, s in clean]
+    clean_max = np.array([held_score(sc).max() for sc in clean_scores])
+    thr = dict(thresholds)
+    thr["five_percent_on_test"] = float(np.quantile(clean_max, 0.95))    # the spec's main number
+    out = {"clean_runs": len(clean)}
+    for point, t in thr.items():
+        out[f"false_alarm_rate@{point}"] = float(np.mean(clean_max > t))
+    rng = np.random.default_rng(0)
+    for name in ("drop", "bump"):
+        runs = episodes(job, name, k)
+        if not runs:
+            continue
+        applied = [(e, s) for e, s, _ in runs if e["mishap_applied"]]
+        failed = [(e, s) for e, s in applied if not e["success"][-1]]
+        res = {"mishap_applied": len(applied), "failures": len(failed)}
+        if failed:
+            onsets = [onset(job, name, e) for e, _ in failed]
+            scores = [score_fn(s) for _, s in failed]
+            for point, t in thr.items():
+                alarms = [first_alarm(sc, t) for sc in scores]
+                caught = np.array([in_time(a, o[0]) for a, o in zip(alarms, onsets)], dtype=float)
+                react = [(a - o[0]) / SIM_HZ for a, o, c in zip(alarms, onsets, caught) if c]
+                res[f"catch_rate@{point}"] = float(caught.mean())
+                res[f"catch_ci@{point}"] = bootstrap_ci(caught, rng)
+                res[f"median_reaction_s@{point}"] = float(np.median(react)) if react else None
+                if point == "calibrated" and name_fn is not None:
+                    named = [name_fn(s, a) in RIGHT_NAMES[o[1]] for (e, s), a, o, c in
+                             zip(failed, alarms, onsets, caught) if c]
+                    res["naming_accuracy"] = float(np.mean(named)) if named else None
+            res["onset_kinds"] = {kind: int(sum(o[1] == kind for o in onsets)) for kind in {o[1] for o in onsets}}
+        out[name] = res
+    return out
+
+
+def state_accuracy(det, job, k):
+    """How well network F reads the true contact state on the left-out job's clean test runs."""
+    truth, pred = [], []
+    for _, s, st in episodes(job, "clean", k):
+        truth.append(st[30:])
+        pred.append(det.probs(s)[0].argmax(axis=1)[30:])
+    truth, pred = np.concatenate(truth), np.concatenate(pred)
+    recall = {STATE_NAMES[c]: float((pred[truth == c] == c).mean()) for c in range(4) if (truth == c).any()}
+    return {"accuracy": float((pred == truth).mean()), "recall_by_state": recall,
+            "balanced_accuracy": float(np.mean(list(recall.values())))}
+
+
+def calibrated(job, k, score_fn, alpha=0.05):
+    maxima = [held_score(score_fn(s)).max() for e, s, _ in episodes(job, "calib", k) if e["success"][-1]]
+    return conformal_threshold(maxima, alpha)
+
+
+def run_fold(job, k, variants):
+    """variants: names of detector variants to run for this fold."""
+    others = [j for j in PRACTICE if j != job]
+    result = {}
+    for variant in variants:
+        t0 = time.time()
+        train_jobs = PRACTICE if variant == "catch_seen_job" else others
+        train = [(s, st) for j in train_jobs for e, s, st in episodes(j, "train", k)]
+        if variant == "physics_checks":
+            det = PhysicsChecks().fit([s for s, _ in train])
+            entry = {}
+        else:
+            det = CatchDetector(use_arm=variant != "catch_gripper_only", use_tips=variant == "catch_with_fingertips",
+                                seed=0).fit(train)
+            entry = {"contact_state": state_accuracy(det, job, k)}
+        entry.update(evaluate(job, k, det.score, det.name, {"calibrated": calibrated(job, k, det.score)}))
+        result[variant] = entry
+        if variant in ("catch", "physics_checks"):
+            result[f"_det_{variant}"] = det
+        print(f"  {job} k={k} {variant}: {time.time() - t0:.0f} s", flush=True)
+    if "_det_catch" in result and "_det_physics_checks" in result:
+        a, b = result.pop("_det_catch"), result.pop("_det_physics_checks")
+        ta, tb = calibrated(job, k, a.score, 0.025), calibrated(job, k, b.score, 0.025)     # half the budget each
+
+        def fused(s):
+            return np.maximum(a.score(s) / ta, b.score(s) / tb)
+        result["catch_plus_physics"] = evaluate(job, k, fused, None, {"calibrated": 1.0})
+    return {v: r for v, r in result.items() if not v.startswith("_det_")}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    levels = [int(a) for a in sys.argv[1:]] or LEVELS
+    path = OUT / "pilot.json"
+    results = json.loads(path.read_text()) if path.exists() else {}
+    for k in levels:
+        variants = ["catch", "physics_checks"]
+        if k == 1:
+            variants += ["catch_gripper_only", "catch_with_fingertips", "catch_seen_job"]
+        for job in PRACTICE:
+            results.setdefault(str(k), {})[job] = run_fold(job, k, variants)
+            path.write_text(json.dumps(results, indent=1))
+        _cache.clear()
+    print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()
