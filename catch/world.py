@@ -1,7 +1,12 @@
 """Pinned facts about the Catch world: jobs, seed ranges and constants."""
 from dataclasses import dataclass
 
-PINS = {"mani_skill": "3.0.1", "sapien": "3.0.3", "python": "3.11"}
+PINS = {
+    "mani_skill": "3.0.1",
+    "sapien": "3.0.3",
+    # Tag v3.0.1 of github.com/haosulab/ManiSkill: source of examples/baselines/diffusion_policy/train_rgbd.py
+    "maniskill_git": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+}
 
 SIM_HZ = 100          # physics steps per second
 CTRL_HZ = 20          # control steps per second

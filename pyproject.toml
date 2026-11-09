@@ -2,7 +2,7 @@
 name = "catch"
 version = "0.1.0"
 description = "Catch: a robot that feels its own mistakes (expected vs felt contact states)"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11"
 dependencies = [
     "mani_skill==3.0.1",
     "sapien==3.0.3",
