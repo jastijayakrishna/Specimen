@@ -1,0 +1,45 @@
+"""Scoring of alarms against truth (spec section 9)."""
+import numpy as np
+
+from catch.world import SIM_HZ
+
+PERSIST_ROWS = 3                    # an alarm needs 30 ms above threshold
+IN_TIME_ROWS = int(0.5 * SIM_HZ)    # caught in time: at most 0.5 s after the trouble starts
+
+
+def held_score(score, rows=PERSIST_ROWS):
+    """Row t holds the lowest score of the last `rows` rows, so one threshold test covers persistence."""
+    s = np.asarray(score, dtype=float)
+    out = s.copy()
+    for d in range(1, rows):
+        out[d:] = np.minimum(out[d:], s[:-d])
+    out[:rows - 1] = -np.inf
+    return out
+
+
+def first_alarm(score, threshold, rows=PERSIST_ROWS):
+    """Row of the first alarm, or None."""
+    above = np.flatnonzero(held_score(score, rows) > threshold)
+    return int(above[0]) if len(above) else None
+
+
+def in_time(alarm, onset) -> bool:
+    return alarm is not None and alarm <= onset + IN_TIME_ROWS
+
+
+def summarize(fail_alarms, fail_onsets, clean_alarms) -> dict:
+    caught = [in_time(a, o) for a, o in zip(fail_alarms, fail_onsets)]
+    react = [(a - o) / SIM_HZ for a, o, c in zip(fail_alarms, fail_onsets, caught) if c]
+    return {
+        "failures": len(caught), "clean_runs": len(clean_alarms),
+        "catch_rate": float(np.mean(caught)) if caught else None,
+        "false_alarm_rate": float(np.mean([a is not None for a in clean_alarms])) if clean_alarms else None,
+        "median_reaction_s": float(np.median(react)) if react else None,
+    }
+
+
+def bootstrap_ci(values, rng, n=2000, level=0.95):
+    """Percentile bootstrap interval for the mean of per-episode values."""
+    v = np.asarray(values, dtype=float)
+    means = v[rng.integers(0, len(v), size=(n, len(v)))].mean(axis=1)
+    return float(np.quantile(means, (1 - level) / 2)), float(np.quantile(means, 1 - (1 - level) / 2))

@@ -15,6 +15,12 @@ HAND_LINKS = ("panda_hand", "panda_leftfinger", "panda_rightfinger", "panda_left
               "panda_rightfinger_pad")
 
 
+def _cross(r, f):
+    """Rows of r (n, 3) crossed with one vector f (3,). Much faster than np.cross for tiny inputs."""
+    return np.stack([r[:, 1] * f[2] - r[:, 2] * f[1], r[:, 2] * f[0] - r[:, 0] * f[2],
+                     r[:, 0] * f[1] - r[:, 1] * f[0]], axis=1)
+
+
 class Recorder:
     def __init__(self, env):
         self.env = env
@@ -47,10 +53,9 @@ class Recorder:
         # the simulated counterpart of the Franka's link-side joint-torque sensors.
         r["joint_torque"].append(np.asarray(self.art.get_link_incoming_joint_forces(), dtype=np.float32)[1:8, 3])
 
-        axes, origins = [], []
-        for j in self.arm_joints:
-            T = j.global_pose.to_transformation_matrix()
-            axes.append(T[:3, 0]); origins.append(T[:3, 3])
+        frames = [j.global_pose.to_transformation_matrix() for j in self.arm_joints]
+        axes = np.array([T[:3, 0] for T in frames])
+        origins = np.array([T[:3, 3] for T in frames])
         tcp = self.u.agent.tcp._objs[0].pose.p
         n_obj = len(self.objects)
         tau, wrench, tips = np.zeros(7), np.zeros(6), np.zeros((2, 3))
@@ -63,16 +68,19 @@ class Recorder:
             pair = np.zeros(3)
             for pt in c.points:
                 f0 = np.asarray(pt.impulse, dtype=float) / SIM_DT     # force on bodies[0]
+                if not f0.any():
+                    continue
                 pair += f0
                 if l0 is None and l1 is None:
                     continue
                 link, f = (l0, f0) if l0 is not None else (l1, -f0)   # force on the robot link
                 pos = np.asarray(pt.position, dtype=float)
-                for j in range(min(link, 7)):                         # joints between base and this link
-                    tau[j] += axes[j] @ np.cross(pos - origins[j], f)
+                n = min(link, 7)                                      # joints between base and this link
+                if n:
+                    tau[:n] += (axes[:n] * _cross(pos - origins[:n], f)).sum(axis=1)
                 if link in self.hand_idx:
                     wrench[:3] += f
-                    wrench[3:] += np.cross(pos - tcp, f)
+                    wrench[3:] += _cross((pos - tcp)[None], f)[0]
                 if link in self.left_idx:
                     tips[0] += f
                 if link in self.right_idx:
