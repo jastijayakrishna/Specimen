@@ -1,0 +1,2492 @@
+{
+ "level0_seed0": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9674860701409373,
+     "recall_by_state": {
+      "free": 1.0,
+      "touching": 0.0,
+      "holding": 0.9503874819236902,
+      "holding-and-touching": 0.7330316742081447
+     },
+     "balanced_accuracy": 0.6708547890329587
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.19,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 5,
+     "catch_rate@five_percent_on_test": 0.9418604651162791,
+     "catch_ci@five_percent_on_test": [
+      0.8953488372093024,
+      0.9883720930232558
+     ],
+     "median_reaction_s@five_percent_on_test": 0.19,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9278350515463918,
+     "catch_ci@calibrated": [
+      0.865979381443299,
+      0.979381443298969
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.5888888888888889,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.13,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.06,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 4,
+     "catch_rate@calibrated": 0.9534883720930233,
+     "catch_ci@calibrated": [
+      0.9069767441860465,
+      0.9883720930232558
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 0.979381443298969,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.06,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.04,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 3,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.08,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9779524924723988,
+     "recall_by_state": {
+      "free": 0.9909099172802472,
+      "touching": 0.0,
+      "holding": 0.9807758719926327,
+      "holding-and-touching": 0.3241042345276873
+     },
+     "balanced_accuracy": 0.5739475059501418
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.1,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 12,
+     "catch_rate@calibrated": 0.88,
+     "catch_ci@calibrated": [
+      0.81,
+      0.94
+     ],
+     "median_reaction_s@calibrated": 0.15,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 6,
+     "catch_rate@five_percent_on_test": 0.94,
+     "catch_ci@five_percent_on_test": [
+      0.89,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.15,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9191919191919192,
+     "catch_ci@calibrated": [
+      0.8585858585858586,
+      0.9696969696969697
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.5384615384615384,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9090909090909091,
+     "catch_ci@five_percent_on_test": [
+      0.8484848484848485,
+      0.9595959595959596
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.99,
+     "catch_ci@five_percent_on_test": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.08,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.5050505050505051,
+     "catch_ci@calibrated": [
+      0.41414141414141414,
+      0.6060606060606061
+     ],
+     "median_reaction_s@calibrated": 0.03,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.5050505050505051,
+     "catch_ci@five_percent_on_test": [
+      0.40404040404040403,
+      0.6060606060606061
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.0,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.15,
+     "alarms_before_mishap@five_percent_on_test": 6,
+     "catch_rate@five_percent_on_test": 0.94,
+     "catch_ci@five_percent_on_test": [
+      0.89,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.15,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9797979797979798,
+     "catch_ci@calibrated": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9797979797979798,
+     "catch_ci@five_percent_on_test": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ },
+ "level1_seed0": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9838085873484104,
+     "recall_by_state": {
+      "free": 1.0,
+      "touching": 0.0,
+      "holding": 0.9798657718120806,
+      "holding-and-touching": 0.5158371040723982
+     },
+     "balanced_accuracy": 0.6239257189711197
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.22,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.9069767441860465,
+     "catch_ci@five_percent_on_test": [
+      0.8488372093023255,
+      0.9651162790697675
+     ],
+     "median_reaction_s@five_percent_on_test": 0.16,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.7216494845360825,
+     "catch_ci@calibrated": [
+      0.6288659793814433,
+      0.8041237113402062
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.7571428571428571,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9484536082474226,
+     "catch_ci@five_percent_on_test": [
+      0.9072164948453608,
+      0.9896907216494846
+     ],
+     "median_reaction_s@five_percent_on_test": 0.12,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.979381443298969,
+     "catch_ci@calibrated": [
+      0.9484536082474226,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.04,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.16,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 6,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.10204081632653061,
+     "catch_ci@calibrated": [
+      0.02040816326530612,
+      0.1836734693877551
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9673134827701573,
+     "recall_by_state": {
+      "free": 0.9624882586431537,
+      "touching": 0.0,
+      "holding": 0.9938605579217988,
+      "holding-and-touching": 0.26058631921824105
+     },
+     "balanced_accuracy": 0.5542337839457984
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 12,
+     "catch_rate@calibrated": 0.88,
+     "catch_ci@calibrated": [
+      0.81,
+      0.94
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 7,
+     "catch_rate@five_percent_on_test": 0.93,
+     "catch_ci@five_percent_on_test": [
+      0.88,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.15,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9090909090909091,
+     "catch_ci@calibrated": [
+      0.8484848484848485,
+      0.9595959595959596
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.5444444444444444,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.8888888888888888,
+     "catch_ci@five_percent_on_test": [
+      0.8282828282828283,
+      0.9494949494949495
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.08,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 11,
+     "catch_rate@five_percent_on_test": 0.89,
+     "catch_ci@five_percent_on_test": [
+      0.83,
+      0.95
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.46464646464646464,
+     "catch_ci@calibrated": [
+      0.37373737373737376,
+      0.5656565656565656
+     ],
+     "median_reaction_s@calibrated": 0.04,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.46464646464646464,
+     "catch_ci@five_percent_on_test": [
+      0.36363636363636365,
+      0.5555555555555556
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.98,
+     "catch_ci@calibrated": [
+      0.95,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "alarms_before_mishap@five_percent_on_test": 7,
+     "catch_rate@five_percent_on_test": 0.93,
+     "catch_ci@five_percent_on_test": [
+      0.88,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.09,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9797979797979798,
+     "catch_ci@calibrated": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9797979797979798,
+     "catch_ci@five_percent_on_test": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ },
+ "level2_seed0": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.98734841035726,
+     "recall_by_state": {
+      "free": 1.0,
+      "touching": 0.0,
+      "holding": 0.9860951462790611,
+      "holding-and-touching": 0.48868778280542985
+     },
+     "balanced_accuracy": 0.6186957322711227
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.9882352941176471,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.9069767441860465,
+     "catch_ci@five_percent_on_test": [
+      0.8488372093023255,
+      0.9651162790697675
+     ],
+     "median_reaction_s@five_percent_on_test": 0.12,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.7216494845360825,
+     "catch_ci@calibrated": [
+      0.6288659793814433,
+      0.8041237113402062
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.7571428571428571,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9175257731958762,
+     "catch_ci@five_percent_on_test": [
+      0.8556701030927835,
+      0.9690721649484536
+     ],
+     "median_reaction_s@five_percent_on_test": 0.13,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.08,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9690721649484536,
+     "catch_ci@calibrated": [
+      0.9278350515463918,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9690721649484536,
+     "catch_ci@five_percent_on_test": [
+      0.9278350515463918,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.05,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.04,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.08,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9669454667112747,
+     "recall_by_state": {
+      "free": 0.9627003605732812,
+      "touching": 0.0,
+      "holding": 0.9933233567399563,
+      "holding-and-touching": 0.23615635179153094
+     },
+     "balanced_accuracy": 0.5480450172761921
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 12,
+     "catch_rate@calibrated": 0.88,
+     "catch_ci@calibrated": [
+      0.81,
+      0.94
+     ],
+     "median_reaction_s@calibrated": 0.11,
+     "naming_accuracy": 0.9318181818181818,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.92,
+     "catch_ci@five_percent_on_test": [
+      0.86,
+      0.97
+     ],
+     "median_reaction_s@five_percent_on_test": 0.11,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9191919191919192,
+     "catch_ci@calibrated": [
+      0.8585858585858586,
+      0.9696969696969697
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.5384615384615384,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9191919191919192,
+     "catch_ci@five_percent_on_test": [
+      0.8686868686868687,
+      0.9696969696969697
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 9,
+     "catch_rate@five_percent_on_test": 0.91,
+     "catch_ci@five_percent_on_test": [
+      0.85,
+      0.96
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.43434343434343436,
+     "catch_ci@calibrated": [
+      0.3434343434343434,
+      0.5353535353535354
+     ],
+     "median_reaction_s@calibrated": 0.04,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 6,
+     "catch_rate@five_percent_on_test": 0.494949494949495,
+     "catch_ci@five_percent_on_test": [
+      0.3939393939393939,
+      0.5858585858585859
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.98,
+     "catch_ci@calibrated": [
+      0.95,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.1,
+     "alarms_before_mishap@five_percent_on_test": 5,
+     "catch_rate@five_percent_on_test": 0.95,
+     "catch_ci@five_percent_on_test": [
+      0.9,
+      0.99
+     ],
+     "median_reaction_s@five_percent_on_test": 0.09,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9797979797979798,
+     "catch_ci@calibrated": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9797979797979798,
+     "catch_ci@five_percent_on_test": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.13,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ },
+ "level4_seed0": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9848137222768492,
+     "recall_by_state": {
+      "free": 0.9995130924042415,
+      "touching": 0.0,
+      "holding": 0.9825355037265008,
+      "holding-and-touching": 0.43891402714932126
+     },
+     "balanced_accuracy": 0.6052406558200158
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.13,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 6,
+     "catch_rate@five_percent_on_test": 0.9302325581395349,
+     "catch_ci@five_percent_on_test": [
+      0.872093023255814,
+      0.9767441860465116
+     ],
+     "median_reaction_s@five_percent_on_test": 0.11,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.6804123711340206,
+     "catch_ci@calibrated": [
+      0.5876288659793815,
+      0.7731958762886598
+     ],
+     "median_reaction_s@calibrated": 0.18,
+     "naming_accuracy": 0.803030303030303,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.7628865979381443,
+     "catch_ci@five_percent_on_test": [
+      0.6804123711340206,
+      0.845360824742268
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.1,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.9767441860465116,
+     "catch_ci@calibrated": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9175257731958762,
+     "catch_ci@calibrated": [
+      0.8556701030927835,
+      0.9690721649484536
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9175257731958762,
+     "catch_ci@five_percent_on_test": [
+      0.8556701030927835,
+      0.9690721649484536
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.08,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 3,
+     "catch_rate@calibrated": 0.9651162790697675,
+     "catch_ci@calibrated": [
+      0.9186046511627907,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9896907216494846,
+     "catch_ci@calibrated": [
+      0.9690721649484536,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.16,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9896907216494846,
+     "catch_ci@five_percent_on_test": [
+      0.9690721649484536,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.16,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.02,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9634660421545668,
+     "recall_by_state": {
+      "free": 0.958518922522195,
+      "touching": 0.0,
+      "holding": 0.9910594374736196,
+      "holding-and-touching": 0.2182410423452769
+     },
+     "balanced_accuracy": 0.5419548505852728
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.07,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 9,
+     "catch_rate@calibrated": 0.91,
+     "catch_ci@calibrated": [
+      0.85,
+      0.96
+     ],
+     "median_reaction_s@calibrated": 0.1,
+     "naming_accuracy": 0.7582417582417582,
+     "alarms_before_mishap@five_percent_on_test": 5,
+     "catch_rate@five_percent_on_test": 0.95,
+     "catch_ci@five_percent_on_test": [
+      0.9,
+      0.99
+     ],
+     "median_reaction_s@five_percent_on_test": 0.1,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.8787878787878788,
+     "catch_ci@calibrated": [
+      0.8080808080808081,
+      0.9393939393939394
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.5632183908045977,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.8686868686868687,
+     "catch_ci@five_percent_on_test": [
+      0.797979797979798,
+      0.9292929292929293
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 3,
+     "catch_rate@calibrated": 0.97,
+     "catch_ci@calibrated": [
+      0.93,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 10,
+     "catch_rate@five_percent_on_test": 0.9,
+     "catch_ci@five_percent_on_test": [
+      0.84,
+      0.95
+     ],
+     "median_reaction_s@five_percent_on_test": 0.08,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.42424242424242425,
+     "catch_ci@calibrated": [
+      0.3333333333333333,
+      0.5252525252525253
+     ],
+     "median_reaction_s@calibrated": 0.04,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 3,
+     "catch_rate@five_percent_on_test": 0.47474747474747475,
+     "catch_ci@five_percent_on_test": [
+      0.37373737373737376,
+      0.5757575757575758
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.11,
+     "alarms_before_mishap@five_percent_on_test": 3,
+     "catch_rate@five_percent_on_test": 0.97,
+     "catch_ci@five_percent_on_test": [
+      0.93,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.1,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9595959595959596,
+     "catch_ci@calibrated": [
+      0.9090909090909091,
+      0.98989898989899
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9595959595959596,
+     "catch_ci@five_percent_on_test": [
+      0.9191919191919192,
+      0.98989898989899
+     ],
+     "median_reaction_s@five_percent_on_test": 0.13,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ },
+ "level1_seed1": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9750682836228559,
+     "recall_by_state": {
+      "free": 1.0,
+      "touching": 0.0,
+      "holding": 0.9646260521339316,
+      "holding-and-touching": 0.5656108597285068
+     },
+     "balanced_accuracy": 0.6325592279656096
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.02,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.22,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.9069767441860465,
+     "catch_ci@five_percent_on_test": [
+      0.8488372093023255,
+      0.9651162790697675
+     ],
+     "median_reaction_s@five_percent_on_test": 0.22,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.7422680412371134,
+     "catch_ci@calibrated": [
+      0.6494845360824743,
+      0.8247422680412371
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.7361111111111112,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9278350515463918,
+     "catch_ci@five_percent_on_test": [
+      0.8762886597938144,
+      0.979381443298969
+     ],
+     "median_reaction_s@five_percent_on_test": 0.13,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.979381443298969,
+     "catch_ci@calibrated": [
+      0.9484536082474226,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.05,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.1,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.967029106724657,
+     "recall_by_state": {
+      "free": 0.9627609611247462,
+      "touching": 0.0,
+      "holding": 0.99290127009708,
+      "holding-and-touching": 0.25895765472312704
+     },
+     "balanced_accuracy": 0.5536549714862383
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 10,
+     "catch_rate@calibrated": 0.9,
+     "catch_ci@calibrated": [
+      0.84,
+      0.95
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.92,
+     "catch_ci@five_percent_on_test": [
+      0.86,
+      0.97
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.898989898989899,
+     "catch_ci@calibrated": [
+      0.8383838383838383,
+      0.9494949494949495
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.550561797752809,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.8888888888888888,
+     "catch_ci@five_percent_on_test": [
+      0.8282828282828283,
+      0.9494949494949495
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.08,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 11,
+     "catch_rate@five_percent_on_test": 0.89,
+     "catch_ci@five_percent_on_test": [
+      0.83,
+      0.95
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.46464646464646464,
+     "catch_ci@calibrated": [
+      0.37373737373737376,
+      0.5656565656565656
+     ],
+     "median_reaction_s@calibrated": 0.04,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.46464646464646464,
+     "catch_ci@five_percent_on_test": [
+      0.36363636363636365,
+      0.5555555555555556
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.98,
+     "catch_ci@calibrated": [
+      0.95,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "alarms_before_mishap@five_percent_on_test": 7,
+     "catch_rate@five_percent_on_test": 0.93,
+     "catch_ci@five_percent_on_test": [
+      0.88,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.09,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9797979797979798,
+     "catch_ci@calibrated": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9797979797979798,
+     "catch_ci@five_percent_on_test": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ },
+ "level1_seed2": {
+  "PickCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9885939036381515,
+     "recall_by_state": {
+      "free": 1.0,
+      "touching": 0.0,
+      "holding": 0.9883570024843339,
+      "holding-and-touching": 0.47058823529411764
+     },
+     "balanced_accuracy": 0.6147363094446129
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.17,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.9069767441860465,
+     "catch_ci@five_percent_on_test": [
+      0.8488372093023255,
+      0.9651162790697675
+     ],
+     "median_reaction_s@five_percent_on_test": 0.15,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.7216494845360825,
+     "catch_ci@calibrated": [
+      0.6288659793814433,
+      0.8041237113402062
+     ],
+     "median_reaction_s@calibrated": 0.16,
+     "naming_accuracy": 0.7571428571428571,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9072164948453608,
+     "catch_ci@five_percent_on_test": [
+      0.845360824742268,
+      0.9587628865979382
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 1,
+     "catch_rate@five_percent_on_test": 0.9883720930232558,
+     "catch_ci@five_percent_on_test": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.979381443298969,
+     "catch_ci@calibrated": [
+      0.9484536082474226,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.31,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.31,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.02,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 86,
+     "failures": 86,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.9883720930232558,
+     "catch_ci@calibrated": [
+      0.9651162790697675,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.07,
+     "alarms_before_mishap@five_percent_on_test": 2,
+     "catch_rate@five_percent_on_test": 0.9767441860465116,
+     "catch_ci@five_percent_on_test": [
+      0.9418604651162791,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 86
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 97,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 1.0,
+     "catch_ci@calibrated": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.16,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 1.0,
+     "catch_ci@five_percent_on_test": [
+      1.0,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.15,
+     "onset_kinds": {
+      "missed grasp": 53,
+      "contact": 44
+     }
+    }
+   }
+  },
+  "PushCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.0,
+     "recall_by_state": {
+      "free": 0.0,
+      "touching": 0.0
+     },
+     "balanced_accuracy": 0.0
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.03,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.0,
+     "catch_ci@calibrated": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@calibrated": null,
+     "naming_accuracy": null,
+     "alarms_before_mishap@five_percent_on_test": 3,
+     "catch_rate@five_percent_on_test": 0.0,
+     "catch_ci@five_percent_on_test": [
+      0.0,
+      0.0
+     ],
+     "median_reaction_s@five_percent_on_test": null,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.12,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "naming_accuracy": 0.0,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.1,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 49,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.12244897959183673,
+     "catch_ci@calibrated": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@calibrated": 0.45,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.12244897959183673,
+     "catch_ci@five_percent_on_test": [
+      0.04081632653061224,
+      0.22448979591836735
+     ],
+     "median_reaction_s@five_percent_on_test": 0.45,
+     "onset_kinds": {
+      "never reached": 15,
+      "contact": 34
+     }
+    }
+   }
+  },
+  "StackCube-v1": {
+   "catch_job_expect_gripper_only": {
+    "contact_state": {
+     "accuracy": 0.9677651388424222,
+     "recall_by_state": {
+      "free": 0.9627609611247462,
+      "touching": 0.0,
+      "holding": 0.9945896166685853,
+      "holding-and-touching": 0.25895765472312704
+     },
+     "balanced_accuracy": 0.5540770581291146
+    },
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.09,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 12,
+     "catch_rate@calibrated": 0.88,
+     "catch_ci@calibrated": [
+      0.81,
+      0.94
+     ],
+     "median_reaction_s@calibrated": 0.16,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 7,
+     "catch_rate@five_percent_on_test": 0.93,
+     "catch_ci@five_percent_on_test": [
+      0.88,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.16,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.898989898989899,
+     "catch_ci@calibrated": [
+      0.8383838383838383,
+      0.9494949494949495
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "naming_accuracy": 0.550561797752809,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.8585858585858586,
+     "catch_ci@five_percent_on_test": [
+      0.7878787878787878,
+      0.9191919191919192
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "physics_checks": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 1,
+     "catch_rate@calibrated": 0.99,
+     "catch_ci@calibrated": [
+      0.97,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.08,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 11,
+     "catch_rate@five_percent_on_test": 0.89,
+     "catch_ci@five_percent_on_test": [
+      0.83,
+      0.95
+     ],
+     "median_reaction_s@five_percent_on_test": 0.07,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.46464646464646464,
+     "catch_ci@calibrated": [
+      0.37373737373737376,
+      0.5656565656565656
+     ],
+     "median_reaction_s@calibrated": 0.04,
+     "naming_accuracy": 1.0,
+     "alarms_before_mishap@five_percent_on_test": 8,
+     "catch_rate@five_percent_on_test": 0.46464646464646464,
+     "catch_ci@five_percent_on_test": [
+      0.36363636363636365,
+      0.5555555555555556
+     ],
+     "median_reaction_s@five_percent_on_test": 0.03,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   },
+   "catch_job_expect_gripper_only_plus_physics": {
+    "clean_runs": 100,
+    "false_alarm_rate@calibrated": 0.01,
+    "false_alarm_rate@five_percent_on_test": 0.05,
+    "drop": {
+     "mishap_applied": 100,
+     "failures": 100,
+     "alarms_before_mishap@calibrated": 2,
+     "catch_rate@calibrated": 0.98,
+     "catch_ci@calibrated": [
+      0.95,
+      1.0
+     ],
+     "median_reaction_s@calibrated": 0.09,
+     "alarms_before_mishap@five_percent_on_test": 7,
+     "catch_rate@five_percent_on_test": 0.93,
+     "catch_ci@five_percent_on_test": [
+      0.88,
+      0.98
+     ],
+     "median_reaction_s@five_percent_on_test": 0.09,
+     "onset_kinds": {
+      "drop": 100
+     }
+    },
+    "bump": {
+     "mishap_applied": 100,
+     "failures": 99,
+     "alarms_before_mishap@calibrated": 0,
+     "catch_rate@calibrated": 0.9494949494949495,
+     "catch_ci@calibrated": [
+      0.9088383838383842,
+      0.98989898989899
+     ],
+     "median_reaction_s@calibrated": 0.14,
+     "alarms_before_mishap@five_percent_on_test": 0,
+     "catch_rate@five_percent_on_test": 0.9797979797979798,
+     "catch_ci@five_percent_on_test": [
+      0.9494949494949495,
+      1.0
+     ],
+     "median_reaction_s@five_percent_on_test": 0.14,
+     "onset_kinds": {
+      "missed grasp": 49,
+      "contact": 50
+     }
+    }
+   }
+  }
+ }
+}
