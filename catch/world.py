@@ -11,6 +11,10 @@ CONTACT_N = 0.5       # a contact counts from this force (N), as in ManiSkill's 
 # Arm drive, read from the simulator (spec section 2).
 ARM_KP, ARM_KD, ARM_FORCE_LIMIT = 1000.0, 100.0, 100.0
 
+# Momentum observer gain (1/s): the estimate follows a change in about 1/gain = 20 ms.
+# Fixed in step 0L on PickCube demo replays, where 25, 50 and 100 gave the same free-motion error.
+OBSERVER_GAIN = 50.0
+
 
 @dataclass(frozen=True)
 class Job:

@@ -17,3 +17,9 @@ def make_env(job: str, control_mode: str = "pd_joint_pos"):
 def task_objects(env) -> list:
     """The job's task objects as ManiSkill actors, first-touched first."""
     return [getattr(env.unwrapped, name) for name in JOBS[env.unwrapped.spec.id].objects]
+
+
+def rigid(actor):
+    """The PhysX rigid-body component of a ManiSkill actor (CPU simulator)."""
+    import sapien
+    return actor._objs[0].find_component_by_type(sapien.physx.PhysxRigidDynamicComponent)

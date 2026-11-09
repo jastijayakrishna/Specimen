@@ -1,0 +1,78 @@
+{
+ "simulator": "physx_cpu (laptop, preliminary)",
+ "gpu_temp_start_c": 72,
+ "replay": {},
+ "known_forces": {
+  "hand_5n_down": {
+   "applied": [
+    0,
+    0,
+    -5.0
+   ],
+   "felt": [
+    0.0001,
+    -0.0002,
+    -4.9988
+   ]
+  },
+  "hand_3n_forward": {
+   "applied": [
+    3.0,
+    0,
+    0
+   ],
+   "felt": [
+    2.9992,
+    0.0001,
+    0.0002
+   ]
+  },
+  "pull_2n_on_held_cube": {
+   "applied_change": [
+    0,
+    0,
+    -2.0
+   ],
+   "felt_change": [
+    -0.0013,
+    0.0175,
+    -1.9966
+   ]
+  }
+ },
+ "snapshot": {
+  "steps_compared": 20,
+  "restore_snapshot_max_difference": 0.36307042837142944,
+  "replay_from_start_max_difference": 0.0,
+  "exact_branching": "replay from the start"
+ },
+ "determinism": {
+  "replays": 20,
+  "max_abs_difference": 0.0,
+  "bit_identical": true
+ },
+ "gpu_temp_end_c": 78,
+ "grip_margin": {
+  "PickCube-v1": {
+   "episodes": 4,
+   "object_weight_n": 0.628,
+   "grip_force_per_finger_n": 27.88,
+   "capacity_n": 31.73,
+   "margin": 50.5,
+   "heavy_mass_factor": 25.3,
+   "heavy_capped_by_payload": false,
+   "slippery_friction_factor": 0.035
+  },
+  "StackCube-v1": {
+   "episodes": 5,
+   "object_weight_n": 0.628,
+   "grip_force_per_finger_n": 27.88,
+   "capacity_n": 32.23,
+   "margin": 51.3,
+   "heavy_mass_factor": 25.7,
+   "heavy_capped_by_payload": false,
+   "slippery_friction_factor": 0.035
+  },
+  "note": "CPU simulator, preliminary; step 0 on the GPU simulator fixes the final factors (amendment A1)"
+ }
+}

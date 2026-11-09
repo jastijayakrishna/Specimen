@@ -12,7 +12,11 @@ from catch.world import ARM_FORCE_LIMIT, ARM_KD, ARM_KP
 
 
 def motor_effort(q, qd, target, kp=ARM_KP, kd=ARM_KD, limit=ARM_FORCE_LIMIT):
-    """Torque the arm's position drives apply: stiffness x error - damping x speed, clipped. (T, 7)."""
+    """The motor law: stiffness x error - damping x speed, clipped. (T, 7).
+
+    Only an approximation of the torque the simulator applies (its drives are integrated
+    implicitly); detectors use the measured joint torque instead (amendment A7).
+    """
     q, qd, target = (np.asarray(x, dtype=float) for x in (q, qd, target))
     return np.clip(kp * (target[:, :N_ARM] - q[:, :N_ARM]) - kd * qd[:, :N_ARM], -limit, limit)
 
@@ -26,16 +30,21 @@ def coriolis_transpose_times_qd(model, q, qd, h=1e-4):
     return mdot_qd - model.rnea(q, qd, np.zeros_like(qd))
 
 
-def momentum_observer(model, q, qd, tau_m, dt, gain):
-    """Estimated outside torque on the 7 arm joints, (T, 7). Causal: row k uses rows <= k."""
-    q, qd, tau_m = (np.asarray(x, dtype=float) for x in (q, qd, tau_m))
+def momentum_observer(model, q, qd, joint_torque, dt, gain):
+    """Estimated outside torque on the 7 arm joints, (T, 7). Causal: row k uses rows <= k.
+
+    Row k of joint_torque is the torque the joints applied during the step that
+    ends at row k, which is what a joint-torque sensor (and the simulator's
+    joint-force readout) reports.
+    """
+    q, qd, tau = (np.asarray(x, dtype=float) for x in (q, qd, joint_torque))
     qd = qd[:, :N_ARM]
     p = model.mass_times(q, qd)
-    drive = tau_m + coriolis_transpose_times_qd(model, q, qd)
+    beta = coriolis_transpose_times_qd(model, q, qd)
     est = np.zeros_like(p)
     integral = np.zeros(N_ARM)
     for k in range(1, len(p)):
-        integral += (0.5 * (drive[k - 1] + drive[k]) + est[k - 1]) * dt   # trapezoid on sampled data
+        integral += (tau[k] + 0.5 * (beta[k - 1] + beta[k]) + est[k - 1]) * dt
         est[k] = gain * (p[k] - p[0] - integral)
     return est
 
