@@ -571,3 +571,36 @@ Jaya asked for the build to start and for open decisions to be made without wait
 
 **A6. Correction to §2.**
 - PickCube also ships human teleoperation demos. Phase 1 uses none of them: every demo we use is from a motion planner or an RL policy.
+
+### 2026-11-10, from the laptop stage (step 0L)
+
+Measured on the laptop's CPU simulator, before any policy existed. Numbers are in `results/step0_laptop.json`. Each item is checked again on the GPU simulator in step 0.
+
+**A7. The arm's torque signal is the measured joint torque, not the motor law.**
+- §6.1 computed motor effort as stiffness × error − damping × speed, and step 0 check (b) required it to match the simulator's joint-force readout within 5%. It doesn't: the simulator integrates its stiff drives implicitly, and the motor law is off by up to 1 Nm.
+- The readout (the torque each joint applies to its link, about the joint axis) balances the arm's momentum to 0.02 Nm in free motion. It is also what a real Franka measures with its link-side torque sensors.
+- The recorder logs it as `joint_torque` and the observer uses it. Check (b) becomes: in free motion the observer reads at most 0.1 Nm on every joint.
+- **Measured:**
+  - a known 5 N force on the hand is felt as 4.999 N;
+  - an extra 2 N pull on a held cube is felt as 1.997 N;
+  - in free motion the force at the hand reads 0.02–0.04 N.
+
+**A8. The drop mishap removes the object in one step.**
+- §5.2 described M2 as a short push stronger than the grip. The grip holds about 50 times the cube's weight, so any force that beats it launches a 64 g cube at about 6 m/s.
+- M2 now moves the object 4.5 cm straight down, out of the fingers, at rest. It then falls freely. It fires once the object is held at least 5 cm above where it started.
+
+**A9. Each job's robot has its own body model.**
+- The jobs use three robots:
+  - a plain Panda;
+  - a Panda with a wrist camera (0.56 kg more), in StackCube, PegInsertionSide and StackPyramid;
+  - a stick robot with no gripper, in PushT.
+- `catch/sense/models/` holds one model per robot, read from the simulator. A missing wrist camera raised the free-motion reading tenfold, which is how this was found.
+- PushT has no gripper, so the gripper signals don't exist there. If PushT is ever used as a spare, its detectors run on arm signals only.
+
+**A10. Other facts found in step 0L.**
+- **Repeatability:** the scene must be rebuilt on every reset. Otherwise the physics engine keeps contact data from the previous episode and two replays of one demo differ. With the rebuild they are bit-identical.
+- **Snapshots are approximate:** restoring a snapshot mid-episode and continuing diverges (by up to 0.36 in one state value over 20 steps). Exact branching for Phase 2 is done by replaying from the start, which is exact.
+- **Contact truth holds normal forces only.** The simulator's contact points report no friction. Truth forces are therefore normal forces, which is enough for contact states. The observer is validated against known applied forces instead.
+- **Simulator artefact while grasping:** when the gripper squeezes an object, the simulator reports small joint velocities although nothing moves, and the torque readout carries a steady false force of about 1.6 N at the hand (spread 0.3 N). It disappears when the grasp ends.
+- **The objects are light.** A cube weighs 0.63 N. A real Franka's force accuracy is about 0.8 N, so arm torque alone cannot be relied on to feel that a cube is held. Gripper width is the dependable sign of holding.
+- **Grip margin (A1), preliminary:** about 51 on PickCube and StackCube. A margin of 2 needs the cube's mass × 25 (1.6 kg, under the 3 kg payload) or the friction of pads and object × 0.035.

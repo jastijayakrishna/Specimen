@@ -62,6 +62,25 @@ def test_catch_scores_an_unexplained_loss_far_above_a_normal_run(detector):
     assert detector.name(dropped, 195) == "drop"
 
 
+def test_expectation_can_be_learned_from_a_different_job_than_feeling():
+    """Feeling is shared physics; what to expect is the job's own script."""
+    physics = [sensed(seed=i, hold_from=90 + 3 * i, open_from=230 + 2 * i) for i in range(12)]
+    late_job = [sensed(seed=100 + i, close_from=150, hold_from=165 + i, open_from=280) for i in range(12)]
+    generic = CatchDetector(seed=0, epochs=30).fit(physics)
+    adapted = CatchDetector(seed=0, epochs=30).fit(physics, expect_runs=[s for s, _ in late_job])   # no truth labels
+    run, _ = sensed(seed=200, close_from=150, hold_from=170, open_from=280)
+    assert adapted.score(run).max() < generic.score(run).max()      # the late grasp is no surprise to the adapted one
+    lost, _ = sensed(seed=201, close_from=150, hold_from=170, open_from=280, lost_at=230)
+    assert adapted.score(lost)[230:260].max() > adapted.score(run).max() + 1.0
+
+
+def test_hand_force_only_features_ignore_joint_torques():
+    a, _ = sensed(seed=0)
+    b, _ = sensed(seed=0)
+    b["tau_ext"] += 5.0
+    assert np.allclose(feel_features(a, use_torque=False), feel_features(b, use_torque=False))
+
+
 def test_catch_never_looks_ahead(detector):
     a, _ = sensed(seed=53)
     b, _ = sensed(seed=53, lost_at=180)

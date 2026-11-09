@@ -13,11 +13,13 @@ def _window(x, offsets):
     return np.concatenate([lag(x, o) for o in offsets], axis=1)
 
 
-def feel_features(s, use_arm=True, use_tips=False):
+def feel_features(s, use_arm=True, use_tips=False, use_torque=True):
     """What the robot feels: force at the hand, joint torques, gripper width, grasped flag."""
     cols = [s["width"][:, None] / WIDTH_M, s["grasped"][:, None].astype(float)]
     if use_arm:
-        cols += [np.clip(s["force"] / FORCE_N, -10, 10), np.clip(s["tau_ext"] / TORQUE_NM, -10, 10)]
+        cols.append(np.clip(s["force"] / FORCE_N, -10, 10))
+        if use_torque:
+            cols.append(np.clip(s["tau_ext"] / TORQUE_NM, -10, 10))
     if use_tips:
         cols.append(np.clip(s["tips"] / TIP_N, 0, 10))
     return _window(np.concatenate(cols, axis=1), FEEL_OFFSETS)
