@@ -131,47 +131,64 @@ def calibrated(job, k, score_fn, alpha=0.05):
     return conformal_threshold(maxima, alpha)
 
 
+# Detector variants. "job_expect": the expectation network learns from 50 successful runs of
+# the left-out job itself (no truth labels, no failures); feeling still comes from the other jobs.
+VARIANTS = {
+    "catch": {},
+    "catch_seen_job": {"train_all": True},
+    "catch_gripper_only": {"use_arm": False},
+    "catch_with_fingertips": {"use_tips": True},
+    "catch_job_expect": {"job_expect": True},
+    "catch_job_expect_hand_force_only": {"job_expect": True, "use_torque": False},
+    "catch_job_expect_gripper_only": {"job_expect": True, "use_arm": False},
+    "catch_job_expect_with_fingertips": {"job_expect": True, "use_tips": True},
+    "physics_checks": {},
+}
+EVERY_LEVEL = ["catch", "catch_job_expect", "catch_job_expect_hand_force_only", "physics_checks"]
+EXPECT_RUNS = 50
+
+
 def run_fold(job, k, variants):
-    """variants: names of detector variants to run for this fold."""
     others = [j for j in PRACTICE if j != job]
-    result = {}
+    result, dets, felt_nets = {}, {}, {}
     for variant in variants:
-        t0 = time.time()
-        train_jobs = PRACTICE if variant == "catch_seen_job" else others
+        t0, opt = time.time(), VARIANTS[variant]
+        train_jobs = PRACTICE if opt.get("train_all") else others
         train = [(s, st) for j in train_jobs for e, s, st in episodes(j, "train", k)]
         if variant == "physics_checks":
-            det = PhysicsChecks().fit([s for s, _ in train])
-            entry = {}
+            det, entry = PhysicsChecks().fit([s for s, _ in train]), {}
         else:
-            det = CatchDetector(use_arm=variant != "catch_gripper_only", use_tips=variant == "catch_with_fingertips",
-                                seed=0).fit(train)
+            det = CatchDetector(use_arm=opt.get("use_arm", True), use_tips=opt.get("use_tips", False),
+                                use_torque=opt.get("use_torque", True), seed=0)
+            own = [s for e, s, _ in episodes(job, "train", k)[:EXPECT_RUNS]] if opt.get("job_expect") else None
+            key = (opt.get("use_arm", True), opt.get("use_tips", False), opt.get("use_torque", True), bool(opt.get("train_all")))
+            det.fit(train, expect_runs=own, felt_net=felt_nets.get(key))      # variants with the same F share it
+            felt_nets[key] = det.F
             entry = {"contact_state": state_accuracy(det, job, k)}
         entry.update(evaluate(job, k, det.score, det.name, {"calibrated": calibrated(job, k, det.score)}))
-        result[variant] = entry
-        if variant in ("catch", "physics_checks"):
-            result[f"_det_{variant}"] = det
+        result[variant], dets[variant] = entry, det
         print(f"  {job} k={k} {variant}: {time.time() - t0:.0f} s", flush=True)
-    if "_det_catch" in result and "_det_physics_checks" in result:
-        a, b = result.pop("_det_catch"), result.pop("_det_physics_checks")
-        ta, tb = calibrated(job, k, a.score, 0.025), calibrated(job, k, b.score, 0.025)     # half the budget each
+    for a_name in ("catch", "catch_job_expect"):
+        if a_name in dets and "physics_checks" in dets:
+            a, b = dets[a_name], dets["physics_checks"]
+            ta, tb = calibrated(job, k, a.score, 0.025), calibrated(job, k, b.score, 0.025)   # half the budget each
 
-        def fused(s):
-            return np.maximum(a.score(s) / ta, b.score(s) / tb)
-        result["catch_plus_physics"] = evaluate(job, k, fused, None, {"calibrated": 1.0})
-    return {v: r for v, r in result.items() if not v.startswith("_det_")}
+            def fused(s, a=a, b=b, ta=ta, tb=tb):
+                return np.maximum(a.score(s) / ta, b.score(s) / tb)
+            result[f"{a_name}_plus_physics"] = evaluate(job, k, fused, None, {"calibrated": 1.0})
+    return result
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     levels = [int(a) for a in sys.argv[1:]] or LEVELS
     path = OUT / "pilot.json"
-    results = json.loads(path.read_text()) if path.exists() else {}
     for k in levels:
-        variants = ["catch", "physics_checks"]
-        if k == 1:
-            variants += ["catch_gripper_only", "catch_with_fingertips", "catch_seen_job"]
+        variants = list(VARIANTS) if k == 1 else EVERY_LEVEL
         for job in PRACTICE:
-            results.setdefault(str(k), {})[job] = run_fold(job, k, variants)
+            fold = run_fold(job, k, variants)
+            results = json.loads(path.read_text()) if path.exists() else {}
+            results.setdefault(str(k), {}).setdefault(job, {}).update(fold)
             path.write_text(json.dumps(results, indent=1))
         _cache.clear()
     print("wrote", path)

@@ -21,9 +21,12 @@ def _mlp(n_in):
 
 
 def _train(net, x, y, epochs, seed):
+    """y: class per row (ints), or a probability per class per row (soft targets)."""
     torch.manual_seed(seed)
-    x, y = torch.as_tensor(x, dtype=torch.float32), torch.as_tensor(y, dtype=torch.long)
-    counts = torch.bincount(y, minlength=4).float()
+    x = torch.as_tensor(x, dtype=torch.float32)
+    soft = np.ndim(y) == 2
+    y = torch.as_tensor(y, dtype=torch.float32 if soft else torch.long)
+    counts = y.sum(dim=0) if soft else torch.bincount(y, minlength=4).float()
     weight = torch.where(counts > 0, (len(y) / (4 * counts.clamp(min=1))).clamp(max=10.0), torch.zeros(4))
     opt = torch.optim.Adam(net.parameters(), lr=1e-3)
     loss_fn = nn.CrossEntropyLoss(weight=weight)
@@ -43,22 +46,38 @@ def _probs(net, x):
 
 
 class CatchDetector:
-    def __init__(self, use_arm=True, use_tips=False, seed=0, epochs=12):
-        self.use_arm, self.use_tips, self.seed, self.epochs = use_arm, use_tips, seed, epochs
+    def __init__(self, use_arm=True, use_tips=False, use_torque=True, seed=0, epochs=12):
+        self.use_arm, self.use_tips, self.use_torque = use_arm, use_tips, use_torque
+        self.seed, self.epochs = seed, epochs
 
     def _feel(self, s):
-        return feel_features(s, self.use_arm, self.use_tips)
+        return feel_features(s, self.use_arm, self.use_tips, self.use_torque)
 
     def _expect_input(self, s, felt):
         return np.concatenate([command_features(s), lag(felt, LAG_ROWS)], axis=1)
 
-    def fit(self, episodes):
-        """episodes: list of (sensed signals, true contact state per row), successful runs only."""
+    def fit(self, episodes, expect_runs=None, felt_net=None):
+        """Train on successful runs only.
+
+        episodes: list of (sensed signals, true contact state per row). F (feeling) learns
+        from these; so does E (expectation) unless expect_runs is given.
+        expect_runs: sensed signals of one job's successful runs, with no truth labels.
+        E then learns to predict what F itself reports during that job: the robot learns
+        what the job normally feels like from its own experience.
+        felt_net: an already trained F to reuse (same features and training runs).
+        """
         xf = np.concatenate([self._feel(s)[::2] for s, _ in episodes])
         y = np.concatenate([st[::2] for _, st in episodes])
-        self.F = _train(_mlp(xf.shape[1]), xf, y, self.epochs, self.seed)
-        xe = np.concatenate([self._expect_input(s, _probs(self.F, self._feel(s)))[::2] for s, _ in episodes])
-        self.E = _train(_mlp(xe.shape[1]), xe, y, self.epochs, self.seed + 1)
+        self.F = felt_net if felt_net is not None else _train(_mlp(xf.shape[1]), xf, y, self.epochs, self.seed)
+        if expect_runs is None:
+            xe = np.concatenate([self._expect_input(s, _probs(self.F, self._feel(s)))[::2] for s, _ in episodes])
+            ye, epochs = y, self.epochs
+        else:
+            felt = [_probs(self.F, self._feel(s)) for s in expect_runs]
+            xe = np.concatenate([self._expect_input(s, f)[::2] for s, f in zip(expect_runs, felt)])
+            ye = np.concatenate([f[::2] for f in felt])
+            epochs = self.epochs if len(xe) > 50_000 else self.epochs * 4      # few runs: more passes
+        self.E = _train(_mlp(xe.shape[1]), xe, ye, epochs, self.seed + 1)
         return self
 
     def probs(self, s):
