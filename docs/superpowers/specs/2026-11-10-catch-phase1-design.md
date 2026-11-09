@@ -604,3 +604,26 @@ Measured on the laptop's CPU simulator, before any policy existed. Numbers are i
 - **Simulator artefact while grasping:** when the gripper squeezes an object, the simulator reports small joint velocities although nothing moves, and the torque readout carries a steady false force of about 1.6 N at the hand (spread 0.3 N). It disappears when the grasp ends.
 - **The objects are light.** A cube weighs 0.63 N. A real Franka's force accuracy is about 0.8 N, so arm torque alone cannot be relied on to feel that a cube is held. Gripper width is the dependable sign of holding.
 - **Grip margin (A1), preliminary:** about 51 on PickCube and StackCube. A margin of 2 needs the cube's mass × 25 (1.6 kg, under the 3 kg payload) or the friction of pads and object × 0.035.
+
+### 2026-11-10, from the feasibility pilot
+
+Evidence is in `results/pilot/REPORT.md`. The pilot used open-loop demo replays of the practice jobs on the CPU simulator, so these changes are confirmed or dropped in step 3, on policy runs.
+
+**A11. Catch's expectation network is learned per job.**
+- **What changes in §8.1:**
+  - Network F (feeling) is still trained once, on the practice jobs, with truth contact states.
+  - Network E (expectation) is now trained for each job on that job's own successful runs: its demos and calibration runs. Its target is what F reports during those runs.
+  - E needs no truth labels and no failures from the job.
+- **Why:** an expectation shared across jobs treats a new job's normal behaviour as a failure. In the pilot, PushCube's closed empty gripper and StackCube's release both raised alarms in normal runs. Across five training seeds, Catch as specified caught 30–77% of PickCube drops and 7–64% of StackCube drops.
+- **Thesis, restated:** jobs differ, physics doesn't. F is the physics and is shared. E is the job's script and belongs to the job.
+- **Fair comparison:** FAIL-Detect is also trained per job on that job's demos, so both use the same data from a new job.
+
+**A12. Gripper-only Catch is a main row, and the fused detector is the candidate for rule 3.**
+- **Gripper-only Catch:** F reads only gripper width and the grasped flag. In the pilot it was the only Catch variant stable across seeds and error levels: at level 1 it caught 88–100% of drops and 71–91% of bump failures on the grasp jobs.
+- **All-signals Catch stays as a row.** Arm forces made it fragile on 64 g cubes. The heavy condition and the contact-rich new jobs test whether arm forces earn their place.
+- **Fused detector:** physics checks plus gripper-only Catch with the job's own expectation. In the pilot it caught 95–100% of drops and bump failures on the grasp jobs at 0–8% false alarms.
+- **Naming in advance:** step 3 still names the detector for rule 3 from practice-phase data on policy runs. The pilot only makes the fused detector the candidate.
+
+**A13. False-alarm calibration needs tightening before the final test.**
+- With 40 successful runs per job, measured false-alarm rates in the pilot ranged from 0% to 16% against a 5% target.
+- Step 3 fixes one of two remedies on practice-phase data: more calibration runs per job, or a stricter quantile. The choice is frozen at pre-registration.
