@@ -7,19 +7,19 @@
    "success_rate": 1.0,
    "mean_demo_steps": 75.2,
    "time_limit_steps": 150,
-   "control_steps_per_s_with_recorder": 46.63169020195284,
+   "control_steps_per_s_with_recorder": 72.26911806446562,
    "free_motion_torque_rms_nm": [
-    0.0075,
+    0.0072,
     0.0193,
     0.0065,
     0.0097,
     0.0004,
-    0.0013,
+    0.0012,
     0.0001
    ],
    "free_motion_hand_force_rms_n": [
-    0.0231,
-    0.0121,
+    0.023,
+    0.012,
     0.0349
    ]
   },
@@ -28,20 +28,20 @@
    "success_rate": 1.0,
    "mean_demo_steps": 68.84,
    "time_limit_steps": 137,
-   "control_steps_per_s_with_recorder": 28.45266183943919,
+   "control_steps_per_s_with_recorder": 70.46795896956576,
    "free_motion_torque_rms_nm": [
-    0.0102,
-    0.0209,
-    0.0069,
-    0.0123,
+    0.0099,
+    0.0206,
+    0.0068,
+    0.0121,
     0.0005,
-    0.0018,
-    0.0001
+    0.0016,
+    0.0
    ],
    "free_motion_hand_force_rms_n": [
-    0.0237,
+    0.0224,
     0.0133,
-    0.0392
+    0.0382
    ]
   },
   "StackCube-v1": {
@@ -49,20 +49,20 @@
    "success_rate": 1.0,
    "mean_demo_steps": 107.44,
    "time_limit_steps": 214,
-   "control_steps_per_s_with_recorder": 39.88045789175156,
+   "control_steps_per_s_with_recorder": 53.02941955308165,
    "free_motion_torque_rms_nm": [
-    0.0913,
-    0.1122,
-    0.0905,
-    0.1319,
-    0.016,
-    0.0466,
-    0.0189
+    0.0164,
+    0.02,
+    0.0136,
+    0.0126,
+    0.0008,
+    0.0015,
+    0.0002
    ],
    "free_motion_hand_force_rms_n": [
-    0.3276,
-    0.1626,
-    0.1743
+    0.0388,
+    0.0229,
+    0.0363
    ]
   }
  },
@@ -115,7 +115,7 @@
   "max_abs_difference": 0.0,
   "bit_identical": true
  },
- "gpu_temp_end_c": 74,
+ "gpu_temp_end_c": 77,
  "grip_margin": {
   "PickCube-v1": {
    "episodes": 4,

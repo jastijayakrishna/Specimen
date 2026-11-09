@@ -100,7 +100,9 @@ def evaluate(job, k, score_fn, name_fn, thresholds):
             scores = [score_fn(s) for _, s in failed]
             for point, t in thr.items():
                 alarms = [first_alarm(sc, t) for sc in scores]
-                caught = np.array([in_time(a, o[0]) for a, o in zip(alarms, onsets)], dtype=float)
+                starts = [int(e["mishap_row"]) for e, _ in failed]
+                caught = np.array([in_time(a, o[0], m) for a, o, m in zip(alarms, onsets, starts)], dtype=float)
+                res[f"alarms_before_mishap@{point}"] = int(sum(a is not None and a < m for a, m in zip(alarms, starts)))
                 react = [(a - o[0]) / SIM_HZ for a, o, c in zip(alarms, onsets, caught) if c]
                 res[f"catch_rate@{point}"] = float(caught.mean())
                 res[f"catch_ci@{point}"] = bootstrap_ci(caught, rng)

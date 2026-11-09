@@ -23,8 +23,13 @@ def first_alarm(score, threshold, rows=PERSIST_ROWS):
     return int(above[0]) if len(above) else None
 
 
-def in_time(alarm, onset) -> bool:
-    return alarm is not None and alarm <= onset + IN_TIME_ROWS
+def in_time(alarm, onset, not_before=0) -> bool:
+    """Caught in time: the first alarm comes no later than 0.5 s after the trouble starts.
+
+    Earlier alarms count, but not ones before `not_before`, the row where an injected
+    mishap happened: nothing was wrong yet, so that alarm is a false alarm.
+    """
+    return alarm is not None and not_before <= alarm <= onset + IN_TIME_ROWS
 
 
 def summarize(fail_alarms, fail_onsets, clean_alarms) -> dict:
