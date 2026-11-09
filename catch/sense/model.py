@@ -15,7 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-DEFAULT_PATH = Path(__file__).with_name("panda_model.json")
+MODEL_DIR = Path(__file__).with_name("models")
+JOB_ROBOTS = MODEL_DIR / "job_robots.json"
 N_ARM = 7
 
 
@@ -45,7 +46,8 @@ class ArmModel:
         self.mass = np.array(d["mass"], dtype=float)
         self.com = np.array(d["com"], dtype=float)          # centre of mass, link frame
         self.inertia = np.array(d["inertia"], dtype=float)  # about the centre of mass, link frame
-        self.tcp = self.names.index("panda_hand_tcp")
+        tcps = [i for i, n in enumerate(self.names) if n.endswith("tcp")]
+        self.tcp = tcps[0] if tcps else len(self.names) - 1          # the hand point forces are referred to
 
     # ------------------------------------------------------------------ io
     def to_dict(self) -> dict:
@@ -56,12 +58,14 @@ class ArmModel:
             "com": self.com.tolist(), "inertia": self.inertia.tolist(),
         }
 
-    def save(self, path=DEFAULT_PATH):
-        Path(path).write_text(json.dumps(self.to_dict(), indent=1), encoding="utf-8")
+    def save(self, robot: str):
+        MODEL_DIR.mkdir(exist_ok=True)
+        (MODEL_DIR / f"{robot}.json").write_text(json.dumps(self.to_dict(), indent=1), encoding="utf-8")
 
     @classmethod
-    def load(cls, path=None) -> "ArmModel":
-        return cls(json.loads(Path(path or DEFAULT_PATH).read_text(encoding="utf-8")))
+    def load(cls, robot: str = "panda") -> "ArmModel":
+        """The saved model of one robot type, e.g. "panda" or "panda_wristcam"."""
+        return cls(json.loads((MODEL_DIR / f"{robot}.json").read_text(encoding="utf-8")))
 
     @classmethod
     def from_sim(cls, env) -> "ArmModel":
@@ -69,6 +73,7 @@ class ArmModel:
         art = env.unwrapped.agent.robot._objs[0]
         links = list(art.links)
         index = {l.name: i for i, l in enumerate(links)}
+        uid = env.unwrapped.agent.uid                                   # link names are "scene-0-<uid>_<link>"
         active = [j.name for j in art.active_joints]
         d = {k: [] for k in ("names", "parent", "jtype", "qidx", "p_pj", "R_pj", "p_cj",
                              "R_cj", "mass", "com", "inertia")}
@@ -76,7 +81,7 @@ class ArmModel:
             j = link.joint
             is_root = link.parent is None
             jt = "fixed" if is_root else ("revolute" if "revolute" in j.type else j.type)
-            d["names"].append(_short(link.name))
+            d["names"].append(link.name.split(uid + "_", 1)[1])
             d["parent"].append(-1 if is_root else index[link.parent.name])
             d["jtype"].append(jt)
             d["qidx"].append(active.index(j.name) if j.name in active else -1)
@@ -194,6 +199,7 @@ class ArmModel:
         return np.stack([self.mass_times(q, np.tile(np.eye(N_ARM)[j], (T, 1))) for j in range(N_ARM)], axis=2)
 
 
-def _short(name: str) -> str:
-    """'scene-0-panda_panda_link3' -> 'panda_link3'."""
-    return name[name.index("panda_", name.index("panda_") + 1):] if name.count("panda_") > 1 else name
+def model_for_job(job: str) -> ArmModel:
+    """The model of the robot a job uses. Jobs differ: StackCube's Panda carries a wrist camera."""
+    robots = json.loads(JOB_ROBOTS.read_text(encoding="utf-8"))
+    return ArmModel.load(robots[job])

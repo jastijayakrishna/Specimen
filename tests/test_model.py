@@ -68,13 +68,23 @@ def test_perturbed_changes_masses_within_bounds(model):
     assert np.all(np.abs(ratio8 - 1) <= 0.5 + 1e-9)
 
 
+def test_every_job_has_a_model_for_its_robot():
+    from catch.sense.model import model_for_job
+    from catch.world import JOBS
+    for job in JOBS:
+        assert model_for_job(job).mass.sum() > 10.0, job
+    assert model_for_job("StackCube-v1").mass.sum() > model_for_job("PickCube-v1").mass.sum() + 0.5   # wrist camera
+
+
 @pytest.mark.sim
-def test_fk_matches_simulator_link_poses(model):
+@pytest.mark.parametrize("job", ["PickCube-v1", "StackCube-v1"])
+def test_fk_matches_simulator_link_poses(job):
+    from catch.sense.model import model_for_job
     from catch.sim import make_env
-    env = make_env("PickCube-v1")
+    model = model_for_job(job)
+    env = make_env(job)
     env.reset(seed=0)
-    robot = env.unwrapped.agent.robot
-    art = robot._objs[0]
+    art = env.unwrapped.agent.robot._objs[0]
     base = art.links[0].pose
     for q in random_q(5):
         art.set_qpos(q.astype(np.float32))

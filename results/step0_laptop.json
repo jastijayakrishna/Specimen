@@ -1,7 +1,71 @@
 {
  "simulator": "physx_cpu (laptop, preliminary)",
  "gpu_temp_start_c": 72,
- "replay": {},
+ "replay": {
+  "PickCube-v1": {
+   "demos": 50,
+   "success_rate": 1.0,
+   "mean_demo_steps": 75.2,
+   "time_limit_steps": 150,
+   "control_steps_per_s_with_recorder": 46.63169020195284,
+   "free_motion_torque_rms_nm": [
+    0.0075,
+    0.0193,
+    0.0065,
+    0.0097,
+    0.0004,
+    0.0013,
+    0.0001
+   ],
+   "free_motion_hand_force_rms_n": [
+    0.0231,
+    0.0121,
+    0.0349
+   ]
+  },
+  "PushCube-v1": {
+   "demos": 50,
+   "success_rate": 1.0,
+   "mean_demo_steps": 68.84,
+   "time_limit_steps": 137,
+   "control_steps_per_s_with_recorder": 28.45266183943919,
+   "free_motion_torque_rms_nm": [
+    0.0102,
+    0.0209,
+    0.0069,
+    0.0123,
+    0.0005,
+    0.0018,
+    0.0001
+   ],
+   "free_motion_hand_force_rms_n": [
+    0.0237,
+    0.0133,
+    0.0392
+   ]
+  },
+  "StackCube-v1": {
+   "demos": 50,
+   "success_rate": 1.0,
+   "mean_demo_steps": 107.44,
+   "time_limit_steps": 214,
+   "control_steps_per_s_with_recorder": 39.88045789175156,
+   "free_motion_torque_rms_nm": [
+    0.0913,
+    0.1122,
+    0.0905,
+    0.1319,
+    0.016,
+    0.0466,
+    0.0189
+   ],
+   "free_motion_hand_force_rms_n": [
+    0.3276,
+    0.1626,
+    0.1743
+   ]
+  }
+ },
  "known_forces": {
   "hand_5n_down": {
    "applied": [
@@ -51,7 +115,7 @@
   "max_abs_difference": 0.0,
   "bit_identical": true
  },
- "gpu_temp_end_c": 78,
+ "gpu_temp_end_c": 74,
  "grip_margin": {
   "PickCube-v1": {
    "episodes": 4,
@@ -74,5 +138,20 @@
    "slippery_friction_factor": 0.035
   },
   "note": "CPU simulator, preliminary; step 0 on the GPU simulator fixes the final factors (amendment A1)"
+ },
+ "grasp_offset_pickcube": {
+  "episodes": 50,
+  "mean_n": [
+   -0.068,
+   1.581,
+   -0.112
+  ],
+  "sd_n": [
+   0.318,
+   0.31,
+   0.409
+  ],
+  "mean_size_n": 1.672,
+  "note": "felt force minus the cube's true weight while holding still; a simulator artefact"
  }
 }

@@ -13,7 +13,7 @@ import sapien
 
 from catch.record import Recorder
 from catch.replay import Demos, replay, reset_to_demo
-from catch.sense.model import ArmModel
+from catch.sense.model import model_for_job
 from catch.sense.observer import hand_wrench, momentum_observer
 from catch.sim import make_env, rigid, task_objects
 from catch.truth import contact_state
@@ -36,9 +36,10 @@ def felt(model, e):
     return est, hand_wrench(model, e["q"], est)
 
 
-def check_replays(model, res):
+def check_replays(res):
     """Replay success, speed, free-motion reading and the grasp offset."""
     for job in PRACTICE:
+        model = model_for_job(job)
         env, demos = make_env(job), Demos(job)
         rec = Recorder(env)
         t0, steps, wins, free, lens, offsets = time.time(), 0, 0, [], [], []
@@ -49,7 +50,8 @@ def check_replays(model, res):
             lens.append(int(e["demo_len"]))
             est, F = felt(model, e)
             st = contact_state(e["robot_contact_n"], e["grasp"], e["obj_contact_n"])
-            first = int(np.argmax(st > 0)) if (st > 0).any() else len(st)
+            touch = e["robot_contact_n"] > 0.01          # any contact at all ends the free part
+            first = int(np.argmax(touch)) if touch.any() else len(st)
             if first > 20:
                 free.append(np.concatenate([est[5:first] ** 2, F[5:first, :3] ** 2], axis=1).mean(axis=0))
             still = np.abs(e["q"][-1] - e["q"][-50]).max() < 1e-4
@@ -87,8 +89,9 @@ def check_determinism(res):
     print("determinism", res["determinism"], flush=True)
 
 
-def check_known_forces(model, res):
+def check_known_forces(res):
     """Push on the hand, and pull on a held cube, with known forces; compare what the robot feels."""
+    model = model_for_job("PickCube-v1")
     env, demos = make_env("PickCube-v1"), Demos("PickCube-v1")
     rec = Recorder(env)
     u = env.unwrapped
@@ -249,12 +252,11 @@ def check_grip_margin(res):
 
 def main():
     res = {"simulator": "physx_cpu (laptop, preliminary)", "gpu_temp_start_c": gpu_temp(), "replay": {}}
-    model = ArmModel.load()
     only = sys.argv[1:] or ["replays", "determinism", "known", "snapshot", "grip"]
     if OUT.exists():
         res.update(json.loads(OUT.read_text()))
     if "known" in only:
-        check_known_forces(model, res)
+        check_known_forces(res)
     if "snapshot" in only:
         check_snapshot(res)
     if "determinism" in only:
@@ -262,7 +264,7 @@ def main():
     if "grip" in only:
         check_grip_margin(res)
     if "replays" in only:
-        check_replays(model, res)
+        check_replays(res)
     res["gpu_temp_end_c"] = gpu_temp()
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1))

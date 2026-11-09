@@ -1,10 +1,25 @@
-"""Read the Panda's link masses, inertias and joint frames from the simulator once."""
-from catch.sense.model import ArmModel, DEFAULT_PATH
-from catch.sim import make_env
+"""Read each job's robot (link masses, inertias, joint frames) from the simulator once.
 
-env = make_env("PickCube-v1")
-env.reset(seed=0)
-model = ArmModel.from_sim(env)
-model.save()
-print("saved", DEFAULT_PATH, "links:", len(model.names), "total mass: %.3f kg" % model.mass.sum())
-print(list(zip(model.names, model.jtype, model.qidx.tolist())))
+Writes catch/sense/models/<robot>.json and job_robots.json. Run again after changing the pins.
+"""
+import json
+
+from catch.sense.model import JOB_ROBOTS, MODEL_DIR, ArmModel
+from catch.sim import make_env
+from catch.world import JOBS
+
+robots, saved = {}, {}
+for job in JOBS:
+    env = make_env(job, control_mode=None)
+    env.reset(seed=0)
+    uid = env.unwrapped.agent.uid
+    robots[job] = uid
+    if uid not in saved:
+        model = ArmModel.from_sim(env)
+        model.save(uid)
+        saved[uid] = model
+        print(f"{uid}: {len(model.names)} links, {model.mass.sum():.3f} kg, tcp link index {model.tcp}")
+    env.close()
+MODEL_DIR.mkdir(exist_ok=True)
+JOB_ROBOTS.write_text(json.dumps(robots, indent=1), encoding="utf-8")
+print(robots)

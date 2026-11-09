@@ -1,0 +1,12 @@
+{
+ "PickCube-v1": "panda",
+ "PushCube-v1": "panda",
+ "StackCube-v1": "panda_wristcam",
+ "LiftPegUpright-v1": "panda",
+ "PullCubeTool-v1": "panda",
+ "PokeCube-v1": "panda",
+ "PegInsertionSide-v1": "panda_wristcam",
+ "StackPyramid-v1": "panda_wristcam",
+ "PushT-v1": "panda_stick",
+ "RollBall-v1": "panda"
+}
