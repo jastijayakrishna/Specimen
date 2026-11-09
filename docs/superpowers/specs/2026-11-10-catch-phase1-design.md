@@ -535,4 +535,39 @@ tests/
 
 ## 16. Amendments
 
-None yet.
+### 2026-11-10, before any policy or detector data existed
+
+Jaya asked for the build to start and for open decisions to be made without waiting. These were made that night.
+
+**A1. Heavy and slippery are set from the measured grip margin.**
+- **Why:** read from ManiSkill's source, the gripper is far stronger than the objects need. The finger pads have friction 2.0, each finger pushes about 30 N on a 4 cm cube, and the cube weighs 64 g. With 3× mass or ½ object friction (§5.1, C3 and C4) the grasp would almost never slip, and two empty stress cells would dilute rule 1.
+- **Grip margin:** the largest weight the grasp holds at rest, divided by the object's weight. People hold with a margin of about 1.1–1.4 (Johansson and Westling 1984).
+- **New rule for jobs with a grasp:**
+  - C3 scales the main object's mass until the margin is 2.0, capped so the object weighs at most 3 kg, the Franka's payload.
+  - C4 scales the friction of both the object and the finger pads until the margin is 2.0.
+- **Jobs without a grasp** keep 3× mass and ½ friction, which change how the object slides.
+- **Where it is measured:** step 0 measures the margin on the GPU simulator and fixes the factors. A laptop CPU measurement comes first and is marked preliminary.
+
+**A2. The expected-state network sees the felt state with a 0.2 s lag.**
+- §8.1 gave network E the felt states "up to the previous step". E would then accept a surprise within 10 ms, shorter than the 30 ms an alarm needs.
+- E now reads the commands of the last 0.5 s and the felt state from 0.2 s earlier, so an unexplained change stays visible for 0.2 s.
+
+**A3. The arm's dynamics model is our own NumPy code.**
+- Pinocchio doesn't install on Windows, where the offline analysis runs, and SAPIEN's built-in model is missing there too.
+- `catch/sense/model.py` reads link masses, inertias and joint frames from the simulator once, saves them in the repo, and computes the dynamics with recursive Newton–Euler.
+- The two finger joints are treated as frozen. Step 0 check (c) validates the model against the simulator.
+
+**A4. A laptop stage comes before Colab (step 0L).**
+- It runs on the laptop's CPU simulator with no camera and no policy, replaying the motion-planner demos of the three practice jobs.
+- **It checks** the recorder, the dynamics model, the observer, snapshots and the grip margin.
+- **It adds a feasibility pilot:** contact-state read-out and mishap detection on demo replays, with one practice job left out of training at a time.
+- **It is not a Phase 1 result.** Replays are open-loop, so the robot never reacts, and the CPU simulator is not the simulator used for results. New jobs are not touched.
+- The seed range for the pilot is separate from every range in §4.4.
+
+**A5. Candidate for Phase 2: belief over the object.**
+- Proposed to Jaya on 2026-11-10 under the name "Catch, Cut, Commit". The robot keeps a set of guesses about the object (mass, friction, size, centre of mass), removes the guesses each named failure rules out, and acts when one action is safe for all that remain.
+- It is recorded here only. Nothing in Phase 1 depends on it.
+- If Phase 2 takes it up, two comparisons are required: a slip reflex that starts gentle and tightens when it feels slip, and the same method without failure names.
+
+**A6. Correction to §2.**
+- PickCube also ships human teleoperation demos. Phase 1 uses none of them: every demo we use is from a motion planner or an RL policy.
