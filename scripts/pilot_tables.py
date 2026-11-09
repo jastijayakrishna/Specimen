@@ -1,6 +1,9 @@
 """Print the pilot's result tables as markdown, from results/pilot/pilot.json."""
 import json
+import sys
 from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
 
 R = json.loads(Path("results/pilot/pilot.json").read_text())
 JOBS = ["PickCube-v1", "PushCube-v1", "StackCube-v1"]
