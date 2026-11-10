@@ -6,9 +6,10 @@ successful runs of its own policy, for the expectation network and for the thres
 policy's clean, drop and bump runs (data/policy, from scripts/policy_record.py).
 
 Run: uv run python scripts/policy_eval.py PickCube-v1        (writes results/policy/<job>.json)
+     uv run python scripts/policy_eval.py PickCube-v1 --data results/colab/camera_pilot/episodes/PickCube-v1-d50 --out results/camera
 """
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -18,18 +19,17 @@ from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.truth import contact_state
 
-DATA, OUT = Path("data/policy"), Path("results/policy")
 SET_NAMES = ("train", "calib", "clean", "drop", "bump")
 VARIANTS = ["physics_checks", "catch", "catch_job_expect", "catch_job_expect_gripper_only"]
 RUNS = [(1, 0), (1, 1), (1, 2), (0, 0), (2, 0), (4, 0)]          # (error level, training seed)
 
 
-def load(job, k):
+def load(job, k, data: Path):
     """Put the policy's runs where pilot_eval looks for the left-out job's sets."""
     model = model_for_job(job)
     for n, name in enumerate(SET_NAMES):
         runs = []
-        paths = sorted((DATA / job).glob(f"{name}_*.npz"), key=lambda p: int(p.stem.split("_")[1]))
+        paths = sorted(data.glob(f"{name}_*.npz"), key=lambda p: int(p.stem.split("_")[1]))
         for path in paths:
             e = dict(np.load(path))
             e["success"] = np.append(e["success"][:-1], bool(e["ok"]))     # a run succeeded if success held for 1 s
@@ -52,12 +52,12 @@ def policy_summary(job, k):
     return out
 
 
-def main(job, runs=RUNS):
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{job}.json"
+def main(job, data: Path, out: Path, runs=RUNS):
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{job}.json"
     results = json.loads(path.read_text()) if path.exists() else {}
     for k, seed in runs:
-        load(job, k)
+        load(job, k, data)
         results["policy"] = policy_summary(job, k)
         fold = pe.run_fold(job, k, VARIANTS, seed=seed)
         results.setdefault(f"level_{k}", {})[f"seed_{seed}"] = fold
@@ -67,4 +67,9 @@ def main(job, runs=RUNS):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("job")
+    ap.add_argument("--data", default=None, help="folder of recorded runs; default data/policy/<job>")
+    ap.add_argument("--out", default="results/policy")
+    args = ap.parse_args()
+    main(args.job, Path(args.data or f"data/policy/{args.job}"), Path(args.out))

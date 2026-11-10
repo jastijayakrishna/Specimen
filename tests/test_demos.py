@@ -25,3 +25,11 @@ def test_mode_that_was_not_tried_is_skipped():
 def test_time_limit_is_twice_the_mean_demo_length_rounded_up():
     assert time_limit([78, 79]) == 157
     assert time_limit([50, 50]) == 100
+
+
+def test_too_few_demos_cannot_fill_one_training_batch():
+    # The recipe drops incomplete batches, so with fewer samples than one batch it waits forever (seen 2026-11-10).
+    from catch.demos import fills_a_batch
+    assert not fills_a_batch([75, 75])
+    assert fills_a_batch([75] * 5)
+    assert fills_a_batch([257]) and not fills_a_batch([256])      # each demo of length L gives L - 1 samples

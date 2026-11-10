@@ -90,3 +90,8 @@ def test_work_runs_at_full_speed_while_cool():
     g = guard(fake, target=79)
     g.wait(); g.wait()
     assert fake.slept == []
+
+
+def test_the_resume_line_follows_the_target_unless_given():
+    assert ThermalGuard(target=82, pause_at=85).resume_at == 81
+    assert ThermalGuard(target=82, pause_at=85, resume_at=79).resume_at == 79

@@ -678,3 +678,10 @@ Evidence is in `results/policy/REPORT.md`.
 
 **A19. A drop is also scored as an event.**
 - A reacting policy often picks the object up again, so few drops end in failure. Each drop that lands is therefore also scored on whether an alarm came within 0.5 s of it, whatever happened next.
+
+**A20. The camera pilot runs on Colab with the CPU simulator.**
+- **What it is:** one Colab run (`notebooks/catch_colab.ipynb`, `scripts/camera_pilot.py`) trains PickCube's camera policy, applies the demo gate and records the closed-loop pilot's runs with the recorder.
+- **CPU simulator, not GPU.** The recorder reads per-contact data that only the CPU simulator gives, and the recipe's demos come from the CPU simulator. The GPU trains the policy, runs it and renders the camera. §4.3's rule that every result comes from the GPU simulator still holds for the final test; a recorder for the GPU simulator is still to be built.
+- **50 demos at once.** The pilot trains with 50 demos, the top of §4.2's ladder, because one unattended run should end with a working policy. The full study still starts at 10.
+- **The recipe's own evaluation is switched off** (A16 and `scripts/train_policy.py`). Success is measured by our runs, with the spec's rule that success must hold for 1 s.
+- **If no policy passes the 60% gate,** the pilot records the best one anyway and says so. Its failures are still data for the detectors.
