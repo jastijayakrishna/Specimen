@@ -48,10 +48,15 @@ DRIVE = '/content/drive/MyDrive/catch'
 
 # The notebook's own Python {python} environment, with exactly the package versions the scripts were tested with.
 # Colab's own Python cannot be used: ManiSkill needs mplib 0.1.1, which has no build for Python 3.13.
-!pip -q install uv=={uv}
+# Colab presets installer settings (a constraints file with its own versions, its own choice of torch build).
+# They must not reach this environment: the installer is a private copy, run without those settings.
+for name in [n for n in os.environ if n.startswith('UV_')]:
+    del os.environ[name]
+if not os.path.exists('/content/uvtool/bin/uv'):
+    !pip -q --isolated install --target /content/uvtool uv=={uv}
 if not os.path.exists('{py}'):
-    !uv venv -q --managed-python --python {python} /content/venv
-!uv pip install --python {py} -r notebooks/colab_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
+    !/content/uvtool/bin/uv venv -q --no-config --managed-python --python {python} /content/venv
+!/content/uvtool/bin/uv pip install --no-config --python {py} -r notebooks/colab_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
 os.environ['PATH'] = '/content/venv/bin:' + os.environ['PATH']
 
 # Vulkan setup for ManiSkill rendering on Colab (from ManiSkill's own Colab notebook).
