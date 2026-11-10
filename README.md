@@ -15,10 +15,12 @@ The laptop stage is done. It ran on ManiSkill's CPU simulator with no camera and
 | Sensing pipeline: joint torques → outside torque → force at the hand | built and checked against the simulator ([results/step0_laptop.json](results/step0_laptop.json)) |
 | Grip margin and the heavy/slippery levels | measured, preliminary |
 | Feasibility pilot on demo replays | done ([results/pilot/REPORT.md](results/pilot/REPORT.md)) |
+| Step 0, demo check on the CPU simulator | done for all ten jobs ([results/step0_demos.json](results/step0_demos.json)) |
+| Closed-loop pilot with a reacting policy (PickCube) | done ([results/policy/REPORT.md](results/policy/REPORT.md)) |
 | Step 0 on the GPU simulator (Colab) | notebook written, not yet run |
 | Policies, cameras, labeler, camera-based detectors | not started |
 
-The pilot is not a Phase 1 result. Its replays are open-loop, so the robot never reacts to a mishap, and it uses the CPU simulator.
+Neither pilot is a Phase 1 result. Both use the CPU simulator; the first replays demos, and the second uses a ready-made policy that reads the simulator's state instead of a camera.
 
 ## Layout
 
