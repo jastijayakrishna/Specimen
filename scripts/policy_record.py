@@ -22,7 +22,8 @@ from catch.world import JOBS, seed
 PPO_LIMIT = 100   # control steps: twice the length of the PPO policy's own demos (spec 4.1)
 # set name: (seed range it draws from, episodes)
 SETS = {"gate": ("gate", 100), "train": ("det_train", 100), "calib": ("calib", 100),
-        "clean": ("practice", 300), "drop": ("practice", 300), "bump": ("practice", 300)}
+        "clean": ("practice", 300), "drop": ("practice", 300), "bump": ("practice", 300),
+        "holdout": ("false_alarms", 2000)}     # normal runs only, for scripts/policy_false_alarms.py; not a default set
 DEFAULT_SETS = {"ppo": "train,calib,clean,drop,bump", "camera": "gate,train,calib,clean,drop,bump"}
 MISHAPS = {"drop": Drop, "bump": Bump}
 

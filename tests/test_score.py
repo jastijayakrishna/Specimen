@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from catch.calibrate import conformal_threshold
-from catch.score import bootstrap_ci, first_alarm, in_time, summarize
+from catch.calibrate import confident_threshold, conformal_threshold
+from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, score_table, summarize
 
 
 def test_conformal_threshold_is_39th_of_40_at_five_percent():
@@ -39,3 +39,28 @@ def test_summarize_reports_catch_rate_false_alarms_and_reaction_time():
 def test_bootstrap_interval_contains_the_mean():
     lo, hi = bootstrap_ci(np.array([1, 0, 1, 1, 0, 1, 1, 1.0]), np.random.default_rng(0))
     assert lo < 0.75 < hi
+
+
+def test_confident_threshold_is_the_99th_of_100_for_five_percent_with_95_percent_confidence():
+    # The share of new runs above the r-th smallest of n maxima follows Beta(n + 1 - r, r).
+    # 99th of 100: P(share <= 5%) = 96.3%.  98th of 100: 88.2%, not enough.
+    maxima = np.random.default_rng(0).permutation(np.arange(1.0, 101.0))
+    assert confident_threshold(maxima, alpha=0.05, confidence=0.95) == 99.0
+
+
+def test_confident_threshold_needs_59_runs_for_five_percent_with_95_percent_confidence():
+    assert confident_threshold(np.arange(58.0), alpha=0.05, confidence=0.95) == np.inf
+    assert confident_threshold(np.arange(59.0), alpha=0.05, confidence=0.95) == 58.0     # the largest of the 59
+
+
+def test_confident_threshold_is_never_below_the_plain_conformal_one():
+    maxima = np.random.default_rng(1).normal(size=400)
+    assert confident_threshold(maxima, 0.05, 0.95) >= conformal_threshold(maxima, 0.05)
+
+
+def test_table_of_runs_gives_the_same_held_maximum_as_each_run_alone():
+    rng = np.random.default_rng(0)
+    runs = [rng.normal(size=n) for n in (3, 7, 50, 4, 2)]
+    alone = [held_score(r).max() for r in runs]
+    assert np.array_equal(held_maxima(score_table(runs)), alone)
+    assert alone[-1] == -np.inf                     # too short for any score to last three rows

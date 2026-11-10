@@ -17,6 +17,24 @@ def held_score(score, rows=PERSIST_ROWS):
     return out
 
 
+def score_table(scores):
+    """Runs of different lengths as one table (run, row), padded with -inf."""
+    table = np.full((len(scores), max(len(s) for s in scores)), -np.inf)
+    for i, s in enumerate(scores):
+        table[i, :len(s)] = s
+    return table
+
+
+def held_maxima(table, rows=PERSIST_ROWS):
+    """Each run's highest held score, from a score_table: held_score(run).max() for every run at once."""
+    if table.shape[1] < rows:
+        return np.full(len(table), -np.inf)
+    held = table[:, rows - 1:].copy()
+    for d in range(1, rows):
+        held = np.minimum(held, table[:, rows - 1 - d:table.shape[1] - d])
+    return held.max(axis=1)
+
+
 def first_alarm(score, threshold, rows=PERSIST_ROWS):
     """Row of the first alarm, or None."""
     above = np.flatnonzero(held_score(score, rows) > threshold)

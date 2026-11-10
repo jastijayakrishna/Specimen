@@ -59,6 +59,7 @@ SEED_BASE = {
     "labeler": 50_000_000,
     "final": 60_000_000,
     "pilot": 70_000_000,
+    "false_alarms": 80_000_000,     # a large sample of normal runs that no detector is fitted or calibrated on
 }
 
 
