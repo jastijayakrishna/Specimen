@@ -1,0 +1,159 @@
+{
+ "median_s_of_a_clean_run": 1.9,
+ "seed_0": {
+  "bump": {
+   "failures": 61,
+   "retry_possible_when_the_trouble_starts": 61,
+   "retry_possible_at_the_end": 0,
+   "median_cube_distance_from_start_m": {
+    "when the trouble starts": 0.04,
+    "0.2 s later": 0.09,
+    "1 s later": 0.29,
+    "at the end": 0.41
+   },
+   "runs_where_the_policy_reopened_and_closed_again": 54,
+   "physics checks": {
+    "caught_in_time": 41,
+    "alarm_while_retry_possible": 34,
+    "alarm_too_late_for_a_retry": 22,
+    "no_alarm_after_the_bump": 5,
+    "median_seconds_left_after_the_alarm": 4.44
+   },
+   "Catch, gripper signals only": {
+    "caught_in_time": 54,
+    "alarm_while_retry_possible": 36,
+    "alarm_too_late_for_a_retry": 22,
+    "no_alarm_after_the_bump": 3,
+    "median_seconds_left_after_the_alarm": 4.53
+   },
+   "fused": {
+    "caught_in_time": 54,
+    "alarm_while_retry_possible": 42,
+    "alarm_too_late_for_a_retry": 16,
+    "no_alarm_after_the_bump": 3,
+    "median_seconds_left_after_the_alarm": 4.52
+   }
+  },
+  "drop": {
+   "drops": 250,
+   "recovered_by_the_policy": 245,
+   "median_s_until_the_policy_reopens": 0.05,
+   "physics checks": {
+    "alarm_within_0.5_s": 32,
+    "alarm_before_the_policy_reopens": 0
+   },
+   "Catch, gripper signals only": {
+    "alarm_within_0.5_s": 76,
+    "alarm_before_the_policy_reopens": 2
+   },
+   "fused": {
+    "alarm_within_0.5_s": 63,
+    "alarm_before_the_policy_reopens": 0
+   }
+  }
+ },
+ "seed_1": {
+  "bump": {
+   "failures": 61,
+   "retry_possible_when_the_trouble_starts": 61,
+   "retry_possible_at_the_end": 0,
+   "median_cube_distance_from_start_m": {
+    "when the trouble starts": 0.04,
+    "0.2 s later": 0.09,
+    "1 s later": 0.29,
+    "at the end": 0.41
+   },
+   "runs_where_the_policy_reopened_and_closed_again": 54,
+   "physics checks": {
+    "caught_in_time": 41,
+    "alarm_while_retry_possible": 34,
+    "alarm_too_late_for_a_retry": 22,
+    "no_alarm_after_the_bump": 5,
+    "median_seconds_left_after_the_alarm": 4.44
+   },
+   "Catch, gripper signals only": {
+    "caught_in_time": 54,
+    "alarm_while_retry_possible": 35,
+    "alarm_too_late_for_a_retry": 22,
+    "no_alarm_after_the_bump": 4,
+    "median_seconds_left_after_the_alarm": 4.51
+   },
+   "fused": {
+    "caught_in_time": 53,
+    "alarm_while_retry_possible": 41,
+    "alarm_too_late_for_a_retry": 16,
+    "no_alarm_after_the_bump": 4,
+    "median_seconds_left_after_the_alarm": 4.52
+   }
+  },
+  "drop": {
+   "drops": 250,
+   "recovered_by_the_policy": 245,
+   "median_s_until_the_policy_reopens": 0.05,
+   "physics checks": {
+    "alarm_within_0.5_s": 32,
+    "alarm_before_the_policy_reopens": 0
+   },
+   "Catch, gripper signals only": {
+    "alarm_within_0.5_s": 85,
+    "alarm_before_the_policy_reopens": 3
+   },
+   "fused": {
+    "alarm_within_0.5_s": 81,
+    "alarm_before_the_policy_reopens": 0
+   }
+  }
+ },
+ "seed_2": {
+  "bump": {
+   "failures": 61,
+   "retry_possible_when_the_trouble_starts": 61,
+   "retry_possible_at_the_end": 0,
+   "median_cube_distance_from_start_m": {
+    "when the trouble starts": 0.04,
+    "0.2 s later": 0.09,
+    "1 s later": 0.29,
+    "at the end": 0.41
+   },
+   "runs_where_the_policy_reopened_and_closed_again": 54,
+   "physics checks": {
+    "caught_in_time": 41,
+    "alarm_while_retry_possible": 34,
+    "alarm_too_late_for_a_retry": 22,
+    "no_alarm_after_the_bump": 5,
+    "median_seconds_left_after_the_alarm": 4.44
+   },
+   "Catch, gripper signals only": {
+    "caught_in_time": 55,
+    "alarm_while_retry_possible": 37,
+    "alarm_too_late_for_a_retry": 20,
+    "no_alarm_after_the_bump": 4,
+    "median_seconds_left_after_the_alarm": 4.55
+   },
+   "fused": {
+    "caught_in_time": 56,
+    "alarm_while_retry_possible": 44,
+    "alarm_too_late_for_a_retry": 14,
+    "no_alarm_after_the_bump": 3,
+    "median_seconds_left_after_the_alarm": 4.59
+   }
+  },
+  "drop": {
+   "drops": 250,
+   "recovered_by_the_policy": 245,
+   "median_s_until_the_policy_reopens": 0.05,
+   "physics checks": {
+    "alarm_within_0.5_s": 32,
+    "alarm_before_the_policy_reopens": 0
+   },
+   "Catch, gripper signals only": {
+    "alarm_within_0.5_s": 95,
+    "alarm_before_the_policy_reopens": 1
+   },
+   "fused": {
+    "alarm_within_0.5_s": 83,
+    "alarm_before_the_policy_reopens": 0
+   }
+  }
+ }
+}
