@@ -1,0 +1,202 @@
+{
+ "PickCube-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 100,
+     "rate": 1.0,
+     "seconds": 28
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 77.2,
+  "time_limit_steps": 155
+ },
+ "PushCube-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 100,
+     "rate": 1.0,
+     "seconds": 24
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 68.7,
+  "time_limit_steps": 138
+ },
+ "StackCube-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 99,
+     "rate": 0.99,
+     "seconds": 43
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 108.3,
+  "time_limit_steps": 217
+ },
+ "LiftPegUpright-v1": {
+  "source": "rl",
+  "modes": {
+   "pd_ee_delta_pose": {
+    "recorded_on_gpu": {
+     "tried": 1015,
+     "succeeded": 1015,
+     "rate": 1.0
+    }
+   }
+  },
+  "source_demos": 1015,
+  "control_mode": "pd_ee_delta_pose",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 40.9,
+  "time_limit_steps": 82
+ },
+ "PullCubeTool-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 71,
+     "rate": 0.71,
+     "seconds": 93
+    }
+   },
+   "pd_ee_delta_pose": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 100,
+     "rate": 1.0,
+     "seconds": 93
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pose",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 250.1,
+  "time_limit_steps": 501
+ },
+ "PokeCube-v1": {
+  "source": "rl",
+  "modes": {
+   "pd_ee_delta_pos": {
+    "recorded_on_gpu": {
+     "tried": 761,
+     "succeeded": 761,
+     "rate": 1.0
+    }
+   }
+  },
+  "source_demos": 761,
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 40.5,
+  "time_limit_steps": 82
+ },
+ "PegInsertionSide-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 1,
+     "rate": 0.01,
+     "seconds": 98
+    }
+   },
+   "pd_ee_delta_pose": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 90,
+     "rate": 0.9,
+     "seconds": 98
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pose",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 153.4,
+  "time_limit_steps": 307
+ },
+ "StackPyramid-v1": {
+  "source": "motionplanning",
+  "source_demos": 1000,
+  "modes": {
+   "pd_ee_delta_pos": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 12,
+     "rate": 0.12,
+     "seconds": 75
+    }
+   },
+   "pd_ee_delta_pose": {
+    "cpu": {
+     "tried": 100,
+     "succeeded": 100,
+     "rate": 1.0,
+     "seconds": 85
+    }
+   }
+  },
+  "control_mode": "pd_ee_delta_pose",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 192.0,
+  "time_limit_steps": 385
+ },
+ "PushT-v1": {
+  "source": "rl",
+  "modes": {
+   "pd_ee_delta_pos": {
+    "recorded_on_gpu": {
+     "tried": 888,
+     "succeeded": 888,
+     "rate": 1.0
+    }
+   }
+  },
+  "source_demos": 888,
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 97.4,
+  "time_limit_steps": 195
+ },
+ "RollBall-v1": {
+  "source": "rl",
+  "modes": {
+   "pd_ee_delta_pos": {
+    "recorded_on_gpu": {
+     "tried": 688,
+     "succeeded": 688,
+     "rate": 1.0
+    }
+   }
+  },
+  "source_demos": 688,
+  "control_mode": "pd_ee_delta_pos",
+  "decided_on": "CPU simulator (preliminary)",
+  "mean_demo_steps": 35.1,
+  "time_limit_steps": 71
+ }
+}

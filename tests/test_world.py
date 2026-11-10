@@ -28,3 +28,9 @@ def test_seed_rejects_out_of_range_index():
     import pytest
     with pytest.raises(ValueError):
         world.seed("gate", "PickCube-v1", world.SEEDS_PER_JOB)
+
+
+def test_motion_planning_demos_are_declared_only_where_maniskill_hosts_them():
+    # Checked 2026-11-10 by downloading every job's demos: LiftPegUpright and PokeCube come with RL demos only.
+    hosted = {"PickCube-v1", "PushCube-v1", "StackCube-v1", "PullCubeTool-v1", "PegInsertionSide-v1", "StackPyramid-v1"}
+    assert {j for j, job in world.JOBS.items() if job.demo_source == "motionplanning"} == hosted
