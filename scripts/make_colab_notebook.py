@@ -3,13 +3,20 @@
 The notebook carries the code itself: a snapshot of the last commit's `catch/`, `scripts/` and step-0
 results, packed into one cell. So there is nothing to upload besides the notebook. Its cells only call
 scripts from this repo; those were run on the laptop's CPU simulator first.
+
+It also brings its own Python: the first cell builds a Python 3.12 environment from
+notebooks/colab_requirements.txt and stops the run if that environment is not complete. Colab's own
+Python (3.13) cannot install ManiSkill 3.0.1, which is how the first Colab run failed.
 """
 import base64
 import json
 import subprocess
 from pathlib import Path
 
-PATHS = ["catch", "scripts", "results/step0_demos.json", "pyproject.toml"]
+PATHS = ["catch", "scripts", "results/step0_demos.json", "pyproject.toml", "notebooks/colab_requirements.txt"]
+PYTHON = "3.12"          # the newest Python that ManiSkill 3.0.1's motion planner (mplib 0.1.1) is built for
+UV = "0.13.7"            # the installer's version the environment was checked with
+PY = "/content/venv/bin/python"
 
 INTRO = """# Catch on Colab: camera-policy pilot and GPU-simulator checks
 
@@ -21,32 +28,48 @@ INTRO = """# Catch on Colab: camera-policy pilot and GPU-simulator checks
 Results go to `MyDrive/catch/` in Drive: `camera_pilot/` and `step0/`. Copy both folders into the repo as `results/colab/` when it is done.
 
 **What it does**
-1. Unpacks the code (commit `{commit}`) and installs ManiSkill.
+1. Unpacks the code (commit `{commit}`) and builds its own Python {python} environment with ManiSkill (a few minutes). If that fails, the notebook stops there with a message.
 2. Three quick checks of the GPU simulator.
 3. The camera pilot: trains the camera Diffusion Policy on PickCube (ManiSkill's recipe, 30,000 iterations, 50 demos), applies the 60% success gate, then records about 1,200 runs with and without mishaps. This is the long part and its duration has not been measured yet.
 4. A check that the demos of all ten jobs replay on the GPU simulator.
 
-None of this has run on Colab before. The scripts were tested on a laptop's CPU simulator, with CPU rendering."""
+A first Colab run stopped at installation: Colab's Python 3.13 cannot install ManiSkill 3.0.1. This notebook no longer uses Colab's Python packages. Nothing after installation has run on Colab yet. The scripts were tested on a laptop's CPU simulator, with CPU rendering, in the same Python environment this notebook builds."""
 
 SETUP = """from google.colab import drive
 drive.mount('/content/drive')
-import base64, io, os, tarfile
+import base64, io, os, subprocess, tarfile
 CODE = "{payload}"
 os.makedirs('/content/catch', exist_ok=True)
 tarfile.open(fileobj=io.BytesIO(base64.b64decode(CODE)), mode='r:gz').extractall('/content/catch')
 %cd /content/catch
 %env PYTHONPATH=/content/catch
+DRIVE = '/content/drive/MyDrive/catch'
+!mkdir -p "$DRIVE/step0"
+
+# The notebook's own Python {python} environment, with exactly the package versions the scripts were tested with.
+# Colab's own Python cannot be used: ManiSkill needs mplib 0.1.1, which has no build for Python 3.13.
+!pip -q install uv=={uv}
+if not os.path.exists('{py}'):
+    !uv venv -q --managed-python --python {python} /content/venv
+!uv pip install --python {py} -r notebooks/colab_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
+os.environ['PATH'] = '/content/venv/bin:' + os.environ['PATH']
+
 # Vulkan setup for ManiSkill rendering on Colab (from ManiSkill's own Colab notebook).
 # mesa-vulkan-drivers is the CPU-rendering fallback, used only if GPU rendering does not start.
 !mkdir -p /usr/share/vulkan/icd.d /usr/share/glvnd/egl_vendor.d
 !wget -q -O /usr/share/vulkan/icd.d/nvidia_icd.json https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/nvidia_icd.json
 !wget -q -O /usr/share/glvnd/egl_vendor.d/10_nvidia.json https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/10_nvidia.json
+!apt-get -qq update > /dev/null
 !apt-get -qq install -y --no-install-recommends libvulkan-dev mesa-vulkan-drivers > /dev/null
-!pip -q install mani_skill==3.0.1 sapien==3.0.3 h5py diffusers=={diffusers} tensorboard wandb
-DRIVE = '/content/drive/MyDrive/catch'
-!mkdir -p "$DRIVE/step0"
 !nvidia-smi --query-gpu=name,memory.total --format=csv
-!python -c "import sys, torch, mani_skill, gymnasium, numpy; print('python', sys.version.split()[0], 'torch', torch.__version__, 'mani_skill', mani_skill.__version__, 'gymnasium', gymnasium.__version__, 'numpy', numpy.__version__, 'code {commit}')" | tee "$DRIVE/versions.txt\""""
+
+# Stop here unless the environment is complete: nothing below can run without it.
+found = subprocess.run(['{py}', '-c', "import sys, torch, mani_skill, sapien, gymnasium, numpy, diffusers, h5py; print('python', sys.version.split()[0], '| torch', torch.__version__, '| cuda', torch.cuda.is_available(), '| mani_skill', mani_skill.__version__, '| sapien', sapien.__version__, '| gymnasium', gymnasium.__version__, '| numpy', numpy.__version__, '| diffusers', diffusers.__version__, '| code {commit}')"], capture_output=True, text=True)
+print(found.stdout + found.stderr[-3000:])
+assert found.returncode == 0, 'The Python environment did not install, so nothing below can run. Send the output of this cell back.'
+assert '| cuda True' in found.stdout, 'No GPU here. Runtime > Change runtime type > T4 GPU, then Run all again.'
+open(DRIVE + '/versions.txt', 'w').write(found.stdout)
+print('The environment is ready.')"""
 
 CELLS = [
     ("markdown", INTRO),
@@ -58,17 +81,17 @@ CELLS = [
                  "- **Rendering:** camera images from 64 robots at once, and how fast.\n\n"
                  "A check that fails writes its error to its result file and does not stop the notebook. "
                  "Each is cut off after 15 minutes."),
-    ("code", '!timeout 900 python scripts/step0_colab.py torque --num-envs 16 --out "$DRIVE/step0"\n'
-             '!timeout 900 python scripts/step0_colab.py determinism --num-envs 16 --out "$DRIVE/step0"\n'
-             '!timeout 900 python scripts/step0_colab.py render --num-envs 64 --out "$DRIVE/step0"'),
+    ("code", '!timeout 900 {py} scripts/step0_colab.py torque --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 {py} scripts/step0_colab.py determinism --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 {py} scripts/step0_colab.py render --num-envs 64 --out "$DRIVE/step0"'),
     ("markdown", "## 2. The camera pilot (long)\n\nTrains the policy, applies the gate and records the runs. "
                  "Uses the CPU simulator throughout; the GPU trains the policy, runs it and renders the camera. "
                  "Progress is copied to Drive after every stage."),
-    ("code", '!python scripts/camera_pilot.py --out /content/pilot --mirror "$DRIVE/camera_pilot"'),
+    ("code", '!{py} scripts/camera_pilot.py --out /content/pilot --mirror "$DRIVE/camera_pilot"'),
     ("markdown", "## 3. Do the demos replay on the GPU simulator?\n\nFor each of the ten jobs, 60 demos are converted "
                  "to the policy's control mode on the CPU simulator and then replayed on the GPU simulator. A control "
                  "mode is usable when at least 90% succeed at both stages. Saves after every job."),
-    ("code", '!python scripts/step0_demos.py --gpu --count 60 --out "$DRIVE/step0/demos.json"'),
+    ("code", '!{py} scripts/step0_demos.py --gpu --count 60 --out "$DRIVE/step0/demos.json"'),
     ("markdown", "Done. Results are in Drive under `catch/`."),
 ]
 
@@ -80,11 +103,10 @@ def main():
         raise SystemExit("commit the code first: the notebook packs the last commit, and these files differ from it:\n" + dirty)
     tar = subprocess.run(["git", "archive", "--format=tar.gz", "HEAD", *PATHS], capture_output=True, check=True).stdout
     payload = base64.b64encode(tar).decode()
-    diffusers = json.loads(subprocess.run(["git", "show", "HEAD:catch/world.py"], capture_output=True, text=True).stdout
-                           .split('"diffusers": ')[1].split(",")[0])
     cells = []
     for kind, text in CELLS:
-        text = text.replace("{payload}", payload).replace("{commit}", commit).replace("{diffusers}", diffusers)
+        for key, value in {"payload": payload, "commit": commit, "python": PYTHON, "uv": UV, "py": PY}.items():
+            text = text.replace("{" + key + "}", value)
         cell = {"cell_type": kind, "metadata": {}, "source": text.splitlines(keepends=True)}
         if kind == "code":
             cell.update({"execution_count": None, "outputs": []})
