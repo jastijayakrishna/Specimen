@@ -12,6 +12,7 @@ from catch.detectors.features import command_features, feel_features
 from catch.sense.errors import lag
 from catch.truth import FREE, HOLDING, HOLDING_TOUCHING, TOUCHING
 
+torch.set_num_threads(1)   # as fast for networks this small, and the same numbers on every run
 LAG_ROWS = 20           # E sees the felt state from 0.2 s ago
 RECENT_CLOSE_S = 1.0    # a loss this soon after closing is a missed grasp, not a drop
 
@@ -20,9 +21,13 @@ def _mlp(n_in):
     return nn.Sequential(nn.Linear(n_in, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 4))
 
 
-def _train(net, x, y, epochs, seed):
-    """y: class per row (ints), or a probability per class per row (soft targets)."""
+def _train(x, y, epochs, seed):
+    """A new network trained on x, y. y: class per row (ints), or a probability per class per row (soft targets).
+
+    The seed is set before the network is made, so the seed alone fixes the starting weights and the
+    order of the data, whatever ran earlier in the process."""
     torch.manual_seed(seed)
+    net = _mlp(np.shape(x)[1])
     x = torch.as_tensor(x, dtype=torch.float32)
     soft = np.ndim(y) == 2
     y = torch.as_tensor(y, dtype=torch.float32 if soft else torch.long)
@@ -68,7 +73,7 @@ class CatchDetector:
         """
         xf = np.concatenate([self._feel(s)[::2] for s, _ in episodes])
         y = np.concatenate([st[::2] for _, st in episodes])
-        self.F = felt_net if felt_net is not None else _train(_mlp(xf.shape[1]), xf, y, self.epochs, self.seed)
+        self.F = felt_net if felt_net is not None else _train(xf, y, self.epochs, self.seed)
         if expect_runs is None:
             xe = np.concatenate([self._expect_input(s, _probs(self.F, self._feel(s)))[::2] for s, _ in episodes])
             ye, epochs = y, self.epochs
@@ -77,7 +82,7 @@ class CatchDetector:
             xe = np.concatenate([self._expect_input(s, f)[::2] for s, f in zip(expect_runs, felt)])
             ye = np.concatenate([f[::2] for f in felt])
             epochs = self.epochs if len(xe) > 50_000 else self.epochs * 4      # few runs: more passes
-        self.E = _train(_mlp(xe.shape[1]), xe, ye, epochs, self.seed + 1)
+        self.E = _train(xe, ye, epochs, self.seed + 1)
         return self
 
     def probs(self, s):
