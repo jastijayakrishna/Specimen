@@ -28,7 +28,7 @@ INTRO = """# Catch on Colab: camera-policy pilot and GPU-simulator checks
 Results go to `MyDrive/catch/` in Drive: `camera_pilot/` and `step0/`. Copy both folders into the repo as `results/colab/` when it is done.
 
 **What it does**
-1. Unpacks the code (commit `{commit}`) and builds its own Python {python} environment with ManiSkill (a few minutes). If that fails, the notebook stops there with a message.
+1. Unpacks the code (commit `{commit}`) and builds its own Python {python} environment with ManiSkill (a few minutes). If that fails, the notebook stops there with a message. It then finds out which NVIDIA library renders camera images on this machine.
 2. Three quick checks of the GPU simulator.
 3. The camera pilot: trains the camera Diffusion Policy on PickCube (ManiSkill's recipe, 30,000 iterations, 50 demos), applies the 60% success gate, then records about 1,200 runs with and without mishaps. This is the long part and its duration has not been measured yet.
 4. A check that the demos of all ten jobs replay on the GPU simulator.
@@ -37,7 +37,7 @@ A first Colab run stopped at installation: Colab's Python 3.13 cannot install Ma
 
 SETUP = """from google.colab import drive
 drive.mount('/content/drive')
-import base64, io, os, subprocess, tarfile
+import base64, io, json, os, subprocess, tarfile
 CODE = "{payload}"
 os.makedirs('/content/catch', exist_ok=True)
 tarfile.open(fileobj=io.BytesIO(base64.b64decode(CODE)), mode='r:gz').extractall('/content/catch')
@@ -50,7 +50,8 @@ DRIVE = '/content/drive/MyDrive/catch'
 # Colab's own Python cannot be used: ManiSkill needs mplib 0.1.1, which has no build for Python 3.13.
 # Colab presets installer settings (a constraints file with its own versions, its own choice of torch build).
 # They must not reach this environment: the installer is a private copy, run without those settings.
-for name in [n for n in os.environ if n.startswith('UV_')]:
+preset = dict((n, os.environ[n]) for n in os.environ if n.startswith(('UV_', 'PIP_')))
+for name in [n for n in preset if n.startswith('UV_')]:
     del os.environ[name]
 if not os.path.exists('/content/uvtool/bin/uv'):
     !pip -q --isolated install --target /content/uvtool uv=={uv}
@@ -59,21 +60,37 @@ if not os.path.exists('{py}'):
 !/content/uvtool/bin/uv pip install --no-config --python {py} -r notebooks/colab_requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121 --index-strategy unsafe-best-match
 os.environ['PATH'] = '/content/venv/bin:' + os.environ['PATH']
 
-# Vulkan setup for ManiSkill rendering on Colab (from ManiSkill's own Colab notebook).
-# mesa-vulkan-drivers is the CPU-rendering fallback, used only if GPU rendering does not start.
-!mkdir -p /usr/share/vulkan/icd.d /usr/share/glvnd/egl_vendor.d
-!wget -q -O /usr/share/vulkan/icd.d/nvidia_icd.json https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/nvidia_icd.json
-!wget -q -O /usr/share/glvnd/egl_vendor.d/10_nvidia.json https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/10_nvidia.json
+# System packages for rendering. mesa-vulkan-drivers is the CPU-rendering fallback.
 !apt-get -qq update > /dev/null
 !apt-get -qq install -y --no-install-recommends libvulkan-dev mesa-vulkan-drivers > /dev/null
-!nvidia-smi --query-gpu=name,memory.total --format=csv
+%env MPLBACKEND=Agg
 
 # Stop here unless the environment is complete: nothing below can run without it.
 found = subprocess.run(['{py}', '-c', "import sys, torch, mani_skill, sapien, gymnasium, numpy, diffusers, h5py; print('python', sys.version.split()[0], '| torch', torch.__version__, '| cuda', torch.cuda.is_available(), '| mani_skill', mani_skill.__version__, '| sapien', sapien.__version__, '| gymnasium', gymnasium.__version__, '| numpy', numpy.__version__, '| diffusers', diffusers.__version__, '| code {commit}')"], capture_output=True, text=True)
 print(found.stdout + found.stderr[-3000:])
 assert found.returncode == 0, 'The Python environment did not install, so nothing below can run. Send the output of this cell back.'
 assert '| cuda True' in found.stdout, 'No GPU here. Runtime > Change runtime type > T4 GPU, then Run all again.'
-open(DRIVE + '/versions.txt', 'w').write(found.stdout)
+
+# Which NVIDIA library renders here? ManiSkill's Colab instructions name one; newer drivers may need another.
+# Each candidate is tried with a real camera image; the first that works is used by everything below.
+!rm -f "$DRIVE/step0/vulkan.json"
+!{py} scripts/colab_vulkan.py --folder /content/vulkan --out "$DRIVE/step0"
+try:
+    vulkan = json.load(open(DRIVE + '/step0/vulkan.json'))
+except Exception:
+    vulkan = dict(driver_file=None, tried='the search itself failed')
+if vulkan['driver_file']:
+    os.environ['VK_ICD_FILENAMES'] = vulkan['driver_file']
+    print('GPU rendering works, with', vulkan['library'])
+else:
+    print('GPU RENDERING DID NOT START. The pilot will render on the CPU, which is slower.')
+    print('The GPU-simulator checks (sections 1 and 3) will report errors.', vulkan['tried'])
+
+# Kept with the results, to explain any failure afterwards.
+facts = subprocess.run('nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; head -2 /etc/os-release; env | grep -E "^(LD_LIBRARY|PYTHONPATH|MPLBACKEND|VK_)"; ls /usr/lib64-nvidia 2>/dev/null | grep -E "GLX|EGL|glcore|cuda" | head -20', shell=True, capture_output=True, text=True).stdout
+facts = found.stdout + facts + 'installer settings Colab had preset: ' + json.dumps(preset) + chr(10)
+open(DRIVE + '/versions.txt', 'w').write(facts)
+print(facts)
 print('The environment is ready.')"""
 
 CELLS = [
@@ -97,7 +114,8 @@ CELLS = [
                  "to the policy's control mode on the CPU simulator and then replayed on the GPU simulator. A control "
                  "mode is usable when at least 90% succeed at both stages. Saves after every job."),
     ("code", '!{py} scripts/step0_demos.py --gpu --count 60 --out "$DRIVE/step0/demos.json"'),
-    ("markdown", "Done. Results are in Drive under `catch/`."),
+    ("markdown", "## 4. Finish\n\nMakes sure everything is written to Drive. Results are in Drive under `catch/`."),
+    ("code", "from google.colab import drive\ndrive.flush_and_unmount()\nprint('All results are saved to Drive.')"),
 ]
 
 
