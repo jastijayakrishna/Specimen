@@ -12,7 +12,6 @@ from catch.detectors.features import command_features, feel_features
 from catch.sense.errors import lag
 from catch.truth import FREE, HOLDING, HOLDING_TOUCHING, TOUCHING
 
-torch.set_num_threads(1)   # as fast for networks this small, and the same numbers on every run
 LAG_ROWS = 20           # E sees the felt state from 0.2 s ago
 RECENT_CLOSE_S = 1.0    # a loss this soon after closing is a missed grasp, not a drop
 
@@ -26,6 +25,7 @@ def _train(x, y, epochs, seed):
 
     The seed is set before the network is made, so the seed alone fixes the starting weights and the
     order of the data, whatever ran earlier in the process."""
+    torch.set_num_threads(1)        # as fast for networks this small, and the same numbers on every run
     torch.manual_seed(seed)
     net = _mlp(np.shape(x)[1])
     x = torch.as_tensor(x, dtype=torch.float32)
@@ -46,6 +46,7 @@ def _train(x, y, epochs, seed):
 
 
 def _probs(net, x):
+    torch.set_num_threads(1)
     with torch.no_grad():
         return torch.softmax(net(torch.as_tensor(x, dtype=torch.float32)), dim=1).numpy()
 

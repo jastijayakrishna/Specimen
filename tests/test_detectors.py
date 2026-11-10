@@ -114,6 +114,8 @@ def test_the_same_seed_gives_the_same_detector_whatever_ran_before_it():
     assert np.array_equal(first, second)
 
 
-def test_detector_networks_run_on_one_thread_so_that_numbers_repeat_exactly():
+def test_detector_networks_run_on_one_thread_so_that_numbers_repeat_exactly(detector):
     import torch
+    torch.set_num_threads(4)                            # another library changed the setting
+    detector.score(sensed(seed=50)[0])
     assert torch.get_num_threads() == 1
