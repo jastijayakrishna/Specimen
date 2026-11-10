@@ -71,20 +71,20 @@ print(found.stdout + found.stderr[-3000:])
 assert found.returncode == 0, 'The Python environment did not install, so nothing below can run. Send the output of this cell back.'
 assert '| cuda True' in found.stdout, 'No GPU here. Runtime > Change runtime type > T4 GPU, then Run all again.'
 
-# Which NVIDIA library renders here? ManiSkill's Colab instructions name one; newer drivers may need another.
-# Each candidate is tried with a real camera image; the first that works is used by everything below.
-!rm -f "$DRIVE/step0/vulkan.json"
-!{py} scripts/colab_vulkan.py --folder /content/vulkan --out "$DRIVE/step0"
-try:
-    vulkan = json.load(open(DRIVE + '/step0/vulkan.json'))
-except Exception:
-    vulkan = dict(driver_file=None, tried='the search itself failed')
-if vulkan['driver_file']:
-    os.environ['VK_ICD_FILENAMES'] = vulkan['driver_file']
-    print('GPU rendering works, with', vulkan['library'])
+# Which NVIDIA library renders camera images here? ManiSkill's Colab instructions name libGLX; newer drivers may need libEGL.
+for library in ['libGLX_nvidia.so.0', 'libEGL_nvidia.so.0']:
+    with open('/content/nvidia_icd.json', 'w') as f:
+        json.dump(dict(file_format_version='1.0.0', ICD=dict(library_path=library, api_version='1.2.155')), f)
+    os.environ['VK_ICD_FILENAMES'] = '/content/nvidia_icd.json'
+    !rm -f /content/render_try/render.json
+    !{py} scripts/step0_colab.py render --backend physx_cpu --num-envs 1 --steps 2 --out /content/render_try > /dev/null 2>&1
+    renders = os.path.exists('/content/render_try/render.json') and 'error' not in json.load(open('/content/render_try/render.json'))
+    print(library, 'renders' if renders else 'does not render')
+    if renders:
+        break
 else:
-    print('GPU RENDERING DID NOT START. The pilot will render on the CPU, which is slower.')
-    print('The GPU-simulator checks (sections 1 and 3) will report errors.', vulkan['tried'])
+    del os.environ['VK_ICD_FILENAMES']
+    print('GPU RENDERING DID NOT START. The pilot will render on the CPU, which is slower; sections 1 and 3 will report errors.')
 
 # Kept with the results, to explain any failure afterwards.
 facts = subprocess.run('nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader; head -2 /etc/os-release; env | grep -E "^(LD_LIBRARY|PYTHONPATH|MPLBACKEND|VK_)"; ls /usr/lib64-nvidia 2>/dev/null | grep -E "GLX|EGL|glcore|cuda" | head -20', shell=True, capture_output=True, text=True).stdout
