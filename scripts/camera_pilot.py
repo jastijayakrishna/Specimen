@@ -22,11 +22,11 @@ import sys
 import time
 from pathlib import Path
 
+from catch.laptop import software_vulkan
 from catch.world import PINS
 
 DEMOS = Path.home() / ".maniskill" / "demos"
 GATE = 0.6
-SOFTWARE = {"CATCH_SOFTWARE_RENDERING": "1", "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json"}
 
 
 def run(cmd, log: Path, env=None, cwd=None) -> int:
@@ -92,7 +92,12 @@ class Pilot:
             if "error" not in first:
                 return self.save(rendering="gpu", render_check=first)
             print("GPU rendering did not start; falling back to CPU rendering.", flush=True)
-            self.env.update(SOFTWARE)
+            self.state["gpu_render_error"] = first["error"][-800:]       # kept, so the reason can be read afterwards
+            try:
+                self.env.update({"CATCH_SOFTWARE_RENDERING": "1", "VK_ICD_FILENAMES": software_vulkan()})
+            except RuntimeError as err:
+                self.save(rendering="failed", render_check=first)
+                raise SystemExit(f"GPU rendering failed and CPU rendering is not available: {err}")
         second = probe(self.env)
         if "error" in second:
             self.save(rendering="failed", render_check=second)
