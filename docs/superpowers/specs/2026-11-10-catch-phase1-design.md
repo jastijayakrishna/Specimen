@@ -662,3 +662,19 @@ Numbers are in `results/step0_demos.json`: 100 demos per job, converted on the C
 - **diffusers** is pinned to 0.31.0. The recipe leaves it unpinned, and the newest release fails on older PyTorch.
 - **Final weights.** The script saves weights only at a best evaluation or at `--save_freq`. Training uses `--save_freq` set to the last iteration, so the final weights are always saved and no checkpoint is picked on evaluation episodes (§4.2).
 - **Policy inputs on PickCube** include the simulator's `is_grasped` flag and the goal position, beside the camera image and joint state. That is ManiSkill's standard observation; the write-up says so.
+
+### 2026-11-10, from the closed-loop pilot on the laptop
+
+Evidence is in `results/policy/REPORT.md`.
+
+**A17. A closed-loop stage on the laptop comes before any cloud GPU.**
+- **Why:** the user asked to get results on the laptop first and to use a cloud GPU only if they look good.
+- **What the laptop can't do:** the GPU simulator does not start under Windows or WSL, and training the camera policy either reaches 86–87 °C within seconds or, held at 75–78 °C, would take about 18 hours per policy.
+- **What it does instead:** ManiSkill ships trained PPO policies with the practice jobs' demos. They read the simulator's state and run on the CPU. `scripts/policy_record.py` records them with the mishaps, and `scripts/policy_eval.py` scores the detectors on them.
+- **Limits:** these policies are not the camera policies of §4.2. They see the object's pose and a grasp flag, so they recover from mishaps that a camera policy may not. Nothing from this stage counts as a Phase 1 result.
+
+**A18. Thresholds use 100 successful runs per job.**
+- This settles A13 for the practice phase: with 100 calibration runs, false alarms in the closed-loop pilot stayed between 0% and 7% for every detector and error level.
+
+**A19. A drop is also scored as an event.**
+- A reacting policy often picks the object up again, so few drops end in failure. Each drop that lands is therefore also scored on whether an alarm came within 0.5 s of it, whatever happened next.

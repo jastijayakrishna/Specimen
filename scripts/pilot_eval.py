@@ -97,7 +97,17 @@ def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
             continue
         applied = [(e, s) for e, s, _ in runs if e["mishap_applied"]]
         failed = [(e, s) for e, s in applied if not e["success"][-1]]
-        res = {"mishap_applied": len(applied), "failures": len(failed)}
+        res = {"mishap_applied": len(applied), "failures": len(failed), "recovered": len(applied) - len(failed)}
+        if name == "drop" and applied:
+            # A drop is felt the moment it happens, so it is also scored as an event: was it noticed within
+            # 0.5 s, whether or not the robot then recovered? (A reacting policy often picks the object up again.)
+            starts = [int(e["mishap_row"]) for e, _ in applied]
+            for point, t in thr.items():
+                alarms = [first_alarm(score_fn(s), t, rows) for _, s in applied]
+                noticed = np.array([in_time(a, m, m) for a, m in zip(alarms, starts)], dtype=float)
+                res[f"noticed_rate@{point}"] = float(noticed.mean())
+                res[f"noticed_ci@{point}"] = bootstrap_ci(noticed, rng)
+                res[f"alarms_before_drop@{point}"] = int(sum(a is not None and a < m for a, m in zip(alarms, starts)))
         if failed:
             onsets = [onset(job, name, e) for e, _ in failed]
             scores = [score_fn(s) for _, s in failed]

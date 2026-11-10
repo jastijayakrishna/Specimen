@@ -5,8 +5,9 @@
   python scripts/step0_colab.py render       --out OUT_DIR
   python scripts/step0_colab.py train        --out OUT_DIR
 
-Every check also runs on the laptop's CPU simulator with `--backend physx_cpu --num-envs 1`, which is how
-the code was tested before Colab. (The demo replay check is scripts/step0_demos.py --gpu.)
+torque, determinism and render also run on the CPU simulator with `--backend physx_cpu --num-envs 1`,
+which is how they were tested before Colab. train needs the GPU simulator (see check_train).
+The demo replay check is scripts/step0_demos.py --gpu.
 """
 import argparse
 import json
@@ -87,7 +88,12 @@ def run(cmd, cwd=None):
 
 
 def check_train(args):
-    """Time the camera Diffusion Policy recipe (ManiSkill's own script at the pinned commit) on PickCube."""
+    """Time the camera Diffusion Policy recipe (ManiSkill's own script at the pinned commit) on PickCube.
+
+    The script evaluates on --backend. With gymnasium 1.x its CPU-simulator evaluation loop crashes
+    (it expects the old `final_info` key), so this check runs as written only on the GPU simulator.
+    On the laptop the recipe was run through scripts/train_policy_laptop.py instead.
+    """
     repo = Path(args.work) / "ManiSkill"
     if not repo.exists():
         code, log = run(["git", "clone", "-q", "https://github.com/haosulab/ManiSkill", repo])
@@ -111,7 +117,7 @@ def check_train(args):
     convert_s = round(time.time() - start)
     start = time.time()
     code, log = run([sys.executable, "train_rgbd.py", "--env-id", "PickCube-v1", "--demo-path", demo,
-                     "--control-mode", "pd_ee_delta_pos", "--sim-backend", "physx_cpu", "--num-demos", args.demos,
+                     "--control-mode", "pd_ee_delta_pos", "--sim-backend", args.backend, "--num-demos", args.demos,
                      "--max_episode_steps", 100, "--total_iters", args.iters, "--obs-mode", "rgb",
                      "--eval_freq", args.iters, "--num_eval_episodes", args.eval_episodes, "--exp-name", "timing",
                      *args.train_extra],
