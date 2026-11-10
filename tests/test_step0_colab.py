@@ -1,5 +1,11 @@
 import importlib.util
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 spec = importlib.util.spec_from_file_location("step0_colab", Path(__file__).parents[1] / "scripts" / "step0_colab.py")
 step0_colab = importlib.util.module_from_spec(spec)
@@ -19,3 +25,24 @@ def test_training_speed_reads_a_slow_reading_in_seconds_per_iteration():
 
 def test_training_speed_is_empty_when_the_log_has_no_reading():
     assert step0_colab.training_speed("Traceback (most recent call last)", iters=1000, wall=5.0) == {}
+
+
+def _software_renderer_installed():
+    try:
+        from catch.laptop import software_vulkan
+        return bool(software_vulkan())
+    except RuntimeError:
+        return False
+
+
+@pytest.mark.sim
+@pytest.mark.skipif(sys.platform != "linux" or not _software_renderer_installed(),
+                    reason="needs Linux with the package mesa-vulkan-drivers")
+def test_render_check_uses_the_cpu_renderer_when_asked_even_where_pytorch_sees_a_gpu(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k not in ("CUDA_VISIBLE_DEVICES", "VK_ICD_FILENAMES")}
+    env["CATCH_SOFTWARE_RENDERING"] = "1"
+    script = Path(__file__).parents[1] / "scripts" / "step0_colab.py"
+    subprocess.run([sys.executable, str(script), "render", "--backend", "physx_cpu", "--num-envs", "1", "--steps", "2",
+                    "--out", str(tmp_path)], env=env, capture_output=True)
+    result = json.loads((tmp_path / "render.json").read_text())
+    assert "error" not in result, result["error"][-400:]

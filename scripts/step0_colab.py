@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from catch.laptop import setup_rendering
 from catch.world import PINS
 
 DEMOS = Path.home() / ".maniskill" / "demos"
@@ -166,6 +167,7 @@ def main():
 
     start = time.time()
     try:
+        setup_rendering()                             # the CPU renderer when CATCH_SOFTWARE_RENDERING=1
         res = CHECKS[args.check](args)
     except Exception:
         res = {"error": traceback.format_exc()[-1200:]}
