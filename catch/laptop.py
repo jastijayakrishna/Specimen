@@ -4,11 +4,30 @@ The laptop's WSL has no GPU Vulkan, so camera images come from Mesa's software r
 ManiSkill's default is to render on the GPU whenever PyTorch sees one, which fails there; this makes the
 default the CPU instead. The same switch is the fallback on Colab if its GPU rendering does not start.
 """
+import json
 import os
 import platform
 from pathlib import Path
 
 VULKAN_DRIVERS = "/usr/share/vulkan/icd.d"
+# NVIDIA libraries that can serve as the Vulkan driver, in the order to try them. The first is what
+# ManiSkill's own Colab instructions install; on newer drivers in a container only the EGL one may load.
+NVIDIA_LIBRARIES = ("libGLX_nvidia.so.0", "libEGL_nvidia.so.0", "/usr/lib64-nvidia/libEGL_nvidia.so.0")
+
+
+def find_gpu_vulkan(folder, works, libraries=NVIDIA_LIBRARIES):
+    """Write a Vulkan driver file for each candidate library into `folder`, in order, and return the path
+    of the first one for which works(path) is true. None when none does.
+
+    works(path) should try real rendering with VK_ICD_FILENAMES set to that path."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, library in enumerate(libraries):
+        path = folder / f"nvidia_icd_{n}.json"
+        path.write_text(json.dumps({"file_format_version": "1.0.0", "ICD": {"library_path": library, "api_version": "1.2.155"}}))
+        if works(str(path)):
+            return str(path)
+    return None
 
 
 def software_vulkan(folder=VULKAN_DRIVERS) -> str:
