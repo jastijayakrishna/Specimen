@@ -101,3 +101,19 @@ def test_physics_checks_never_look_ahead():
     a, _ = sensed(seed=62)
     b, _ = sensed(seed=62, lost_at=180)
     assert np.allclose(checks.score(a)[:180], checks.score(b)[:180])
+
+
+def test_the_same_seed_gives_the_same_detector_whatever_ran_before_it():
+    import torch
+    train = [sensed(seed=i, hold_from=90 + 3 * i, open_from=230 + 2 * i) for i in range(4)]
+    probe, _ = sensed(seed=50)
+    torch.manual_seed(123)
+    first = CatchDetector(seed=0, epochs=2).fit(train).score(probe)
+    torch.rand(1000)                                    # other work in the same process used random numbers
+    second = CatchDetector(seed=0, epochs=2).fit(train).score(probe)
+    assert np.array_equal(first, second)
+
+
+def test_detector_networks_run_on_one_thread_so_that_numbers_repeat_exactly():
+    import torch
+    assert torch.get_num_threads() == 1
