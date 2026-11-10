@@ -6,6 +6,8 @@ PINS = {
     "sapien": "3.0.3",
     # Tag v3.0.1 of github.com/haosulab/ManiSkill: source of examples/baselines/diffusion_policy/train_rgbd.py
     "maniskill_git": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+    # The policy recipe leaves diffusers unpinned. The newest release needs torch >= 2.6; this one runs on older torch too.
+    "diffusers": "0.31.0",
 }
 
 SIM_HZ = 100          # physics steps per second
@@ -34,7 +36,7 @@ _J = [
     Job("PickCube-v1", "practice", True, ("cube",), "motionplanning"),
     Job("PushCube-v1", "practice", False, ("obj",), "motionplanning"),
     Job("StackCube-v1", "practice", True, ("cubeA", "cubeB"), "motionplanning"),
-    Job("LiftPegUpright-v1", "new", True, ("peg",), "motionplanning"),
+    Job("LiftPegUpright-v1", "new", True, ("peg",), "rl"),
     Job("PullCubeTool-v1", "new", True, ("l_shape_tool", "cube"), "motionplanning"),
     Job("PokeCube-v1", "new", True, ("peg", "cube"), "rl"),
     Job("PegInsertionSide-v1", "new", True, ("peg", "box"), "motionplanning"),

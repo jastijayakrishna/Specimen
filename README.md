@@ -4,7 +4,7 @@ A simulated one-arm robot that notices its own mistakes by comparing what it exp
 
 - **Design:** [docs/superpowers/specs/2026-11-10-catch-phase1-design.md](docs/superpowers/specs/2026-11-10-catch-phase1-design.md). Amendments are in §16.
 - **Current plan:** [docs/superpowers/plans/2026-11-10-catch-step0-laptop.md](docs/superpowers/plans/2026-11-10-catch-step0-laptop.md).
-- **Earlier project (Specimen):** branches `phase1` and `main`.
+- **Earlier project (Specimen):** branch `phase1` (local only). Catch is on `main`.
 
 ## Status (2026-11-10)
 
@@ -50,7 +50,9 @@ Everything here runs on the CPU. On Windows the installed torch is CPU-only, so 
 
 ## Next step: step 0 on Colab
 
-1. In this folder: `git bundle create catch.bundle catch`
+1. In this folder: `git bundle create catch.bundle main`
 2. Upload `catch.bundle` to Google Drive, in a folder named `catch`.
 3. Open `notebooks/step0_colab.ipynb` in Colab, choose a T4 GPU, and run all cells.
-4. The notebook writes `catch/step0_colab.json` to Drive. It checks that the GPU simulator renders, that the joint-torque readout behaves as on the CPU, that the demos replay, and how long a policy takes to train.
+4. The notebook writes one file per check to `catch/step0/` in Drive: the joint-torque readout, repeatability, camera rendering speed, policy training time, and the demo replays. Download that folder into the repo as `results/step0_colab/`.
+
+Every cell calls a script that already ran on the CPU simulator (`scripts/step0_colab.py`, `scripts/step0_demos.py`). The GPU simulator does not start on this laptop, under Windows or WSL, so those parts are still untested.

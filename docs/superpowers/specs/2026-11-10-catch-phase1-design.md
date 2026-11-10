@@ -627,3 +627,38 @@ Evidence is in `results/pilot/REPORT.md`. The pilot used open-loop demo replays 
 **A13. False-alarm calibration needs tightening before the final test.**
 - With 40 successful runs per job, measured false-alarm rates in the pilot ranged from 0% to 16% against a 5% target.
 - Step 3 fixes one of two remedies on practice-phase data: more calibration runs per job, or a stricter quantile. The choice is frozen at pre-registration.
+
+### 2026-11-10, from the demo check on the CPU simulator
+
+Numbers are in `results/step0_demos.json`: 100 demos per job, converted on the CPU simulator. Step 0 on the GPU simulator confirms or changes each choice.
+
+**A14. LiftPegUpright's demos are RL-generated.**
+- §4.1 listed motion-planning demos for it. ManiSkill hosts only RL demos for LiftPegUpright, as for PokeCube, PushT and RollBall.
+- Six jobs have motion-planning demos: PickCube, PushCube, StackCube, PullCubeTool, PegInsertionSide and StackPyramid.
+- ManiSkill has a motion-planning script for LiftPegUpright. If its policy fails the demo gate, generating demos with that script comes before replacing the job.
+
+**A15. Demos are converted on the CPU simulator, then replayed on the GPU simulator.**
+- ManiSkill's replay tool can change a demo's control mode only on the CPU simulator.
+- A control mode is usable when at least 90% of demos succeed at the conversion and again at the GPU replay.
+- Preliminary choices, from the CPU conversion alone:
+
+| Job | Demos | Control mode | Converted | Time limit (control steps) |
+|---|---|---|---|---|
+| PickCube | motion planning | pd_ee_delta_pos | 100 of 100 | 155 |
+| PushCube | motion planning | pd_ee_delta_pos | 100 of 100 | 138 |
+| StackCube | motion planning | pd_ee_delta_pos | 99 of 100 | 217 |
+| LiftPegUpright | RL | pd_ee_delta_pose | recorded in this mode | 82 |
+| PullCubeTool | motion planning | pd_ee_delta_pose | 100 of 100 (71 in pd_ee_delta_pos) | 501 |
+| PokeCube | RL | pd_ee_delta_pos | recorded in this mode | 82 |
+| PegInsertionSide | motion planning | pd_ee_delta_pose | 90 of 100 (1 in pd_ee_delta_pos) | 307 |
+| StackPyramid | motion planning | pd_ee_delta_pose | 100 of 100 (12 in pd_ee_delta_pos) | 385 |
+| PushT | RL | pd_ee_delta_pos | recorded in this mode | 195 |
+| RollBall | RL | pd_ee_delta_pos | recorded in this mode | 71 |
+
+- PegInsertionSide sits exactly on the 90% line.
+- The RL demos are short, so their time limits are short. Step 1 checks that a learned policy can finish inside them.
+
+**A16. Details of the policy recipe, read from the pinned script.**
+- **diffusers** is pinned to 0.31.0. The recipe leaves it unpinned, and the newest release fails on older PyTorch.
+- **Final weights.** The script saves weights only at a best evaluation or at `--save_freq`. Training uses `--save_freq` set to the last iteration, so the final weights are always saved and no checkpoint is picked on evaluation episodes (§4.2).
+- **Policy inputs on PickCube** include the simulator's `is_grasped` flag and the goal position, beside the camera image and joint state. That is ManiSkill's standard observation; the write-up says so.
