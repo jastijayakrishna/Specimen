@@ -17,3 +17,8 @@ def pick_control_mode(rates: dict, need: float = REPLAY_NEED):
 def time_limit(demo_lengths) -> int:
     """Control steps allowed per episode: twice the mean demo length, rounded up."""
     return math.ceil(2 * sum(demo_lengths) / len(demo_lengths))
+
+
+def fills_a_batch(demo_lengths, batch_size: int = 256) -> bool:
+    """Can these demos fill one training batch of the policy recipe? Each demo of length L gives L - 1 samples."""
+    return sum(length - 1 for length in demo_lengths) >= batch_size

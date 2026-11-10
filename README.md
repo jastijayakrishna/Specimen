@@ -17,8 +17,8 @@ The laptop stage is done. It ran on ManiSkill's CPU simulator with no camera and
 | Feasibility pilot on demo replays | done ([results/pilot/REPORT.md](results/pilot/REPORT.md)) |
 | Step 0, demo check on the CPU simulator | done for all ten jobs ([results/step0_demos.json](results/step0_demos.json)) |
 | Closed-loop pilot with a reacting policy (PickCube) | done ([results/policy/REPORT.md](results/policy/REPORT.md)) |
-| Step 0 on the GPU simulator (Colab) | notebook written, not yet run |
-| Policies, cameras, labeler, camera-based detectors | not started |
+| Camera policy in closed loop, and step 0 on the GPU simulator (Colab) | code and notebook ready, not yet run on Colab |
+| Labeler, camera-based detectors, the other jobs' policies | not started |
 
 Neither pilot is a Phase 1 result. Both use the CPU simulator; the first replays demos, and the second uses a ready-made policy that reads the simulator's state instead of a camera.
 
@@ -33,7 +33,8 @@ Neither pilot is a Phase 1 result. Both use the CPU simulator; the first replays
 | `catch/detectors/` | Catch (felt vs expected contact state) and the physics checks |
 | `catch/calibrate.py`, `catch/score.py` | thresholds from successful runs; scoring |
 | `scripts/` | step-0 checks, pilot recording, evaluation and tables |
-| `notebooks/step0_colab.ipynb` | step 0 on the GPU simulator |
+| `catch/policy.py`, `catch/camera_policy.py` | closed-loop runs of a policy with the recorder: ManiSkill's shipped PPO policies, and the camera Diffusion Policy |
+| `notebooks/catch_colab.ipynb` | the camera pilot and the GPU-simulator checks, for Colab |
 | `data/` | recordings (not in git) |
 
 ## Run it
@@ -50,11 +51,28 @@ uv run python scripts/pilot_tables.py              # prints the result tables
 
 Everything here runs on the CPU. On Windows the installed torch is CPU-only, so nothing uses the laptop's GPU.
 
-## Next step: step 0 on Colab
+The closed-loop pilot with the shipped PPO policy:
 
-1. In this folder: `git bundle create catch.bundle main`
-2. Upload `catch.bundle` to Google Drive, in a folder named `catch`.
-3. Open `notebooks/step0_colab.ipynb` in Colab, choose a T4 GPU, and run all cells.
-4. The notebook writes one file per check to `catch/step0/` in Drive: the joint-torque readout, repeatability, camera rendering speed, policy training time, and the demo replays. Download that folder into the repo as `results/step0_colab/`.
+```bash
+uv run python scripts/policy_record.py PickCube-v1   # about 15 minutes
+uv run python scripts/policy_eval.py PickCube-v1     # about 20 minutes
+uv run python scripts/policy_tables.py PickCube-v1
+```
 
-Every cell calls a script that already ran on the CPU simulator (`scripts/step0_colab.py`, `scripts/step0_demos.py`). The GPU simulator does not start on this laptop, under Windows or WSL, so those parts are still untested.
+## Next step: the camera pilot on Colab
+
+The laptop cannot train the camera policy: its GPU reaches 86–88 °C within seconds of training, and the GPU simulator does not start under Windows or WSL. One Colab run does it instead.
+
+1. Go to [colab.research.google.com](https://colab.research.google.com), choose **Upload**, and pick `notebooks/catch_colab.ipynb` from this folder. The notebook carries the code, so nothing else needs uploading.
+2. Runtime → Change runtime type → **T4 GPU**.
+3. Runtime → **Run all**, and allow Google Drive when asked.
+4. Keep the tab open. If the session is cut off, run all again; finished stages are skipped.
+
+Results land in Drive under `catch/`. Copy `catch/camera_pilot` and `catch/step0` into this folder as `results/colab/`, then score the detectors on the laptop:
+
+```bash
+uv run python scripts/policy_eval.py PickCube-v1 --data results/colab/camera_pilot/episodes/PickCube-v1-d50 --out results/camera
+uv run python scripts/policy_tables.py PickCube-v1 results/camera
+```
+
+The notebook has not run on Colab yet. Its scripts were run end to end on the laptop at a tiny scale (CPU simulator, CPU rendering). The parts that only Colab can exercise are the GPU simulator checks, GPU rendering and the package versions Colab installs.

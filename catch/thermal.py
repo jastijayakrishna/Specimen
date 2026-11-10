@@ -22,10 +22,11 @@ def gpu_temperature():
 
 
 class ThermalGuard:
-    def __init__(self, target=79.0, band=3.0, pause_at=84.0, resume_at=78.0, step_up=0.05, step_down=0.02,
+    def __init__(self, target=79.0, band=3.0, pause_at=84.0, resume_at=None, step_up=0.05, step_down=0.02,
                  max_step_rest=2.0, check_every=2.0, rest=5.0, max_pause=300.0,
                  read=gpu_temperature, sleep=time.sleep, clock=time.monotonic):
-        self.target, self.band, self.pause_at, self.resume_at = target, band, pause_at, resume_at
+        self.target, self.band, self.pause_at = target, band, pause_at
+        self.resume_at = target - 1.0 if resume_at is None else resume_at
         self.step_up, self.step_down, self.max_step_rest = step_up, step_down, max_step_rest
         self.check_every, self.rest = check_every, rest
         self.max_pause = max_pause                  # a warm room must not stop the work for good

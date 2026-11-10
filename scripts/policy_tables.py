@@ -28,8 +28,8 @@ def spread(values):
     return pct(lo) if round(100 * lo) == round(100 * hi) else f"{100 * lo:.0f}–{100 * hi:.0f}%"
 
 
-def main(job):
-    r = json.loads((Path("results/policy") / f"{job}.json").read_text())
+def main(job, folder="results/policy"):
+    r = json.loads((Path(folder) / f"{job}.json").read_text())
     p = r["policy"]
     print(f"## The policy on {job}\n")
     print("| Runs | Counted | Succeeded | Mean length |")
@@ -69,4 +69,4 @@ def main(job):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "PickCube-v1")
+    main(*(sys.argv[1:] or ["PickCube-v1"]))          # job, then optionally the results folder
