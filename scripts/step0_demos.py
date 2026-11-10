@@ -24,9 +24,13 @@ DEMOS = Path.home() / ".maniskill" / "demos"
 WORK = Path("data/step0")
 
 
-def download(job):
+def download(job, run=subprocess.run):
+    """Fetch a job's demos, unless they are on disk already. Says why when they do not arrive."""
+    if (DEMOS / job).exists():
+        return
+    done = run([sys.executable, "-m", "mani_skill.utils.download_demo", job], capture_output=True, text=True)
     if not (DEMOS / job).exists():
-        subprocess.run([sys.executable, "-m", "mani_skill.utils.download_demo", job], capture_output=True)
+        raise RuntimeError(f"the demos of {job} did not download: {(done.stderr or done.stdout)[-400:]}")
 
 
 def link(src: Path, dst: Path):
@@ -166,8 +170,8 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     res = json.loads(out.read_text()) if out.exists() else {}
     for job in args.jobs:
-        download(job)
         try:
+            download(job)
             if JOBS[job].demo_source == "motionplanning":
                 entry = motion_planning_job(job, args.count, args.procs, args.gpu, args.gpu_envs)
             else:
