@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--out", default=None, help="default: data/policy/<job> (ppo) or data/camera/<job> (camera)")
     ap.add_argument("--sets", default=None, help="comma-separated; default depends on the policy")
     ap.add_argument("--count", type=int, default=None, help="episodes per set, instead of the full counts")
-    ap.add_argument("--laptop", action="store_true", help="pause when the laptop gets close to its 87 C throttle point")
+    ap.add_argument("--laptop", action="store_true", help="camera policy: pause when the GPU gets close to its 87 C limit")
     args = ap.parse_args()
 
     job = args.job
@@ -80,9 +80,8 @@ def main():
         policy = CameraPolicy(job, step0["control_mode"], args.ckpt, args.maniskill)
         env, limit = policy.env, step0["time_limit_steps"]
     rec = Recorder(env)
-    # CPU work mostly, but the GPU's sensor reads about 80 C whenever the laptop is busy, so the guard
-    # is set to step in only near the throttle point.
-    guard = ThermalGuard(target=84.0, pause_at=86.0, resume_at=82.0) if args.laptop else None
+    # Only GPU work is guarded: asking an idle GPU for its temperature wakes it, and it then draws about 20 W.
+    guard = ThermalGuard(target=84.0, pause_at=86.0, resume_at=82.0) if args.laptop and args.policy == "camera" else None
     t0, done = time.time(), 0
     for name, s, path in todo:
         if guard:
