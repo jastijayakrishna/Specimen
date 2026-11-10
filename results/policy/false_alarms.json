@@ -1,0 +1,927 @@
+{
+ "level_0_seed_0": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.213,
+    "held_out": {
+     "alarms": 26,
+     "ci95": [
+      0.0086,
+      0.0193
+     ],
+     "rate": 0.0132,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0201,
+     "middle_95_percent": [
+      0.0022,
+      0.0539
+     ],
+     "share_above_5_percent": 0.037
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.328,
+    "held_out": {
+     "alarms": 51,
+     "ci95": [
+      0.0193,
+      0.0339
+     ],
+     "rate": 0.0259,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0494,
+     "middle_95_percent": [
+      0.0159,
+      0.1017
+     ],
+     "share_above_5_percent": 0.432
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.639,
+    "held_out": {
+     "alarms": 22,
+     "ci95": [
+      0.007,
+      0.0169
+     ],
+     "rate": 0.0112,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0202,
+     "middle_95_percent": [
+      0.0022,
+      0.0535
+     ],
+     "share_above_5_percent": 0.036
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.836,
+    "held_out": {
+     "alarms": 64,
+     "ci95": [
+      0.0251,
+      0.0413
+     ],
+     "rate": 0.0325,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0501,
+     "middle_95_percent": [
+      0.015,
+      0.1008
+     ],
+     "share_above_5_percent": 0.453
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.705,
+    "held_out": {
+     "alarms": 70,
+     "ci95": [
+      0.0278,
+      0.0447
+     ],
+     "rate": 0.0355,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0386,
+     "middle_95_percent": [
+      0.0119,
+      0.0829
+     ],
+     "share_above_5_percent": 0.236
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.656,
+    "held_out": {
+     "alarms": 46,
+     "ci95": [
+      0.0171,
+      0.031
+     ],
+     "rate": 0.0234,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0202,
+     "middle_95_percent": [
+      0.0022,
+      0.0588
+     ],
+     "share_above_5_percent": 0.045
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.656,
+    "held_out": {
+     "alarms": 85,
+     "ci95": [
+      0.0346,
+      0.0531
+     ],
+     "rate": 0.0431,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0494,
+     "middle_95_percent": [
+      0.0155,
+      0.0999
+     ],
+     "share_above_5_percent": 0.418
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "level_1_seed_0": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.787,
+    "held_out": {
+     "alarms": 20,
+     "ci95": [
+      0.0062,
+      0.0156
+     ],
+     "rate": 0.0102,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0199,
+     "middle_95_percent": [
+      0.0018,
+      0.0579
+     ],
+     "share_above_5_percent": 0.04
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.885,
+    "held_out": {
+     "alarms": 70,
+     "ci95": [
+      0.0278,
+      0.0447
+     ],
+     "rate": 0.0355,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0491,
+     "middle_95_percent": [
+      0.015,
+      0.1021
+     ],
+     "share_above_5_percent": 0.42
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.607,
+    "held_out": {
+     "alarms": 26,
+     "ci95": [
+      0.0086,
+      0.0193
+     ],
+     "rate": 0.0132,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0195,
+     "middle_95_percent": [
+      0.0018,
+      0.0548
+     ],
+     "share_above_5_percent": 0.036
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.705,
+    "held_out": {
+     "alarms": 41,
+     "ci95": [
+      0.015,
+      0.0281
+     ],
+     "rate": 0.0208,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0502,
+     "middle_95_percent": [
+      0.0155,
+      0.1008
+     ],
+     "share_above_5_percent": 0.444
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.885,
+    "held_out": {
+     "alarms": 69,
+     "ci95": [
+      0.0274,
+      0.0441
+     ],
+     "rate": 0.035,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0364,
+     "middle_95_percent": [
+      0.0088,
+      0.0743
+     ],
+     "share_above_5_percent": 0.188
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.557,
+    "held_out": {
+     "alarms": 52,
+     "ci95": [
+      0.0198,
+      0.0345
+     ],
+     "rate": 0.0264,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0194,
+     "middle_95_percent": [
+      0.0022,
+      0.0566
+     ],
+     "share_above_5_percent": 0.036
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.672,
+    "held_out": {
+     "alarms": 79,
+     "ci95": [
+      0.0319,
+      0.0497
+     ],
+     "rate": 0.0401,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0486,
+     "middle_95_percent": [
+      0.0159,
+      0.1021
+     ],
+     "share_above_5_percent": 0.436
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "level_1_seed_1": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.77,
+    "held_out": {
+     "alarms": 23,
+     "ci95": [
+      0.0074,
+      0.0175
+     ],
+     "rate": 0.0117,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0194,
+     "middle_95_percent": [
+      0.0018,
+      0.0535
+     ],
+     "share_above_5_percent": 0.033
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.885,
+    "held_out": {
+     "alarms": 64,
+     "ci95": [
+      0.0251,
+      0.0413
+     ],
+     "rate": 0.0325,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0489,
+     "middle_95_percent": [
+      0.0159,
+      0.0986
+     ],
+     "share_above_5_percent": 0.42
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.492,
+    "held_out": {
+     "alarms": 16,
+     "ci95": [
+      0.0046,
+      0.0132
+     ],
+     "rate": 0.0081,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.02,
+     "middle_95_percent": [
+      0.0022,
+      0.057
+     ],
+     "share_above_5_percent": 0.04
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.803,
+    "held_out": {
+     "alarms": 38,
+     "ci95": [
+      0.0137,
+      0.0264
+     ],
+     "rate": 0.0193,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0495,
+     "middle_95_percent": [
+      0.0159,
+      0.1017
+     ],
+     "share_above_5_percent": 0.431
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.869,
+    "held_out": {
+     "alarms": 72,
+     "ci95": [
+      0.0287,
+      0.0458
+     ],
+     "rate": 0.0365,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0349,
+     "middle_95_percent": [
+      0.0106,
+      0.0741
+     ],
+     "share_above_5_percent": 0.17
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.557,
+    "held_out": {
+     "alarms": 52,
+     "ci95": [
+      0.0198,
+      0.0345
+     ],
+     "rate": 0.0264,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0189,
+     "middle_95_percent": [
+      0.0022,
+      0.057
+     ],
+     "share_above_5_percent": 0.04
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.672,
+    "held_out": {
+     "alarms": 79,
+     "ci95": [
+      0.0319,
+      0.0497
+     ],
+     "rate": 0.0401,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.048,
+     "middle_95_percent": [
+      0.0155,
+      0.1008
+     ],
+     "share_above_5_percent": 0.426
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "level_1_seed_2": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.803,
+    "held_out": {
+     "alarms": 19,
+     "ci95": [
+      0.0058,
+      0.015
+     ],
+     "rate": 0.0096,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0196,
+     "middle_95_percent": [
+      0.0018,
+      0.0553
+     ],
+     "share_above_5_percent": 0.037
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.902,
+    "held_out": {
+     "alarms": 78,
+     "ci95": [
+      0.0314,
+      0.0492
+     ],
+     "rate": 0.0396,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0492,
+     "middle_95_percent": [
+      0.0155,
+      0.099
+     ],
+     "share_above_5_percent": 0.439
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.443,
+    "held_out": {
+     "alarms": 11,
+     "ci95": [
+      0.0028,
+      0.01
+     ],
+     "rate": 0.0056,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.02,
+     "middle_95_percent": [
+      0.0022,
+      0.0548
+     ],
+     "share_above_5_percent": 0.037
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.754,
+    "held_out": {
+     "alarms": 89,
+     "ci95": [
+      0.0364,
+      0.0553
+     ],
+     "rate": 0.0452,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0489,
+     "middle_95_percent": [
+      0.0146,
+      0.0995
+     ],
+     "share_above_5_percent": 0.44
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.918,
+    "held_out": {
+     "alarms": 66,
+     "ci95": [
+      0.026,
+      0.0424
+     ],
+     "rate": 0.0335,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0359,
+     "middle_95_percent": [
+      0.0077,
+      0.0805
+     ],
+     "share_above_5_percent": 0.204
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.557,
+    "held_out": {
+     "alarms": 52,
+     "ci95": [
+      0.0198,
+      0.0345
+     ],
+     "rate": 0.0264,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.019,
+     "middle_95_percent": [
+      0.0018,
+      0.0531
+     ],
+     "share_above_5_percent": 0.035
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.672,
+    "held_out": {
+     "alarms": 79,
+     "ci95": [
+      0.0319,
+      0.0497
+     ],
+     "rate": 0.0401,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0473,
+     "middle_95_percent": [
+      0.0163,
+      0.0981
+     ],
+     "share_above_5_percent": 0.427
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "level_2_seed_0": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.721,
+    "held_out": {
+     "alarms": 12,
+     "ci95": [
+      0.0032,
+      0.0106
+     ],
+     "rate": 0.0061,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0196,
+     "middle_95_percent": [
+      0.0018,
+      0.0553
+     ],
+     "share_above_5_percent": 0.037
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.934,
+    "held_out": {
+     "alarms": 83,
+     "ci95": [
+      0.0337,
+      0.052
+     ],
+     "rate": 0.0421,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0495,
+     "middle_95_percent": [
+      0.0159,
+      0.0986
+     ],
+     "share_above_5_percent": 0.422
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.607,
+    "held_out": {
+     "alarms": 57,
+     "ci95": [
+      0.022,
+      0.0373
+     ],
+     "rate": 0.0289,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0195,
+     "middle_95_percent": [
+      0.0018,
+      0.0544
+     ],
+     "share_above_5_percent": 0.037
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.607,
+    "held_out": {
+     "alarms": 118,
+     "ci95": [
+      0.0498,
+      0.0713
+     ],
+     "rate": 0.0599,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.049,
+     "middle_95_percent": [
+      0.0146,
+      0.1004
+     ],
+     "share_above_5_percent": 0.426
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.885,
+    "held_out": {
+     "alarms": 46,
+     "ci95": [
+      0.0171,
+      0.031
+     ],
+     "rate": 0.0234,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0367,
+     "middle_95_percent": [
+      0.0086,
+      0.0778
+     ],
+     "share_above_5_percent": 0.224
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.59,
+    "held_out": {
+     "alarms": 36,
+     "ci95": [
+      0.0128,
+      0.0252
+     ],
+     "rate": 0.0183,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0187,
+     "middle_95_percent": [
+      0.0022,
+      0.0522
+     ],
+     "share_above_5_percent": 0.034
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.607,
+    "held_out": {
+     "alarms": 47,
+     "ci95": [
+      0.0176,
+      0.0316
+     ],
+     "rate": 0.0239,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0487,
+     "middle_95_percent": [
+      0.015,
+      0.1008
+     ],
+     "share_above_5_percent": 0.442
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "level_4_seed_0": {
+  "Catch, gripper signals only": {
+   "confident": {
+    "bump_failures_caught": 0.721,
+    "held_out": {
+     "alarms": 27,
+     "ci95": [
+      0.0091,
+      0.0199
+     ],
+     "rate": 0.0137,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0195,
+     "middle_95_percent": [
+      0.0018,
+      0.0531
+     ],
+     "share_above_5_percent": 0.035
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.902,
+    "held_out": {
+     "alarms": 71,
+     "ci95": [
+      0.0283,
+      0.0452
+     ],
+     "rate": 0.036,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0491,
+     "middle_95_percent": [
+      0.015,
+      0.1013
+     ],
+     "share_above_5_percent": 0.427
+    }
+   }
+  },
+  "Catch, job's own expectation": {
+   "confident": {
+    "bump_failures_caught": 0.738,
+    "held_out": {
+     "alarms": 42,
+     "ci95": [
+      0.0154,
+      0.0287
+     ],
+     "rate": 0.0213,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.02,
+     "middle_95_percent": [
+      0.0018,
+      0.0561
+     ],
+     "share_above_5_percent": 0.038
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.754,
+    "held_out": {
+     "alarms": 68,
+     "ci95": [
+      0.0269,
+      0.0436
+     ],
+     "rate": 0.0345,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0496,
+     "middle_95_percent": [
+      0.0172,
+      0.0999
+     ],
+     "share_above_5_percent": 0.423
+    }
+   }
+  },
+  "calibration_runs": 99,
+  "fused": {
+   "plain": {
+    "bump_failures_caught": 0.869,
+    "held_out": {
+     "alarms": 43,
+     "ci95": [
+      0.0158,
+      0.0293
+     ],
+     "rate": 0.0218,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0354,
+     "middle_95_percent": [
+      0.0095,
+      0.0777
+     ],
+     "share_above_5_percent": 0.19
+    }
+   }
+  },
+  "held_out_runs": 1970,
+  "physics checks": {
+   "confident": {
+    "bump_failures_caught": 0.541,
+    "held_out": {
+     "alarms": 18,
+     "ci95": [
+      0.0054,
+      0.0144
+     ],
+     "rate": 0.0091,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0193,
+     "middle_95_percent": [
+      0.0022,
+      0.0557
+     ],
+     "share_above_5_percent": 0.038
+    }
+   },
+   "plain": {
+    "bump_failures_caught": 0.672,
+    "held_out": {
+     "alarms": 123,
+     "ci95": [
+      0.0522,
+      0.074
+     ],
+     "rate": 0.0624,
+     "runs": 1970
+    },
+    "redrawn": {
+     "mean": 0.0494,
+     "middle_95_percent": [
+      0.0146,
+      0.1004
+     ],
+     "share_above_5_percent": 0.428
+    }
+   }
+  },
+  "pool_for_redrawn_thresholds": 2362
+ },
+ "theory_plain_100": {
+  "middle_95_percent": [
+   0.0164,
+   0.0993
+  ],
+  "share_above_5_percent": 0.436
+ }
+}

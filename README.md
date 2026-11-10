@@ -17,7 +17,8 @@ The laptop stage is done. It ran on ManiSkill's CPU simulator with no camera and
 | Feasibility pilot on demo replays | done ([results/pilot/REPORT.md](results/pilot/REPORT.md)) |
 | Step 0, demo check on the CPU simulator | done for all ten jobs ([results/step0_demos.json](results/step0_demos.json)) |
 | Closed-loop pilot with a reacting policy (PickCube) | done ([results/policy/REPORT.md](results/policy/REPORT.md)) |
-| Camera policy in closed loop, and step 0 on the GPU simulator (Colab) | code and notebook ready, not yet run on Colab |
+| Camera policy in closed loop, and step 0 on the GPU simulator (Colab) | first Colab run failed at installation; notebook fixed (A21), second run pending |
+| Three checks after a review: perfect sensors, false alarms, is the alarm in time to act | done ([results/policy/REPORT.md](results/policy/REPORT.md)) |
 | Labeler, camera-based detectors, the other jobs' policies | not started |
 
 Neither pilot is a Phase 1 result. Both use the CPU simulator; the first replays demos, and the second uses a ready-made policy that reads the simulator's state instead of a camera.
@@ -34,7 +35,7 @@ Neither pilot is a Phase 1 result. Both use the CPU simulator; the first replays
 | `catch/calibrate.py`, `catch/score.py` | thresholds from successful runs; scoring |
 | `scripts/` | step-0 checks, pilot recording, evaluation and tables |
 | `catch/policy.py`, `catch/camera_policy.py` | closed-loop runs of a policy with the recorder: ManiSkill's shipped PPO policies, and the camera Diffusion Policy |
-| `notebooks/catch_colab.ipynb` | the camera pilot and the GPU-simulator checks, for Colab |
+| `notebooks/catch_colab.ipynb`, `notebooks/colab_requirements.txt` | the camera pilot and the GPU-simulator checks, for Colab, and the Python packages it installs |
 | `data/` | recordings (not in git) |
 
 ## Run it
@@ -75,4 +76,4 @@ uv run python scripts/policy_eval.py PickCube-v1 --data results/colab/camera_pil
 uv run python scripts/policy_tables.py PickCube-v1 results/camera
 ```
 
-The notebook has not run on Colab yet. Its scripts were run end to end on the laptop at a tiny scale (CPU simulator, CPU rendering). The parts that only Colab can exercise are the GPU simulator checks, GPU rendering and the package versions Colab installs.
+The first Colab run (2026-11-10) failed in its first cell: Colab's Python 3.13 cannot install ManiSkill 3.0.1. The notebook now builds its own Python 3.12 environment and stops with a message if that fails (A21). Its first cell and its scripts were run on the laptop at a tiny scale, under installer settings like Colab's. Still untested, because only Colab can exercise them: the real package download, GPU rendering, the GPU-simulator checks, and how long training takes. A training run that is cut off starts again from zero.
