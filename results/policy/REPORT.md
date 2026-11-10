@@ -59,7 +59,9 @@ It is still not a Phase 1 result: one job, a policy that reads the simulator's s
 ## What it does not show
 
 - **Camera policies.** A policy that sees only images has no "is grasped" flag. Whether it recovers from drops, and whether Catch notices in time, is still open. That needs a trained camera policy, which needs a cloud GPU.
-- **Perfect sensors look worse than noisy ones.** At error level 0 the Catch variants catch 20–38% of bump failures, against 67–84% at level 1. One training seed, not explained yet. The replay pilot showed swings between levels too.
+- **Perfect sensors look worse than noisy ones.** At error level 0 the Catch variants catch 20–38% of bump failures, against 67–84% at level 1 (one training seed).
+  - **Diagnosis** (`scripts/policy_level0_check.py`, gripper-only Catch): without sensor noise the networks become overconfident, so a brief disagreement in a normal run scores very high. The top 5% of normal runs score above 7.4 at level 0 and above 3.6 at level 1, which puts the threshold at 8.4 instead of 3.7. Failures score higher at level 0 too (median 8.1 against 4.9), but not by enough.
+  - **Not fixed.** Candidates are a cap on the score or a little noise in training at every level. That is a design choice for the practice phase, not one to make on these test runs.
 - **Other jobs.** By the held-for-1-s rule the shipped policies succeed in only 6 of 20 runs on PushCube and 5 of 20 on StackCube. Not investigated.
 - **Selection.** The detector variants were chosen on the replay pilot, which used different episodes. No design choice was made on these runs.
 
