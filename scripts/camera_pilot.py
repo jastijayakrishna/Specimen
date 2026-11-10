@@ -34,12 +34,17 @@ def run(cmd, log: Path, env=None, cwd=None) -> int:
     cmd = [str(c) for c in cmd]
     print(f"\n$ {' '.join(cmd)}", flush=True)
     log.parent.mkdir(parents=True, exist_ok=True)
+    shown = 0.0
     with open(log, "w") as f:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, cwd=cwd)
         for line in proc.stdout:
+            progress = "it/s" in line or "s/it" in line           # a progress bar redraws many times a second
+            if "arning" in line or not line.strip() or (progress and time.time() - shown < 60):
+                continue
+            if progress:
+                shown = time.time()
             f.write(line)
-            if "arning" not in line:
-                print(line, end="", flush=True)
+            print(line, end="", flush=True)
         return proc.wait()
 
 

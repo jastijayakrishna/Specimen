@@ -56,10 +56,11 @@ CELLS = [
                  "joint force must explain the arm's change of momentum to within 0.1 Nm (0.04 Nm on the CPU simulator).\n"
                  "- **Repeatability:** the same seeded episode, with contact, is run twice and compared.\n"
                  "- **Rendering:** camera images from 64 robots at once, and how fast.\n\n"
-                 "A check that fails writes its error to its result file and does not stop the notebook."),
-    ("code", '!python scripts/step0_colab.py torque --num-envs 16 --out "$DRIVE/step0"\n'
-             '!python scripts/step0_colab.py determinism --num-envs 16 --out "$DRIVE/step0"\n'
-             '!python scripts/step0_colab.py render --num-envs 64 --out "$DRIVE/step0"'),
+                 "A check that fails writes its error to its result file and does not stop the notebook. "
+                 "Each is cut off after 15 minutes."),
+    ("code", '!timeout 900 python scripts/step0_colab.py torque --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 python scripts/step0_colab.py determinism --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 python scripts/step0_colab.py render --num-envs 64 --out "$DRIVE/step0"'),
     ("markdown", "## 2. The camera pilot (long)\n\nTrains the policy, applies the gate and records the runs. "
                  "Uses the CPU simulator throughout; the GPU trains the policy, runs it and renders the camera. "
                  "Progress is copied to Drive after every stage."),
