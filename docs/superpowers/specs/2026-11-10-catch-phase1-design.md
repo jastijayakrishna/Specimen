@@ -685,3 +685,25 @@ Evidence is in `results/policy/REPORT.md`.
 - **50 demos at once.** The pilot trains with 50 demos, the top of §4.2's ladder, because one unattended run should end with a working policy. The full study still starts at 10.
 - **The recipe's own evaluation is switched off** (A16 and `scripts/train_policy.py`). Success is measured by our runs, with the spec's rule that success must hold for 1 s.
 - **If no policy passes the 60% gate,** the pilot records the best one anyway and says so. Its failures are still data for the detectors.
+
+### 2026-11-10, from the first Colab run and a review
+
+Evidence is in `results/policy/REPORT.md`, "Three checks after a review".
+
+**A21. The Colab notebook brings its own Python environment.**
+- **What happened:** the first Colab run failed in its first cell. Colab runs Python 3.13; ManiSkill 3.0.1 requires `mplib==0.1.1`, which has no build for 3.13, so nothing was installed.
+- **Rule:** the notebook builds a Python 3.12 environment from `notebooks/colab_requirements.txt`, the 129 package versions the scripts were tested with, and ignores Colab's own packages and installer settings. It stops in its first cell if that environment is incomplete or has no GPU.
+- **Rendering:** the first cell tries the NVIDIA libraries libGLX and libEGL with a real camera image and uses the first that renders. If neither does, the pilot renders on the CPU, and the GPU-simulator checks report errors.
+
+**A22. A training seed fixes a detector exactly.**
+- The seed is set before the network is built, and the detector networks run on one thread. Two separate runs give identical numbers. Before this, the same seed gave different detectors from run to run.
+- `results/policy` was re-run. `results/pilot` (the replay pilot) was not; its numbers predate the fix.
+
+**A23. What "5% false alarms" means (replaces the claim in A18).**
+- The conformal threshold keeps false alarms at 5% on average over calibration sets. With 100 calibration runs, one threshold's own rate lies between 1.6% and 10%, and is above 5% for 44% of calibration sets. Redrawing the calibration set from 2,362 normal runs of the pilot's policy gives the same (1.6–10%, 43%).
+- Results state which of the two is meant. `catch.calibrate.confident_threshold` gives a threshold that keeps to 5% with 95% confidence (the 99th of 100); it costs about 10 points of catch rate with 100 calibration runs.
+- **Open:** which threshold the final test uses, and with how many calibration runs. To be decided before the final test.
+
+**Open from the review, no amendment yet.**
+- **Train with nominal sensor noise whatever the sensor.** Without noise the per-job expectation network overfits its 50 runs and the catch rate falls from 88% to 43%. Training on noisy signals removes this, also when the test signals are perfect. Pending a decision.
+- **Actionable warnings.** In the pilot the fused alarm comes while a retry is still geometrically possible in 41–44 of 61 failures. Showing that an alarm lets the robot recover is Phase 2.
