@@ -1,0 +1,298 @@
+{
+ "closely": {
+  "level 0": {
+   "threshold": 9.19,
+   "threshold_for_5pct_on_test": 7.27,
+   "false_alarms": 0.034,
+   "caught": 0.328,
+   "caught_at_5pct_on_test": 0.623,
+   "failures": 61,
+   "clean_runs": 293,
+   "top_scores_50_90_95_99": {
+    "expectation's own training runs": [
+     1.06,
+     1.66,
+     2.03,
+     2.81
+    ],
+    "calibration runs": [
+     1.19,
+     4.1,
+     8.23,
+     10.13
+    ],
+    "normal test runs": [
+     1.22,
+     3.24,
+     7.27,
+     10.04
+    ]
+   },
+   "failed_bump_windows_10_25_50_75": [
+    3.76,
+    6.28,
+    8.17,
+    10.03
+   ],
+   "share_of_failure_windows_at_the_score_ceiling": 0.02,
+   "highest_scoring_normal_runs": {
+    "runs_looked_at": 29,
+    "lowest_top_score_among_them": 3.53,
+    "felt_then_expected": {
+     "felt free, expected holding-and-touching": 21,
+     "felt free, expected holding": 7,
+     "felt holding, expected free": 1
+    },
+    "median_confidence_felt": 0.9965,
+    "median_confidence_expected": 0.6353,
+    "median_seconds_from_a_true_change": 0.13,
+    "share_within_0.2s_of_a_true_change": 0.62,
+    "median_rows_above_half_the_top": 6
+   }
+  },
+  "level 1": {
+   "threshold": 3.28,
+   "threshold_for_5pct_on_test": 2.52,
+   "false_alarms": 0.041,
+   "caught": 0.885,
+   "caught_at_5pct_on_test": 0.967,
+   "failures": 61,
+   "clean_runs": 293,
+   "top_scores_50_90_95_99": {
+    "expectation's own training runs": [
+     0.89,
+     1.12,
+     1.41,
+     2.01
+    ],
+    "calibration runs": [
+     0.92,
+     1.76,
+     3.24,
+     3.87
+    ],
+    "normal test runs": [
+     0.92,
+     1.95,
+     2.52,
+     3.85
+    ]
+   },
+   "failed_bump_windows_10_25_50_75": [
+    3.23,
+    3.9,
+    4.6,
+    5.3
+   ],
+   "share_of_failure_windows_at_the_score_ceiling": 0.0,
+   "highest_scoring_normal_runs": {
+    "runs_looked_at": 29,
+    "lowest_top_score_among_them": 1.96,
+    "felt_then_expected": {
+     "felt holding-and-touching, expected free": 14,
+     "felt free, expected holding": 10,
+     "felt free, expected holding-and-touching": 4,
+     "felt holding, expected free": 1
+    },
+    "median_confidence_felt": 0.8741,
+    "median_confidence_expected": 0.8109,
+    "median_seconds_from_a_true_change": 0.02,
+    "share_within_0.2s_of_a_true_change": 1.0,
+    "median_rows_above_half_the_top": 3
+   }
+  }
+ },
+ "seeds": {
+  "level 0": [
+   {
+    "threshold": 9.19,
+    "threshold_for_5pct_on_test": 7.27,
+    "false_alarms": 0.034,
+    "caught": 0.328,
+    "caught_at_5pct_on_test": 0.623,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 8.16,
+    "threshold_for_5pct_on_test": 7.79,
+    "false_alarms": 0.048,
+    "caught": 0.574,
+    "caught_at_5pct_on_test": 0.639,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 8.47,
+    "threshold_for_5pct_on_test": 7.96,
+    "false_alarms": 0.034,
+    "caught": 0.295,
+    "caught_at_5pct_on_test": 0.361,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 7.1,
+    "threshold_for_5pct_on_test": 6.66,
+    "false_alarms": 0.031,
+    "caught": 0.443,
+    "caught_at_5pct_on_test": 0.541,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 9.8,
+    "threshold_for_5pct_on_test": 8.48,
+    "false_alarms": 0.038,
+    "caught": 0.492,
+    "caught_at_5pct_on_test": 0.623,
+    "failures": 61,
+    "clean_runs": 293
+   }
+  ],
+  "level 1": [
+   {
+    "threshold": 3.28,
+    "threshold_for_5pct_on_test": 2.52,
+    "false_alarms": 0.041,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.967,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.55,
+    "threshold_for_5pct_on_test": 2.83,
+    "false_alarms": 0.034,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.934,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.22,
+    "threshold_for_5pct_on_test": 2.7,
+    "false_alarms": 0.034,
+    "caught": 0.902,
+    "caught_at_5pct_on_test": 0.934,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.71,
+    "threshold_for_5pct_on_test": 2.41,
+    "false_alarms": 0.031,
+    "caught": 0.852,
+    "caught_at_5pct_on_test": 0.967,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.49,
+    "threshold_for_5pct_on_test": 2.66,
+    "false_alarms": 0.034,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.951,
+    "failures": 61,
+    "clean_runs": 293
+   }
+  ]
+ },
+ "interventions": {
+  "expectation_runs_available": 96,
+  "trained on level 1 signals, calibrated and tested on level 0": [
+   {
+    "threshold": 3.36,
+    "threshold_for_5pct_on_test": 2.55,
+    "false_alarms": 0.038,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.967,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.52,
+    "threshold_for_5pct_on_test": 2.68,
+    "false_alarms": 0.041,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.934,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.33,
+    "threshold_for_5pct_on_test": 2.69,
+    "false_alarms": 0.031,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.934,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.72,
+    "threshold_for_5pct_on_test": 2.37,
+    "false_alarms": 0.031,
+    "caught": 0.869,
+    "caught_at_5pct_on_test": 0.967,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.47,
+    "threshold_for_5pct_on_test": 2.64,
+    "false_alarms": 0.034,
+    "caught": 0.885,
+    "caught_at_5pct_on_test": 0.951,
+    "failures": 61,
+    "clean_runs": 293
+   }
+  ],
+  "trained on level 0, expectation from all its successful runs": [
+   {
+    "threshold": 4.59,
+    "threshold_for_5pct_on_test": 4.21,
+    "false_alarms": 0.041,
+    "caught": 0.852,
+    "caught_at_5pct_on_test": 0.918,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 4.63,
+    "threshold_for_5pct_on_test": 4.59,
+    "false_alarms": 0.051,
+    "caught": 0.869,
+    "caught_at_5pct_on_test": 0.869,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 4.46,
+    "threshold_for_5pct_on_test": 4.27,
+    "false_alarms": 0.041,
+    "caught": 0.639,
+    "caught_at_5pct_on_test": 0.656,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 3.98,
+    "threshold_for_5pct_on_test": 3.88,
+    "false_alarms": 0.044,
+    "caught": 0.934,
+    "caught_at_5pct_on_test": 0.951,
+    "failures": 61,
+    "clean_runs": 293
+   },
+   {
+    "threshold": 5.35,
+    "threshold_for_5pct_on_test": 4.92,
+    "false_alarms": 0.041,
+    "caught": 0.738,
+    "caught_at_5pct_on_test": 0.82,
+    "failures": 61,
+    "clean_runs": 293
+   }
+  ]
+ }
+}
