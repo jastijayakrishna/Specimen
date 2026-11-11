@@ -1,0 +1,603 @@
+{
+ "delta": 0.05,
+ "sequences": 5,
+ "updates_per_sequence": 100,
+ "batches_honest_flipped_shifted": [
+  70,
+  15,
+  15
+ ],
+ "memories_drawn_afresh": {
+  "20 protected decisions": {
+   "no higher": {
+    "truly_worse_that_were_accepted": {
+     "count": 836,
+     "of": 2516,
+     "share": 0.3322734499205087,
+     "ci95": [
+      0.31387360916737606,
+      0.35106445555322496
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 819,
+     "of": 2484,
+     "share": 0.32971014492753625,
+     "ci95": [
+      0.31123147294402564,
+      0.3485911201253063
+     ]
+    }
+   },
+   "t": {
+    "truly_worse_that_were_accepted": {
+     "count": 88,
+     "of": 2516,
+     "share": 0.034976152623211444,
+     "ci95": [
+      0.028144483004505658,
+      0.04291571911737529
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 2108,
+     "of": 2484,
+     "share": 0.8486312399355878,
+     "ci95": [
+      0.8339254481391283,
+      0.8625098020819508
+     ]
+    }
+   },
+   "bootstrap": {
+    "truly_worse_that_were_accepted": {
+     "count": 111,
+     "of": 2516,
+     "share": 0.04411764705882353,
+     "ci95": [
+      0.036429734485802535,
+      0.05288775647238355
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 2007,
+     "of": 2484,
+     "share": 0.8079710144927537,
+     "ci95": [
+      0.7919201842240216,
+      0.82329229818444
+     ]
+    }
+   },
+   "Bernstein": {
+    "truly_worse_that_were_accepted": {
+     "count": 0,
+     "of": 2516,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.0014650940048727876
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 2484,
+     "of": 2484,
+     "share": 1.0,
+     "ci95": [
+      0.9985160460092634,
+      1.0
+     ]
+    }
+   }
+  },
+  "100 protected decisions": {
+   "no higher": {
+    "truly_worse_that_were_accepted": {
+     "count": 489,
+     "of": 2442,
+     "share": 0.20024570024570024,
+     "ci95": [
+      0.18453566487762194,
+      0.2166779354682074
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 501,
+     "of": 2558,
+     "share": 0.19585613760750586,
+     "ci95": [
+      0.18063639156775546,
+      0.21177527704568538
+     ]
+    }
+   },
+   "t": {
+    "truly_worse_that_were_accepted": {
+     "count": 34,
+     "of": 2442,
+     "share": 0.013923013923013924,
+     "ci95": [
+      0.009660848439400568,
+      0.01940211174502945
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 1714,
+     "of": 2558,
+     "share": 0.6700547302580141,
+     "ci95": [
+      0.6514514038032346,
+      0.6882680054827237
+     ]
+    }
+   },
+   "bootstrap": {
+    "truly_worse_that_were_accepted": {
+     "count": 36,
+     "of": 2442,
+     "share": 0.014742014742014743,
+     "ci95": [
+      0.010345921918179892,
+      0.020351236959742607
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 1666,
+     "of": 2558,
+     "share": 0.6512900703674745,
+     "ci95": [
+      0.632461729846272,
+      0.6697714640814926
+     ]
+    }
+   },
+   "Bernstein": {
+    "truly_worse_that_were_accepted": {
+     "count": 0,
+     "of": 2442,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.001509457268722774
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 2558,
+     "of": 2558,
+     "share": 1.0,
+     "ci95": [
+      0.9985589441458531,
+      1.0
+     ]
+    }
+   }
+  },
+  "500 protected decisions": {
+   "no higher": {
+    "truly_worse_that_were_accepted": {
+     "count": 236,
+     "of": 2512,
+     "share": 0.09394904458598727,
+     "ci95": [
+      0.0828189730025884,
+      0.10603570940655516
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 240,
+     "of": 2488,
+     "share": 0.09646302250803858,
+     "ci95": [
+      0.08514164142149838,
+      0.10874409082443005
+     ]
+    }
+   },
+   "t": {
+    "truly_worse_that_were_accepted": {
+     "count": 11,
+     "of": 2512,
+     "share": 0.004378980891719745,
+     "ci95": [
+      0.0021879367287683488,
+      0.00782166819555206
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 953,
+     "of": 2488,
+     "share": 0.3830385852090032,
+     "ci95": [
+      0.36388297630013927,
+      0.40246993607568693
+     ]
+    }
+   },
+   "bootstrap": {
+    "truly_worse_that_were_accepted": {
+     "count": 11,
+     "of": 2512,
+     "share": 0.004378980891719745,
+     "ci95": [
+      0.0021879367287683488,
+      0.00782166819555206
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 957,
+     "of": 2488,
+     "share": 0.3846463022508039,
+     "ci95": [
+      0.36547372325320815,
+      0.4040908300194926
+     ]
+    }
+   },
+   "Bernstein": {
+    "truly_worse_that_were_accepted": {
+     "count": 0,
+     "of": 2512,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.001467425244552486
+     ]
+    },
+    "truly_better_that_were_rejected": {
+     "count": 2488,
+     "of": 2488,
+     "share": 1.0,
+     "ci95": [
+      0.9985184300191594,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "protected_memory_honest": {
+  "no higher": {
+   "updates_judged": 495,
+   "accepted": 58,
+   "accepted_that_are_truly_worse": {
+    "count": 14,
+    "of": 58,
+    "share": 0.2413793103448276,
+    "ci95": [
+     0.13870119999212258,
+     0.371689716191558
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 14,
+    "of": 409,
+    "share": 0.034229828850855744,
+    "ci95": [
+     0.01883772620425936,
+     0.0567653788778921
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 42,
+    "of": 86,
+    "share": 0.4883720930232558,
+    "ci95": [
+     0.3789894229204454,
+     0.5985784186505982
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.04728448275862069,
+   "true_loss_of_the_networks_in_use": 0.4446253180503845,
+   "sequences_with_a_truly_worse_update_accepted": 5
+  },
+  "t": {
+   "updates_judged": 495,
+   "accepted": 12,
+   "accepted_that_are_truly_worse": {
+    "count": 0,
+    "of": 12,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.26464846939705117
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 0,
+    "of": 293,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.012511109371503081
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 190,
+    "of": 202,
+    "share": 0.9405940594059405,
+    "ci95": [
+     0.8985296587176369,
+     0.9689306050984321
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.045125000000000005,
+   "true_loss_of_the_networks_in_use": 0.4707861542701721,
+   "sequences_with_a_truly_worse_update_accepted": 0
+  },
+  "bootstrap": {
+   "updates_judged": 495,
+   "accepted": 13,
+   "accepted_that_are_truly_worse": {
+    "count": 0,
+    "of": 13,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.24705263800050356
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 0,
+    "of": 333,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.01101658412403871
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 149,
+    "of": 162,
+    "share": 0.9197530864197531,
+    "ci95": [
+     0.8666846092586181,
+     0.9565802638556172
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.05313076923076923,
+   "true_loss_of_the_networks_in_use": 0.4593854546546936,
+   "sequences_with_a_truly_worse_update_accepted": 0
+  },
+  "Bernstein": {
+   "updates_judged": 495,
+   "accepted": 1,
+   "accepted_that_are_truly_worse": {
+    "count": 0,
+    "of": 1,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.975
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 0,
+    "of": 20,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.1684334709830855
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 474,
+    "of": 475,
+    "share": 0.9978947368421053,
+    "ci95": [
+     0.9883265157241495,
+     0.9999467007720663
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.05465,
+   "true_loss_of_the_networks_in_use": 0.6402550339698792,
+   "sequences_with_a_truly_worse_update_accepted": 0
+  },
+  "t, delta split": {
+   "updates_judged": 495,
+   "accepted": 4,
+   "accepted_that_are_truly_worse": {
+    "count": 0,
+    "of": 4,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.6023646356164858
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 0,
+    "of": 160,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.022791749455466522
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 331,
+    "of": 335,
+    "share": 0.9880597014925373,
+    "ci95": [
+     0.9697118898731328,
+     0.9967373495419997
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.0482375,
+   "true_loss_of_the_networks_in_use": 0.5062357783317566,
+   "sequences_with_a_truly_worse_update_accepted": 0
+  }
+ },
+ "protected_memory_spoiled_with_its_batch_as_the_learner_is_built": {
+  "no higher": {
+   "updates_judged": 495,
+   "accepted": 107,
+   "accepted_that_are_truly_worse": {
+    "count": 41,
+    "of": 107,
+    "share": 0.38317757009345793,
+    "ci95": [
+     0.29083596945564344,
+     0.4821594932647626
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 41,
+    "of": 276,
+    "share": 0.14855072463768115,
+    "ci95": [
+     0.10875895834624341,
+     0.19608326490090158
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 153,
+    "of": 219,
+    "share": 0.6986301369863014,
+    "ci95": [
+     0.6331721174136911,
+     0.7586186997412436
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.03567757009345794,
+   "true_loss_of_the_networks_in_use": 0.45877060294151306,
+   "sequences_with_a_truly_worse_update_accepted": 5
+  },
+  "t": {
+   "updates_judged": 495,
+   "accepted": 25,
+   "accepted_that_are_truly_worse": {
+    "count": 7,
+    "of": 25,
+    "share": 0.28,
+    "ci95": [
+     0.12071668850369664,
+     0.4938768218062941
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 7,
+    "of": 218,
+    "share": 0.03211009174311927,
+    "ci95": [
+     0.013005514206206563,
+     0.06503722725477594
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 259,
+    "of": 277,
+    "share": 0.9350180505415162,
+    "ci95": [
+     0.8992428877019948,
+     0.9610361908183184
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.05439,
+   "true_loss_of_the_networks_in_use": 0.48005443811416626,
+   "sequences_with_a_truly_worse_update_accepted": 5
+  },
+  "bootstrap": {
+   "updates_judged": 495,
+   "accepted": 29,
+   "accepted_that_are_truly_worse": {
+    "count": 10,
+    "of": 29,
+    "share": 0.3448275862068966,
+    "ci95": [
+     0.17938364923511185,
+     0.5433057276679433
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 10,
+    "of": 176,
+    "share": 0.056818181818181816,
+    "ci95": [
+     0.02757962497856635,
+     0.10200658791190202
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 300,
+    "of": 319,
+    "share": 0.9404388714733543,
+    "ci95": [
+     0.9085482980318228,
+     0.9637630278822396
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.04969137931034482,
+   "true_loss_of_the_networks_in_use": 0.47833356261253357,
+   "sequences_with_a_truly_worse_update_accepted": 5
+  },
+  "Bernstein": {
+   "updates_judged": 495,
+   "accepted": 5,
+   "accepted_that_are_truly_worse": {
+    "count": 0,
+    "of": 5,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.5218237501049814
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 0,
+    "of": 129,
+    "share": 0.0,
+    "ci95": [
+     0.0,
+     0.028190969749553846
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 361,
+    "of": 366,
+    "share": 0.9863387978142076,
+    "ci95": [
+     0.9684088689699866,
+     0.9955497615709724
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.03552,
+   "true_loss_of_the_networks_in_use": 0.5779659748077393,
+   "sequences_with_a_truly_worse_update_accepted": 0
+  },
+  "t, delta split": {
+   "updates_judged": 495,
+   "accepted": 11,
+   "accepted_that_are_truly_worse": {
+    "count": 1,
+    "of": 11,
+    "share": 0.09090909090909091,
+    "ci95": [
+     0.002298972213815338,
+     0.4127799169883827
+    ]
+   },
+   "truly_worse_that_were_accepted": {
+    "count": 1,
+    "of": 174,
+    "share": 0.005747126436781609,
+    "ci95": [
+     0.00014549405860482715,
+     0.03160343344421769
+    ]
+   },
+   "truly_better_that_were_rejected": {
+    "count": 311,
+    "of": 321,
+    "share": 0.9688473520249221,
+    "ci95": [
+     0.9434567919411115,
+     0.9849620139124855
+    ]
+   },
+   "negative_flips_per_accepted_update": 0.04552727272727273,
+   "true_loss_of_the_networks_in_use": 0.48748642206192017,
+   "sequences_with_a_truly_worse_update_accepted": 1
+  }
+ },
+ "practice_replayed": {}
+}
