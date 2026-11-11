@@ -1,0 +1,1305 @@
+{
+ "push": {
+  "1.5": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 9,
+     "of": 70,
+     "ci95": [
+      0.061,
+      0.23
+     ]
+    },
+    "stop": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "go_with_it": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "turn_into_it": {
+     "count": 10,
+     "of": 70,
+     "ci95": [
+      0.071,
+      0.247
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 4,
+     "of": 70,
+     "ci95": [
+      0.016,
+      0.14
+     ]
+    },
+    "go_with_it": {
+     "count": 4,
+     "of": 70,
+     "ci95": [
+      0.016,
+      0.14
+     ]
+    },
+    "turn_into_it": {
+     "count": 0,
+     "of": 70,
+     "ci95": [
+      0.0,
+      0.051
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 0,
+     "of": 70,
+     "ci95": [
+      0.0,
+      0.051
+     ]
+    },
+    "go_with_it": {
+     "count": 0,
+     "of": 70,
+     "ci95": [
+      0.0,
+      0.051
+     ]
+    },
+    "turn_into_it": {
+     "count": 1,
+     "of": 70,
+     "ci95": [
+      0.0,
+      0.077
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 5,
+    "of": 70,
+    "ci95": [
+     0.024,
+     0.159
+    ]
+   },
+   "oracle_falls": {
+    "count": 4,
+    "of": 70,
+    "ci95": [
+     0.016,
+     0.14
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 6,
+    "of": 70,
+    "ci95": [
+     0.032,
+     0.177
+    ]
+   }
+  },
+  "2.0": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 24,
+     "of": 70,
+     "ci95": [
+      0.233,
+      0.466
+     ]
+    },
+    "stop": {
+     "count": 25,
+     "of": 70,
+     "ci95": [
+      0.246,
+      0.481
+     ]
+    },
+    "go_with_it": {
+     "count": 19,
+     "of": 70,
+     "ci95": [
+      0.172,
+      0.391
+     ]
+    },
+    "turn_into_it": {
+     "count": 29,
+     "of": 70,
+     "ci95": [
+      0.298,
+      0.538
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "go_with_it": {
+     "count": 8,
+     "of": 70,
+     "ci95": [
+      0.051,
+      0.213
+     ]
+    },
+    "turn_into_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "go_with_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    },
+    "turn_into_it": {
+     "count": 8,
+     "of": 70,
+     "ci95": [
+      0.051,
+      0.213
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 9,
+    "of": 70,
+    "ci95": [
+     0.061,
+     0.23
+    ]
+   },
+   "oracle_falls": {
+    "count": 15,
+    "of": 70,
+    "ci95": [
+     0.125,
+     0.329
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 20,
+    "of": 70,
+    "ci95": [
+     0.184,
+     0.406
+    ]
+   }
+  },
+  "2.5": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 53,
+     "of": 70,
+     "ci95": [
+      0.64,
+      0.852
+     ]
+    },
+    "stop": {
+     "count": 54,
+     "of": 70,
+     "ci95": [
+      0.656,
+      0.863
+     ]
+    },
+    "go_with_it": {
+     "count": 52,
+     "of": 70,
+     "ci95": [
+      0.624,
+      0.84
+     ]
+    },
+    "turn_into_it": {
+     "count": 53,
+     "of": 70,
+     "ci95": [
+      0.64,
+      0.852
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 1,
+     "of": 70,
+     "ci95": [
+      0.0,
+      0.077
+     ]
+    },
+    "go_with_it": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "turn_into_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 2,
+     "of": 70,
+     "ci95": [
+      0.003,
+      0.099
+     ]
+    },
+    "go_with_it": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "turn_into_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 7,
+    "of": 70,
+    "ci95": [
+     0.041,
+     0.195
+    ]
+   },
+   "oracle_falls": {
+    "count": 46,
+    "of": 70,
+    "ci95": [
+     0.534,
+     0.767
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 14,
+    "of": 70,
+    "ci95": [
+     0.114,
+     0.313
+    ]
+   }
+  },
+  "all": {
+   "falls": {
+    "carry_on": {
+     "count": 86,
+     "of": 210,
+     "ci95": [
+      0.342,
+      0.479
+     ]
+    },
+    "stop": {
+     "count": 84,
+     "of": 210,
+     "ci95": [
+      0.333,
+      0.47
+     ]
+    },
+    "go_with_it": {
+     "count": 76,
+     "of": 210,
+     "ci95": [
+      0.297,
+      0.431
+     ]
+    },
+    "turn_into_it": {
+     "count": 92,
+     "of": 210,
+     "ci95": [
+      0.37,
+      0.508
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 10,
+     "of": 210,
+     "ci95": [
+      0.023,
+      0.086
+     ]
+    },
+    "go_with_it": {
+     "count": 18,
+     "of": 210,
+     "ci95": [
+      0.052,
+      0.132
+     ]
+    },
+    "turn_into_it": {
+     "count": 6,
+     "of": 210,
+     "ci95": [
+      0.011,
+      0.061
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 8,
+     "of": 210,
+     "ci95": [
+      0.017,
+      0.074
+     ]
+    },
+    "go_with_it": {
+     "count": 8,
+     "of": 210,
+     "ci95": [
+      0.017,
+      0.074
+     ]
+    },
+    "turn_into_it": {
+     "count": 12,
+     "of": 210,
+     "ci95": [
+      0.03,
+      0.098
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 21,
+    "of": 210,
+    "ci95": [
+     0.063,
+     0.149
+    ]
+   },
+   "oracle_falls": {
+    "count": 65,
+    "of": 210,
+    "ci95": [
+     0.248,
+     0.377
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 40,
+    "of": 210,
+    "ci95": [
+     0.14,
+     0.25
+    ]
+   },
+   "alarm_before_the_mishap": {
+    "count": 3,
+    "of": 210,
+    "ci95": [
+     0.003,
+     0.041
+    ]
+   },
+   "tilt_rate_alarm_had_fired_too": {
+    "count": 150,
+    "of": 210,
+    "ci95": [
+     0.648,
+     0.774
+    ]
+   }
+  }
+ },
+ "slip": {
+  "0.1": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 13,
+     "of": 70,
+     "ci95": [
+      0.103,
+      0.297
+     ]
+    },
+    "stop": {
+     "count": 13,
+     "of": 70,
+     "ci95": [
+      0.103,
+      0.297
+     ]
+    },
+    "go_with_it": {
+     "count": 15,
+     "of": 70,
+     "ci95": [
+      0.125,
+      0.329
+     ]
+    },
+    "turn_into_it": {
+     "count": 14,
+     "of": 70,
+     "ci95": [
+      0.114,
+      0.313
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "go_with_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    },
+    "turn_into_it": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "go_with_it": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "turn_into_it": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 8,
+    "of": 70,
+    "ci95": [
+     0.051,
+     0.213
+    ]
+   },
+   "oracle_falls": {
+    "count": 5,
+    "of": 70,
+    "ci95": [
+     0.024,
+     0.159
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 18,
+    "of": 70,
+    "ci95": [
+     0.16,
+     0.376
+    ]
+   }
+  },
+  "0.05": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 40,
+     "of": 70,
+     "ci95": [
+      0.447,
+      0.689
+     ]
+    },
+    "stop": {
+     "count": 38,
+     "of": 70,
+     "ci95": [
+      0.419,
+      0.663
+     ]
+    },
+    "go_with_it": {
+     "count": 43,
+     "of": 70,
+     "ci95": [
+      0.49,
+      0.728
+     ]
+    },
+    "turn_into_it": {
+     "count": 48,
+     "of": 70,
+     "ci95": [
+      0.564,
+      0.791
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 9,
+     "of": 70,
+     "ci95": [
+      0.061,
+      0.23
+     ]
+    },
+    "go_with_it": {
+     "count": 3,
+     "of": 70,
+     "ci95": [
+      0.009,
+      0.12
+     ]
+    },
+    "turn_into_it": {
+     "count": 4,
+     "of": 70,
+     "ci95": [
+      0.016,
+      0.14
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 7,
+     "of": 70,
+     "ci95": [
+      0.041,
+      0.195
+     ]
+    },
+    "go_with_it": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "turn_into_it": {
+     "count": 12,
+     "of": 70,
+     "ci95": [
+      0.092,
+      0.28
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 10,
+    "of": 70,
+    "ci95": [
+     0.071,
+     0.247
+    ]
+   },
+   "oracle_falls": {
+    "count": 30,
+    "of": 70,
+    "ci95": [
+     0.311,
+     0.553
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 27,
+    "of": 70,
+    "ci95": [
+     0.272,
+     0.51
+    ]
+   }
+  },
+  "0.02": {
+   "runs": 70,
+   "alarm_states": 70,
+   "falls": {
+    "carry_on": {
+     "count": 59,
+     "of": 70,
+     "ci95": [
+      0.736,
+      0.919
+     ]
+    },
+    "stop": {
+     "count": 47,
+     "of": 70,
+     "ci95": [
+      0.549,
+      0.779
+     ]
+    },
+    "go_with_it": {
+     "count": 58,
+     "of": 70,
+     "ci95": [
+      0.72,
+      0.908
+     ]
+    },
+    "turn_into_it": {
+     "count": 64,
+     "of": 70,
+     "ci95": [
+      0.823,
+      0.968
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 16,
+     "of": 70,
+     "ci95": [
+      0.137,
+      0.344
+     ]
+    },
+    "go_with_it": {
+     "count": 6,
+     "of": 70,
+     "ci95": [
+      0.032,
+      0.177
+     ]
+    },
+    "turn_into_it": {
+     "count": 4,
+     "of": 70,
+     "ci95": [
+      0.016,
+      0.14
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 4,
+     "of": 70,
+     "ci95": [
+      0.016,
+      0.14
+     ]
+    },
+    "go_with_it": {
+     "count": 5,
+     "of": 70,
+     "ci95": [
+      0.024,
+      0.159
+     ]
+    },
+    "turn_into_it": {
+     "count": 9,
+     "of": 70,
+     "ci95": [
+      0.061,
+      0.23
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 17,
+    "of": 70,
+    "ci95": [
+     0.148,
+     0.36
+    ]
+   },
+   "oracle_falls": {
+    "count": 42,
+    "of": 70,
+    "ci95": [
+     0.476,
+     0.715
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 27,
+    "of": 70,
+    "ci95": [
+     0.272,
+     0.51
+    ]
+   }
+  },
+  "all": {
+   "falls": {
+    "carry_on": {
+     "count": 112,
+     "of": 210,
+     "ci95": [
+      0.463,
+      0.602
+     ]
+    },
+    "stop": {
+     "count": 98,
+     "of": 210,
+     "ci95": [
+      0.398,
+      0.537
+     ]
+    },
+    "go_with_it": {
+     "count": 116,
+     "of": 210,
+     "ci95": [
+      0.482,
+      0.621
+     ]
+    },
+    "turn_into_it": {
+     "count": 126,
+     "of": 210,
+     "ci95": [
+      0.53,
+      0.667
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 31,
+     "of": 210,
+     "ci95": [
+      0.103,
+      0.203
+     ]
+    },
+    "go_with_it": {
+     "count": 12,
+     "of": 210,
+     "ci95": [
+      0.03,
+      0.098
+     ]
+    },
+    "turn_into_it": {
+     "count": 13,
+     "of": 210,
+     "ci95": [
+      0.033,
+      0.104
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 17,
+     "of": 210,
+     "ci95": [
+      0.048,
+      0.126
+     ]
+    },
+    "go_with_it": {
+     "count": 16,
+     "of": 210,
+     "ci95": [
+      0.044,
+      0.121
+     ]
+    },
+    "turn_into_it": {
+     "count": 27,
+     "of": 210,
+     "ci95": [
+      0.086,
+      0.182
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 35,
+    "of": 210,
+    "ci95": [
+     0.119,
+     0.224
+    ]
+   },
+   "oracle_falls": {
+    "count": 77,
+    "of": 210,
+    "ci95": [
+     0.301,
+     0.436
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 72,
+    "of": 210,
+    "ci95": [
+     0.279,
+     0.411
+    ]
+   },
+   "alarm_before_the_mishap": {
+    "count": 3,
+    "of": 210,
+    "ci95": [
+     0.003,
+     0.041
+    ]
+   },
+   "tilt_rate_alarm_had_fired_too": {
+    "count": 64,
+    "of": 210,
+    "ci95": [
+     0.243,
+     0.372
+    ]
+   }
+  }
+ },
+ "weak": {
+  "0.1": {
+   "runs": 150,
+   "alarm_states": 111,
+   "falls": {
+    "carry_on": {
+     "count": 46,
+     "of": 111,
+     "ci95": [
+      0.322,
+      0.512
+     ]
+    },
+    "stop": {
+     "count": 45,
+     "of": 111,
+     "ci95": [
+      0.313,
+      0.503
+     ]
+    },
+    "go_with_it": {
+     "count": 47,
+     "of": 111,
+     "ci95": [
+      0.33,
+      0.521
+     ]
+    },
+    "turn_into_it": {
+     "count": 53,
+     "of": 111,
+     "ci95": [
+      0.382,
+      0.574
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 5,
+     "of": 111,
+     "ci95": [
+      0.015,
+      0.102
+     ]
+    },
+    "go_with_it": {
+     "count": 5,
+     "of": 111,
+     "ci95": [
+      0.015,
+      0.102
+     ]
+    },
+    "turn_into_it": {
+     "count": 2,
+     "of": 111,
+     "ci95": [
+      0.002,
+      0.064
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 4,
+     "of": 111,
+     "ci95": [
+      0.01,
+      0.09
+     ]
+    },
+    "go_with_it": {
+     "count": 6,
+     "of": 111,
+     "ci95": [
+      0.02,
+      0.114
+     ]
+    },
+    "turn_into_it": {
+     "count": 9,
+     "of": 111,
+     "ci95": [
+      0.038,
+      0.148
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 7,
+    "of": 111,
+    "ci95": [
+     0.026,
+     0.126
+    ]
+   },
+   "oracle_falls": {
+    "count": 39,
+    "of": 111,
+    "ci95": [
+     0.263,
+     0.448
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 20,
+    "of": 111,
+    "ci95": [
+     0.114,
+     0.264
+    ]
+   }
+  },
+  "0.0": {
+   "runs": 150,
+   "alarm_states": 127,
+   "falls": {
+    "carry_on": {
+     "count": 113,
+     "of": 127,
+     "ci95": [
+      0.822,
+      0.938
+     ]
+    },
+    "stop": {
+     "count": 116,
+     "of": 127,
+     "ci95": [
+      0.85,
+      0.956
+     ]
+    },
+    "go_with_it": {
+     "count": 116,
+     "of": 127,
+     "ci95": [
+      0.85,
+      0.956
+     ]
+    },
+    "turn_into_it": {
+     "count": 115,
+     "of": 127,
+     "ci95": [
+      0.841,
+      0.95
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 2,
+     "of": 127,
+     "ci95": [
+      0.002,
+      0.056
+     ]
+    },
+    "go_with_it": {
+     "count": 1,
+     "of": 127,
+     "ci95": [
+      0.0,
+      0.043
+     ]
+    },
+    "turn_into_it": {
+     "count": 1,
+     "of": 127,
+     "ci95": [
+      0.0,
+      0.043
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 5,
+     "of": 127,
+     "ci95": [
+      0.013,
+      0.089
+     ]
+    },
+    "go_with_it": {
+     "count": 4,
+     "of": 127,
+     "ci95": [
+      0.009,
+      0.079
+     ]
+    },
+    "turn_into_it": {
+     "count": 3,
+     "of": 127,
+     "ci95": [
+      0.005,
+      0.067
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 4,
+    "of": 127,
+    "ci95": [
+     0.009,
+     0.079
+    ]
+   },
+   "oracle_falls": {
+    "count": 109,
+    "of": 127,
+    "ci95": [
+     0.785,
+     0.914
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 10,
+    "of": 127,
+    "ci95": [
+     0.038,
+     0.14
+    ]
+   }
+  },
+  "all": {
+   "falls": {
+    "carry_on": {
+     "count": 159,
+     "of": 238,
+     "ci95": [
+      0.604,
+      0.728
+     ]
+    },
+    "stop": {
+     "count": 161,
+     "of": 238,
+     "ci95": [
+      0.613,
+      0.735
+     ]
+    },
+    "go_with_it": {
+     "count": 163,
+     "of": 238,
+     "ci95": [
+      0.622,
+      0.743
+     ]
+    },
+    "turn_into_it": {
+     "count": 168,
+     "of": 238,
+     "ci95": [
+      0.644,
+      0.763
+     ]
+    }
+   },
+   "helps": {
+    "stop": {
+     "count": 7,
+     "of": 238,
+     "ci95": [
+      0.012,
+      0.06
+     ]
+    },
+    "go_with_it": {
+     "count": 6,
+     "of": 238,
+     "ci95": [
+      0.009,
+      0.054
+     ]
+    },
+    "turn_into_it": {
+     "count": 3,
+     "of": 238,
+     "ci95": [
+      0.003,
+      0.036
+     ]
+    }
+   },
+   "harms": {
+    "stop": {
+     "count": 9,
+     "of": 238,
+     "ci95": [
+      0.017,
+      0.071
+     ]
+    },
+    "go_with_it": {
+     "count": 10,
+     "of": 238,
+     "ci95": [
+      0.02,
+      0.076
+     ]
+    },
+    "turn_into_it": {
+     "count": 12,
+     "of": 238,
+     "ci95": [
+      0.026,
+      0.086
+     ]
+    }
+   },
+   "best_is_not_carry_on": {
+    "count": 11,
+    "of": 238,
+    "ci95": [
+     0.023,
+     0.081
+    ]
+   },
+   "oracle_falls": {
+    "count": 148,
+    "of": 238,
+    "ci95": [
+     0.557,
+     0.684
+    ]
+   },
+   "a_correction_changes_the_outcome": {
+    "count": 30,
+    "of": 238,
+    "ci95": [
+     0.087,
+     0.175
+    ]
+   },
+   "alarm_before_the_mishap": {
+    "count": 3,
+    "of": 238,
+    "ci95": [
+     0.003,
+     0.036
+    ]
+   },
+   "tilt_rate_alarm_had_fired_too": {
+    "count": 147,
+    "of": 238,
+    "ci95": [
+     0.553,
+     0.68
+    ]
+   }
+  }
+ },
+ "wall_s": 1840
+}

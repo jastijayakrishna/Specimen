@@ -1,0 +1,395 @@
+{
+ "practice": {
+  "runs": 400,
+  "alarm_states": 400,
+  "fitting_states": 266,
+  "margin_states": 134,
+  "falls": {
+   "carry_on": {
+    "count": 192,
+    "of": 400,
+    "ci95": [
+     0.43,
+     0.53
+    ]
+   },
+   "stop": {
+    "count": 188,
+    "of": 400,
+    "ci95": [
+     0.42,
+     0.52
+    ]
+   },
+   "go_with_it": {
+    "count": 162,
+    "of": 400,
+    "ci95": [
+     0.357,
+     0.455
+    ]
+   },
+   "turn_into_it": {
+    "count": 207,
+    "of": 400,
+    "ci95": [
+     0.467,
+     0.567
+    ]
+   }
+  },
+  "margin": 0.0,
+  "worse_than_carry_on_on_margin_states": {
+   "count": 2,
+   "of": 134,
+   "ci95": [
+    0.002,
+    0.053
+   ]
+  },
+  "hand_rule": {
+   "correction": "go_with_it",
+   "tilt_rad_above": 0.0803925022482872
+  }
+ },
+ "push": {
+  "falls": {
+   "never": {
+    "count": 86,
+    "of": 210,
+    "ci95": [
+     0.342,
+     0.479
+    ]
+   },
+   "always_stop": {
+    "count": 84,
+    "of": 210,
+    "ci95": [
+     0.333,
+     0.47
+    ]
+   },
+   "always_go_with_it": {
+    "count": 76,
+    "of": 210,
+    "ci95": [
+     0.297,
+     0.431
+    ]
+   },
+   "always_turn_into_it": {
+    "count": 92,
+    "of": 210,
+    "ci95": [
+     0.37,
+     0.508
+    ]
+   },
+   "hand": {
+    "count": 76,
+    "of": 210,
+    "ci95": [
+     0.297,
+     0.431
+    ]
+   },
+   "learned": {
+    "count": 80,
+    "of": 210,
+    "ci95": [
+     0.315,
+     0.45
+    ]
+   },
+   "oracle": {
+    "count": 65,
+    "of": 210,
+    "ci95": [
+     0.248,
+     0.377
+    ]
+   }
+  },
+  "learned_against_never": {
+   "difference_in_fall_rate": -0.02857142857142858,
+   "ci95": [
+    -0.06666666666666667,
+    0.014285714285714285
+   ],
+   "falls_prevented": 12,
+   "falls_caused": 6,
+   "mcnemar_p": 0.237884521484375
+  },
+  "best_fixed_rule": "always_go_with_it",
+  "learned_against_best_fixed": {
+   "difference_in_fall_rate": 0.019047619047619035,
+   "ci95": [
+    -0.009523809523809525,
+    0.05238095238095238
+   ],
+   "falls_prevented": 4,
+   "falls_caused": 8,
+   "mcnemar_p": 0.3876953125
+  },
+  "learned_against_hand": {
+   "difference_in_fall_rate": 0.019047619047619035,
+   "ci95": [
+    -0.014285714285714285,
+    0.05238095238095238
+   ],
+   "falls_prevented": 4,
+   "falls_caused": 8,
+   "mcnemar_p": 0.3876953125
+  },
+  "learned_chose": {
+   "carry_on": 29,
+   "stop": 55,
+   "go_with_it": 113,
+   "turn_into_it": 13
+  },
+  "left_alone_and_no_correction_was_better": {
+   "count": 25,
+   "of": 29,
+   "ci95": [
+    0.683,
+    0.961
+   ]
+  },
+  "worse_than_carry_on": {
+   "count": 6,
+   "of": 210,
+   "ci95": [
+    0.011,
+    0.061
+   ]
+  }
+ },
+ "slip": {
+  "falls": {
+   "never": {
+    "count": 112,
+    "of": 210,
+    "ci95": [
+     0.463,
+     0.602
+    ]
+   },
+   "always_stop": {
+    "count": 98,
+    "of": 210,
+    "ci95": [
+     0.398,
+     0.537
+    ]
+   },
+   "always_go_with_it": {
+    "count": 116,
+    "of": 210,
+    "ci95": [
+     0.482,
+     0.621
+    ]
+   },
+   "always_turn_into_it": {
+    "count": 126,
+    "of": 210,
+    "ci95": [
+     0.53,
+     0.667
+    ]
+   },
+   "hand": {
+    "count": 113,
+    "of": 210,
+    "ci95": [
+     0.468,
+     0.607
+    ]
+   },
+   "learned": {
+    "count": 110,
+    "of": 210,
+    "ci95": [
+     0.454,
+     0.593
+    ]
+   },
+   "oracle": {
+    "count": 77,
+    "of": 210,
+    "ci95": [
+     0.301,
+     0.436
+    ]
+   }
+  },
+  "learned_against_never": {
+   "difference_in_fall_rate": -0.00952380952380949,
+   "ci95": [
+    -0.06190476190476191,
+    0.04285714285714286
+   ],
+   "falls_prevented": 16,
+   "falls_caused": 14,
+   "mcnemar_p": 0.8555355519056321
+  },
+  "best_fixed_rule": "always_stop",
+  "learned_against_best_fixed": {
+   "difference_in_fall_rate": 0.05714285714285716,
+   "ci95": [
+    0.004761904761904762,
+    0.10952380952380952
+   ],
+   "falls_prevented": 9,
+   "falls_caused": 21,
+   "mcnemar_p": 0.042773945257067694
+  },
+  "learned_against_hand": {
+   "difference_in_fall_rate": -0.014285714285714235,
+   "ci95": [
+    -0.05714285714285714,
+    0.023809523809523808
+   ],
+   "falls_prevented": 12,
+   "falls_caused": 9,
+   "mcnemar_p": 0.6636238098144531
+  },
+  "learned_chose": {
+   "carry_on": 45,
+   "stop": 56,
+   "go_with_it": 92,
+   "turn_into_it": 17
+  },
+  "left_alone_and_no_correction_was_better": {
+   "count": 42,
+   "of": 45,
+   "ci95": [
+    0.817,
+    0.986
+   ]
+  },
+  "worse_than_carry_on": {
+   "count": 14,
+   "of": 210,
+   "ci95": [
+    0.037,
+    0.109
+   ]
+  }
+ },
+ "weak": {
+  "falls": {
+   "never": {
+    "count": 159,
+    "of": 238,
+    "ci95": [
+     0.604,
+     0.728
+    ]
+   },
+   "always_stop": {
+    "count": 161,
+    "of": 238,
+    "ci95": [
+     0.613,
+     0.735
+    ]
+   },
+   "always_go_with_it": {
+    "count": 163,
+    "of": 238,
+    "ci95": [
+     0.622,
+     0.743
+    ]
+   },
+   "always_turn_into_it": {
+    "count": 168,
+    "of": 238,
+    "ci95": [
+     0.644,
+     0.763
+    ]
+   },
+   "hand": {
+    "count": 160,
+    "of": 238,
+    "ci95": [
+     0.609,
+     0.732
+    ]
+   },
+   "learned": {
+    "count": 159,
+    "of": 238,
+    "ci95": [
+     0.604,
+     0.728
+    ]
+   },
+   "oracle": {
+    "count": 148,
+    "of": 238,
+    "ci95": [
+     0.557,
+     0.684
+    ]
+   }
+  },
+  "learned_against_never": {
+   "difference_in_fall_rate": 0.0,
+   "ci95": [
+    -0.025210084033613446,
+    0.025210084033613446
+   ],
+   "falls_prevented": 5,
+   "falls_caused": 5,
+   "mcnemar_p": 1.0
+  },
+  "best_fixed_rule": "never",
+  "learned_against_best_fixed": {
+   "difference_in_fall_rate": 0.0,
+   "ci95": [
+    -0.025210084033613446,
+    0.025210084033613446
+   ],
+   "falls_prevented": 5,
+   "falls_caused": 5,
+   "mcnemar_p": 1.0
+  },
+  "learned_against_hand": {
+   "difference_in_fall_rate": -0.004201680672269004,
+   "ci95": [
+    -0.029411764705882353,
+    0.02111344537815069
+   ],
+   "falls_prevented": 6,
+   "falls_caused": 5,
+   "mcnemar_p": 1.0
+  },
+  "learned_chose": {
+   "carry_on": 53,
+   "stop": 67,
+   "go_with_it": 94,
+   "turn_into_it": 24
+  },
+  "left_alone_and_no_correction_was_better": {
+   "count": 53,
+   "of": 53,
+   "ci95": [
+    0.933,
+    1.0
+   ]
+  },
+  "worse_than_carry_on": {
+   "count": 5,
+   "of": 238,
+   "ci95": [
+    0.007,
+    0.048
+   ]
+  }
+ },
+ "wall_s": 1162
+}
