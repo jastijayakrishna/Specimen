@@ -78,9 +78,14 @@ def practise(walker, path, first_seed, pushes, expected, threshold, control=0, r
             file.write(",".join(map(str, (seed, strengths[i], lever, state["alarm_row"], state["mishap_row"], state["fall_s"][0]))) + "\n")
 
 
+def alarm_of(robot) -> tuple:
+    """The robot's expected contacts and alarm thresholds, from its own mishap-free runs."""
+    return calibration(h1.quiet(None) if robot == "h1" else None)[:2]
+
+
 def record(robot, part):
     data, practice_seed, pushes, test_seed, strengths = ROBOTS[robot]
-    walker, (expected, threshold, _, _) = Walker(robot), calibration(h1.quiet(None) if robot == "h1" else None)
+    walker, (expected, threshold) = Walker(robot), alarm_of(robot)
     data.mkdir(parents=True, exist_ok=True)
     if part in PRACTICES:
         control, offset = PRACTICES[part]

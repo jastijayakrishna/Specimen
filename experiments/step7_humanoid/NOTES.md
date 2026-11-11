@@ -468,3 +468,13 @@ The proven rule per strength: 11 to 7 falls (9 / 5, p 0.42), 65 to 33 (40 / 8, p
 - The practice itself is not cheap: of each 1,500 practice pushes, 541 and 547 ended in a fall on the G1 and 684 and 696 on the H1.
 
 **Limits.** One practice of each kind per robot: whether a practice ends with a proof is partly luck, and it was not repeated on other seeds. The control was added to the plan after the made-up practices and before any real run; the plain practice is the plan as first set, and on the G1 it failed. The seven levers were chosen in stages C and D with the G1 in view. The rule is one fixed lever at every alarm; it does not learn when to leave the robot alone. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. At 1.0 m/s the H1 had only 11 falls to save. The test tried every lever on the same states, which only the simulator allows; the practice did not.
+
+## Video (`video.py`, `docs/push_pairs.mp4`): the rule, fixed before any picture was seen
+
+The video plays the same push at the same instant twice, side by side: left the robot does nothing, right it uses the response its own practice with a control proved in stage G. The runs are stage G's test runs, run again to their alarm; the state there is saved and each choice is played from it for 5 s, of which 4 s are shown. The program stops unless the alarm and each choice's fall come at the instant stage G recorded.
+
+Which runs are shown:
+- Per robot the test sets are searched at the middle strength first (G1 2.0 m/s, H1 1.5 m/s), then the weaker, then the stronger, each in seed order.
+- A run is left out if its alarm came before the push, or if either choice falls later than 3.5 s after the alarm, because a clip ends 4 s after it.
+- Shown are the first runs of each kind: (a) falls when it does nothing, stays up with its own response: 2 clips; (b) stays up either way: 1; (c) falls either way: 1; (d) stays up when it does nothing, falls with its own response: 1. For the H1 also (e): stays up when it does nothing, falls with the G1's response: 1.
+- Each clip says how many of the robot's 450 test pushes ended as it does.

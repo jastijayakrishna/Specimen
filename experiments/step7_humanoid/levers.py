@@ -52,6 +52,15 @@ def true_velocity(walker):
     return walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
 
 
+def steps(run, lever, v, cmd):
+    """The run's next 5 s of rows with the lever held, then let go. cmd: the run's own command, which returns when the lever is let go."""
+    command, tempo, stiffness, crouch, hold = lever
+    walker = run.walker
+    for row in range(HORIZON):
+        walker.cmd, walker.tempo, walker.stiffness, walker.crouch = (command(cmd, v), tempo, stiffness, crouch) if row < hold else (cmd, DECIMATION, 1.0, 0.0)
+        yield run.step()
+
+
 def branch(run, levers, v):
     """Seconds to the fall under each of the levers from where the run stands, nan without one in 5 s. The run is left where it was.
 
@@ -59,12 +68,9 @@ def branch(run, levers, v):
     walker = run.walker
     saved, cmd = run.save(), walker.cmd
     fall_s = np.full(len(levers), np.nan)
-    for i, (command, tempo, stiffness, crouch, hold) in enumerate(levers):
+    for i, lever in enumerate(levers):
         run.load(saved)
-        for row in range(HORIZON):
-            held = row < hold
-            walker.cmd, walker.tempo, walker.stiffness, walker.crouch = (command(cmd, v), tempo, stiffness, crouch) if held else (cmd, DECIMATION, 1.0, 0.0)
-            now = run.step()
+        for row, now in enumerate(steps(run, lever, v, cmd)):
             if fallen(now["height"], now["tilt"], walker.fall_height):
                 fall_s[i] = (row + 1) / CTRL_HZ
                 break
