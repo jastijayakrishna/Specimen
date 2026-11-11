@@ -4,12 +4,23 @@ import numpy as np
 import pytest
 
 from run import BINS, START, expected_contacts, scores, surprise
-from walker import CTRL_HZ, DEFAULT, FALL_HEIGHT, FALL_TILT, NOISE, Episode, Walker, episode, fallen, observation
+from walker import CFG, CTRL_HZ, DEFAULT, FALL_HEIGHT, FALL_TILT, H1_FALL_HEIGHT, NOISE, Episode, Walker, config, episode, fallen, observation
 
 
 @pytest.fixture(scope="module")
 def walker():
     return Walker()
+
+
+@pytest.fixture(scope="module", params=["g1", "h1"])
+def either(request):
+    return Walker(request.param)
+
+
+def test_the_h1_s_config_differs_from_the_g1_s_only_in_its_files_gains_default_angles_and_sizes():
+    h1 = config("h1")
+    assert {k for k in CFG if CFG[k] != h1[k]} == {"policy_path", "xml_path", "kps", "kds", "default_angles", "num_actions", "num_obs"}
+    assert (h1["num_actions"], h1["num_obs"]) == (10, 41) and Walker("h1").model.nu == 10
 
 
 def test_the_observation_vector_matches_a_hand_built_case():
@@ -32,11 +43,12 @@ def test_the_observation_vector_matches_a_hand_built_case():
     np.testing.assert_allclose(obs, expected, atol=1e-6)
 
 
-def test_the_robot_walks_forward_for_20_s_at_the_default_command_without_falling(walker):
+def test_the_robot_walks_forward_for_20_s_at_the_default_command_without_falling(either):
+    walker = either
     walker.reset(np.array([0.5, 0, 0], dtype=np.float32))
     rows = [walker.step() for _ in range(20 * CTRL_HZ)]
     height, tilt = (np.array([r[k] for r in rows]) for k in ("height", "tilt"))
-    assert not fallen(height, tilt).any()
+    assert not fallen(height, tilt, walker.fall_height).any()
     assert 0.3 < walker.data.qpos[0] / 20 < 0.7             # forward speed near the 0.5 m/s it was told
 
 
@@ -44,6 +56,7 @@ def test_the_fall_rule_fires_on_a_low_pelvis_or_a_large_tilt_and_not_on_normal_w
     assert not fallen(0.75, 0.1)
     assert fallen(FALL_HEIGHT - 0.01, 0.1) and fallen(0.75, FALL_TILT + 0.01)
     assert not fallen(FALL_HEIGHT + 0.01, FALL_TILT - 0.01)
+    assert fallen(H1_FALL_HEIGHT - 0.01, 0.1, H1_FALL_HEIGHT) and not fallen(H1_FALL_HEIGHT + 0.01, 0.1, H1_FALL_HEIGHT)      # the taller H1 walks at 1.03 m
 
 
 def test_the_push_changes_the_pelvis_velocity_by_the_stated_amount(walker):
@@ -114,7 +127,8 @@ def test_stiffness_scales_the_joint_torques_and_crouch_lowers_the_pelvis(walker)
     assert not walker.data.ctrl.any()
 
 
-def test_the_legs_feel_the_pelvis_velocity_while_walking_and_a_push_in_its_own_step(walker):
+def test_the_legs_feel_the_pelvis_velocity_while_walking_and_a_push_in_its_own_step(either):
+    walker = either
     true = lambda: walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
     felt = lambda row: walker.felt_velocity(row["q"], row["qd"], row["gyro"], row["foot_force"])
     run, errors = Episode(walker, 1, "push", 2.0), []                   # this push comes at 5.8 s
@@ -143,7 +157,8 @@ def test_the_velocity_score_is_0_while_each_stride_repeats_the_last_and_rises_wh
 
 
 @pytest.mark.parametrize("mishap, strength", [("weak", 0.1), ("slip", 0.05), ("push", 2.0)])
-def test_restoring_a_saved_state_and_carrying_on_reproduces_the_rest_of_the_original_run_exactly(walker, mishap, strength):
+def test_restoring_a_saved_state_and_carrying_on_reproduces_the_rest_of_the_original_run_exactly(either, mishap, strength):
+    walker = either
     original = episode(walker, 3, mishap, strength)
     for saved_at in (original["mishap_row"] - 20, original["mishap_row"] + 5):      # before the mishap strikes and after
         run = Episode(walker, 3, mishap, strength)

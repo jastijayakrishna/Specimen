@@ -31,16 +31,16 @@ WINDOW = 10                         # rows: every score is a mean over 0.2 s
 START = MISHAP_S[0] * CTRL_HZ       # no score before 2 s, while the robot settles from its start in the air
 
 
-def walk(seconds=20) -> dict:
+def walk(seconds=20, robot="g1") -> dict:
     """The deploy script's own command, 0.5 m/s forward: is this the walker its authors show?"""
-    walker = Walker()
+    walker = Walker(robot)
     walker.reset(np.array(CFG["cmd_init"], dtype=np.float32))
     began = time.perf_counter()
     rows = [walker.step() for _ in range(seconds * CTRL_HZ)]
     wall = time.perf_counter() - began
     height, tilt = (np.array([r[k] for r in rows[START:]]) for k in ("height", "tilt"))
     return {"forward_m_per_s": walker.data.qpos[0] / seconds, "height_m_min_mean_max": [height.min(), height.mean(), height.max()],
-            "tilt_rad_max": float(tilt.max()), "fell": bool(fallen(height, tilt).any()), "simulated_s_per_wall_s": seconds / wall}
+            "tilt_rad_max": float(tilt.max()), "fell": bool(fallen(height, tilt, walker.fall_height).any()), "simulated_s_per_wall_s": seconds / wall}
 
 
 def path(mishap, strength) -> Path:

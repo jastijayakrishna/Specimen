@@ -54,10 +54,10 @@ def alarm_state(walker, seed, mishap, strength, expected, threshold, levers=LEVE
         score = scores({k: np.array([[r[k] for r in rows]]) for k in LOGGED}, expected)
         alarm = first_alarm(score["velocity"][0], threshold["velocity"])
     out = {"seed": seed, "strength": strength, "mishap_row": run.at, "alarm_row": -1 if alarm is None else alarm, "x": np.zeros(INPUTS),
-           "fall_s": np.full(len(levers), np.nan), "fell_unwarned": alarm is None and any(fallen(r["height"], r["tilt"]) for r in rows)}
+           "fall_s": np.full(len(levers), np.nan), "fell_unwarned": alarm is None and any(fallen(r["height"], r["tilt"], walker.fall_height) for r in rows)}
     if alarm is not None:
         now, before = rows[-1]["felt_v"], rows[-1 - BINS]["felt_v"]
-        out["x"] = np.concatenate([known(rows[-1], walker.cmd, score["mismatch"][0, -1], expected), now, (now - before)[:2], [score["velocity"][0, -1]]])
+        out["x"] = np.concatenate([known(rows[-1], walker.cmd, score["mismatch"][0, -1], expected, walker.default), now, (now - before)[:2], [score["velocity"][0, -1]]])
         out["fall_s"] = branch(run, levers.values(), now)
     return out
 

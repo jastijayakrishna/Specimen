@@ -65,7 +65,7 @@ def branch(run, levers, v):
             held = row < hold
             walker.cmd, walker.tempo, walker.stiffness, walker.crouch = (command(cmd, v), tempo, stiffness, crouch) if held else (cmd, DECIMATION, 1.0, 0.0)
             now = run.step()
-            if fallen(now["height"], now["tilt"]):
+            if fallen(now["height"], now["tilt"], walker.fall_height):
                 fall_s[i] = (row + 1) / CTRL_HZ
                 break
     run.load(saved)

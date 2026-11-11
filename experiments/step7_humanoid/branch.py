@@ -31,10 +31,10 @@ FIRST_SEED = 2000
 LOGGED = ("phase", "foot_force", "gyro", "tilt", "felt_v")      # what the alarm scores read
 
 
-def known(last, cmd, mismatch, expected):
+def known(last, cmd, mismatch, expected, default=DEFAULT):
     """The 51 numbers the robot knows at a row: its last log row, its command, its mismatch score and the contacts its clock leads it to expect."""
     foot_down = expected[clock(last["phase"])]
-    return np.concatenate([last["gravity"][:2], last["gyro"], last["q"] - DEFAULT, last["qd"], last["torque"], cmd, [np.sin(2 * np.pi * last["phase"]),
+    return np.concatenate([last["gravity"][:2], last["gyro"], last["q"] - default, last["qd"], last["torque"], cmd, [np.sin(2 * np.pi * last["phase"]),
                            np.cos(2 * np.pi * last["phase"]), mismatch, foot_down[[1, 3]].sum(), foot_down[[2, 3]].sum()], last["foot_force"] > CONTACT_N])
 
 
