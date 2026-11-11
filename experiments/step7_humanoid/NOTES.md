@@ -365,3 +365,36 @@ Stages 1 to E are one policy on one robot. Stage F repeats the push part of stag
 5. **"The result carries over" means,** fixed now: the lever's pooled fall rate is below carry on's with p < 0.05 (exact McNemar), and at every one of the three strengths the lever saves more falls than it causes. Anything less is reported as not carrying over.
 
 If the scan finds no strength where falls and recoveries mix, the three strengths the rule gives are tested all the same and the reading says so.
+
+## Stage F results (`results/h1.json`): fresh seeds, read once
+
+**The H1 walks in this loop.** At 0.5 m/s commanded: 0.42 m/s forward, pelvis at 1.03 m (the G1: 0.46 m/s, 0.77 m). None of the 350 mishap-free runs fell, so it walks the G1's command ranges.
+
+**Scan** (no lever, 10 s runs). All 93 falls were still down at 10 s.
+
+| Push (m/s) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|---|---|
+| H1, falls of 30 | 0 | 3 | 16 | 23 | 23 | 28 |
+| G1, falls of 30 (stage 2, other seeds) | 0 | 1 | 7 | 9 | 22 | 28 |
+
+The rule chose 1.0, 1.5 and 2.0 m/s: 16 falls is closest to 15, 3 to 7.5, and of the two strengths with 23 falls 2.0 is nearer to 1.5. The H1 falls to weaker pushes than the G1, whose mixed range was 1.5 to 2.5 m/s.
+
+**The alarm carries over.** Threshold 0.152 m/s (G1: 0.190). False alarms: 7 of 150 fresh mishap-free runs (1.9–9.4%), the G1's count. All 450 test runs raised it, a median 0.06 s after the push (longest 0.06 s). In 13 runs (2.9%) it came before the push. No run fell without an alarm.
+
+**The lever does not.** Falls within 5 s of the alarm, the three choices on the same states. Saved / caused are against carry on; intervals are paired bootstrap, p is the exact McNemar test.
+
+| Push (m/s) | Alarm states | Carry on | Dummy | Lever: with it at half, torques × 1.5 | Lever against carry on, fall rate |
+|---|---|---|---|---|---|
+| 1.0 | 150 | 7 | 7 (0 / 0) | 23 (2 / 18) | +10.7 points (+5.3 to +16.7), p 0.0004 |
+| 1.5 | 150 | 79 | 78 (2 / 1) | 84 (15 / 20) | +3.3 (−4.0 to +11.3), p 0.50 |
+| 2.0 | 150 | 104 | 105 (0 / 1) | 129 (6 / 31) | +16.7 (+10.0 to +24.7), p < 0.0001 |
+| Pooled | 450 | 190 | 190 (2 / 2) | 236 (23 / 69) | +10.2 (+6.0 to +14.4), p < 0.0001 |
+
+**Reading.**
+- The result does not carry over. The test set before the run asked for fewer falls with the lever, p < 0.05, and more falls saved than caused at every strength. The opposite happened: the lever caused three falls for each one it saved (69 against 23), and caused more than it saved at every strength. On the G1 the same lever on the same kind of test cut push falls from 133 to 85 (56 saved, 8 caused; stage E, no noise).
+- So the lever is the G1 policy's, not a general one. What stage D proved is that practice on a robot can find a lever that helps that robot. Stage F did not practise on the H1; it carried the G1's answer over, and that answer is harmful there.
+- The alarm did carry over with nothing changed but its threshold, set by the same rule: the same false alarms, and every push noticed within 0.06 s.
+- The dummy changed 4 of 450 outcomes, so the lever's 92 changed outcomes are its own doing and not the luck of a near-fall.
+- A look at the saved fall times after the result was known (not a test): the falls the lever caused came a median 1.2 to 2.2 s after the alarm at the three strengths, 59 of the 69 after the 1 s hold had ended. The robot mostly stays up while the lever is held and goes down after it is let go. Whether the command or the torque factor does the harm was not separated. Leaving out the 13 states where the alarm came before the push changes nothing (186 falls against 231).
+
+**Limits.** One H1 policy, one set of seeds, pushes only, no sensor noise, foot contact known exactly. The lever was carried over, not found again: stage D's practice was not run on the H1, so this says nothing on whether some lever helps the H1. The scan had 30 runs a strength, and carry on's fall rates in the test were 5%, 53% and 69%, not the 25%, 50% and 75% aimed for; at 1.0 m/s there were only 7 falls to save. The fall rule's height (0.67 m) was set from one 20 s walk. In this model the H1's torso and arms are fixed to the pelvis. Falls later than 5 s after the alarm are not seen.
