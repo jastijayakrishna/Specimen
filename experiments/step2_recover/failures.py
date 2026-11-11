@@ -16,9 +16,8 @@ from collections import Counter
 import numpy as np
 
 from experiments.step1_detect.policy_actionable import REACH_M, retry_possible
+from experiments.step2_recover.report import SETS
 from experiments.step2_recover.run import ARMS, DATA
-
-SETS = ("clean", "drop", "bump")
 
 
 def cause(e) -> str:

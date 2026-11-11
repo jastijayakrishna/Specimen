@@ -39,10 +39,6 @@ class PPOPolicy:
             return self.actor(torch.as_tensor(obs, dtype=torch.float32).reshape(1, -1)).numpy()
 
 
-def load_ppo_actor(job: str, mode: str = MODE) -> PPOPolicy:
-    return PPOPolicy(job, mode)
-
-
 def make_policy_env(job: str, mode: str = MODE):
     """One CPU-simulated env that reports the state the PPO policy was trained on. No time limit of its own."""
     import mani_skill.envs  # noqa: F401

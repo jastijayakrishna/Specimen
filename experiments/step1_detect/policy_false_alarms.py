@@ -23,8 +23,8 @@ from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.world import PRACTICE
 from experiments.step1_detect import pilot_eval as pe, policy_eval
+from experiments.step1_detect.policy_eval import RUNS
 
-RUNS = [(1, 0), (1, 1), (1, 2), (0, 0), (2, 0), (4, 0)]          # (error level, training seed), as in policy_eval
 DRAWS, CALIB, ALPHA = 2000, 100, 0.05
 
 

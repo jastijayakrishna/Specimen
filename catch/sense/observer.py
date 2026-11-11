@@ -1,4 +1,4 @@
-"""From raw joint signals to what the robot feels: motor effort, outside torque, force at the hand.
+"""From raw joint signals to what the robot feels: outside torque, force at the hand.
 
 The momentum observer (De Luca et al. 2006; Haddadin et al. 2017) compares how the
 arm's momentum actually changed with how the motors alone should have changed it.
@@ -8,17 +8,6 @@ no acceleration estimate.
 import numpy as np
 
 from catch.sense.model import N_ARM
-from catch.world import ARM_FORCE_LIMIT, ARM_KD, ARM_KP
-
-
-def motor_effort(q, qd, target, kp=ARM_KP, kd=ARM_KD, limit=ARM_FORCE_LIMIT):
-    """The motor law: stiffness x error - damping x speed, clipped. (T, 7).
-
-    Only an approximation of the torque the simulator applies (its drives are integrated
-    implicitly); detectors use the measured joint torque instead (amendment A7).
-    """
-    q, qd, target = (np.asarray(x, dtype=float) for x in (q, qd, target))
-    return np.clip(kp * (target[:, :N_ARM] - q[:, :N_ARM]) - kd * qd[:, :N_ARM], -limit, limit)
 
 
 def coriolis_transpose_times_qd(model, q, qd, h=1e-4):

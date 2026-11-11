@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from catch.sense.model import ArmModel
-from catch.sense.observer import hand_wrench, momentum_observer, motor_effort
+from catch.sense.observer import hand_wrench, momentum_observer
 
 Q0 = np.array([0.0, 0.3, 0.0, -1.9, 0.0, 2.2, 0.8, 0.02, 0.02])
 
@@ -10,13 +10,6 @@ Q0 = np.array([0.0, 0.3, 0.0, -1.9, 0.0, 2.2, 0.8, 0.02, 0.02])
 @pytest.fixture(scope="module")
 def model():
     return ArmModel.load()
-
-
-def test_motor_effort_is_pd_law_clipped_at_limit():
-    q = np.zeros((1, 9)); qd = np.zeros((1, 7)); target = np.zeros((1, 9))
-    target[0, 0], qd[0, 1], target[0, 2] = 0.01, 0.02, 1.0
-    tau = motor_effort(q, qd, target, kp=1000.0, kd=100.0, limit=100.0)
-    assert np.allclose(tau[0, :3], [10.0, -2.0, 100.0])
 
 
 def simulate(model, tau_ext_fn, seconds=0.8, fine_dt=0.001, every=10):

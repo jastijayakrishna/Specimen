@@ -14,10 +14,7 @@ from catch.replay import Demos, replay
 from catch.sim import make_env
 from catch.stress.mishaps import Bump, Drop
 from catch.world import JOBS, seed
-
-# Fixed split of demo indices, so no demo is used in two sets.
-SETS = {"train": range(0, 200), "calib": range(200, 240), "clean": range(240, 340),
-        "drop": range(340, 440), "bump": range(440, 540)}
+from experiments.step1_detect.pilot_eval import SETS
 
 
 def main(job):

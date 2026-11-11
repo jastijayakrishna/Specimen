@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from catch.policy import load_ppo_actor, rollout
+from catch.policy import PPOPolicy, rollout
 from catch.record import Recorder
 from catch.sense.checks import PASS_NM, momentum_balance_rms
 from catch.sense.errors import FULLY_CLOSED_M, sense
@@ -28,7 +28,7 @@ def world():
 
 @pytest.fixture(scope="module")
 def policy():
-    return load_ppo_actor(JOB)
+    return PPOPolicy(JOB)
 
 
 @pytest.fixture(scope="module")

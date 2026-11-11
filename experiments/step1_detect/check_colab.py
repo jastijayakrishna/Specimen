@@ -93,7 +93,6 @@ def check_train(args):
 
     The script evaluates on --backend. With gymnasium 1.x its CPU-simulator evaluation loop crashes
     (it expects the old `final_info` key), so this check runs as written only on the GPU simulator.
-    On the laptop the recipe was run through experiments/step1_detect/train_policy_laptop.py instead.
     """
     repo = Path(args.work) / "ManiSkill"
     if not repo.exists():

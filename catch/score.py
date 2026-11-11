@@ -53,17 +53,6 @@ def in_time(alarm, onset, not_before=0) -> bool:
     return alarm is not None and not_before <= alarm <= onset + IN_TIME_ROWS
 
 
-def summarize(fail_alarms, fail_onsets, clean_alarms) -> dict:
-    caught = [in_time(a, o) for a, o in zip(fail_alarms, fail_onsets)]
-    react = [(a - o) / SIM_HZ for a, o, c in zip(fail_alarms, fail_onsets, caught) if c]
-    return {
-        "failures": len(caught), "clean_runs": len(clean_alarms),
-        "catch_rate": float(np.mean(caught)) if caught else None,
-        "false_alarm_rate": float(np.mean([a is not None for a in clean_alarms])) if clean_alarms else None,
-        "median_reaction_s": float(np.median(react)) if react else None,
-    }
-
-
 def proportion_ci(hits):
     """Exact (Clopper-Pearson) 95% interval for a rate from per-episode hits. Unlike the bootstrap it has width when every episode agrees."""
     interval = binomtest(int(np.sum(hits)), len(hits)).proportion_ci()

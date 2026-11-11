@@ -9,11 +9,11 @@ JOB = "PickCube-v1"
 
 @pytest.fixture(scope="module")
 def rig():
-    from catch.policy import load_ppo_actor, make_policy_env
+    from catch.policy import PPOPolicy, make_policy_env
     from catch.record import Recorder
     from catch.sense.model import model_for_job
     env = make_policy_env(JOB)
-    yield env, Recorder(env), load_ppo_actor(JOB), model_for_job(JOB)
+    yield env, Recorder(env), PPOPolicy(JOB), model_for_job(JOB)
     env.close()
 
 

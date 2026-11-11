@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from catch.policy import load_ppo_actor, make_policy_env, rollout
+from catch.policy import PPOPolicy, make_policy_env, rollout
 from catch.record import Recorder, save_run
 from catch.sense.model import model_for_job
 from catch.world import seed
@@ -26,17 +26,17 @@ ARMS = {"none": None, "timer": "home", "home": "home", "lift": "lift"}      # ar
 
 def setup(job):
     env = make_policy_env(job)
-    return env, Recorder(env), load_ppo_actor(job)
+    return env, Recorder(env), PPOPolicy(job)
 
 
-def episode(env, rec, policy, job, set_name, i, monitor=None, choose=None, limit=LIMIT) -> dict:
+def episode(env, rec, policy, job, set_name, i, monitor=None, choose=None) -> dict:
     """Run i of one set. With a monitor, its first alarm starts the fix that choose(alarm row, failure name) names."""
     s = seed("practice", job, 1000 + i)                                     # nothing was fitted or chosen on these seeds
     mishap = MISHAPS[set_name](np.random.default_rng(s + 1)) if set_name in MISHAPS else None
     if monitor is None:
-        return rollout(env, rec, policy, s, limit, mishap=mishap)
+        return rollout(env, rec, policy, s, LIMIT, mishap=mishap)
     policy = Recover(policy, monitor, choose, rec, model_for_job(job))
-    e = rollout(env, rec, policy, s, limit, mishap=mishap)
+    e = rollout(env, rec, policy, s, LIMIT, mishap=mishap)
     e.update(policy.log())
     return e
 

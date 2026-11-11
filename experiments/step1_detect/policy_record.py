@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from catch.policy import load_ppo_actor, make_policy_env, rollout
+from catch.policy import PPOPolicy, make_policy_env, rollout
 from catch.record import Recorder, save_run
 from catch.stress.mishaps import Bump, Drop
 from catch.thermal import ThermalGuard
@@ -71,7 +71,7 @@ def main():
         return
 
     if args.policy == "ppo":
-        env, policy, limit = make_policy_env(job), load_ppo_actor(job), PPO_LIMIT
+        env, policy, limit = make_policy_env(job), PPOPolicy(job), PPO_LIMIT
     else:
         from catch.camera_policy import CameraPolicy
         from catch.laptop import setup_rendering

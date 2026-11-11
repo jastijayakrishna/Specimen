@@ -5,7 +5,7 @@ replays, thresholds come from 40 successful replays of the left-out job, and the
 that job's clean, drop and bump replays. Not a Phase 1 result: replays are open-loop and
 this is the CPU simulator.
 
-Run: uv run python -m experiments.step1_detect.pilot_eval     (writes experiments/step1_detect/results/pilot/pilot.json and REPORT.md)
+Run: uv run python -m experiments.step1_detect.pilot_eval     (writes experiments/step1_detect/results/pilot/pilot.json)
 """
 import json
 import sys
@@ -25,6 +25,7 @@ from catch.world import CONTACT_N, JOBS, PRACTICE, SIM_HZ, seed
 
 DATA, OUT = Path("data/pilot"), Path("experiments/step1_detect/results/pilot")
 LEVELS = (0, 1, 2, 4)
+# Fixed split of demo indices, so no demo is used in two sets.
 SETS = {"train": range(0, 200), "calib": range(200, 240), "clean": range(240, 340),
         "drop": range(340, 440), "bump": range(440, 540)}
 _cache = {}
