@@ -19,7 +19,7 @@ from branch import LOGGED, SETS, known
 from learn import MARGINS, choices, compare, outcome
 from levers import LEVERS as STAGE_C, branch, lever, with_it
 from phase3.learner import Ensemble
-from run import BINS, calibration, quartiles, scores, share
+from run import BINS, calibration, quartiles, scores
 from walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
 DATA, OUT = Path("data/humanoid/decide"), Path("humanoid/results/decided.json")
