@@ -478,3 +478,21 @@ Which runs are shown:
 - A run is left out if its alarm came before the push, or if either choice falls later than 3.5 s after the alarm, because a clip ends 4 s after it.
 - Shown are the first runs of each kind: (a) falls when it does nothing, stays up with its own response: 2 clips; (b) stays up either way: 1; (c) falls either way: 1; (d) stays up when it does nothing, falls with its own response: 1. For the H1 also (e): stays up when it does nothing, falls with the G1's response: 1.
 - Each clip says how many of the robot's 450 test pushes ended as it does.
+
+**The runs shown.** All came from the middle strength. Fall times are seconds after the alarm, does nothing / response; "–" is no fall in 5 s.
+
+| Kind | G1, push 2.0 m/s: seed, falls | of 450 | H1, push 1.5 m/s: seed, falls | of 450 |
+|---|---|---|---|---|
+| (a) falls when it does nothing, stays up with its own response | 60150: 0.56 / –; 60154: 0.46 / – | 76 | 70154: 0.94 / –; 70155: 2.68 / – | 73 |
+| (b) stays up either way | 60151: – / – | 252 | 70152: – / – | 252 |
+| (c) falls either way | 60190: 0.36 / 0.38 | 108 | 70151: 0.78 / 2.50 | 107 |
+| (d) stays up when it does nothing, falls with its own response | 60157: – / 0.78 | 14 | 70150: – / 2.70 | 18 |
+| (e) stays up when it does nothing, falls with the G1's response | | | 70150: – / 1.90 | 69 |
+
+The rule left out 16 of the G1's 450 runs (12 with the alarm before the push, 4 with a late fall) and 23 of the H1's (13 and 10; for kind (e) 13 and 6). On the H1 the first run of kind (d) is also the first of kind (e): seed 70150 stays up when left alone and falls with either response.
+
+**The check.** For all 11 clips the alarm came at the recorded row and both choices fell, or did not, at the recorded instant; the program asserts it for each clip before any frame is written. After a fall the picture goes on with the same simulation, which stage G had stopped there.
+
+**What the first render got wrong,** found by looking at frames of it: every H1 panel was black, because the G1's renderer was closed after the H1's had been made. The renderer is now closed first, and a black picture stops the program. The camera was also raised so that the dark H1 stands against the floor and not the black sky.
+
+The video is 66 s, 1280 × 720, 25 frames a second, real time. `docs/push_pair.gif` is its first clip at half size and a third of the frames.

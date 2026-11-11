@@ -5,6 +5,10 @@ A simulated robot arm (ManiSkill 3) predicts from its own commands what contact 
 It also reads from its joint torques and gripper what contact it has. When the two disagree for long enough, it raises an alarm.
 Later steps act on the alarm, learn which fix to use, and try the idea in a second simulator, against a generic anomaly detector, on real-robot data and on a walking humanoid.
 
+![One push on a simulated humanoid, played twice: left it does nothing, right it uses its own response](docs/push_pair.gif)
+
+One simulated push from step 7, played twice from the identical state at the alarm: left the robot does nothing, right it uses the response its own practice proved. The full video is `docs/push_pairs.mp4`.
+
 ## The seven steps
 
 Each step is a folder in `experiments/`. Each keeps its results in its own `results/` folder, next to its code. The paths in the last column are inside the step's folder.
@@ -108,6 +112,12 @@ uv run python -m experiments.step6_real_robot.detect
 ```bash
 .venv/Scripts/python.exe -I experiments/step7_humanoid/run.py
 .venv/Scripts/python.exe -I experiments/step7_humanoid/branch.py    # then learn.py, levers.py and decide.py
+```
+
+The video `docs/push_pairs.mp4` and the picture above are made from the test runs of `h1.py` and `practice.py`, once those have been recorded:
+
+```bash
+.venv/Scripts/python.exe -I experiments/step7_humanoid/video.py
 ```
 
 Each program's first lines say what it does, what it needs and what it writes.

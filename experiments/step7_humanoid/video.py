@@ -38,7 +38,7 @@ WIDTH, HEIGHT, HEADER = 640, 620, 100                   # of one panel, and of t
 KINDS = {"a": (True, False, 2, "falls when it does nothing, stays up with its own response"), "b": (False, False, 1, "stays up either way"),
          "c": (True, True, 1, "falls either way"), "d": (False, True, 1, "stays up when it does nothing, falls with its own response")}
 OTHERS = "stays up when it does nothing, falls with the G1's response"
-RESPONSE = {"with_it_half_stiff": "for 1 s: joint torques × 1.5, and a walking command of half the velocity the push gave it",
+RESPONSE = {"with_it_half_stiff": "for 1 s: 1.5 times the joint torques, and a walking command of half the velocity the push gave it",
             "with_it_quick": "for 1 s: steps 1.5 times as quick, and a walking command of the velocity the push gave it"}
 INK, DIM, PAPER, ORANGE, RED = (240, 240, 240), (170, 170, 170), (24, 26, 30), (255, 165, 0), (255, 70, 60)
 
@@ -81,7 +81,7 @@ class Camera:
         walker.model.vis.global_.offwidth, walker.model.vis.global_.offheight = WIDTH, HEIGHT
         self.walker, self.shown, self.renderer, self.camera = walker, mujoco.MjData(walker.model), mujoco.Renderer(walker.model, HEIGHT, WIDTH), mujoco.MjvCamera()
         height = walker.model.qpos0[2]
-        self.camera.distance, self.camera.elevation, self.camera.lookat[2] = 3.6 * height, -12, 0.65 * height
+        self.camera.distance, self.camera.elevation, self.camera.lookat[2] = 3.6 * height, -25, 0.65 * height       # from above, so the robot stands against the floor
 
     def face(self):
         """Turn to where the walker now heads."""
@@ -99,7 +99,9 @@ class Camera:
             mujoco.mjv_initGeom(scene.geoms[scene.ngeom], mujoco.mjtGeom.mjGEOM_ARROW, np.zeros(3), np.zeros(3), np.zeros(9), np.float32([1, 0.65, 0, 1]))
             mujoco.mjv_connector(scene.geoms[scene.ngeom], mujoco.mjtGeom.mjGEOM_ARROW, 0.035, self.shown.qpos[:3] - 0.9 * along, self.shown.qpos[:3] - 0.2 * along)
             scene.ngeom += 1
-        return self.renderer.render()
+        image = self.renderer.render()
+        assert image.any()                  # a renderer that lost its drawing surface gives black pictures
+        return image
 
 
 def clip(walker, camera, expected, threshold, run_of, names, header, titles) -> list:
@@ -140,7 +142,7 @@ def clip(walker, camera, expected, threshold, run_of, names, header, titles) -> 
         draw.line([(WIDTH, HEADER), (WIDTH, HEADER + HEIGHT)], PAPER, 4)
         text(draw, (20, 28), header[0], 24, anchor="lm")
         text(draw, (20, 72), header[1], 20, DIM, "lm")
-        text(draw, (2 * WIDTH - 20, 72), f"t = {since:+.2f} s after the push".replace("-", "−"), 24, anchor="rm")
+        text(draw, (2 * WIDTH - 20, 72), f"t = {since:+.2f} s after the push", 24, anchor="rm")
         if 0 < since <= 0.8:
             text(draw, (WIDTH - 90, 72), "PUSH", 34, ORANGE)
         if 0 <= row - alarm < 0.8 * CTRL_HZ:
@@ -180,9 +182,10 @@ def main():
                 for frame in frames:
                     video.append_data(frame)
                 gif = gif or frames
+            camera.renderer.close()         # before the next robot's renderer is made: closing it afterwards blacks out the new one
         still(4, ("Simulation only; pushes only; each practice was run once.", 34), ("The numbers and how they were made:", 26), ("experiments/step7_humanoid/NOTES.md", 26))
-    small = [Image.fromarray(frame).resize((WIDTH, (HEADER + HEIGHT) // 2)) for frame in gif[::2]]
-    small[0].save(DOCS / "push_pair.gif", save_all=True, append_images=small[1:], duration=2000 // FPS, loop=0, optimize=True)
+    small = [Image.fromarray(frame).resize((WIDTH, (HEADER + HEIGHT) // 2)).quantize(128, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE) for frame in gif[::3]]
+    small[0].save(DOCS / "push_pair.gif", save_all=True, append_images=small[1:], duration=3000 // FPS, loop=0, optimize=True)
 
 
 if __name__ == "__main__":
