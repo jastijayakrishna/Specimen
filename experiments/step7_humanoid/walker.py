@@ -18,6 +18,9 @@ SIM_DT, DECIMATION = CFG["simulation_dt"], CFG["control_decimation"]
 CTRL_HZ = round(1 / (SIM_DT * DECIMATION))
 PERIOD = 0.8                    # s, the gait clock of the deploy script
 CONTACT_N = 1.0                 # a foot is down from this force, as in the reward that trained the policy
+# Sensor noise the policy was trained with (legged_gym's legged_robot_config.py, which the G1 config keeps): uniform within
+# these of the truth for joint angle (rad), joint speed (rad/s), gyro (rad/s) and the gravity direction.
+NOISE = (0.01, 1.5, 0.2, 0.05)
 # Fallen: pelvis below 0.5 m (it walks at 0.75 to 0.78 m) or tilted more than 0.8 rad (it walks within 0.11 rad; the roll at which its training ended an episode).
 FALL_HEIGHT, FALL_TILT = 0.5, 0.8
 SECONDS = 10                    # per run
@@ -43,8 +46,10 @@ def fallen(height, tilt):
 
 
 class Walker:
-    def __init__(self):
+    def __init__(self, noise=0.0):
+        """noise: how much of NOISE is in every reading, of the policy and of whoever watches the log; 0 is perfect sensors."""
         torch.set_num_threads(1)
+        self.noise = noise
         self.model = mujoco.MjModel.from_xml_path(CFG["xml_path"].format(LEGGED_GYM_ROOT_DIR=GYM))
         self.model.opt.timestep = SIM_DT
         self.data, self.scratch = mujoco.MjData(self.model), mujoco.MjData(self.model)
@@ -61,6 +66,7 @@ class Walker:
         self.policy.cell_state.zero_()
         self.cmd, self.action, self.target, self.clock = cmd, np.zeros(12, dtype=np.float32), DEFAULT, 0
         self.tempo, self.stiffness, self.crouch, self.felt_v = DECIMATION, 1.0, 0.0, np.zeros(3)
+        self.rng = np.random.default_rng(0)
 
     def step(self) -> dict:
         """One control step: ten physics steps of PD torque toward the last joint targets, then a new action. Returns the row to log.
@@ -72,12 +78,20 @@ class Walker:
             d.ctrl[:] = ((self.target - d.qpos[7:]) * KP - d.qvel[6:] * KD) * self.stiffness
             mujoco.mj_step(self.model, d)
         self.clock += self.tempo
-        obs = observation(d.qpos, d.qvel, self.cmd, self.action, self.clock * SIM_DT)
+        qpos, qvel = d.qpos.copy(), d.qvel.copy()
+        if self.noise:
+            qpos[7:] += self.noise * NOISE[0] * self.rng.uniform(-1, 1, 12)
+            qvel[6:] += self.noise * NOISE[1] * self.rng.uniform(-1, 1, 12)
+            qvel[3:6] += self.noise * NOISE[2] * self.rng.uniform(-1, 1, 3)
+        obs = observation(qpos, qvel, self.cmd, self.action, self.clock * SIM_DT)
+        tilt = np.arccos(-obs[5])                                   # the truth, for the fall rule: read before the gravity reading gets its noise
+        if self.noise:
+            obs[3:6] += np.float32(self.noise * NOISE[3]) * self.rng.uniform(-1, 1, 3).astype(np.float32)
         with torch.no_grad():
             self.action = self.policy(torch.from_numpy(obs)[None]).numpy()[0]
         self.target = self.action * CFG["action_scale"] + DEFAULT + self.crouch * CROUCH
-        row = {"phase": self.clock * SIM_DT % PERIOD / PERIOD, "foot_force": self.foot_forces(), "q": d.qpos[7:].copy(), "qd": d.qvel[6:].copy(),
-               "torque": d.qfrc_actuator[6:].copy(), "gyro": d.qvel[3:6].copy(), "gravity": obs[3:6], "height": d.qpos[2], "tilt": np.arccos(-obs[5])}
+        row = {"phase": self.clock * SIM_DT % PERIOD / PERIOD, "foot_force": self.foot_forces(), "q": qpos[7:], "qd": qvel[6:],
+               "torque": d.qfrc_actuator[6:].copy(), "gyro": qvel[3:6], "gravity": obs[3:6], "height": d.qpos[2], "tilt": tilt}
         felt = self.felt_velocity(row["q"], row["qd"], row["gyro"], row["foot_force"])
         self.felt_v = self.felt_v if felt is None else felt         # in the air: the last velocity felt
         return row | {"felt_v": self.felt_v}
@@ -109,13 +123,13 @@ class Walker:
         return v / foot_force.sum()
 
     def save(self) -> tuple:
-        """All that the coming steps depend on: the physics state with the solver's warm start, the controller's memory, last action and clock, and the levers."""
+        """All that the coming steps depend on: the physics state with the solver's warm start, the controller's memory, last action and clock, the levers, and where the sensor noise stands."""
         physics = np.empty(mujoco.mj_stateSize(self.model, PHYSICS))
         mujoco.mj_getState(self.model, self.data, physics, PHYSICS)
-        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v
+        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state
 
     def load(self, saved):
-        physics, hidden, cell, self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v = saved
+        physics, hidden, cell, self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state = saved
         mujoco.mj_setState(self.model, self.data, physics, PHYSICS)
         self.policy.hidden_state.copy_(hidden)
         self.policy.cell_state.copy_(cell)
@@ -134,6 +148,7 @@ class Episode:
     def __init__(self, walker, seed, mishap=None, strength=None):
         rng = np.random.default_rng(seed)
         walker.reset(rng.uniform(CMD_LOW, CMD_HIGH).astype(np.float32))
+        walker.rng = np.random.default_rng([seed, 1])               # the run's sensor noise: its own stream, so the seed's other draws stay as they were
         self.walker, self.mishap, self.strength, self.row = walker, mishap, strength, 0
         self.at, self.angle, self.joint = int(rng.uniform(*MISHAP_S) * CTRL_HZ), rng.uniform(0, 2 * np.pi), 1 + rng.integers(12)
 

@@ -106,9 +106,9 @@ def quartiles(seconds):
     return np.quantile(seconds, [0, 0.25, 0.5, 0.75, 1]).round(2).tolist() if len(seconds) else None
 
 
-def calibration() -> tuple:
-    """From the mishap-free runs alone: the expected contacts and each score's threshold. Also those runs and their scores."""
-    normal = dict(np.load(path(None, None)))
+def calibration(normal=None) -> tuple:
+    """From the mishap-free runs alone (stage 2's unless given): the expected contacts and each score's threshold. Also those runs and their scores."""
+    normal = normal or dict(np.load(path(None, None)))
     expected = expected_contacts({k: v[:FIT] for k, v in normal.items()})
     score = scores(normal, expected)
     return expected, {k: conformal_threshold(held_maxima(s[FIT:FIT + CALIBRATE]), ALPHA) for k, s in score.items()}, normal, score

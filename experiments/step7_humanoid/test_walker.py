@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from run import BINS, START, expected_contacts, scores, surprise
-from walker import CTRL_HZ, DEFAULT, FALL_HEIGHT, FALL_TILT, Episode, Walker, episode, fallen, observation
+from walker import CTRL_HZ, DEFAULT, FALL_HEIGHT, FALL_TILT, NOISE, Episode, Walker, episode, fallen, observation
 
 
 @pytest.fixture(scope="module")
@@ -156,3 +156,33 @@ def test_restoring_a_saved_state_and_carrying_on_reproduces_the_rest_of_the_orig
         run.load(saved)
         again = [run.step() for _ in range(saved_at, len(original["q"]))]
         assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
+
+
+def test_sensor_noise_is_in_what_the_robot_reads_and_never_in_the_truth_it_is_judged_by():
+    noisy, run = Walker(noise=1.0), None
+    run = Episode(noisy, 3)
+    gaps = {k: [] for k in ("q", "qd", "gyro")}
+    for _ in range(10 * CTRL_HZ):
+        row, d = run.step(), noisy.data
+        for k, true in (("q", d.qpos[7:]), ("qd", d.qvel[6:]), ("gyro", d.qvel[3:6])):
+            gaps[k].append(np.abs(row[k] - true).max())
+        qw, qx, qy, qz = d.qpos[3:7]
+        assert row["height"] == d.qpos[2] and np.isclose(row["tilt"], np.arccos(2 * (qw * qw + qz * qz) - 1), atol=1e-4)       # single precision; the noise is 0.05
+    for k, limit in (("q", NOISE[0]), ("qd", NOISE[1]), ("gyro", NOISE[2])):       # uniform within the trained range, and using most of it
+        assert 0.8 * limit < max(gaps[k]) <= limit
+    assert not fallen(row["height"], row["tilt"])                       # the policy was trained with this much noise: it still walks
+
+
+def test_a_restored_state_meets_the_same_sensor_noise_again():
+    noisy = Walker(noise=1.0)
+    original = episode(noisy, 3, "push", 2.0)
+    run, saved_at = Episode(noisy, 3, "push", 2.0), original["mishap_row"] + 5
+    for _ in range(saved_at):
+        run.step()
+    saved = run.save()
+    strayed = [run.step() for _ in range(40)]
+    assert np.array_equal([r["q"] for r in strayed], original["q"][saved_at:saved_at + 40])
+    run.load(saved)
+    again = [run.step() for _ in range(saved_at, len(original["q"]))]
+    assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
+    assert not np.array_equal(episode(Walker(), 3, "push", 2.0)["q"], original["q"])        # and without noise it is another run

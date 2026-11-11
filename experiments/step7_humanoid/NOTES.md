@@ -297,3 +297,14 @@ Intervals are paired bootstrap, p-values exact McNemar. The proven lever was "wi
 - For a joint with little or no torque no rule helps.
 
 **Limits.** No sensor noise. Practice knew every lever's outcome for every state, which needs a simulator that can be rewound. The lever list, the practice ranges and the alarm were chosen in stages 2 and C with all three mishaps in view, so "never practised" is not "never seen". The hindsight row is inflated by luck (see stage C). One policy, one robot model, one simulator. The first practice run of each mishap has a strength tied to its command by a shared seed (3 of 1,200 runs).
+
+## Stage E: sensor noise (`noise.py`), fixed before any outcome was seen
+
+Stages A to D had perfect sensors. Here every reading carries noise, the policy's and the alarm's alike.
+
+- **Noise.** The policy was trained with uniform noise of ±0.01 rad on joint angles, ±1.5 rad/s on joint speeds, ±0.2 rad/s on the gyro and ±0.05 on the gravity direction (`legged_robot_config.py` in the cloned repo; the G1 config keeps it). Levels 0, 0.25, 0.5 and 1 give that share of it. The fall rule reads the truth. Foot contact is still taken as known, and joint torque carries no noise. With level 0 the walker re-runs the saved stage 2 logs bit for bit.
+- **Nothing is tuned for noise.** The alarm is the velocity alarm as it stands (3-row mean, 3 rows above). Its threshold is set again at each level from that level's mishap-free runs, by the same rule (stage 2's seeds: 50 for the expected contacts, 150 for the threshold, 150 for the false alarms).
+- **Lever.** Only the one stage D's practice proved: with it at half, torques × 1.5, for 1 s, reading the felt velocity, which is now noisy. Beside it carry on and the dummy. All three meet the same noise after the alarm.
+- **Test.** Seeds from 20,000, the same at every level: 100 runs per stage A strength (300 push, 300 slip, 200 weak joint).
+- **Reported per level:** the threshold, false alarms, mishap-free falls, the alarm's delay, falls with no alarm, and falls under the three choices on the same states with the paired comparison.
+- A first look at 12 mishap-free runs at level 1 (no outcome of the test): none fell, and the score's largest value per run had a median of 1.85 m/s, against 0.19 m/s for the threshold without noise. So at full training noise the threshold will be far above the size of the pushes, and the alarm is expected to miss many. If so, the alarm needs a filter, to be chosen on other seeds and tested on fresh ones.
