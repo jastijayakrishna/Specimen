@@ -17,17 +17,20 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]     
 from catch.score import bootstrap_ci, first_alarm
 from branch import LOGGED, SETS, known
 from learn import MARGINS, choices, compare, outcome
-from levers import branch
+from levers import LEVERS as STAGE_C, branch, lever, with_it
 from phase3.learner import Ensemble
 from run import BINS, calibration, quartiles, scores, share
 from walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
 DATA, OUT = Path("data/humanoid/decide"), Path("humanoid/results/decided.json")
-NAMES = ("carry_on", "dummy_0", "stop", "with_it")      # the levers tried at every alarm state; carry on first
+# The levers tried at every alarm state, carry on first: the dummy, and what stage C found worth keeping, with two more doses of it.
+LEVERS = {name: STAGE_C[name] for name in ("carry_on", "dummy_0", "stop", "with_it_half", "with_it_quick", "stiff", "with_it_stiff")} | {
+    "stiffer": lever(stiffness=2.0), "with_it_half_stiff": lever(with_it(0.5), stiffness=1.5)}
+NAMES = tuple(LEVERS)
 REAL = [i for i, name in enumerate(NAMES) if not name.startswith("dummy")]
 INPUTS = 57                     # the 51 of stage B, the felt velocity (3), its change over one gait cycle (2) and the velocity score
 PRACTICE = {"push": (1.0, 3.0), "slip": (0.02, 0.1), "weak": (0.0, 0.15)}      # practice strengths are drawn between these, the slip's on a log scale
-PRACTICE_RUNS, TEST_RUNS, FIRST_SEED = 600, 150, 10_000         # stages A to C used seeds below 6000
+PRACTICE_RUNS, TEST_RUNS, FIRST_SEED = 400, 150, 10_000         # stages A to C used seeds below 6000
 
 
 def sets() -> dict:
@@ -55,7 +58,7 @@ def alarm_state(walker, seed, mishap, strength, expected, threshold) -> dict:
     if alarm is not None:
         now, before = rows[-1]["felt_v"], rows[-1 - BINS]["felt_v"]
         out["x"] = np.concatenate([known(rows[-1], walker.cmd, score["mismatch"][0, -1], expected), now, (now - before)[:2], [score["velocity"][0, -1]]])
-        out["fall_s"] = branch(run, NAMES, felt=True)
+        out["fall_s"] = branch(run, LEVERS.values(), now)
     return out
 
 

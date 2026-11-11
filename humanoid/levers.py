@@ -46,16 +46,20 @@ EARLY = ("carry_on", "dummy_0", "stop", "with_it", "quick_steps", "with_it_quick
 STARTS = (1, 5)                 # rows after the mishap strikes at which the early levers start: 0.02 s and 0.1 s
 
 
-def branch(run, names, felt=False):
-    """Seconds to the fall under each lever from where the run stands, nan without one in 5 s. The run is left where it was.
+def true_velocity(walker):
+    """The pelvis velocity in its own frame (body 1), from the simulator as stage A read it. Only right straight after a step:
+    restoring a saved state does not restore the simulator's derived orientation."""
+    return walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
 
-    The levers read the pelvis velocity in its own frame: the simulator's (body 1) as in stages A to C, or with `felt` the one the legs feel."""
+
+def branch(run, levers, v):
+    """Seconds to the fall under each of the levers from where the run stands, nan without one in 5 s. The run is left where it was.
+
+    v: the pelvis velocity in its own frame that the levers read."""
     walker = run.walker
     saved, cmd = run.save(), walker.cmd
-    v = walker.felt_v if felt else walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
-    fall_s = np.full(len(names), np.nan)
-    for i, name in enumerate(names):
-        command, tempo, stiffness, crouch, hold = LEVERS[name]
+    fall_s = np.full(len(levers), np.nan)
+    for i, (command, tempo, stiffness, crouch, hold) in enumerate(levers):
         run.load(saved)
         for row in range(HORIZON):
             held = row < hold
@@ -74,14 +78,15 @@ def alarm_state(walker, seed, mishap, strength, expected, threshold):
     reached = np.zeros(len(STARTS), dtype=bool)
     while alarm is None and len(rows) < SECONDS * CTRL_HZ:
         rows.append(run.step())
+        v = true_velocity(walker)
         if run.row - run.at in STARTS:
             n = STARTS.index(run.row - run.at)
-            early[n], reached[n] = branch(run, EARLY), True
+            early[n], reached[n] = branch(run, [LEVERS[name] for name in EARLY], v), True
         mismatch = scores({k: np.array([[r[k] for r in rows]]) for k in LOGGED}, expected)["mismatch"][0]
         alarm = first_alarm(mismatch, threshold["mismatch"])
     if alarm is None:
         return None
-    return {"x": known(rows[-1], walker.cmd, mismatch[-1], expected), "fall_s": branch(run, tuple(LEVERS)), "early": early, "early_reached": reached,
+    return {"x": known(rows[-1], walker.cmd, mismatch[-1], expected), "fall_s": branch(run, LEVERS.values(), v), "early": early, "early_reached": reached,
             "seed": seed, "strength": strength, "alarm_row": alarm, "mishap_row": run.at, "tilt": rows[-1]["tilt"]}
 
 

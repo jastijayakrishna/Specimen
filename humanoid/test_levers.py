@@ -1,7 +1,9 @@
 """Tests of the lever sweep. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
 import numpy as np
 
-from levers import EARLY, LEVERS, branch
+from branch import alarm_state as stage_a
+from levers import EARLY, LEVERS, alarm_state, branch
+from run import calibration
 from walker import CTRL_HZ, Episode, Walker, episode, fallen
 
 
@@ -38,7 +40,7 @@ def test_a_branch_holds_its_lever_then_lets_go_and_leaves_the_run_where_it_was()
         seen.append((walker.cmd.copy(), walker.tempo, walker.stiffness, walker.crouch))
         return step()
     run.step, names = spy, ("carry_on", "with_it_half_s", "with_it_quick", "with_it_crouch")
-    fall_s = branch(run, names)
+    fall_s = branch(run, [LEVERS[name] for name in names], v)
     run.step = step
     assert fall.any() and fall_s[0] == (fall.argmax() + 1) / CTRL_HZ
     lengths = np.where(np.isnan(fall_s), 5 * CTRL_HZ, fall_s * CTRL_HZ).round().astype(int)
@@ -50,8 +52,16 @@ def test_a_branch_holds_its_lever_then_lets_go_and_leaves_the_run_where_it_was()
             assert np.array_equal(seen[i][0], want[0]) and seen[i][1:] == tuple(want[1:])
     felt, seen[:] = walker.felt_v, []
     run.step = spy
-    branch(run, ("with_it",), felt=True)                        # the lever reads the velocity the legs feel, not the simulator's
+    branch(run, [LEVERS["with_it"]], felt)                            # the lever reads the velocity it is given: here the one the legs feel
     run.step = step
     assert np.array_equal(seen[0][0], LEVERS["with_it"][0](cmd, felt)) and not np.array_equal(felt, v) and np.abs(felt - v)[:2].max() < 0.5
     again = [run.step() for _ in range(start, len(original["q"]))]
     assert all(np.array_equal([r[k] for r in again], original[k][start:]) for k in again[0])
+
+
+def test_an_alarm_on_the_row_of_an_early_start_gives_stage_a_s_outcomes():
+    walker, (expected, threshold, _, _) = Walker(), calibration()
+    new = alarm_state(walker, 2289, "slip", 0.05, expected, threshold)         # the alarm comes 0.1 s after the floor turns slippery
+    old = stage_a(walker, 2289, "slip", 0.05, expected, threshold)
+    assert new["alarm_row"] == old["alarm_row"] == new["mishap_row"] + 4 and new["early_reached"].all()
+    assert np.array_equal(new["fall_s"][[0, list(LEVERS).index("stop"), list(LEVERS).index("with_it")]], old["fall_s"][:3], equal_nan=True)

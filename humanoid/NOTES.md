@@ -196,3 +196,61 @@ All levers are held 1 s unless stated, then let go. The clock, torque and crouch
 A push fall comes a median 0.6 s after the push, so this lead is nearly all there is. Like the others, the alarm fires on pushes and slips the robot survives; it says "something hit me", not "I will fall".
 
 Limits: no sensor noise; each run has one constant command (a commanded change of speed would also raise the score); foot contact is taken as known.
+
+## Stage C results (`humanoid/results/levers.json`)
+
+All 658 alarm states and their outcomes under carry on, stop and "with it" are those of stage A to the row (asserted when the table is made). That check caught one fault in the first version of `levers.py`: when the alarm fell on the row of an early start, the levers read a stale pelvis orientation. One state (seed 2289) was affected; the code is fixed, a test holds it, and that state was recorded again.
+
+Falls out of the alarm states, levers started at the stage A alarm. Saved / caused are against carry on; p is the exact McNemar test.
+
+| Lever (held 1 s) | Push (210) | Slip (210) | Weak joint (238) |
+|---|---|---|---|
+| carry on | 86 | 112 | 159 |
+| dummy (three of them) | 86, 88, 86 | 113, 114, 115 | 159, 162, 157 |
+| stop | 84 (10 / 8) | 98 (31 / 17, p 0.06) | 161 (7 / 9) |
+| against the push, half | 112 (2 / 28) | 120 | 168 |
+| with it, half | 70 (21 / 5, p 0.002) | 102 (27 / 17) | 167 |
+| with it | 76 (18 / 8) | 116 | 163 |
+| with it, clipped at 2 not 1 | 91 (17 / 22) | 116 | 163 |
+| with it, 0.5 s / 2 s | 76 / 73 | 117 / 116 | 165 / 162 |
+| clock × 1.5 / × 0.5 | 86 / 90 | 115 / 111 | 163 / 173 |
+| with it, clock × 1.5 / × 2 | 71 (21 / 6, p 0.006) / 72 | 124 / 116 | 165 / 163 |
+| torques × 1.5 ("stiff") | 60 (28 / 2, p < 0.001) | 117 (13 / 18) | 161 |
+| with it, torques × 1.5 | 62 (34 / 10, p < 0.001) | 113 | 158 |
+| crouch | 195 (1 / 110) | 198 | 191 |
+| best lever for each state | 41 | 55 | 130 |
+| best of the three dummies for each state | 85 | 105 | 154 |
+| a dummy changes the outcome in | 4 states | 16 states | 12 states |
+
+Levers started 0.02 s after the mishap (in brackets: the same lever at the stage A alarm, on the same states):
+
+| Lever | Push (207, carry on 84) | Slip (207, carry on 109) | Weak joint (235, carry on 153) |
+|---|---|---|---|
+| dummy | 84 (84) | 111 (111) | 158 (157) |
+| stop | 77 (83) | 129 (95) | 154 (159) |
+| with it | 72 (75) | 110 (115) | 160 (160) |
+| clock × 1.5 | 78 (84) | 134 (113) | 162 (160) |
+| with it, clock × 1.5 | 61 (70) | 132 (123) | 163 (162) |
+| with it, torques × 1.5 | 65 (61) | 124 (112) | 147 (155) |
+| best lever for each state | 37 | 67 | 128 |
+
+What this answers:
+
+- **Luck?** On pushes, no: a dummy changes 4 of 210 outcomes and the best of three dummies saves one fall. On the slippery floor a dummy changes 16 outcomes, so single changed outcomes there mean little, but the best of three dummies saves 7 falls where the best of three real levers saves 43.
+- **Lever too weak?** Yes, that was the main fault. Stage B had no lever that cut push falls by more than 12%. Stiffer joints cut them by 30% (86 to 60) and cause 2 falls. Three levers (stiff, with it and stiff, with it at half) hold all the room there is: choosing rightly among them and carry on leaves 41 falls. 41 push falls, 55 slip falls and 130 weak-joint falls happen under every lever tried.
+- **Alarm too late?** Partly. Starting at 0.02 s helps "with it" with a faster clock on pushes (70 to 61) and not the stiff lever. On the slippery floor acting at once is harmful (stop: 95 to 129 falls): there, waiting is better.
+- The crouch, going against the push, a slower clock and a command beyond the trained range do harm and are dropped. For a joint with no torque nothing tried helps.
+
+These are a second look at the stage A states. Stage D tests what was learned here on fresh seeds.
+
+## Stage D: the pipeline with its faults fixed (`humanoid/decide.py`), fixed before any outcome was seen
+
+- **Alarm:** the velocity alarm, threshold 0.190 m/s from the stage 2 mishap-free runs.
+- **Levers at every alarm state:** carry on; one dummy; stop; with it at half; with it with clock × 1.5; torques × 1.5; torques × 2; with it with torques × 1.5; with it at half with torques × 1.5. All held 1 s. The levers read the velocity the legs feel, not the simulator's.
+- **Practice:** 400 runs per mishap on seeds from 10,000: pushes of 1–3 m/s, friction 0.02–0.1 (log scale), a joint at 0–15% strength. Every lever's outcome is known for every practice state (the simulator is rewound), which a real robot could not do.
+- **Test:** 150 fresh runs for each stage A strength (450 push, 450 slip, 300 weak joint).
+- **Inputs (57):** the 51 of stage B, the felt velocity (3), its change over one gait cycle (2), the velocity score.
+- **Learned rule:** `phase3`'s ensemble fitted on a random two thirds of the practice states. On the other third, the margin with the most proven gain is chosen, where proven gain is the 5th percentile (bootstrap) of falls under carry on minus falls under the rule. If no margin has a proven gain above 0 the rule never acts.
+- **Proven lever:** the single lever with the most proven gain over carry on on the practice states, or carry on if none is proven.
+- Both are built twice for every test mishap: with all three mishaps practised, and with that mishap left out of practice.
+- **Compared on the same test states:** never; always each lever; the dummy; proven lever; learned rule; the best lever for each state. Runs with no alarm are counted and reported apart.
