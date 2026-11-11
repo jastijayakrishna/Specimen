@@ -9,7 +9,7 @@ from catch.score import first_alarm
 from catch.sense.errors import sense
 from catch.sense.model import ArmModel
 from catch.truth import FREE, HOLDING
-from phase2.monitor import Monitor, Stepwise, Timer, padded
+from experiments.step2_recover.monitor import Monitor, Stepwise, Timer, padded
 
 T, CLOSE_AT, LIMIT_ROWS = 200, 60, 250
 Q0 = np.array([0.0, 0.3, 0.0, -1.9, 0.0, 2.2, 0.8, 0.04, 0.04])

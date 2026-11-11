@@ -4,7 +4,7 @@ Nothing here recovers anything. "Retry possible" is a geometric stand-in for it:
 starting height, is not held, and lies within 0.15 m of the origin in x and y (PickCube places cubes within
 0.10 m, and the largest bump adds 0.05 m). Detectors are built as in pilot_eval.run_fold, error level 1.
 
-Run: uv run python scripts/policy_actionable.py PickCube-v1     (writes results/policy/actionable.json)
+Run: uv run python -m experiments.step1_detect.policy_actionable PickCube-v1     (writes experiments/step1_detect/results/policy/actionable.json)
 """
 import json
 import sys
@@ -12,12 +12,11 @@ from pathlib import Path
 
 import numpy as np
 
-import pilot_eval as pe
-import policy_eval
 from catch.detectors.catch_net import CatchDetector
 from catch.detectors.physics_checks import PhysicsChecks
 from catch.score import IN_TIME_ROWS, first_alarm, held_score, in_time
 from catch.world import PRACTICE, SIM_HZ
+from experiments.step1_detect import pilot_eval as pe, policy_eval
 
 K, SEEDS, REACH_M, ON_TABLE_M, LIMIT_ROWS = 1, (0, 1, 2), 0.15, 0.005, 500
 
@@ -94,7 +93,7 @@ def main(job):
     for seed in SEEDS:
         dets = detectors(job, seed)
         out[f"seed_{seed}"] = {"bump": bumps(job, dets), "drop": drops(job, dets)}
-        Path("results/policy/actionable.json").write_text(json.dumps(out, indent=1))
+        Path("experiments/step1_detect/results/policy/actionable.json").write_text(json.dumps(out, indent=1))
         print(f"seed {seed}:", json.dumps(out[f"seed_{seed}"], indent=1), flush=True)
 
 

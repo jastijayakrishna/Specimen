@@ -5,8 +5,8 @@ Uses 2,000 more normal runs of the same policy that no detector was fitted or ca
   2. thresholds drawn again and again from 100 normal runs: how much one threshold's rate varies;
   3. a threshold that keeps to 5% with 95% confidence (the 99th of 100), and what it costs in failures caught.
 
-  uv run python scripts/policy_record.py PickCube-v1 --sets holdout      # about 40 minutes, CPU only
-  uv run python scripts/policy_false_alarms.py PickCube-v1 [0 1 2 ...]   # which of RUNS; all by default
+  uv run python -m experiments.step1_detect.policy_record PickCube-v1 --sets holdout      # about 40 minutes, CPU only
+  uv run python -m experiments.step1_detect.policy_false_alarms PickCube-v1 [0 1 2 ...]   # which of RUNS; all by default
 """
 import json
 import sys
@@ -15,8 +15,6 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import beta, binomtest
 
-import pilot_eval as pe
-import policy_eval
 from catch.calibrate import confident_threshold, conformal_threshold
 from catch.detectors.catch_net import CatchDetector
 from catch.detectors.physics_checks import PhysicsChecks
@@ -24,6 +22,7 @@ from catch.score import first_alarm, held_maxima, in_time, score_table
 from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.world import PRACTICE
+from experiments.step1_detect import pilot_eval as pe, policy_eval
 
 RUNS = [(1, 0), (1, 1), (1, 2), (0, 0), (2, 0), (4, 0)]          # (error level, training seed), as in policy_eval
 DRAWS, CALIB, ALPHA = 2000, 100, 0.05
@@ -91,7 +90,7 @@ def one_run(job, k, seed, data, rng):
 
 
 def main(job, picks):
-    data, path = Path("data/policy") / job, Path("results/policy/false_alarms.json")
+    data, path = Path("data/policy") / job, Path("experiments/step1_detect/results/policy/false_alarms.json")
     theory = beta(CALIB + 1 - 96, 96)                                # rate of the 96th smallest of 100 maxima
     for k, seed in [RUNS[int(i)] for i in picks] or RUNS:
         res = one_run(job, k, seed, data, np.random.default_rng(1000 * k + seed))

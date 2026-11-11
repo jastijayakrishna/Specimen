@@ -1,6 +1,6 @@
-"""Tables of the paired experiment (phase2/run.py): what acting on the alarm buys, on the seeds every arm has run.
+"""Tables of the paired experiment (experiments/step2_recover/run.py): what acting on the alarm buys, on the seeds every arm has run.
 
-  python -m phase2.report PickCube-v1        (writes phase2/results/<job>.json)
+  python -m experiments.step2_recover.report PickCube-v1        (writes experiments/step2_recover/results/<job>.json)
 
 Drop and bump runs count where the mishap landed on the plain policy. Differences are per seed, with a 95%
 bootstrap interval over seeds. Home against timer is the value of an early alarm.
@@ -15,7 +15,7 @@ from scipy.stats import binomtest
 
 from catch.score import bootstrap_ci
 from catch.world import CTRL_HZ
-from phase2.run import ARMS, DATA
+from experiments.step2_recover.run import ARMS, DATA
 
 SETS = ("clean", "drop", "bump")
 KEYS = ("ok", "steps", "mishap_applied", "alarm_row", "fix_steps")

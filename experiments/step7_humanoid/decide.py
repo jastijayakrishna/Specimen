@@ -1,11 +1,11 @@
-"""Stage D of acting on an alarm: the pipeline with its found faults fixed, on fresh seeds. See humanoid/NOTES.md.
+"""Stage D of acting on an alarm: the pipeline with its found faults fixed, on fresh seeds. See experiments/step7_humanoid/NOTES.md.
 
 Changed since stage B: the alarm is the velocity alarm (0.04 s after a push, not 0.22 s); the levers are those stage C found worth
 keeping, and they read the velocity the legs feel, not the simulator's; practice covers all three mishaps; and a rule may act only
 with proof, on practice states it was not fitted to, that it prevents more falls than it causes.
 
-Record, any number of sets per process:      .venv/Scripts/python.exe -I humanoid/decide.py practice_push test_push_2.0
-Then, for humanoid/results/decided.json:     .venv/Scripts/python.exe -I humanoid/decide.py
+Record, any number of sets per process:      .venv/Scripts/python.exe -I experiments/step7_humanoid/decide.py practice_push test_push_2.0
+Then, for experiments/step7_humanoid/results/decided.json:     .venv/Scripts/python.exe -I experiments/step7_humanoid/decide.py
 """
 import json
 import sys
@@ -13,16 +13,16 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]        # -I leaves this folder and the repo root off the path
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2])]        # -I leaves this folder and the repo root off the path
 from catch.score import first_alarm
 from branch import LOGGED, SETS, known
 from learn import MARGINS, choices, compare, outcome
 from levers import LEVERS as STAGE_C, branch, lever, with_it
-from phase3.learner import Ensemble
+from experiments.step3_learn.learner import Ensemble
 from run import BINS, calibration, quartiles, scores
 from walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
-DATA, OUT = Path("data/humanoid/decide"), Path("humanoid/results/decided.json")
+DATA, OUT = Path("data/humanoid/decide"), Path("experiments/step7_humanoid/results/decided.json")
 # The levers tried at every alarm state, carry on first: the dummy, and what stage C found worth keeping, with two more doses of it.
 LEVERS = {name: STAGE_C[name] for name in ("carry_on", "dummy_0", "stop", "with_it_half", "with_it_quick", "stiff", "with_it_stiff")} | {
     "stiffer": lever(stiffness=2.0), "with_it_half_stiff": lever(with_it(0.5), stiffness=1.5)}

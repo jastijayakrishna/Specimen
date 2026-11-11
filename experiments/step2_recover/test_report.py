@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from phase2 import report
+from experiments.step2_recover import report
 
 
 def test_mishap_runs_count_where_the_mishap_landed_on_the_plain_policy_and_arms_are_compared_seed_by_seed(tmp_path):

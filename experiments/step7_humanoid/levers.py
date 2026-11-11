@@ -1,13 +1,13 @@
-"""Stage C of acting on an alarm: why do so few falls change? See humanoid/NOTES.md.
+"""Stage C of acting on an alarm: why do so few falls change? See experiments/step7_humanoid/NOTES.md.
 
 The runs of stage A again (same seeds, so the same alarm states), with three questions:
 - Is a changed outcome only the luck of a near-fall? Three dummy levers move the command by a thousandth.
 - Is the lever too weak? More commands, a longer and a shorter hold, a faster and a slower gait clock, stiffer joints, a crouch.
 - Does the alarm come too late? Some levers also start 0.02 s and 0.1 s after the mishap strikes, which no alarm here can do.
 
-Run from the repo root, after humanoid/branch.py, one mishap per process:  .venv/Scripts/python.exe -I humanoid/levers.py push
+Run from the repo root, after experiments/step7_humanoid/branch.py, one mishap per process:  .venv/Scripts/python.exe -I experiments/step7_humanoid/levers.py push
 (or some of its strengths:  ... levers.py weak 0.1)
-Then, for humanoid/results/levers.json:  .venv/Scripts/python.exe -I humanoid/levers.py
+Then, for experiments/step7_humanoid/results/levers.json:  .venv/Scripts/python.exe -I experiments/step7_humanoid/levers.py
 """
 import json
 import sys
@@ -22,7 +22,7 @@ from learn import compare
 from run import calibration, scores, share
 from walker import CTRL_HZ, DECIMATION, SECONDS, Episode, Walker, fallen
 
-DATA, OUT = Path("data/humanoid/levers"), Path("humanoid/results/levers.json")
+DATA, OUT = Path("data/humanoid/levers"), Path("experiments/step7_humanoid/results/levers.json")
 
 
 def with_it(gain, limit=1.0):

@@ -11,14 +11,13 @@ from pathlib import Path
 
 import numpy as np
 
-import pilot_eval as pe
-import policy_eval
 from catch.detectors.catch_net import CatchDetector
 from catch.detectors.physics_checks import PhysicsChecks
 from catch.score import first_alarm
 from catch.sense.errors import sense
 from catch.sense.model import N_ARM, model_for_job
 from catch.world import PRACTICE
+from experiments.step1_detect import pilot_eval as pe, policy_eval
 
 K = 1                                                             # error level
 SENSED = ("q", "qd", "target", "joint_torque", "fingertip_force")    # the arrays `sense` reads
@@ -119,7 +118,7 @@ class Timer:
 
 
 def build(job, limit):
-    """The fused monitor for runs of at most `limit` control steps, fitted as in scripts/policy_actionable.py."""
+    """The fused monitor for runs of at most `limit` control steps, fitted as in experiments/step1_detect/policy_actionable.py."""
     policy_eval.load(job, K, Path("data/policy") / job)
     train = [(s, st) for j in PRACTICE if j != job for e, s, st in pe.episodes(j, "train", K)]
     own = [s for e, s, _ in pe.episodes(job, "train", K)[:pe.EXPECT_RUNS]]

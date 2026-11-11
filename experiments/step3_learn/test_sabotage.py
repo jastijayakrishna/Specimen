@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from phase3.sabotage import KINDS, Sabotage
+from experiments.step3_learn.sabotage import KINDS, Sabotage
 
 
 class Still:

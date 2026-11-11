@@ -6,9 +6,9 @@ of the other half. The test recordings' segments are then scored: failures shoul
 successes should not. Failed segments of the training recordings, which set neither scales nor
 threshold, are scored as well. Two plain gripper signs are counted beside the alarms.
 The dataset's own split says which recordings train and which test. NOTES.md lists what differs
-from the simulated detector. Writes realdata/results/detection.json.
+from the simulated detector. Writes experiments/step6_real_robot/results/detection.json.
 
-    .venv/Scripts/python.exe -m realdata.detect
+    .venv/Scripts/python.exe -m experiments.step6_real_robot.detect
 """
 import json
 from collections import Counter
@@ -22,10 +22,10 @@ from catch.score import first_alarm, held_score
 from catch.sense.errors import FULLY_CLOSED_M, lag
 from catch.sense.observer import hand_wrench
 from catch.world import SIM_HZ
-from realdata.fetch import DATA
-from realdata.fr3 import fr3
-from realdata.reassemble import load
-from realdata.validate import RESULTS, outside_torque
+from experiments.step6_real_robot.fetch import DATA
+from experiments.step6_real_robot.fr3 import fr3
+from experiments.step6_real_robot.reassemble import load
+from experiments.step6_real_robot.validate import RESULTS, outside_torque
 
 ACTIONS = ("Pick", "Insert", "Remove", "Place")
 ALPHA = 0.05

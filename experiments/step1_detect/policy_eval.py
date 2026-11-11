@@ -3,10 +3,10 @@
 As in the replay pilot, the feel network and the physics checks are built from the other two practice
 jobs' demo replays (data/pilot). From this job the detectors get only what a deployment would have:
 successful runs of its own policy, for the expectation network and for the thresholds. The test is the
-policy's clean, drop and bump runs (data/policy, from scripts/policy_record.py).
+policy's clean, drop and bump runs (data/policy, from experiments/step1_detect/policy_record.py).
 
-Run: uv run python scripts/policy_eval.py PickCube-v1        (writes results/policy/<job>.json)
-     uv run python scripts/policy_eval.py PickCube-v1 --data results/colab/camera_pilot/episodes/PickCube-v1-d50 --out results/camera
+Run: uv run python -m experiments.step1_detect.policy_eval PickCube-v1        (writes experiments/step1_detect/results/policy/<job>.json)
+     uv run python -m experiments.step1_detect.policy_eval PickCube-v1 --data experiments/step1_detect/results/colab/camera_pilot/episodes/PickCube-v1-d50 --out experiments/step1_detect/results/camera
 """
 import argparse
 import json
@@ -14,10 +14,10 @@ from pathlib import Path
 
 import numpy as np
 
-import pilot_eval as pe
 from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.truth import contact_state
+from experiments.step1_detect import pilot_eval as pe
 
 SET_NAMES = ("train", "calib", "clean", "drop", "bump")
 VARIANTS = ["physics_checks", "catch", "catch_job_expect", "catch_job_expect_gripper_only"]
@@ -70,6 +70,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("job")
     ap.add_argument("--data", default=None, help="folder of recorded runs; default data/policy/<job>")
-    ap.add_argument("--out", default="results/policy")
+    ap.add_argument("--out", default="experiments/step1_detect/results/policy")
     args = ap.parse_args()
     main(args.job, Path(args.data or f"data/policy/{args.job}"), Path(args.out))

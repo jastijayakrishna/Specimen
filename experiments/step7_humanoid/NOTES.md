@@ -29,7 +29,7 @@ Written before the first branch was run. Results follow in the later sections.
 - Practice: 400 push runs, seeds from 5000, strength uniform 1.0–3.0 m/s, seeded direction. The first two thirds of their alarm states fit the learner, the last third chooses the margin.
 - The stage A alarm states are the stage B test sets. Nothing in stage B is chosen from them.
 - Inputs at the alarm (51 numbers): gravity direction in the body frame (2), gyro (3), joint positions relative to default (12), joint velocities (12), joint torques (12), command (3), sine and cosine of the gait clock (2), mismatch score (1), each foot's expected share of contact and felt contact (4).
-- Learner: `phase3.learner.Ensemble` with four outputs, fitted on every correction's outcome for every fitting state. Value = the lowest of the five networks' chances of not falling.
+- Learner: `experiments.step3_learn.learner.Ensemble` with four outputs, fitted on every correction's outcome for every fitting state. Value = the lowest of the five networks' chances of not falling.
 - Learned rule: use the correction (other than carry on) of highest value if it exceeds carry on's value by more than a margin, else carry on. Margin: the smallest of 0, 0.05, …, 1 for which at most 5% of the margin states get a choice that falls where carry on does not.
 - Hand rule: the single correction with fewest falls on the practice states, used when torso tilt at the alarm exceeds a threshold. Threshold: the one with fewest falls on the practice states, the largest on ties.
 - "Best fixed rule" in the comparisons means the best of never and always-each-correction on that test set, chosen with hindsight, which favours it.
@@ -40,7 +40,7 @@ Written before the first branch was run. Results follow in the later sections.
 - `data/humanoid/unitree_rl_gym`: a shallow clone of github.com/unitreerobotics/unitree_rl_gym at commit 276801e (2025-07-25), BSD-3-Clause, 195 MB. Used from it: `deploy/pre_train/g1/motion.pt` (sha256 cf668f75…c1759d), `deploy/deploy_mujoco/configs/g1.yaml`, `resources/robots/g1_description/scene.xml` with `g1_12dof.xml` and its meshes. None of its scripts were run. The policy is loaded with `torch.jit.load` on the CPU and the config with `yaml.safe_load`.
 - The policy is an LSTM (47 inputs, 64 units) with a 32-unit layer to 12 actions. That matches the repo's G1 training config, which trains with pushes up to 1.5 m/s every 5 s and friction 0.1–1.25. It is not stated that the shipped file came from that config.
 
-## Stage 1: the walker runs headless (`humanoid/results/results.json`, key `walk`)
+## Stage 1: the walker runs headless (`experiments/step7_humanoid/results/results.json`, key `walk`)
 
 At the config's command (0.5 m/s forward) for 20 s: no fall, 0.46 m/s forward, pelvis height 0.763–0.775 m, tilt at most 0.064 rad. Speed on this laptop varied with the other load between 1.5 and 9 simulated seconds per wall second.
 
@@ -88,7 +88,7 @@ The mismatch score is no better than the gyro's tilt rate at warning of a fall. 
 
 Limits: the simulator has no sensor noise, so mishap-free runs differ only by their command. Falls later than the end of the 10 s are not seen.
 
-## Stage A results (`humanoid/results/branching.json`)
+## Stage A results (`experiments/step7_humanoid/results/branching.json`)
 
 Restoring a saved state and carrying on reproduces the rest of the original run exactly, for a push, a slip and a weak joint, saved before and after the mishap (test in `test_walker.py`).
 
@@ -119,7 +119,7 @@ Counts are of alarm states. Help: carry on falls and the correction does not. Ha
 - 3 alarm states of each kind came before the mishap. The tilt-rate alarm had also fired by the mismatch alarm in 71% of push states, 30% of slip states and 62% of weak-joint states.
 - Not tested: how much of the changed outcomes is only the sensitivity of a near-fall to any change at all. A placebo correction (a tiny change of command) would measure that.
 
-## Stage B results (`humanoid/results/learned.json`)
+## Stage B results (`experiments/step7_humanoid/results/learned.json`)
 
 Practice: 400 push runs gave 400 alarm states (266 to fit, 134 for the margin). Falls there: carry on 192, stop 188, go with it 162, turn into it 207. This is full-information practice: every correction's outcome is known for every state because the simulator can be rewound. A real robot could not do it.
 
@@ -151,7 +151,7 @@ Intervals are paired bootstrap, p-values exact McNemar. The learned rule chose "
 
 **Reading.** The learned rule does not beat never intervening on any set, does not beat the hand rule or the best fixed rule on pushes, and is worse than always stopping on the slippery floor. It left the robot alone in only 14–22% of alarm states, so it did not learn when to leave itself alone; it learned roughly "go with it", which is what the practice pushes reward on average. That habit does not carry to the slippery floor, where stopping is the better fixed choice. The oracle shows room (21, 35 and 11 falls fewer than carry on), but with these inputs, this learner and 266 practice states none of that room was reached, and part of it may be chance sensitivity rather than anything a rule could know in advance.
 
-## Stage C: why so few falls change (`humanoid/levers.py`), fixed before any outcome was seen
+## Stage C: why so few falls change (`experiments/step7_humanoid/levers.py`), fixed before any outcome was seen
 
 Read from the saved stage A and B states first, with no new simulation:
 
@@ -198,7 +198,7 @@ A push fall comes a median 0.6 s after the push, so this lead is nearly all ther
 
 Limits: no sensor noise; each run has one constant command (a commanded change of speed would also raise the score); foot contact is taken as known.
 
-## Stage C results (`humanoid/results/levers.json`)
+## Stage C results (`experiments/step7_humanoid/results/levers.json`)
 
 All 658 alarm states and their outcomes under carry on, stop and "with it" are those of stage A to the row (asserted when the table is made). That check caught one fault in the first version of `levers.py`: when the alarm fell on the row of an early start, the levers read a stale pelvis orientation. One state (seed 2289) was affected; the code is fixed, a test holds it, and that state was recorded again.
 
@@ -244,20 +244,20 @@ What this answers:
 
 These are a second look at the stage A states. Stage D tests what was learned here on fresh seeds.
 
-## Stage D: the pipeline with its faults fixed (`humanoid/decide.py`), fixed before any outcome was seen
+## Stage D: the pipeline with its faults fixed (`experiments/step7_humanoid/decide.py`), fixed before any outcome was seen
 
 - **Alarm:** the velocity alarm, threshold 0.190 m/s from the stage 2 mishap-free runs.
 - **Levers at every alarm state:** carry on; one dummy; stop; with it at half; with it with clock × 1.5; torques × 1.5; torques × 2; with it with torques × 1.5; with it at half with torques × 1.5. All held 1 s. The levers read the velocity the legs feel, not the simulator's.
 - **Practice:** 400 runs per mishap on seeds from 10,000: pushes of 1–3 m/s, friction 0.02–0.1 (log scale), a joint at 0–15% strength. Every lever's outcome is known for every practice state (the simulator is rewound), which a real robot could not do.
 - **Test:** 150 fresh runs for each stage A strength (450 push, 450 slip, 300 weak joint).
 - **Inputs (57):** the 51 of stage B, the felt velocity (3), its change over one gait cycle (2), the velocity score.
-- **Learned rule:** `phase3`'s ensemble fitted on a random two thirds of the practice states. On the other third, the margin with the most proven gain is chosen, where proven gain is a low percentile (bootstrap) of falls under carry on minus falls under the rule. If no margin has a proven gain above 0 the rule never acts.
+- **Learned rule:** `step3_learn`'s ensemble fitted on a random two thirds of the practice states. On the other third, the margin with the most proven gain is chosen, where proven gain is a low percentile (bootstrap) of falls under carry on minus falls under the rule. If no margin has a proven gain above 0 the rule never acts.
 - **Changed after an independent review and before the table was first built:** the percentile was the 5th; with 21 margins or 7 levers to pick from, that called luck a gain in 17–19% of trials on made-up levers with no effect. It is now the (5 / number of candidates)-th, which a test holds at 5% or less.
 - **Proven lever:** the single lever with the most proven gain over carry on on the practice states, or carry on if none is proven.
 - Both are built twice for every test mishap: with all three mishaps practised, and with that mishap left out of practice.
 - **Compared on the same test states:** never; always each lever; the dummy; proven lever; learned rule; the best lever for each state. Runs with no alarm are counted and reported apart.
 
-## Stage D results (`humanoid/results/decided.json`): fresh seeds, read once
+## Stage D results (`experiments/step7_humanoid/results/decided.json`): fresh seeds, read once
 
 **The velocity alarm on fresh runs.** Every one of the 450 push and 450 slip runs and 225 of the 300 weak-joint runs raised it; no run fell without an alarm first. Median delay after the mishap: push 0.06 s (longest 0.08 s), slip 0.12 s, weak joint 0.44 s. The alarm came before the mishap in 11, 6 and 3 runs (1.9% of 1,050); those states are counted below like any other, with the lever spent early.
 

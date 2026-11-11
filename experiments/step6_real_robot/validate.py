@@ -1,12 +1,12 @@
-"""Does our FR3 model explain the joint torques REASSEMBLE recorded? Writes realdata/results/model_check_<folder>.json.
+"""Does our FR3 model explain the joint torques REASSEMBLE recorded? Writes experiments/step6_real_robot/results/model_check_<folder>.json.
 
 Free rows: the wrist sensor reads under FREE_N for half a second around the row. There the momentum
 observer should find no outside torque, so what it does find is the error of model and torque sensors.
 Touch rows: the wrist sensor reads over TOUCH_N. There the observer's hand force should match it.
 The unpublished mass on the flange is fitted on every second recording and judged on the others.
 
-    .venv/Scripts/python.exe -m realdata.validate .        the original recordings in data/reassemble
-    .venv/Scripts/python.exe -m realdata.validate port     the 30 Hz port in data/reassemble/port
+    .venv/Scripts/python.exe -m experiments.step6_real_robot.validate .        the original recordings in data/reassemble
+    .venv/Scripts/python.exe -m experiments.step6_real_robot.validate port     the 30 Hz port in data/reassemble/port
 """
 import json
 import sys
@@ -16,9 +16,9 @@ import numpy as np
 
 from catch.sense.observer import hand_wrench, momentum_observer
 from catch.world import OBSERVER_GAIN, SIM_DT, SIM_HZ
-from realdata.fetch import DATA
-from realdata.fr3 import fr3
-from realdata.reassemble import free_rows, load
+from experiments.step6_real_robot.fetch import DATA
+from experiments.step6_real_robot.fr3 import fr3
+from experiments.step6_real_robot.reassemble import free_rows, load
 
 FREE_N, TOUCH_N = 2.0, 5.0
 MARGIN = SIM_HZ // 4

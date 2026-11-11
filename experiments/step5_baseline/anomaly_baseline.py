@@ -9,25 +9,22 @@ Feature sets: "gripper" is what gripper-only Catch reads, the gripper signals an
 Training runs: "own_job" is the job's first 50 successful runs, what Catch's expectation network gets from the
 job; "three_jobs" adds the other two jobs' replays, what Catch's feel network also gets.
 
-Run: python checks/anomaly_baseline.py     (about 30 minutes, CPU only; writes checks/results/anomaly_baseline.json)
+Run: python -m experiments.step5_baseline.anomaly_baseline     (about 30 minutes, CPU only; writes experiments/step5_baseline/results/anomaly_baseline.json)
 """
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 
-sys.path.append(str(Path(__file__).parents[1] / "scripts"))     # pilot_eval, policy_eval, policy_tables
-import pilot_eval as pe
-import policy_eval
 from catch.detectors.features import command_features, feel_features
 from catch.world import PRACTICE
-from policy_tables import spread
+from experiments.step1_detect import pilot_eval as pe, policy_eval
+from experiments.step1_detect.policy_tables import spread
 
 JOB = "PickCube-v1"
-DATA, CATCH, OUT = Path("data/policy") / JOB, Path("results/policy") / f"{JOB}.json", Path("checks/results/anomaly_baseline.json")
+DATA, CATCH, OUT = Path("data/policy") / JOB, Path("experiments/step1_detect/results/policy") / f"{JOB}.json", Path("experiments/step5_baseline/results/anomaly_baseline.json")
 RND_SEEDS = {0: (0,), 1: (0, 1, 2), 2: (0,), 4: (0,)}     # per error level, as the Catch detectors' training seeds
 RIDGE = 1e-3            # added to the covariance, as a share of each feature's own variance
 STEPS, BATCH = 3000, 256
@@ -107,7 +104,7 @@ def level(k):
 
 
 def table(generic):
-    """Generic detectors next to Catch (results/policy), at the calibrated threshold and at exactly 5% false alarms on the test's clean runs."""
+    """Generic detectors next to Catch (experiments/step1_detect/results/policy), at the calibrated threshold and at exactly 5% false alarms on the test's clean runs."""
     catch = json.loads(CATCH.read_text())
     print("| Level | Detector | False alarms | Bump failures caught | Reaction | Drops noticed | Bump failures caught at 5% | Drops noticed at 5% |")
     print("|---|---|---|---|---|---|---|---|")

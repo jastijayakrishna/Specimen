@@ -574,7 +574,7 @@ Jaya asked for the build to start and for open decisions to be made without wait
 
 ### 2026-11-10, from the laptop stage (step 0L)
 
-Measured on the laptop's CPU simulator, before any policy existed. Numbers are in `results/step0_laptop.json`. Each item is checked again on the GPU simulator in step 0.
+Measured on the laptop's CPU simulator, before any policy existed. Numbers are in `experiments/step1_detect/results/check_laptop.json`. Each item is checked again on the GPU simulator in step 0.
 
 **A7. The arm's torque signal is the measured joint torque, not the motor law.**
 - §6.1 computed motor effort as stiffness × error − damping × speed, and step 0 check (b) required it to match the simulator's joint-force readout within 5%. It doesn't: the simulator integrates its stiff drives implicitly, and the motor law is off by up to 1 Nm.
@@ -607,7 +607,7 @@ Measured on the laptop's CPU simulator, before any policy existed. Numbers are i
 
 ### 2026-11-10, from the feasibility pilot
 
-Evidence is in `results/pilot/REPORT.md`. The pilot used open-loop demo replays of the practice jobs on the CPU simulator, so these changes are confirmed or dropped in step 3, on policy runs.
+Evidence is in `experiments/step1_detect/results/pilot/REPORT.md`. The pilot used open-loop demo replays of the practice jobs on the CPU simulator, so these changes are confirmed or dropped in step 3, on policy runs.
 
 **A11. Catch's expectation network is learned per job.**
 - **What changes in §8.1:**
@@ -630,7 +630,7 @@ Evidence is in `results/pilot/REPORT.md`. The pilot used open-loop demo replays 
 
 ### 2026-11-10, from the demo check on the CPU simulator
 
-Numbers are in `results/step0_demos.json`: 100 demos per job, converted on the CPU simulator. Step 0 on the GPU simulator confirms or changes each choice.
+Numbers are in `experiments/step1_detect/results/check_demos.json`: 100 demos per job, converted on the CPU simulator. Step 0 on the GPU simulator confirms or changes each choice.
 
 **A14. LiftPegUpright's demos are RL-generated.**
 - §4.1 listed motion-planning demos for it. ManiSkill hosts only RL demos for LiftPegUpright, as for PokeCube, PushT and RollBall.
@@ -665,12 +665,12 @@ Numbers are in `results/step0_demos.json`: 100 demos per job, converted on the C
 
 ### 2026-11-10, from the closed-loop pilot on the laptop
 
-Evidence is in `results/policy/REPORT.md`.
+Evidence is in `experiments/step1_detect/results/policy/REPORT.md`.
 
 **A17. A closed-loop stage on the laptop comes before any cloud GPU.**
 - **Why:** the user asked to get results on the laptop first and to use a cloud GPU only if they look good.
 - **What the laptop can't do:** the GPU simulator does not start under Windows or WSL, and training the camera policy either reaches 86–87 °C within seconds or, held at 75–78 °C, would take about 18 hours per policy.
-- **What it does instead:** ManiSkill ships trained PPO policies with the practice jobs' demos. They read the simulator's state and run on the CPU. `scripts/policy_record.py` records them with the mishaps, and `scripts/policy_eval.py` scores the detectors on them.
+- **What it does instead:** ManiSkill ships trained PPO policies with the practice jobs' demos. They read the simulator's state and run on the CPU. `experiments/step1_detect/policy_record.py` records them with the mishaps, and `experiments/step1_detect/policy_eval.py` scores the detectors on them.
 - **Limits:** these policies are not the camera policies of §4.2. They see the object's pose and a grasp flag, so they recover from mishaps that a camera policy may not. Nothing from this stage counts as a Phase 1 result.
 
 **A18. Thresholds use 100 successful runs per job.**
@@ -680,15 +680,15 @@ Evidence is in `results/policy/REPORT.md`.
 - A reacting policy often picks the object up again, so few drops end in failure. Each drop that lands is therefore also scored on whether an alarm came within 0.5 s of it, whatever happened next.
 
 **A20. The camera pilot runs on Colab with the CPU simulator.**
-- **What it is:** one Colab run (`notebooks/catch_colab.ipynb`, `scripts/camera_pilot.py`) trains PickCube's camera policy, applies the demo gate and records the closed-loop pilot's runs with the recorder.
+- **What it is:** one Colab run (`notebooks/catch_colab.ipynb`, `experiments/step1_detect/camera_pilot.py`) trains PickCube's camera policy, applies the demo gate and records the closed-loop pilot's runs with the recorder.
 - **CPU simulator, not GPU.** The recorder reads per-contact data that only the CPU simulator gives, and the recipe's demos come from the CPU simulator. The GPU trains the policy, runs it and renders the camera. §4.3's rule that every result comes from the GPU simulator still holds for the final test; a recorder for the GPU simulator is still to be built.
 - **50 demos at once.** The pilot trains with 50 demos, the top of §4.2's ladder, because one unattended run should end with a working policy. The full study still starts at 10.
-- **The recipe's own evaluation is switched off** (A16 and `scripts/train_policy.py`). Success is measured by our runs, with the spec's rule that success must hold for 1 s.
+- **The recipe's own evaluation is switched off** (A16 and `experiments/step1_detect/train_policy.py`). Success is measured by our runs, with the spec's rule that success must hold for 1 s.
 - **If no policy passes the 60% gate,** the pilot records the best one anyway and says so. Its failures are still data for the detectors.
 
 ### 2026-11-10, from the first Colab run and a review
 
-Evidence is in `results/policy/REPORT.md`, "Three checks after a review".
+Evidence is in `experiments/step1_detect/results/policy/REPORT.md`, "Three checks after a review".
 
 **A21. The Colab notebook brings its own Python environment.**
 - **What happened:** the first Colab run failed in its first cell. Colab runs Python 3.13; ManiSkill 3.0.1 requires `mplib==0.1.1`, which has no build for 3.13, so nothing was installed.
@@ -697,7 +697,7 @@ Evidence is in `results/policy/REPORT.md`, "Three checks after a review".
 
 **A22. A training seed fixes a detector exactly.**
 - The seed is set before the network is built, and the detector networks run on one thread. Two separate runs give identical numbers. Before this, the same seed gave different detectors from run to run.
-- `results/policy` was re-run. `results/pilot` (the replay pilot) was not; its numbers predate the fix.
+- `experiments/step1_detect/results/policy` was re-run. `experiments/step1_detect/results/pilot` (the replay pilot) was not; its numbers predate the fix.
 
 **A23. What "5% false alarms" means (replaces the claim in A18).**
 - The conformal threshold keeps false alarms at 5% on average over calibration sets. With 100 calibration runs, one threshold's own rate lies between 1.6% and 10%, and is above 5% for 44% of calibration sets. Redrawing the calibration set from 2,362 normal runs of the pilot's policy gives the same (1.6–10%, 43%).

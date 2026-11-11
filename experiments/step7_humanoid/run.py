@@ -1,11 +1,11 @@
-"""Can a walking humanoid notice from expected versus felt foot contact that it is about to fall? A first look; see humanoid/NOTES.md.
+"""Can a walking humanoid notice from expected versus felt foot contact that it is about to fall? A first look; see experiments/step7_humanoid/NOTES.md.
 
-Records mishap-free runs and runs with one mishap each on the walker of humanoid/walker.py, then scores three alarms, each
+Records mishap-free runs and runs with one mishap each on the walker of experiments/step7_humanoid/walker.py, then scores three alarms, each
 with its threshold from mishap-free runs only: the mismatch between the foot contacts the gait clock leads to expect and
 those felt, and two that expect nothing, the gyro's tilt rate and the tilt angle.
 
-Run from the repo root: .venv/Scripts/python.exe -I humanoid/run.py
-Writes the logs to data/humanoid/runs/ (a cell already there is not recorded again) and humanoid/results/results.json, and prints it.
+Run from the repo root: .venv/Scripts/python.exe -I experiments/step7_humanoid/run.py
+Writes the logs to data/humanoid/runs/ (a cell already there is not recorded again) and experiments/step7_humanoid/results/results.json, and prints it.
 """
 import json
 import sys
@@ -20,7 +20,7 @@ from catch.calibrate import conformal_threshold
 from catch.score import first_alarm, held_maxima
 from walker import CFG, CONTACT_N, CTRL_HZ, MISHAP_S, PERIOD, Walker, episode, fallen
 
-RUNS, OUT = Path("data/humanoid/runs"), Path("humanoid/results/results.json")
+RUNS, OUT = Path("data/humanoid/runs"), Path("experiments/step7_humanoid/results/results.json")
 # Runs per mishap and strength. Seeds count up through the cells in this order, so no two runs share one.
 CELLS = ([(None, None, 350)] + [("push", v, 30) for v in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0)]
          + [("slip", mu, 30) for mu in (0.2, 0.1, 0.05, 0.02)] + [("weak", scale, 30) for scale in (0.3, 0.2, 0.1, 0.0)])

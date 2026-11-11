@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from phase2.fixes import FIXES
+from experiments.step2_recover.fixes import FIXES
 
 pytestmark = pytest.mark.sim
 JOB = "PickCube-v1"

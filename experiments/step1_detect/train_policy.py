@@ -1,16 +1,16 @@
 """Train one job's camera Diffusion Policy with ManiSkill's own train_rgbd.py at the pinned commit, unchanged.
 
-  python scripts/train_policy.py PickCube-v1 --demos 50 --maniskill /content/ManiSkill --save-to OUT/policy.pt
+  python -m experiments.step1_detect.train_policy PickCube-v1 --demos 50 --maniskill /content/ManiSkill --save-to OUT/policy.pt
 
 What is added around the recipe:
 - Its own evaluation is switched off. With gymnasium 1.x its CPU-simulator evaluation loop crashes (it
-  expects the old `final_info` key); scripts/policy_record.py evaluates the policy instead, by the spec's rule.
+  expects the old `final_info` key); experiments/step1_detect/policy_record.py evaluates the policy instead, by the spec's rule.
 - The final weights are always saved (the recipe saves only at a best evaluation or at --save_freq).
 - With CATCH_SOFTWARE_RENDERING=1 ManiSkill renders with the CPU (catch/laptop.py).
 - With --laptop a thermal guard (catch/thermal.py) rests after every training step so the GPU settles near
   --target, and stops the run at --pause-at until it has cooled.
 
-The control mode and time limit come from step 0 (results/step0_demos.json).
+The control mode and time limit come from step 0 (experiments/step1_detect/results/check_demos.json).
 """
 import argparse
 import json
@@ -35,7 +35,7 @@ def main():
     ap.add_argument("--demos", type=int, default=10)
     ap.add_argument("--iters", type=int, default=30_000)
     ap.add_argument("--maniskill", default=str(Path.home() / "work" / "ManiSkill"), help="ManiSkill source at the pinned commit")
-    ap.add_argument("--step0", default="results/step0_demos.json")
+    ap.add_argument("--step0", default="experiments/step1_detect/results/check_demos.json")
     ap.add_argument("--name", default=None)
     ap.add_argument("--save-to", default=None, help="copy the final weights here, with a .json summary beside them")
     ap.add_argument("--laptop", action="store_true", help="keep the GPU cool with the thermal guard")

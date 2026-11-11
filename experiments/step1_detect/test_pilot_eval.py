@@ -1,11 +1,6 @@
-import importlib.util
-from pathlib import Path
-
 import numpy as np
 
-spec = importlib.util.spec_from_file_location("pilot_eval", Path(__file__).parents[1] / "scripts" / "pilot_eval.py")
-pe = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(pe)
+from experiments.step1_detect import pilot_eval as pe
 
 
 def run(success, mishap_row=None, alarm_row=None, rows=300):

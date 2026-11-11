@@ -1,4 +1,4 @@
-"""Tests of the lever sweep. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
+"""Tests of the lever sweep. Run from the repo root: .venv/Scripts/python.exe -I -m pytest experiments/step7_humanoid -q"""
 import numpy as np
 
 from branch import alarm_state as stage_a

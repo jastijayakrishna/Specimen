@@ -1,12 +1,12 @@
-"""Stage B of acting on an alarm: does the humanoid learn from practised pushes when to correct, how, and when to leave itself alone? See humanoid/NOTES.md.
+"""Stage B of acting on an alarm: does the humanoid learn from practised pushes when to correct, how, and when to leave itself alone? See experiments/step7_humanoid/NOTES.md.
 
 Practice is pushes only: at each alarm state every correction's outcome is known, which only a simulator that can be rewound
-allows. phase3's Ensemble learns each correction's chance of not falling from what the robot knows at the alarm. The rules
+allows. step3_learn's Ensemble learns each correction's chance of not falling from what the robot knows at the alarm. The rules
 are then compared on the stage A alarm states (pushes, and a slippery floor and a weak joint that were never practised),
 every rule on the same states.
 
-Run from the repo root, after humanoid/branch.py: .venv/Scripts/python.exe -I humanoid/learn.py
-Writes data/humanoid/branches/practice.npz (once) and humanoid/results/learned.json, and prints it.
+Run from the repo root, after experiments/step7_humanoid/branch.py: .venv/Scripts/python.exe -I experiments/step7_humanoid/learn.py
+Writes data/humanoid/branches/practice.npz (once) and experiments/step7_humanoid/results/learned.json, and prints it.
 """
 import json
 import sys
@@ -16,13 +16,13 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import binomtest
 
-sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]        # -I leaves this folder and the repo root off the path
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2])]        # -I leaves this folder and the repo root off the path
 from branch import CORRECTIONS, record, test_sets
 from catch.score import bootstrap_ci
-from phase3.learner import Ensemble
+from experiments.step3_learn.learner import Ensemble
 from run import share
 
-OUT = Path("humanoid/results/learned.json")
+OUT = Path("experiments/step7_humanoid/results/learned.json")
 PRACTICE_RUNS, PRACTICE_SEED, PUSH_M_S = 400, 5000, (1.0, 3.0)
 MARGINS = np.arange(21) / 20
 WORSE = 0.05                    # share of margin states where the learned choice may fall and carry on does not

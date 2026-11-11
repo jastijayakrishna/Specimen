@@ -1,6 +1,6 @@
 """The paired experiment: the same seeds and mishaps in every arm, with and without acting on an alarm. CPU simulator.
 
-  python -m phase2.run PickCube-v1 --arm none|timer|home|lift [--sets clean,drop,bump] [--count N] [--first I]
+  python -m experiments.step2_recover.run PickCube-v1 --arm none|timer|home|lift [--sets clean,drop,bump] [--count N] [--first I]
 
 Arms: none is the plain policy; timer has no detector and goes home at one fixed control step; home and lift
 start that fix when the fused detector alarms. Writes data/phase2/<job>/<arm>/<set>_<i>.npz, skips files that exist.
@@ -15,9 +15,9 @@ from catch.policy import load_ppo_actor, make_policy_env, rollout
 from catch.record import Recorder, save_run
 from catch.sense.model import model_for_job
 from catch.world import seed
-from phase2.monitor import Timer, build
-from phase2.recover import Recover
-from policy_record import MISHAPS
+from experiments.step1_detect.policy_record import MISHAPS
+from experiments.step2_recover.monitor import Timer, build
+from experiments.step2_recover.recover import Recover
 
 LIMIT = 200                                                                 # control steps: 10 s
 DATA = Path("data/phase2")

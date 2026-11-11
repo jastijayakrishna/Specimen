@@ -1,7 +1,7 @@
 import numpy as np
 
-from phase3.learner import Table
-from phase3.variants import A, B, FIXES, PHASE, Fading, Weighted, blamed, disturbances, first_right, practice
+from experiments.step3_learn.learner import Table
+from experiments.step3_learn.variants import A, B, FIXES, PHASE, Fading, Weighted, blamed, disturbances, first_right, practice
 
 
 def test_a_lesson_fades_at_each_later_decision_under_its_name_fast_in_one_set_of_counts_and_slowly_in_the_other():

@@ -1,4 +1,4 @@
-"""Tests of branching and of the learned decision. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
+"""Tests of branching and of the learned decision. Run from the repo root: .venv/Scripts/python.exe -I -m pytest experiments/step7_humanoid -q"""
 import numpy as np
 import pytest
 

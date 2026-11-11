@@ -1,4 +1,4 @@
-"""Tests of the humanoid walker. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
+"""Tests of the humanoid walker. Run from the repo root: .venv/Scripts/python.exe -I -m pytest experiments/step7_humanoid -q"""
 import mujoco
 import numpy as np
 import pytest

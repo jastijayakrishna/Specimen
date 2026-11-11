@@ -2,9 +2,9 @@ import h5py
 import numpy as np
 
 from catch.sense.observer import momentum_observer
-from realdata.detect import gripper_state
-from realdata.fr3 import GRAVITY, GravityArmModel, fr3
-from realdata.reassemble import free_rows, load
+from experiments.step6_real_robot.detect import gripper_state
+from experiments.step6_real_robot.fr3 import GRAVITY, GravityArmModel, fr3
+from experiments.step6_real_robot.reassemble import free_rows, load
 
 POSE = np.array([[-0.04, -0.77, -0.08, -2.38, -0.05, 1.57, 0.69]])
 

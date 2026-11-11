@@ -1,13 +1,13 @@
 """Why runs still fail when the robot acts on its alarm: every failed run of the fix arms, sorted by cause.
 
-  python -m phase2.failures PickCube-v1
+  python -m experiments.step2_recover.failures PickCube-v1
 
 Each failed run gets the first cause that applies:
 - no alarm: the detector never fired;
 - the fix was spent before the mishap: a false alarm used up the run's one fix;
 - object already out of reach at the alarm: the alarm came too late;
 - object lost during the fix: in reach at the alarm, but when the fix ended no retry could work (the rule of
-  scripts/policy_actionable.py);
+  experiments/step1_detect/policy_actionable.py);
 - retry failed with the object in reach: the fix did its part and the policy failed again.
 """
 import sys
@@ -15,8 +15,8 @@ from collections import Counter
 
 import numpy as np
 
-from phase2.run import ARMS, DATA
-from policy_actionable import REACH_M, retry_possible
+from experiments.step1_detect.policy_actionable import REACH_M, retry_possible
+from experiments.step2_recover.run import ARMS, DATA
 
 SETS = ("clean", "drop", "bump")
 

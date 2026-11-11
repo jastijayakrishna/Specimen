@@ -1,4 +1,4 @@
-"""Tests of the decision rules on hand-built cases. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
+"""Tests of the decision rules on hand-built cases. Run from the repo root: .venv/Scripts/python.exe -I -m pytest experiments/step7_humanoid -q"""
 import numpy as np
 
 from learn import choices, compare, hand_rule, margin_for

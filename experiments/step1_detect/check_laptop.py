@@ -1,6 +1,6 @@
 """Step 0L: validate the sensing pipeline on the laptop's CPU simulator and measure the grip margin.
 
-Writes results/step0_laptop.json. Run: uv run python scripts/step0_laptop.py
+Writes experiments/step1_detect/results/check_laptop.json. Run: uv run python -m experiments.step1_detect.check_laptop
 """
 import json
 import subprocess
@@ -19,7 +19,7 @@ from catch.sim import make_env, rigid, task_objects
 from catch.truth import contact_state
 from catch.world import OBSERVER_GAIN, PRACTICE, SIM_DT
 
-OUT = Path("results/step0_laptop.json")
+OUT = Path("experiments/step1_detect/results/check_laptop.json")
 G = 9.81
 
 

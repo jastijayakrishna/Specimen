@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phase2 import report, run
+from experiments.step2_recover import report, run
 
 
 def test_the_timer_step_is_when_99_percent_of_the_successful_calibration_runs_had_ended(tmp_path, monkeypatch):

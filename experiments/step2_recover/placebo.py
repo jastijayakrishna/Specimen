@@ -1,9 +1,9 @@
 """Placebo controls on the policy's own failures: are the alarm's timing and the choice of fix each worth something? CPU simulator.
 
-  python -m phase2.placebo PickCube-v1 --count N     (records runs 0 to N - 1 of every arm; can be stopped and started again)
-  python -m phase2.placebo PickCube-v1 --report      (writes phase2/results/<job>_placebo.json)
+  python -m experiments.step2_recover.placebo PickCube-v1 --count N     (records runs 0 to N - 1 of every arm; can be stopped and started again)
+  python -m experiments.step2_recover.placebo PickCube-v1 --report      (writes experiments/step2_recover/results/<job>_placebo.json)
 
-Run n is the plain policy in a changed world (phase3/scenarios.py: slippery, heavy, weak joint in turn) with no
+Run n is the plain policy in a changed world (experiments/step3_learn/scenarios.py: slippery, heavy, weak joint in turn) with no
 injected mishap, so every failure is the policy's own. The world's factor is drawn on a log scale from HARD: a
 range for each kind around the factor at which the plain policy starts to fail, fixed after 180 plain runs on
 indices 5000 to 5189, which no arm uses, and before any other arm was run. Run n uses seed index 10000 + n of
@@ -35,12 +35,12 @@ from catch.calibrate import conformal_threshold
 from catch.record import save_run
 from catch.score import first_alarm, held_score
 from catch.world import CTRL_HZ, SIM_HZ, seed
-from phase2 import report
-from phase2.fixes import FIXES
-from phase2.monitor import Timer, build
-from phase2.run import LIMIT, episode, setup
-from phase3.scenarios import KINDS, World
-from policy_false_alarms import rate
+from experiments.step1_detect.policy_false_alarms import rate
+from experiments.step2_recover import report
+from experiments.step2_recover.fixes import FIXES
+from experiments.step2_recover.monitor import Timer, build
+from experiments.step2_recover.run import LIMIT, episode, setup
+from experiments.step3_learn.scenarios import KINDS, World
 
 DATA = Path("data/placebo")
 ARMS = ("none", "catch", "random_move", "random_time", "random_time_matched")      # recorded in this order: the blind arms need every catch run
@@ -49,7 +49,7 @@ HARD = {"slippery": (0.015, 0.06), "heavy": (0.02, 0.04), "weak joint": (0.003, 
 
 def world(ppo, env, s, n):
     """Run n's changed world, from the run's seed s: the same in every arm."""
-    rng = np.random.default_rng(s + 2)                       # as phase3/run.py seeds its test worlds
+    rng = np.random.default_rng(s + 2)                       # as experiments/step3_learn/run.py seeds its test worlds
     out = World(ppo, env, KINDS[1 + n % 3], rng)
     out.factor = float(np.exp(rng.uniform(*np.log(HARD[out.kind]))))
     return out

@@ -1,6 +1,6 @@
 import numpy as np
 
-from phase3.learner import Ensemble, Learner, Table
+from experiments.step3_learn.learner import Ensemble, Learner, Table
 
 FIXES = ("carry on", "lift", "home")
 RATES = {"missed grasp": (0.1, 0.3, 0.8), "bump": (0.9, 0.6, 0.5)}     # true success rate of each fix

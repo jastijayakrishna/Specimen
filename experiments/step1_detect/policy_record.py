@@ -1,7 +1,7 @@
 """Closed-loop pilot, part 1: record a reacting policy on one job, with and without mishaps. CPU simulator.
 
-  uv run python scripts/policy_record.py PickCube-v1                          # the PPO policy ManiSkill ships
-  python scripts/policy_record.py PickCube-v1 --policy camera --ckpt policy.pt --maniskill /content/ManiSkill
+  uv run python -m experiments.step1_detect.policy_record PickCube-v1                          # the PPO policy ManiSkill ships
+  python -m experiments.step1_detect.policy_record PickCube-v1 --policy camera --ckpt policy.pt --maniskill /content/ManiSkill
 
 Writes <out>/<set>_<i>.npz, skips files that already exist, and writes <out>/summary.json at the end.
 The clean, drop and bump sets start from the same seeds, so each mishap run has a clean twin.
@@ -23,7 +23,7 @@ PPO_LIMIT = 100   # control steps: twice the length of the PPO policy's own demo
 # set name: (seed range it draws from, episodes)
 SETS = {"gate": ("gate", 100), "train": ("det_train", 100), "calib": ("calib", 100),
         "clean": ("practice", 300), "drop": ("practice", 300), "bump": ("practice", 300),
-        "holdout": ("false_alarms", 2000)}     # normal runs only, for scripts/policy_false_alarms.py; not a default set
+        "holdout": ("false_alarms", 2000)}     # normal runs only, for experiments/step1_detect/policy_false_alarms.py; not a default set
 DEFAULT_SETS = {"ppo": "train,calib,clean,drop,bump", "camera": "gate,train,calib,clean,drop,bump"}
 MISHAPS = {"drop": Drop, "bump": Bump}
 
@@ -46,9 +46,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("job")
     ap.add_argument("--policy", choices=("ppo", "camera"), default="ppo")
-    ap.add_argument("--ckpt", help="camera: trained weights from scripts/train_policy.py")
+    ap.add_argument("--ckpt", help="camera: trained weights from experiments/step1_detect/train_policy.py")
     ap.add_argument("--maniskill", default=str(Path.home() / "work" / "ManiSkill"), help="camera: ManiSkill source at the pinned commit")
-    ap.add_argument("--step0", default="results/step0_demos.json", help="camera: control mode and time limit")
+    ap.add_argument("--step0", default="experiments/step1_detect/results/check_demos.json", help="camera: control mode and time limit")
     ap.add_argument("--out", default=None, help="default: data/policy/<job> (ppo) or data/camera/<job> (camera)")
     ap.add_argument("--sets", default=None, help="comma-separated; default depends on the policy")
     ap.add_argument("--count", type=int, default=None, help="episodes per set, instead of the full counts")

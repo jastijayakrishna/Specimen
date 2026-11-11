@@ -4,7 +4,7 @@ Each recording is 0.1 to 3.3 GB, nearly all of it video, audio and event-camera 
 robot signals, their timestamps and the segment labels are kept; the full file is then deleted.
 The server gives a connection under 0.1 MB/s, so a block is read over several connections.
 
-    .venv/Scripts/python.exe -m realdata.fetch 2025-01-11-14-43-37 2025-01-10-15-39-56
+    .venv/Scripts/python.exe -m experiments.step6_real_robot.fetch 2025-01-11-14-43-37 2025-01-10-15-39-56
 """
 import io
 import shutil
@@ -17,7 +17,7 @@ from pathlib import Path
 import h5py
 
 URL = "https://researchdata.tuwien.ac.at/api/records/0ewrv-8cb44/files/data.zip/content"
-DATA = Path(__file__).parents[1] / "data" / "reassemble"
+DATA = Path(__file__).parents[2] / "data" / "reassemble"
 CONNECTIONS = 8
 PART = 2 << 20          # bytes per request
 

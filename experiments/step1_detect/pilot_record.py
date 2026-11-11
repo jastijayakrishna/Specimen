@@ -1,6 +1,6 @@
 """Feasibility pilot, part 1: record demo replays of one practice job (amendment A4).
 
-Usage: uv run python scripts/pilot_record.py PickCube-v1
+Usage: uv run python -m experiments.step1_detect.pilot_record PickCube-v1
 Writes data/pilot/<job>/<set>_<demo>.npz and skips files that already exist.
 """
 import sys

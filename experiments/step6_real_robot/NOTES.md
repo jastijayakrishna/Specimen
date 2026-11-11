@@ -9,7 +9,7 @@ Everything below was read or run that day. "Original" means the TU Wien record; 
 | Record [0ewrv-8cb44](https://researchdata.tuwien.ac.at/records/0ewrv-8cb44), DOI 10.48436/0ewrv-8cb44, version 1.0.0. Licence field: `cc-by-4.0`, "Creative Commons Attribution 4.0 International". Access open. | Record API `/api/records/0ewrv-8cb44` |
 | Files: `data.zip` 58,881,334,586 bytes (54.8 GiB), `poses.zip`, `splits.zip`, `README.txt`. The zip holds 149 recordings, 245.9 GiB unpacked, 0.1 to 3.3 GB each. | Record API and its zip listing, `/files/data.zip/container` |
 | A recording is one session with many actions, not one trial: 3 to 55 segments and 0.4 to 11.4 minutes each. | Segment lists of all 149 (port) |
-| Single recordings can be fetched: the server lists the zip, serves members, and answers byte-range requests. | `realdata/fetch.py` reads the zip's directory and one member by range requests; zipfile verified each CRC |
+| Single recordings can be fetched: the server lists the zip, serves members, and answers byte-range requests. | `experiments/step6_real_robot/fetch.py` reads the zip's directory and one member by range requests; zipfile verified each CRC |
 | The server is slow: 73 kB/s on one connection (200 MB in 45 min); 558 MB over eight connections in about 40 min. The whole zip would take two to three days. | Timed |
 | Robot signals start 70% of the way into a file, after video, audio and events, and the zip is compressed. A recording has to be downloaded whole to get them. | Dataset offsets in the one full file inspected |
 | Ten recordings fetched (558 MB sent, 2.4 GB unpacked, 212 MB kept). They hold 48 action segments, 9 failed. | `data/reassemble/*.h5` |
@@ -34,7 +34,7 @@ Everything below was read or run that day. "Original" means the TU Wien record; 
 
 ## The arm model
 
-`realdata/fr3.py` builds Catch's `ArmModel` from Franka's own numbers ([franka_description](https://github.com/frankarobotics/franka_description) at `7aeeddc`: `robots/fr3/inertials.yaml`, `robots/fr3/kinematics.yaml`, `end_effectors/franka_hand/inertials.yaml`) and adds gravity without touching `catch/sense/model.py`.
+`experiments/step6_real_robot/fr3.py` builds Catch's `ArmModel` from Franka's own numbers ([franka_description](https://github.com/frankarobotics/franka_description) at `7aeeddc`: `robots/fr3/inertials.yaml`, `robots/fr3/kinematics.yaml`, `end_effectors/franka_hand/inertials.yaml`) and adds gravity without touching `catch/sense/model.py`.
 
 Between flange and hand sit a mounting plate, the force sensor and a second plate, and a camera rides on the hand. No source gives their masses. They enter as one point mass in the flange frame, fitted so that the outside torque vanishes in free motion.
 
@@ -69,7 +69,7 @@ Hand force against the sensor in contact, x, y, z: correlation 0.80, 0.76, 0.97;
 
 ## The detection test
 
-The ten original recordings hold too few segments to test anything: remove 21 (5 failed), place 18 (0), pick 5 (1), insert 4 (3). A 5% threshold alone needs 19 successes per action. So `realdata/detect.py` runs on the port, which has every recording, and that is a departure from the plan of using original files only.
+The ten original recordings hold too few segments to test anything: remove 21 (5 failed), place 18 (0), pick 5 (1), insert 4 (3). A 5% threshold alone needs 19 successes per action. So `experiments/step6_real_robot/detect.py` runs on the port, which has every recording, and that is a departure from the plan of using original files only.
 
 What ran: Catch's `PhysicsChecks`, unchanged, once per action. Scales come from the successful segments of 56 training recordings, the 5% threshold (`catch.calibrate.conformal_threshold`) from those of the other 55, and the 37 test recordings are scored once.
 

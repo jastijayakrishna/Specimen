@@ -1,4 +1,4 @@
-"""Acceptance tests of the MuJoCo world. Run from the repo root: .venv/Scripts/python.exe -m pytest phase4 -q"""
+"""Acceptance tests of the MuJoCo world. Run from the repo root: .venv/Scripts/python.exe -m pytest experiments/step4_second_engine -q"""
 import numpy as np
 import pytest
 
@@ -11,12 +11,12 @@ from catch.sense.observer import hand_wrench, momentum_observer
 from catch.stress.mishaps import Bump, Drop
 from catch.truth import contact_state
 from catch.world import ARM_FORCE_LIMIT, CONTACT_N, OBSERVER_GAIN, SIM_DT, SIM_HZ, seed
-from mujoco_world import JOB, MujocoWorld
+from experiments.step4_second_engine.mujoco_world import JOB, MujocoWorld
 
 pytestmark = pytest.mark.sim
-LIMIT = 100           # control steps, as in scripts/policy_record.py
+LIMIT = 100           # control steps, as in experiments/step1_detect/policy_record.py
 ROWS = ("q", "qd", "target", "joint_torque", "fingertip_force", "robot_contact_n", "grasp", "obj_contact_n")
-SCORED = set(ROWS) | {"success", "ok", "steps", "seed", "mishap_applied", "mishap_row"}     # every key scripts/policy_eval.py reads
+SCORED = set(ROWS) | {"success", "ok", "steps", "seed", "mishap_applied", "mishap_row"}     # every key experiments/step1_detect/policy_eval.py reads
 
 
 @pytest.fixture(scope="module")

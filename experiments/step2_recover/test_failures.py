@@ -1,6 +1,6 @@
 import numpy as np
 
-from phase2.failures import cause
+from experiments.step2_recover.failures import cause
 
 
 def run(alarm_row=-1, mishap_row=100, fix_steps=6, cube_xy_after=(0.0, 0.0), moved_at=150, rows=400):

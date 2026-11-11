@@ -1,6 +1,6 @@
 """Write notebooks/catch_colab.ipynb. Edit the cells here, then run this script after committing.
 
-The notebook carries the code itself: a snapshot of the last commit's `catch/`, `scripts/` and step-0
+The notebook carries the code itself: a snapshot of the last commit's `catch/`, `experiments/step1_detect/` and step-0
 results, packed into one cell. So there is nothing to upload besides the notebook. Its cells only call
 scripts from this repo; those were run on the laptop's CPU simulator first.
 
@@ -13,7 +13,8 @@ import json
 import subprocess
 from pathlib import Path
 
-PATHS = ["catch", "scripts", "results/step0_demos.json", "pyproject.toml", "notebooks/colab_requirements.txt"]
+PATHS = ["catch", "experiments/__init__.py", "experiments/step1_detect/*.py", "experiments/step1_detect/results/check_demos.json",
+         "pyproject.toml", "notebooks/colab_requirements.txt"]
 PYTHON = "3.12"          # the newest Python that ManiSkill 3.0.1's motion planner (mplib 0.1.1) is built for
 UV = "0.13.7"            # the installer's version the environment was checked with
 PY = "/content/venv/bin/python"
@@ -25,7 +26,7 @@ INTRO = """# Catch on Colab: camera-policy pilot and GPU-simulator checks
 2. Runtime → **Run all**. Allow Google Drive when asked (results are saved there).
 3. Keep this tab open. If the session is cut off, run all again: finished stages are skipped.
 
-Results go to `MyDrive/catch/` in Drive: `camera_pilot/` and `step0/`. Copy both folders into the repo as `results/colab/` when it is done.
+Results go to `MyDrive/catch/` in Drive: `camera_pilot/` and `step0/`. Copy both folders into the repo as `experiments/step1_detect/results/colab/` when it is done.
 
 **What it does**
 1. Unpacks the code (commit `{commit}`) and builds its own Python {python} environment with ManiSkill (a few minutes). If that fails, the notebook stops there with a message. It then finds out which NVIDIA library renders camera images on this machine.
@@ -77,7 +78,7 @@ for library in ['libGLX_nvidia.so.0', 'libEGL_nvidia.so.0']:
         json.dump(dict(file_format_version='1.0.0', ICD=dict(library_path=library, api_version='1.2.155')), f)
     os.environ['VK_ICD_FILENAMES'] = '/content/nvidia_icd.json'
     !rm -f /content/render_try/render.json
-    !{py} scripts/step0_colab.py render --backend physx_cpu --num-envs 1 --steps 2 --out /content/render_try > /dev/null 2>&1
+    !{py} -m experiments.step1_detect.check_colab render --backend physx_cpu --num-envs 1 --steps 2 --out /content/render_try > /dev/null 2>&1
     renders = os.path.exists('/content/render_try/render.json') and 'error' not in json.load(open('/content/render_try/render.json'))
     print(library, 'renders' if renders else 'does not render')
     if renders:
@@ -103,17 +104,17 @@ CELLS = [
                  "- **Rendering:** camera images from 64 robots at once, and how fast.\n\n"
                  "A check that fails writes its error to its result file and does not stop the notebook. "
                  "Each is cut off after 15 minutes."),
-    ("code", '!timeout 900 {py} scripts/step0_colab.py torque --num-envs 16 --out "$DRIVE/step0"\n'
-             '!timeout 900 {py} scripts/step0_colab.py determinism --num-envs 16 --out "$DRIVE/step0"\n'
-             '!timeout 900 {py} scripts/step0_colab.py render --num-envs 64 --out "$DRIVE/step0"'),
+    ("code", '!timeout 900 {py} -m experiments.step1_detect.check_colab torque --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 {py} -m experiments.step1_detect.check_colab determinism --num-envs 16 --out "$DRIVE/step0"\n'
+             '!timeout 900 {py} -m experiments.step1_detect.check_colab render --num-envs 64 --out "$DRIVE/step0"'),
     ("markdown", "## 2. The camera pilot (long)\n\nTrains the policy, applies the gate and records the runs. "
                  "Uses the CPU simulator throughout; the GPU trains the policy, runs it and renders the camera. "
                  "Progress is copied to Drive after every stage."),
-    ("code", '!{py} scripts/camera_pilot.py --out /content/pilot --mirror "$DRIVE/camera_pilot"'),
+    ("code", '!{py} -m experiments.step1_detect.camera_pilot --out /content/pilot --mirror "$DRIVE/camera_pilot"'),
     ("markdown", "## 3. Do the demos replay on the GPU simulator?\n\nFor each of the ten jobs, 60 demos are converted "
                  "to the policy's control mode on the CPU simulator and then replayed on the GPU simulator. A control "
                  "mode is usable when at least 90% succeed at both stages. Saves after every job."),
-    ("code", '!{py} scripts/step0_demos.py --gpu --count 60 --out "$DRIVE/step0/demos.json"'),
+    ("code", '!{py} -m experiments.step1_detect.check_demos --gpu --count 60 --out "$DRIVE/step0/demos.json"'),
     ("markdown", "## 4. Finish\n\nMakes sure everything is written to Drive. Results are in Drive under `catch/`."),
     ("code", "from google.colab import drive\ndrive.flush_and_unmount()\nprint('All results are saved to Drive.')"),
 ]

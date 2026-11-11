@@ -1,4 +1,4 @@
-"""Tests of the decision rules of stage D. Run from the repo root: .venv/Scripts/python.exe -I -m pytest humanoid -q"""
+"""Tests of the decision rules of stage D. Run from the repo root: .venv/Scripts/python.exe -I -m pytest experiments/step7_humanoid -q"""
 import numpy as np
 
 from decide import gate, proven_lever

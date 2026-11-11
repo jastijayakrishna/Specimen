@@ -3,7 +3,7 @@ import pytest
 
 from catch.policy import make_policy_env
 from catch.sim import rigid, task_objects
-from phase3.scenarios import KINDS, World
+from experiments.step3_learn.scenarios import KINDS, World
 
 
 class Still:

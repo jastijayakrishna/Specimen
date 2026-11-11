@@ -1,13 +1,13 @@
 """Step 0 on the GPU simulator. Each check is its own run and writes its own JSON file.
 
-  python scripts/step0_colab.py torque       --out OUT_DIR
-  python scripts/step0_colab.py determinism  --out OUT_DIR
-  python scripts/step0_colab.py render       --out OUT_DIR
-  python scripts/step0_colab.py train        --out OUT_DIR
+  python -m experiments.step1_detect.check_colab torque       --out OUT_DIR
+  python -m experiments.step1_detect.check_colab determinism  --out OUT_DIR
+  python -m experiments.step1_detect.check_colab render       --out OUT_DIR
+  python -m experiments.step1_detect.check_colab train        --out OUT_DIR
 
 torque, determinism and render also run on the CPU simulator with `--backend physx_cpu --num-envs 1`,
 which is how they were tested before Colab. train needs the GPU simulator (see check_train).
-The demo replay check is scripts/step0_demos.py --gpu.
+The demo replay check is experiments/step1_detect/check_demos.py --gpu.
 """
 import argparse
 import json
@@ -93,7 +93,7 @@ def check_train(args):
 
     The script evaluates on --backend. With gymnasium 1.x its CPU-simulator evaluation loop crashes
     (it expects the old `final_info` key), so this check runs as written only on the GPU simulator.
-    On the laptop the recipe was run through scripts/train_policy_laptop.py instead.
+    On the laptop the recipe was run through experiments/step1_detect/train_policy_laptop.py instead.
     """
     repo = Path(args.work) / "ManiSkill"
     if not repo.exists():
@@ -153,7 +153,7 @@ CHECKS = {"torque": check_torque, "determinism": check_determinism, "render": ch
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("check", choices=list(CHECKS))
-    ap.add_argument("--out", default="results/step0_colab")
+    ap.add_argument("--out", default="experiments/step1_detect/results/check_colab")
     ap.add_argument("--backend", default="physx_cuda")
     ap.add_argument("--num-envs", type=int, default=16)
     ap.add_argument("--steps", type=int, default=100, help="render: control steps to time")

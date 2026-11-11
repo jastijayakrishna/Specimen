@@ -1,19 +1,19 @@
 """Phase 3: the robot practises on scenarios it makes itself, then is tested on mishaps it never practised. CPU simulator.
 
-  python -m phase3.run PickCube-v1 --practice 5000           # can be stopped and started again
-  python -m phase3.run PickCube-v1 --practice 5000 --test    # then the test; writes phase3/results/<job>_rules2_learner0.json
-  python -m phase3.run PickCube-v1 --practice 5000 --test --learner 1     # an independent learner on its own scenarios
+  python -m experiments.step3_learn.run PickCube-v1 --practice 5000           # can be stopped and started again
+  python -m experiments.step3_learn.run PickCube-v1 --practice 5000 --test    # then the test; writes experiments/step3_learn/results/<job>_rules2_learner0.json
+  python -m experiments.step3_learn.run PickCube-v1 --practice 5000 --test --learner 1     # an independent learner on its own scenarios
 
-Practice. Each run gets a changed world (phase3/scenarios.py) and a self-made mishap (phase3/sabotage.py), the
+Practice. Each run gets a changed world (experiments/step3_learn/scenarios.py) and a self-made mishap (experiments/step3_learn/sabotage.py), the
 16 pairs in turn; the robot is not told which. When its alarm fires it tries a fix. The fix counts as good when
 the job then got done with no force at the hand, from the fix's first step on, above twice the largest the
 robot felt in its normal runs. "Done" is the one thing the robot is told (the simulator's success check); what
-went wrong and which fix suits it, it finds out itself. The learner (phase3/learner.py) learns after every run.
+went wrong and which fix suits it, it finds out itself. The learner (experiments/step3_learn/learner.py) learns after every run.
 Also logged: whether the robot ended the run holding the object, which is as far as feel alone can judge "done".
 Saved runs are replayed into the learner in order, so stopping and starting changes nothing.
 
 Test. The learner is frozen and decides as on duty, on phase 2's seeds (the simulator's bump and drop, which it
-never practised; needs the runs of `python -m phase2.run`) and on the same mishaps in changed worlds.
+never practised; needs the runs of `python -m experiments.step2_recover.run`) and on the same mishaps in changed worlds.
 """
 import argparse
 import json
@@ -25,13 +25,13 @@ from catch.detectors.features import command_features, feel_features
 from catch.record import save_run
 from catch.sense.errors import FULLY_CLOSED_M
 from catch.world import SIM_HZ, seed
-from phase2 import report                    # importing phase2 puts scripts/ on the path, for pilot_eval
-from phase2.fixes import FIXES
-from phase2.monitor import K, build
-from phase2.run import DATA as PHASE2, LIMIT, episode, setup
-from phase3 import sabotage, scenarios
-from phase3.learner import Learner
-import pilot_eval as pe
+from experiments.step1_detect import pilot_eval as pe
+from experiments.step2_recover import report
+from experiments.step2_recover.fixes import FIXES
+from experiments.step2_recover.monitor import K, build
+from experiments.step2_recover.run import DATA as PHASE2, LIMIT, episode, setup
+from experiments.step3_learn import sabotage, scenarios
+from experiments.step3_learn.learner import Learner
 
 RULES = "rules2"        # the first rules (data/phase3/PickCube-v1) picked scenarios by their alarm rate and blamed a fix for force from the alarm row on
 DATA = Path("data/phase3") / RULES

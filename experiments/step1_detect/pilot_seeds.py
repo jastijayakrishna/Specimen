@@ -1,13 +1,10 @@
 """Feasibility pilot, part 3: how much do results move with the training seed and the persistence rule? (error level 1)
 
-Run: uv run python scripts/pilot_seeds.py     (writes results/pilot/seeds.json)
+Run: uv run python -m experiments.step1_detect.pilot_seeds     (writes experiments/step1_detect/results/pilot/seeds.json)
 """
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-import pilot_eval as pe  # noqa: E402
+from experiments.step1_detect import pilot_eval as pe
 
 VARIANTS = ["catch", "catch_job_expect", "catch_job_expect_gripper_only", "catch_job_expect_with_fingertips",
             "physics_checks"]

@@ -1,4 +1,4 @@
-"""Lay out the 30 Hz port of REASSEMBLE like the original recordings, so realdata.reassemble.load reads both.
+"""Lay out the 30 Hz port of REASSEMBLE like the original recordings, so experiments.step6_real_robot.reassemble.load reads both.
 
 The port (huggingface.co/datasets/robot-lev/reassemble, revision 37d242d3532fb17b6f749a26dad6d7aaacf810cd) is a
 third party's copy with every recording's robot signals in 450 MB; the original needs 55 GiB at 0.2 MB/s.
@@ -7,7 +7,7 @@ Each of its frames is one original sample, the one nearest a tick of an even 30 
 Reads data/reassemble/hf_port/{splits.json, tasks.parquet, file-00*.parquet}, writes data/reassemble/port/.
 Needs pyarrow, which the project environment lacks:
 
-    <python with pyarrow and h5py> -m realdata.port
+    <python with pyarrow and h5py> -m experiments.step6_real_robot.port
 """
 import json
 
@@ -15,7 +15,7 @@ import h5py
 import numpy as np
 import pyarrow.parquet as pq
 
-from realdata.fetch import DATA
+from experiments.step6_real_robot.fetch import DATA
 
 SOURCE = DATA / "hf_port"
 FPS = 30

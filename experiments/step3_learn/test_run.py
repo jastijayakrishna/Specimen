@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from phase2.fixes import FIXES
-from phase3 import run
-from phase3.learner import Learner
-from phase3.run import CELLS, judged
+from experiments.step2_recover.fixes import FIXES
+from experiments.step3_learn import run
+from experiments.step3_learn.learner import Learner
+from experiments.step3_learn.run import CELLS, judged
 
 
 def felt(width_m, closed=True, force_n=1.0, rows=400):

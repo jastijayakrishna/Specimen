@@ -2,7 +2,7 @@
 
 The loop is that of deploy/deploy_mujoco/deploy_mujoco.py in github.com/unitreerobotics/unitree_rl_gym (read, not run),
 with the numbers of its configs/g1.yaml: 500 Hz physics, PD torques at every physics step, a new action at 50 Hz.
-The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by humanoid/run.py.
+The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by experiments/step7_humanoid/run.py.
 """
 from pathlib import Path
 
@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import yaml
 
-GYM = Path(__file__).parents[1] / "data/humanoid/unitree_rl_gym"
+GYM = Path("data/humanoid/unitree_rl_gym")
 CFG = yaml.safe_load((GYM / "deploy/deploy_mujoco/configs/g1.yaml").read_text())
 KP, KD, DEFAULT, CMD_SCALE = (np.array(CFG[k], dtype=np.float32) for k in ("kps", "kds", "default_angles", "cmd_scale"))
 SIM_DT, DECIMATION = CFG["simulation_dt"], CFG["control_decimation"]

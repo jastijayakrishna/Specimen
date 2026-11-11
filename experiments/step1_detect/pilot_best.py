@@ -1,14 +1,11 @@
 """Feasibility pilot, part 4: the stable Catch variant, alone and fused with the physics checks.
 
 Gripper-only Catch with the job's own expectation, at every error level (seed 0) and
-with three seeds at level 1. Run: uv run python scripts/pilot_best.py  (writes results/pilot/best.json)
+with three seeds at level 1. Run: uv run python -m experiments.step1_detect.pilot_best  (writes experiments/step1_detect/results/pilot/best.json)
 """
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-import pilot_eval as pe  # noqa: E402
+from experiments.step1_detect import pilot_eval as pe
 
 VARIANTS = ["catch_job_expect_gripper_only", "physics_checks"]
 RUNS = [(0, 0), (1, 0), (2, 0), (4, 0), (1, 1), (1, 2)]       # (error level, seed)

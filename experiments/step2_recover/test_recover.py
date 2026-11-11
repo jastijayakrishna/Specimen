@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from phase2.fixes import FIXES
-from phase2.recover import Recover
+from experiments.step2_recover.fixes import FIXES
+from experiments.step2_recover.recover import Recover
 
 
 class Chunks:
@@ -58,7 +58,7 @@ def test_without_an_alarm_the_log_is_empty():
 @pytest.mark.sim
 def test_with_a_monitor_that_never_alarms_the_wrapped_run_is_the_plain_run():
     from catch.world import seed
-    from phase2 import run
+    from experiments.step2_recover import run
     env, rec, policy = run.setup("PickCube-v1")
     plain = run.episode(env, rec, policy, "PickCube-v1", "bump", 4)
     wrapped = run.episode(env, rec, policy, "PickCube-v1", "bump", 4, AlarmAt(0), None)

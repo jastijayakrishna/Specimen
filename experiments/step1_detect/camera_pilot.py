@@ -1,6 +1,6 @@
 """Closed-loop pilot with a camera policy, start to finish, for a machine with a GPU (Colab).
 
-  python scripts/camera_pilot.py --out /content/pilot --mirror /content/drive/MyDrive/catch/camera_pilot
+  python -m experiments.step1_detect.camera_pilot --out /content/pilot --mirror /content/drive/MyDrive/catch/camera_pilot
 
 Stages, each skipped when its output already exists, so a run that was cut off can simply be started again:
   1. get ManiSkill's source at the pinned commit (the policy recipe lives there);
@@ -11,7 +11,7 @@ Stages, each skipped when its output already exists, so a run that was cut off c
 
 Everything runs on the CPU simulator; the GPU trains the policy, runs it, and renders the camera.
 After every stage the output folder is copied to --mirror. The detectors are scored afterwards on the
-laptop: scripts/policy_eval.py <job> --data <episodes folder>.
+laptop: python -m experiments.step1_detect.policy_eval <job> --data <episodes folder>.
 """
 import argparse
 import json
@@ -67,7 +67,7 @@ class Pilot:
             shutil.copytree(self.out, self.mirror, dirs_exist_ok=True)
 
     def script(self, name, *rest, log, env=None):
-        return run([sys.executable, f"scripts/{name}", *rest], self.out / "logs" / f"{log}.log", env=env or self.env)
+        return run([sys.executable, "-m", f"experiments.step1_detect.{name}", *rest], self.out / "logs" / f"{log}.log", env=env or self.env)
 
     # ------------------------------------------------------------------ stages
     def source(self):
@@ -83,7 +83,7 @@ class Pilot:
         def probe(env):
             result = self.out / "checks" / "render.json"
             result.unlink(missing_ok=True)
-            self.script("step0_colab.py", "render", "--backend", "physx_cpu", "--num-envs", 1, "--steps", 20,
+            self.script("check_colab", "render", "--backend", "physx_cpu", "--num-envs", 1, "--steps", 20,
                         "--out", self.out / "checks", log="render", env=env)
             return json.loads(result.read_text()) if result.exists() else {"error": "no result"}
 
@@ -130,7 +130,7 @@ class Pilot:
             ckpt, episodes = self.out / "policies" / f"{name}.pt", self.out / "episodes" / name
             if not ckpt.exists():
                 start = time.time()
-                code = self.script("train_policy.py", a.job, "--demos", n, "--iters", a.iters, "--maniskill", a.maniskill,
+                code = self.script("train_policy", a.job, "--demos", n, "--iters", a.iters, "--maniskill", a.maniskill,
                                    "--step0", a.step0, "--name", name, "--save-to", ckpt, *(["--laptop"] if a.laptop else []),
                                    log=f"train-{name}")
                 if code or not ckpt.exists():
@@ -152,7 +152,7 @@ class Pilot:
 
     def record(self, name, ckpt, episodes, sets):
         a = self.a
-        code = self.script("policy_record.py", a.job, "--policy", "camera", "--ckpt", ckpt, "--maniskill", a.maniskill,
+        code = self.script("policy_record", a.job, "--policy", "camera", "--ckpt", ckpt, "--maniskill", a.maniskill,
                            "--step0", a.step0, "--out", episodes, "--sets", sets,
                            *(["--count", a.count] if a.count else []), *(["--laptop"] if a.laptop else []),
                            log=f"record-{name}-{sets.replace(',', '-')}")
@@ -183,7 +183,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="/content/pilot")
     ap.add_argument("--mirror", default=None, help="copy the output here after every stage (a Google Drive folder)")
     ap.add_argument("--maniskill", default="/content/ManiSkill")
-    ap.add_argument("--step0", default="results/step0_demos.json")
+    ap.add_argument("--step0", default="experiments/step1_detect/results/check_demos.json")
     ap.add_argument("--demo-counts", type=int, nargs="+", default=[50],
                     help="tried in order until one passes the gate; the full study uses 10 25 50 (spec 4.2)")
     ap.add_argument("--iters", type=int, default=30_000)

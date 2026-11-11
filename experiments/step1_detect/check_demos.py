@@ -3,8 +3,8 @@
 ManiSkill's replay tool can change a demo's control mode only on the CPU simulator, so the order is
 always: convert on the CPU, then replay the converted file on the GPU simulator.
 
-  python scripts/step0_demos.py                 # CPU part only (laptop): preliminary choice
-  python scripts/step0_demos.py --gpu           # CPU part, then the GPU replay (Colab): final choice
+  python -m experiments.step1_detect.check_demos                 # CPU part only (laptop): preliminary choice
+  python -m experiments.step1_detect.check_demos --gpu           # CPU part, then the GPU replay (Colab): final choice
 
 A mode is usable when at least 90% of the demos still succeed at every stage that was run.
 """
@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--procs", type=int, default=min(4, os.cpu_count() or 1), help="CPU processes for converting")
     ap.add_argument("--gpu-envs", type=int, default=64)
     ap.add_argument("--jobs", nargs="*", default=list(JOBS))
-    ap.add_argument("--out", default="results/step0_demos.json")
+    ap.add_argument("--out", default="experiments/step1_detect/results/check_demos.json")
     args = ap.parse_args()
 
     out = Path(args.out)

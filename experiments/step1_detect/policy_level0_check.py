@@ -9,9 +9,9 @@ Three explanations are tested on the closed-loop pilot's runs (data/policy), per
                   noisy signals while testing on perfect ones, and giving the expectation more runs.
 
 All of it uses the gripper-signals-only variant, the one inside the fused detector.
-A diagnosis only: nothing here changes the detector. Writes results/policy/level0_check.json.
+A diagnosis only: nothing here changes the detector. Writes experiments/step1_detect/results/policy/level0_check.json.
 
-Run: uv run python scripts/policy_level0_check.py PickCube-v1 [seeds] [closely] [interventions]
+Run: uv run python -m experiments.step1_detect.policy_level0_check PickCube-v1 [seeds] [closely] [interventions]
      All three sections take about two hours on the laptop's CPU; they can run as separate processes.
 """
 import json
@@ -21,12 +21,11 @@ from pathlib import Path
 
 import numpy as np
 
-import pilot_eval as pe
-import policy_eval
 from catch.detectors.catch_net import CatchDetector
 from catch.score import IN_TIME_ROWS, PERSIST_ROWS, held_score
 from catch.truth import STATE_NAMES
 from catch.world import PRACTICE
+from experiments.step1_detect import pilot_eval as pe, policy_eval
 
 sys.stdout.reconfigure(encoding="utf-8")
 SEEDS = (0, 1, 2, 3, 4)
@@ -98,7 +97,7 @@ def quantiles(x, qs=(0.5, 0.9, 0.95, 0.99)):
 
 def save(section, value):
     """Add one section to the results file. Sections may come from separate runs of this script."""
-    path = Path("results/policy/level0_check.json")
+    path = Path("experiments/step1_detect/results/policy/level0_check.json")
     out = json.loads(path.read_text()) if path.exists() else {}
     out[section] = value
     path.write_text(json.dumps(out, indent=1))

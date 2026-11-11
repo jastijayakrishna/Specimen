@@ -1,7 +1,7 @@
 import numpy as np
 
-from phase3.gate import DELTA, RULES, accepts, afresh, chance, decisions, in_use, losses, negative_flips, refits, replay, saved, score, stream
-from phase3.learner import Learner
+from experiments.step3_learn.gate import DELTA, RULES, accepts, afresh, chance, decisions, in_use, losses, negative_flips, refits, replay, saved, score, stream
+from experiments.step3_learn.learner import Learner
 
 
 def test_the_loss_of_one_decision_is_the_log_of_the_chance_given_to_what_happened():

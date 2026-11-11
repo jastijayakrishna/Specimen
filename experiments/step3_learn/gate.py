@@ -1,6 +1,6 @@
 """Phase 3: a test with a stated error rate for replacing the networks.
 
-  python -m phase3.gate          # writes phase3/results/gate_check.json
+  python -m experiments.step3_learn.gate          # writes experiments/step3_learn/results/gate_check.json
 
 learner.py replaces its networks whenever the new ones' mean log-loss on the protected memory is no higher.
 `accepts` asks for evidence instead: the new replace the old only if a one-sided (1 - delta) upper bound on the
@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import binomtest, t
 
-from phase2.fixes import FIXES
-from phase3.learner import PROTECT_EVERY, REFIT_EVERY, Ensemble
+from experiments.step2_recover.fixes import FIXES
+from experiments.step3_learn.learner import PROTECT_EVERY, REFIT_EVERY, Ensemble
 
 CLIP = 1e-6                                   # as learner.log_loss
 SPAN = 2 * np.log((1 - CLIP) / CLIP)          # the widest a difference of two clipped losses can be
@@ -156,7 +156,7 @@ def afresh(truth, n, trials, rng):
 
 
 def saved(folder):
-    """One learner's practice decisions in the order they were made: inputs, index of the fix tried, the lesson learned (as phase3/run.py)."""
+    """One learner's practice decisions in the order they were made: inputs, index of the fix tried, the lesson learned (as experiments/step3_learn/run.py)."""
     x, fix, ok = [], [], []
     for path in sorted((p for p in folder.glob("*.npz") if p.stem.isdigit()), key=lambda p: int(p.stem)):
         with np.load(path) as e:

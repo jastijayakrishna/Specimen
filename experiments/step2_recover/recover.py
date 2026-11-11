@@ -6,7 +6,7 @@ run. At most one fix per run: after it the monitor is not asked again.
 """
 import numpy as np
 
-from phase2.fixes import FIXES
+from experiments.step2_recover.fixes import FIXES
 
 
 class Recover:

@@ -1,4 +1,4 @@
-"""Print the closed-loop pilot's tables as markdown, from results/policy/<job>.json."""
+"""Print the closed-loop pilot's tables as markdown, from experiments/step1_detect/results/policy/<job>.json."""
 import json
 import sys
 from pathlib import Path
@@ -28,7 +28,7 @@ def spread(values):
     return pct(lo) if round(100 * lo) == round(100 * hi) else f"{100 * lo:.0f}–{100 * hi:.0f}%"
 
 
-def main(job, folder="results/policy"):
+def main(job, folder="experiments/step1_detect/results/policy"):
     r = json.loads((Path(folder) / f"{job}.json").read_text())
     p = r["policy"]
     print(f"## The policy on {job}\n")

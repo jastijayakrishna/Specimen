@@ -1,4 +1,4 @@
-"""Print the seed study as markdown, from results/pilot/seeds.json (error level 1, five training seeds)."""
+"""Print the seed study as markdown, from experiments/step1_detect/results/pilot/seeds.json (error level 1, five training seeds)."""
 import json
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
-R = json.loads(Path("results/pilot/seeds.json").read_text())
+R = json.loads(Path("experiments/step1_detect/results/pilot/seeds.json").read_text())
 JOBS = ["PickCube-v1", "PushCube-v1", "StackCube-v1"]
 NAMES = {"physics_checks": "Physics checks", "catch": "Catch, as specified",
          "catch_job_expect": "Catch, job's own expectation",

@@ -1,6 +1,6 @@
 """Phase 3: two changes to the table taken from how people learn from their errors, as variants to be judged.
 
-  python -m phase3.variants      # writes phase3/results/variants_check.json
+  python -m experiments.step3_learn.variants      # writes experiments/step3_learn/results/variants_check.json
 
 Fading (Smith, Ghazizadeh & Shadmehr 2006): counts that fade at every decision under the same failure name. With
 two sets of counts, one fading fast and one slowly, the table sees their sum. Judged on true success rates that
@@ -8,7 +8,7 @@ switch A -> B -> A and on rates that never change, against the plain table and s
 
 Weighted (Wei & Koerding 2009; Marko et al. 2012): a lesson counts for as much as the chance that the fix, and
 not an outside disturbance, caused the outcome. In practice the robot knows one disturbance exactly, its own
-sabotage: phase2/recover.py plays the fix in place of the spoiled actions, and what is left of the spoiled
+sabotage: experiments/step2_recover/recover.py plays the fix in place of the spoiled actions, and what is left of the spoiled
 stretch plays after the fix. The weight would be 1 - (spoiled steps still to come when the alarm fired) /
 (spoiled steps in all), from `sabotage_start`, `sabotage_end` and `alarm_row` of the practice file (five rows
 per control step), and 1 where `sabotage` is "none". Judged on synthetic practice where that share is drawn per
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from catch.score import bootstrap_ci
-from phase3.learner import Table
+from experiments.step3_learn.learner import Table
 
 FIXES = ("carry on", "lift", "home")
 A, B = (0.1, 0.3, 0.8), (0.1, 0.8, 0.3)       # true success rate of each fix: "home" is best under A, "lift" under B

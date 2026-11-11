@@ -2,7 +2,7 @@
 
 One object is both the env and the recorder that catch.policy.rollout expects, and answers the few ManiSkill and
 SAPIEN calls the Catch mishaps make, so rollout, Bump and Drop run on it unchanged. Every episode starts from the
-state a ManiSkill reset gives for the same seed. CPU only, no rendering. Recorded and scored by phase4/run.py.
+state a ManiSkill reset gives for the same seed. CPU only, no rendering. Recorded and scored by experiments/step4_second_engine/run.py.
 """
 import xml.etree.ElementTree as ET
 from pathlib import Path

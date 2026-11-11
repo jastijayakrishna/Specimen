@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 from catch.world import seed
-from phase2 import placebo
-from phase2.fixes import FIXES
-from phase2.monitor import Timer
-from phase2.run import setup
+from experiments.step2_recover import placebo
+from experiments.step2_recover.fixes import FIXES
+from experiments.step2_recover.monitor import Timer
+from experiments.step2_recover.run import setup
 
 J = "PickCube-v1"
 

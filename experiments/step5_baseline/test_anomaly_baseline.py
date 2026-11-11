@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from anomaly_baseline import RND, Mahalanobis
+from experiments.step5_baseline.anomaly_baseline import RND, Mahalanobis
 
 ROWS, ODD_ROW = 150, 100
 

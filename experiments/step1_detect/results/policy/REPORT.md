@@ -62,7 +62,7 @@ All numbers in this report were re-run on 2026-11-10 after a fix that makes a tr
 
 ### 1. Why perfect sensors look worse than noisy ones
 
-Gripper-only Catch, five training seeds (`scripts/policy_level0_check.py`, `level0_check.json`).
+Gripper-only Catch, five training seeds (`experiments/step1_detect/policy_level0_check.py`, `level0_check.json`).
 
 | Trained on | Tested on | Bump failures caught | At exactly 5% false alarms on the test runs |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Gripper-only Catch, five training seeds (`scripts/policy_level0_check.py`, `leve
 
 ### 2. How firmly the 5% false-alarm target is met
 
-2,000 more normal runs of the same policy, used by no detector for fitting or thresholds; 1,970 succeeded (`scripts/policy_false_alarms.py`, `false_alarms.json`).
+2,000 more normal runs of the same policy, used by no detector for fitting or thresholds; 1,970 succeeded (`experiments/step1_detect/policy_false_alarms.py`, `false_alarms.json`).
 
 | Detector, nominal error level | False alarms on the 1,970 runs, three seeds | 95% interval, widest |
 |---|---|---|
@@ -95,7 +95,7 @@ Gripper-only Catch, five training seeds (`scripts/policy_level0_check.py`, `leve
 
 ### 3. Is the alarm in time to act?
 
-Detection is not recovery, and nothing here recovers. This is an offline look at the 61 failed bump runs (`scripts/policy_actionable.py`, `actionable.json`). "Retry possible" is a geometric stand-in: the cube rests at its starting height, is not held, and lies within 0.15 m of the origin.
+Detection is not recovery, and nothing here recovers. This is an offline look at the 61 failed bump runs (`experiments/step1_detect/policy_actionable.py`, `actionable.json`). "Retry possible" is a geometric stand-in: the cube rests at its starting height, is not held, and lies within 0.15 m of the origin.
 
 | Of 61 failures, three seeds | Physics checks | Gripper-only Catch | Fused |
 |---|---|---|---|
@@ -120,11 +120,11 @@ Detection is not recovery, and nothing here recovers. This is an offline look at
 
 ```bash
 uv run python -m mani_skill.utils.download_demo PickCube-v1
-uv run python scripts/policy_record.py PickCube-v1     # about 15 minutes, CPU only
-uv run python scripts/policy_eval.py PickCube-v1       # about 20 minutes
-uv run python scripts/policy_tables.py PickCube-v1
-uv run python scripts/policy_level0_check.py PickCube-v1               # check 1, about 40 minutes
-uv run python scripts/policy_record.py PickCube-v1 --sets holdout     # check 2, about 40 minutes
-uv run python scripts/policy_false_alarms.py PickCube-v1              # about 30 minutes
-uv run python scripts/policy_actionable.py PickCube-v1                # check 3, about 5 minutes
+uv run python -m experiments.step1_detect.policy_record PickCube-v1     # about 15 minutes, CPU only
+uv run python -m experiments.step1_detect.policy_eval PickCube-v1       # about 20 minutes
+uv run python -m experiments.step1_detect.policy_tables PickCube-v1
+uv run python -m experiments.step1_detect.policy_level0_check PickCube-v1               # check 1, about 40 minutes
+uv run python -m experiments.step1_detect.policy_record PickCube-v1 --sets holdout     # check 2, about 40 minutes
+uv run python -m experiments.step1_detect.policy_false_alarms PickCube-v1              # about 30 minutes
+uv run python -m experiments.step1_detect.policy_actionable PickCube-v1                # check 3, about 5 minutes
 ```

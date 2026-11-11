@@ -1,10 +1,10 @@
-"""Stage A of acting on an alarm: does a change of command at the alarm change whether the humanoid falls? See humanoid/NOTES.md.
+"""Stage A of acting on an alarm: does a change of command at the alarm change whether the humanoid falls? See experiments/step7_humanoid/NOTES.md.
 
 Each run goes to its first contact-mismatch alarm. From the state saved there every correction is tried: a command held
 for 1 s, then the original command again, 5 s in all. The corrections were fixed before any outcome was seen.
 
-Run from the repo root, after humanoid/run.py: .venv/Scripts/python.exe -I humanoid/branch.py
-Writes the alarm states to data/humanoid/branches/ (a set already there is not recorded again) and humanoid/results/branching.json, and prints it.
+Run from the repo root, after experiments/step7_humanoid/run.py: .venv/Scripts/python.exe -I experiments/step7_humanoid/branch.py
+Writes the alarm states to data/humanoid/branches/ (a set already there is not recorded again) and experiments/step7_humanoid/results/branching.json, and prints it.
 """
 import json
 import sys
@@ -18,7 +18,7 @@ from catch.score import first_alarm
 from run import calibration, clock, scores, share
 from walker import CONTACT_N, CTRL_HZ, DEFAULT, SECONDS, Episode, Walker, fallen
 
-STATES, OUT = Path("data/humanoid/branches"), Path("humanoid/results/branching.json")
+STATES, OUT = Path("data/humanoid/branches"), Path("experiments/step7_humanoid/results/branching.json")
 HOLD, HORIZON = 1 * CTRL_HZ, 5 * CTRL_HZ                # rows a correction is held, rows until the outcome is read
 # The command held, from the original command and the pelvis velocity in the body frame. Training drew each command from -1 to 1.
 CORRECTIONS = {"carry_on": lambda cmd, v: cmd,
