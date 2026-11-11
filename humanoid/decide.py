@@ -14,12 +14,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]        # -I leaves this folder and the repo root off the path
-from catch.score import bootstrap_ci, first_alarm
+from catch.score import first_alarm
 from branch import LOGGED, SETS, known
 from learn import MARGINS, choices, compare, outcome
 from levers import LEVERS as STAGE_C, branch, lever, with_it
 from phase3.learner import Ensemble
-from run import BINS, calibration, quartiles, scores, share
+from run import BINS, calibration, quartiles, scores
 from walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
 DATA, OUT = Path("data/humanoid/decide"), Path("humanoid/results/decided.json")
@@ -73,26 +73,30 @@ def record(*names):
             print(name, len(states), flush=True)
 
 
-def proven(gain, rng) -> float:
-    """The mean gain per state (falls under carry on minus falls under a rule) that the states prove: the bootstrap's 5th percentile."""
-    return bootstrap_ci(gain.astype(float), rng, level=0.9)[0]
+def proven(gain, rng, candidates) -> float:
+    """The mean gain per state (falls under carry on minus falls under a rule) that the states prove.
+
+    The best of `candidates` rules is picked, so they share the 5% chance of calling luck a gain: this is the bootstrap's
+    (5 / candidates)-th percentile. A state's gain is 1, 0 or -1, so a resample is three counts."""
+    counts = rng.multinomial(len(gain), [np.mean(gain == 1), np.mean(gain == -1), np.mean(gain == 0)], size=100_000)
+    return float(np.quantile(counts[:, 0] - counts[:, 1], 0.05 / candidates)) / len(gain)
 
 
 def gate(value, fell, rng):
     """The margin by which a lever's value must beat carry on's before the learned rule acts: the one with the most proven gain on
     these states, which the networks were not fitted to. None when no margin's gain is proven; the rule then never acts."""
-    gains = [proven(fell[:, 0].astype(int) - outcome(fell, choices(value, m)), rng) for m in MARGINS]
+    gains = [proven(fell[:, 0].astype(int) - outcome(fell, choices(value, m)), rng, len(MARGINS)) for m in MARGINS]
     return float(MARGINS[int(np.argmax(gains))]) if max(gains) > 0 else None
 
 
 def proven_lever(fell, rng) -> int:
     """The one lever (column) with the most proven gain over carry on (column 0) if it were always used, or 0 when none is proven."""
-    gains = [proven(fell[:, 0].astype(int) - fell[:, j], rng) for j in range(1, fell.shape[1])]
+    gains = [proven(fell[:, 0].astype(int) - fell[:, j], rng, fell.shape[1] - 1) for j in range(1, fell.shape[1])]
     return 1 + int(np.argmax(gains)) if max(gains) > 0 else 0
 
 
 def tables() -> dict:
-    rng, every, out, learned = np.random.default_rng(0), sets(), {}, {}
+    rng, every, out, learned, tested = np.random.default_rng(0), sets(), {}, {}, {}
     data = {name: dict(np.load(DATA / f"{name}.npz")) for name in every}
 
     def states(kind, mishaps):
@@ -102,7 +106,7 @@ def tables() -> dict:
         late = (d["alarm_row"] - d["mishap_row"])[warned]
         return d["x"][warned], ~np.isnan(d["fall_s"][warned]), {
             "runs": len(warned), "alarm_states": int(warned.sum()), "falls_without_an_alarm": int(d["fell_unwarned"].sum()),
-            "alarm_before_the_mishap": int((late < 0).sum()), "alarm_s_after_the_mishap": quartiles(late[late >= 0] / CTRL_HZ)}
+            "alarm_before_the_mishap": int((late < 0).sum()), "alarm_s_after_the_mishap": quartiles((late[late >= 0] + 1) / CTRL_HZ)}
     for left_out in (None, *SETS):
         x, fell, _ = states("practice", [m for m in SETS if m != left_out])
         fell, order = fell[:, REAL], np.random.default_rng(1).permutation(len(x))
@@ -119,9 +123,14 @@ def tables() -> dict:
             choice = np.zeros(len(x), dtype=int) if margin is None else choices(net.value(x), margin)
             rules |= {f"learned_{label}": outcome(real, choice), f"proven_lever_{label}": real[:, lever]}
             out[mishap][label] = {"margin": margin, "proven_lever": names[lever], "learned_chose": {name: int(np.sum(choice == j)) for j, name in enumerate(names)}}
-        rules["oracle"] = real.all(axis=1)
-        out[mishap] |= {"falls": {rule: int(f.sum()) for rule, f in rules.items()},
-                        "against_never": {rule: compare(f, rules["never"], rng) for rule, f in rules.items() if rule != "never"}}
+        rules["best_lever_for_each_state_in_hindsight"] = real.all(axis=1)       # no rule can know it: near-falls flip under any change
+        tested[mishap] = rules
+    tested["all_three"] = {rule: np.concatenate([tested[mishap][rule] for mishap in SETS]) for rule in rules}       # a robot is not told which mishap it meets
+    for mishap, rules in tested.items():
+        out.setdefault(mishap, {}).update(
+            falls={rule: int(f.sum()) for rule, f in rules.items()},
+            against_never={rule: compare(f, rules["never"], rng) for rule, f in rules.items() if rule != "never"},
+            learned_against_proven_lever={label: compare(rules[f"learned_{label}"], rules[f"proven_lever_{label}"], rng) for label in ("practised", "never_practised")})
     return out
 
 

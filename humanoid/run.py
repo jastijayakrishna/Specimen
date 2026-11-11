@@ -131,7 +131,7 @@ def tables() -> dict:
         for k, s in scores(log, expected).items():
             alarm = np.array([first_alarm(run[a:], threshold[k]) for run, a in zip(s, at)], dtype=float) + at      # nan: no alarm after the mishap
             before = alarm[fell] < fall_row[fell]
-            out["alarms"][mishap][k] = {"delay_s": quartiles((alarm - at)[~np.isnan(alarm)] / CTRL_HZ), "falls_with_alarm_before": share(before),
+            out["alarms"][mishap][k] = {"delay_s": quartiles((alarm - at + 1)[~np.isnan(alarm)] / CTRL_HZ), "falls_with_alarm_before": share(before),
                                         "lead_s": quartiles((fall_row[fell] - alarm[fell])[before] / CTRL_HZ),
                                         "recoveries_with_alarm": share(~np.isnan(alarm[~fell]))}
     out["still_down_at_10_s"] = share(out["still_down_at_10_s"])
