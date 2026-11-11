@@ -308,3 +308,37 @@ Stages A to D had perfect sensors. Here every reading carries noise, the policy'
 - **Test.** Seeds from 20,000, the same at every level: 100 runs per stage A strength (300 push, 300 slip, 200 weak joint).
 - **Reported per level:** the threshold, false alarms, mishap-free falls, the alarm's delay, falls with no alarm, and falls under the three choices on the same states with the paired comparison.
 - A first look at 12 mishap-free runs at level 1 (no outcome of the test): none fell, and the score's largest value per run had a median of 1.85 m/s, against 0.19 m/s for the threshold without noise. So at full training noise the threshold will be far above the size of the pushes, and the alarm is expected to miss many. If so, the alarm needs a filter, to be chosen on other seeds and tested on fresh ones.
+
+## Stage E results (`results/noise.json`): fresh seeds, read once
+
+No mishap-free run fell at any level.
+
+| Noise level (share of the policy's training noise) | 0 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|
+| Alarm threshold, m/s | 0.19 | 0.47 | 0.94 | 1.87 |
+| False alarms, 150 fresh mishap-free runs | 7 | 4 | 2 | 1 |
+| Push: runs with an alarm (300) | 300 | 300 | 300 | 287 |
+| Push: median delay after the push | 0.06 s | 0.06 s | 0.08 s | 0.12 s |
+| Slip: runs with an alarm (300); median delay | 300; 0.12 s | 300; 0.20 s | 297; 0.30 s | 261; 0.76 s |
+| Weak joint: runs with an alarm (200); median delay | 157; 0.56 s | 144; 0.80 s | 128; 1.31 s | 120; 1.91 s |
+| Falls with no alarm before (push / slip / weak joint) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 5 |
+
+Falls out of the alarm states: never acting, then the lever (saved / caused), then the change in fall rate.
+
+| Noise level | 0 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|
+| Push | 133, 85 (56 / 8), −16.0 points (−21.0 to −11.3) | 133, 85 (57 / 9), −16.0 (−20.7 to −11.0) | 132, 85 (54 / 7), −15.7 (−20.3 to −11.0) | 126, 97 (45 / 16), −10.1 (−15.7 to −4.9) |
+| Slip | 170, 164, −2.0 (−7.0 to +3.0) | 162, 177, +5.0 (+0.3 to +9.7) | 178, 177, −0.3 (−5.4 to +4.7) | 180, 186, +2.3 (−2.7 to +7.3) |
+| Weak joint | 113, 109, −2.5 (−7.6 to +2.5) | 120, 119, −0.7 | 120, 120, 0.0 | 118, 116, −1.7 |
+| All three | 416, 358, −7.7 (−10.7 to −4.5), p < 0.0001 | 415, 381, −4.6 (−7.7 to −1.5), p 0.005 | 430, 382, −6.6 (−9.7 to −3.7), p < 0.0001 | 424, 399, −3.7 (−6.6 to −0.6), p 0.02 |
+| Dummy, all three (saved / caused) | 10 / 18 | 10 / 8 | 10 / 5 | 1 / 7 |
+
+Push p-values are below 0.001 at every level (exact McNemar).
+
+**Reading.**
+- After a push the alarm and the lever hold up under noise. Up to half the training noise nothing changes: the alarm still comes 0.06–0.08 s after every push and the lever cuts falls by 36% (132 to 85). At the full training noise the alarm misses 13 of 300 pushes, comes a median 0.12 s late, and the lever still cuts falls by 23% (126 to 97). The first look had led me to expect worse.
+- Level 0 repeats stage D on a third set of seeds: 133 to 85 here, 211 to 127 there.
+- On the slippery floor the lever gains nothing at any level, as in stage D for a fixed lever, and at level 0.25 it tends to harm (+5.0 points, p 0.06). The alarm there slows from 0.12 s to 0.76 s as noise rises.
+- For the weak joint nothing helps, the alarm slows to 1.9 s, and at full noise 5 runs fell with no alarm.
+
+**Limits.** The noise is uniform and independent from step to step, as in training; real sensors also have bias, delay and drift. Foot contact is still known exactly and joint torque is noise-free. The lever was not re-chosen under noise, and the learned rule was not tested under noise.
