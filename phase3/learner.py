@@ -16,7 +16,6 @@ they can already see will fail.
 """
 import numpy as np
 import torch
-from scipy.integrate import trapezoid
 from scipy.stats import beta
 from torch import nn
 
@@ -46,7 +45,8 @@ class Table:
         """5th percentile of each fix's success rate; -1 for a fix that does not count."""
         a, b = self.posterior(name)
         p = np.linspace(0, 1, 2001)[:, None]
-        better = trapezoid(beta.pdf(p, a, b) * beta.cdf(p, a[0], b[0]), p[:, 0], axis=0)
+        first = beta.cdf(p, a[0], b[0])
+        better = (np.diff(beta.cdf(p, a, b), axis=0) * (first[1:] + first[:-1]) / 2).sum(axis=0)
         better[0] = 1.0
         return np.where(better >= 0.95, beta.ppf(0.05, a, b), -1.0)
 

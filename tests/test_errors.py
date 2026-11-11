@@ -31,6 +31,16 @@ def test_lag_shifts_rows_and_repeats_the_first():
     assert lag(x, 2).tolist() == [0, 0, 0, 1, 2]
 
 
+def test_lag_longer_than_the_signal_keeps_the_signals_length():
+    assert lag(np.arange(1.0, 4.0), 5).tolist() == [1, 1, 1]
+
+
+def test_a_run_shorter_than_the_feature_windows_still_gets_one_row_of_features_per_step(model):
+    from catch.detectors.features import command_features, feel_features
+    s = sense(fake_episode(T=15), model, k=0, rng=np.random.default_rng(0))
+    assert feel_features(s).shape[0] == 15 and command_features(s).shape[0] == 15
+
+
 def test_level_zero_is_the_clean_observer_one_row_late(model):
     e = fake_episode()
     s = sense(e, model, k=0, rng=np.random.default_rng(0))

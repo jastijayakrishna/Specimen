@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 
 from phase3.sabotage import KINDS, Sabotage
@@ -12,10 +14,17 @@ class Still:
         return np.array([[0.0] * 7 + [0.5]])
 
 
-def run(seed, steps=60):
-    policy = Sabotage(Still(), KINDS[seed % len(KINDS)], np.random.default_rng(seed))
+def run(seed, steps=60, fix=range(0)):
+    """The actions of 60 control steps. During `fix` something else drives the robot and the policy is not asked."""
+    rec = SimpleNamespace(ctrl={"action": []})
+    policy = Sabotage(Still(), KINDS[seed % len(KINDS)], np.random.default_rng(seed), rec)
     policy.reset(seed)
-    return policy, np.concatenate([policy(None) for _ in range(steps)])
+    actions = np.full((steps, 8), np.nan)
+    for step in range(steps):
+        if step not in fix:
+            actions[step] = policy(None)[0]
+        rec.ctrl["action"].append(0)
+    return policy, actions
 
 
 def test_only_the_spoiled_stretch_differs_from_the_inner_policy_and_only_in_the_part_it_spoils():
@@ -35,6 +44,15 @@ def test_only_the_spoiled_stretch_differs_from_the_inner_policy_and_only_in_the_
             assert (actions[spoiled, 7] == (1 if log["sabotage"] == "open" else -1)).all()
         seen.add(str(log["sabotage"]))
     assert seen == set(KINDS)
+
+
+def test_a_fix_in_the_middle_does_not_move_the_spoiled_stretch_from_the_steps_its_log_names():
+    for seed in range(32):
+        log = run(seed)[0].log()
+        fix = range(int(log["sabotage_start"]) + 1, int(log["sabotage_start"]) + 6)
+        whole, cut = run(seed)[1], run(seed, fix=fix)[1]
+        asked = ~np.isnan(cut[:, 0])
+        assert asked.sum() == 55 and (cut[asked] == whole[asked]).all()
 
 
 def test_the_same_generator_spoils_the_same_run_the_same_way():

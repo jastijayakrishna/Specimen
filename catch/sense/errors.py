@@ -18,7 +18,7 @@ def lag(x, rows):
     """Delay a signal by whole rows, repeating the first row."""
     if rows == 0:
         return x
-    return np.concatenate([np.repeat(x[:1], rows, axis=0), x[:-rows]], axis=0)
+    return np.concatenate([np.repeat(x[:1], min(rows, len(x)), axis=0), x[:-rows]], axis=0)
 
 
 def sense(e, model, k, rng):

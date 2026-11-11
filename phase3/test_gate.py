@@ -100,7 +100,7 @@ def test_saved_practice_is_read_in_the_order_it_was_run_and_only_where_the_alarm
     practice_file(tmp_path, 3, 3.0, fix="home", hard_contact=True)
     practice_file(tmp_path, 5, 5.0, ok=False)
     np.savez(tmp_path / "6.npz", alarm_row=-1, ok=True)
-    np.savez(tmp_path / "12.4242.tmp.npz", alarm_row=7)                         # a learner is writing this one
+    np.savez(tmp_path / "4242.tmp.12.npz", alarm_row=7)                         # a learner is writing this one
     x, fix, ok = saved(tmp_path)
     assert x[:, 0].tolist() == [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11]
     assert fix.tolist() == [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1]

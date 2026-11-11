@@ -64,6 +64,15 @@ def test_a_fix_replaces_doing_nothing_only_when_it_is_very_probably_better():
     assert table.best("slip") == "lift"
 
 
+def test_a_fix_that_always_worked_does_not_replace_doing_nothing_that_always_worked_too_however_many_the_tries():
+    table = Table(FIXES)
+    for n in range(5000):
+        table.learn("bump", "lift", True)
+        if n < 4000:
+            table.learn("bump", "carry on", True)    # the chance that "lift" is the better one is 5001 in 9002
+    assert table.best("bump") == "carry on"
+
+
 def test_the_network_tells_apart_two_failures_with_one_name_that_need_different_fixes():
     net = Ensemble(len(FIXES)).fit(*two_kinds_under_one_name())
     assert net.value(np.array([2.0, 0, 0, 0])).argmax() == 1
