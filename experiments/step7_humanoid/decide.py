@@ -62,15 +62,20 @@ def alarm_state(walker, seed, mishap, strength, expected, threshold, levers=LEVE
     return out
 
 
+def recorded(walker, path, mishap, strengths, seed, expected, threshold, levers=LEVERS):
+    """One run per strength, seeds counting up from `seed`, each to its alarm with every lever tried there: recorded once."""
+    if not path.exists():
+        states = [alarm_state(walker, seed + i, mishap, strength, expected, threshold, levers) for i, strength in enumerate(strengths)]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, **{k: np.array([s[k] for s in states]) for k in states[0]})
+        print(path.name, len(states), flush=True)
+
+
 def record(*names):
     walker, (expected, threshold, _, _), every = Walker(), calibration(), sets()
-    DATA.mkdir(parents=True, exist_ok=True)
     for name in names:
         mishap, strengths, seed = every[name]
-        if not (DATA / f"{name}.npz").exists():
-            states = [alarm_state(walker, seed + i, mishap, strength, expected, threshold) for i, strength in enumerate(strengths)]
-            np.savez(DATA / f"{name}.npz", **{k: np.array([s[k] for s in states]) for k in states[0]})
-            print(name, len(states), flush=True)
+        recorded(walker, DATA / f"{name}.npz", mishap, strengths, seed, expected, threshold)
 
 
 def proven(gain, rng, candidates) -> float:
@@ -89,9 +94,11 @@ def gate(value, fell, rng):
     return float(MARGINS[int(np.argmax(gains))]) if max(gains) > 0 else None
 
 
-def proven_lever(fell, rng) -> int:
-    """The one lever (column) with the most proven gain over carry on (column 0) if it were always used, or 0 when none is proven."""
-    gains = [proven(fell[:, 0].astype(int) - fell[:, j], rng, fell.shape[1] - 1) for j in range(1, fell.shape[1])]
+def proven_lever(fell, rng, candidates=None) -> int:
+    """The one lever (column) with the most proven gain over carry on (column 0) if it were always used, or 0 when none is proven.
+
+    candidates: how many share the 5%, when that is more than the levers given here."""
+    gains = [proven(fell[:, 0].astype(int) - fell[:, j], rng, candidates or fell.shape[1] - 1) for j in range(1, fell.shape[1])]
     return 1 + int(np.argmax(gains)) if max(gains) > 0 else 0
 
 

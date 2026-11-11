@@ -30,8 +30,9 @@ def with_it(gain, limit=1.0):
     return lambda cmd, v: np.float32([*np.clip(gain * v[:2], -limit, limit), 0])
 
 
-def lever(command=lambda cmd, v: cmd, tempo=1.0, stiffness=1.0, crouch=0.0, hold_s=1.0) -> tuple:
-    return command, round(tempo * DECIMATION), stiffness, crouch, round(hold_s * CTRL_HZ)
+def lever(command=lambda cmd, v: cmd, tempo=1.0, stiffness=1.0, crouch=0.0, hold_s=1.0, ease_s=0.0) -> tuple:
+    """ease_s: after its hold the lever goes back to normal in a straight line over this long. Without it the lever is let go in one step, and has no sixth part."""
+    return (command, round(tempo * DECIMATION), stiffness, crouch, round(hold_s * CTRL_HZ)) + ((round(ease_s * CTRL_HZ),) if ease_s else ())
 
 
 LEVERS = {"carry_on": lever(),
@@ -54,10 +55,12 @@ def true_velocity(walker):
 
 def steps(run, lever, v, cmd):
     """The run's next 5 s of rows with the lever held, then let go. cmd: the run's own command, which returns when the lever is let go."""
-    command, tempo, stiffness, crouch, hold = lever
-    walker = run.walker
+    command, tempo, stiffness, crouch, hold, *ease = lever
+    walker, normal = run.walker, (cmd, DECIMATION, 1.0, 0.0)
     for row in range(HORIZON):
-        walker.cmd, walker.tempo, walker.stiffness, walker.crouch = (command(cmd, v), tempo, stiffness, crouch) if row < hold else (cmd, DECIMATION, 1.0, 0.0)
+        on = 1 if row < hold else max(0, 1 - (row - hold + 1) / ease[0]) if ease else 0          # how much of the lever is on
+        held = (command(cmd, v), tempo, stiffness, crouch) if on else normal
+        walker.cmd, walker.tempo, walker.stiffness, walker.crouch = held if on in (0, 1) else [n + on * (h - n) for h, n in zip(held, normal)]
         yield run.step()
 
 

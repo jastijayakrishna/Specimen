@@ -496,3 +496,54 @@ The rule left out 16 of the G1's 450 runs (12 with the alarm before the push, 4 
 **What the first render got wrong,** found by looking at frames of it: every H1 panel was black, because the G1's renderer was closed after the H1's had been made. The renderer is now closed first, and a black picture stops the program. The camera was also raised so that the dark H1 stands against the floor and not the black sky.
 
 The video is 66 s, 1280 × 720, 25 frames a second, real time. `docs/push_pair.gif` is its first clip at half size and a third of the frames.
+
+## Stage H: sideways pushes (`sideways.py`), fixed before any outcome was seen
+
+**Where the G1's remaining push falls are.** Read from stage D's saved push test states, with no new simulation (`sideways.diagnosis`; the 439 states whose alarm came after the push). The direction is that of the felt velocity's change over one gait cycle, in the robot's own frame: 0° is sent forward, 90° to its left.
+
+| Sent | States | Falls, never acting | Falls, proven lever |
+|---|---|---|---|
+| backward, −180° to −135° | 68 | 18 | 9 |
+| to its right, −135° to −90° | 51 | 39 | 28 |
+| to its right, −90° to −45° | 65 | 49 | 30 |
+| forward, −45° to 0° | 64 | 20 | 6 |
+| forward, 0° to 45° | 32 | 13 | 7 |
+| to its left, 45° to 90° | 45 | 21 | 16 |
+| to its left, 90° to 135° | 52 | 33 | 21 |
+| backward, 135° to 180° | 62 | 12 | 5 |
+| **sideways** (the four middle rows) | 213 | 142 (67%) | 95 (45%) |
+| **fore-and-aft** | 226 | 63 (28%) | 27 (12%) |
+
+- The proven lever solves most fore-and-aft pushes and not the sideways ones: 95 of its 122 falls are sideways. To the right is worse than to the left (58 falls of 116 against 37 of 97).
+- 44 of the 122 falls under the lever come after its 1 s hold has ended, and so do 8 of the 13 falls it causes.
+- A first look at the same states, not rebuilt here: which foot is down at the alarm makes no visible difference; choosing among stage D's seven levers by direction does worse on the test states than the one proven lever (144 falls against 122); of those seven the quicker clock is the best after a push to the left.
+
+**Classes,** from what the robot has: a state is "sideways" when the sideways part of the felt velocity's change over one gait cycle is larger than its forward part (stage D's inputs 55 and 54), else "fore-and-aft".
+
+**Candidates.** The baseline is the proven lever: walking command = half the felt velocity, joint torques × 1.5, for 1 s, then let go in one step. Each candidate is the baseline with one change. All read the felt velocity, and every command is clipped at ±1 as before.
+
+| Candidate | The change |
+|---|---|
+| quick | gait clock × 1.5 |
+| quicker | gait clock × 2 |
+| held 2 s | held 2 s, not 1 |
+| eased | after the hold, command and torque factor go back to normal in a straight line over 0.5 s (25 control steps) |
+| sideways full | command = the sideways part of the felt velocity in full, the forward part at half |
+| sideways full, quick | the same with the clock × 1.5 |
+| sideways full, quick, plain | the same with the clock × 1.5 and no torque factor |
+
+The last is mine, added before any outcome. Every other candidate keeps the torque factor, and in stage D the torque factor with no command did nothing for sideways pushes (for the robot sent to its right and backward it had more falls than never acting on the practice states, 77% against 63%), while a quicker clock with a command was the best there was after a push to the left. A sideways push is caught by stepping out to the side, where the hip has to move fast and not hold its place. So one candidate tests the sideways command and the quicker clock without the stiffer joints.
+
+For the eased return the lever description got an optional sixth part; a lever without it runs exactly as before (the stored outcomes of stages D and G repeat, and the tables rebuild).
+
+**Practice, with rewinding.** As in stage D, and unlike stage G, every choice is tried from every alarm state, which only a simulator allows. 600 push runs, seeds 80,000–80,599, strength drawn evenly from 1.0–3.0 m/s from a stream of its own. At each alarm state: carry on, the dummy, the baseline and the seven candidates.
+
+**Two rules, both fixed on the practice states only.** The proof is stage D's (`decide.proven`): the low percentile of a bootstrap of falls under the baseline minus falls under the candidate, with the 5% shared among the candidates.
+- (i) The one candidate with the most proven gain over the baseline, the 5% shared among the seven; the baseline if none is proven.
+- (ii) By class: in each class the candidate with the most proven gain over the baseline there, the 5% shared among the fourteen pairs of class and candidate; the baseline in a class where none is proven.
+
+**Test.** 600 fresh runs, seeds 90,000–90,599, 200 at each of 1.5, 2.0 and 2.5 m/s, every choice on the same states. Reported: falls under never acting, the dummy, the baseline, each candidate, rule (i) and rule (ii), for all states and for each class, with the paired comparison of each rule against the baseline and against never acting. An alarm before the push is counted like any other; runs with no alarm are reported apart.
+
+**Success, fixed now:** rule (i) or rule (ii) has fewer falls than the baseline on the test states with p < 0.05 (exact McNemar), and does not have more falls than the baseline in either class. If neither rule proves anything on practice, the answer is "these candidates do not improve on the proven lever". The test then shows which candidates, if any, would have helped after sideways pushes, and that is hindsight.
+
+Data: `data/humanoid/sideways/`. Results: `results/sideways.json`.
