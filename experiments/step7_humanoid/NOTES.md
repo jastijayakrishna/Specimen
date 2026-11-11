@@ -410,9 +410,61 @@ Stage D found the G1's lever by rewinding the simulator and trying every lever o
    - Levers no better than carry on: something was called proven in 23, 21 and 42 of 1,000 practices (all chances 0.5, 0.3, 0.8). So at most about 5%, as wanted.
    - Levers as good as stage D measured them on the G1's test pushes (no fall: carry on 0.53, the best lever 0.72): a lever was proven in only 231 of 400 practices (58%), stage D's lever in 210. The cause: Thompson sampling stops trying what looks worse, and that includes carry on, which was tried a median 30 times of 1,500. The proof is against carry on, so it starves.
    - **Added for that reason, before any real run: a second practice with a control.** The same, but every fifth run is given carry on. On the made-up practices: false proofs 26, 36 and 25 of 1,000; with stage D's rates a lever was proven in 398 of 400 (stage D's in 335); one lever better by 15 points was proven in 392 of 400 (168 of 300 without the control), by 10 points in 243 of 400.
-   - Both practices are run on each robot and each is judged on its own by point 6. The first is the plan as first set. The made-up practices say the second is the one likely to prove anything.
+   - Both practices are run on each robot and each is judged on its own by point 7. The first is the plan as first set. The made-up practices say the second is the one likely to prove anything.
 5. **Seeds.** Practice: G1 40,000–41,499 (plain) and 42,000–43,499 (with control); H1 50,000–51,499 and 52,000–53,499. Test: G1 60,000–60,449, H1 70,000–70,449.
 6. **Test.** 150 fresh runs for each of the robot's three strengths (G1: 1.5, 2.0, 2.5 m/s; H1: 1.0, 1.5, 2.0 m/s). At each alarm state carry on, the dummy and all seven levers are tried; full information here only measures. Reported per robot: tries and no-fall counts per lever in each practice and the lever it proved, or none; then falls on the test states under never acting, the dummy, every lever and each practice's proven-lever rule, with the paired comparison against never acting, per strength and pooled.
 7. **Success, fixed now.** G1: a lever is proven, and the rule "always that lever" has fewer falls than never acting on the pooled test states with p < 0.05 (exact McNemar). H1: either the same, or no lever is proven, so the rule does nothing, which is safe. In that second case the test table shows whether any single lever would have beaten never acting, so it can be seen whether practice missed something.
 
 Data: `data/humanoid/practice/` (G1) and `data/humanoid/h1/practice/` (H1). Results: `results/practice.json`.
+
+## Stage G results (`results/practice.json`): fresh seeds, read once
+
+Every practice run and every test run raised the alarm (6,000 and 900 runs); on the test it came a median 0.06 s after the push (longest 0.08 s), and before the push in 12 (G1) and 13 (H1) of 450 runs. No run fell without an alarm.
+
+In the tables, practice is "no fall / tries". Test falls are out of 150 alarm states per strength, every choice on the same states; saved / caused and the change in fall rate are against never acting, pooled over the 450; intervals are paired bootstrap, p is the exact McNemar test. A proven-lever rule's falls are those of its lever.
+
+**G1.** Plain practice proved nothing. Practice with a control proved "with it at half, torques × 1.5", the lever stage D found.
+
+| Lever | Practice, plain | Practice, with control | Test falls at 1.5, 2.0, 2.5 m/s | Pooled (saved / caused) | Against never acting |
+|---|---|---|---|---|---|
+| never act (carry on) | 80 / 130 (62%) | 180 / 314 (57%) | 20, 51, 113 | 184 | |
+| dummy | | | 21, 51, 111 | 183 (3 / 2) | −0.2 points (−1.1 to +0.7), p 1.0 |
+| stop | 59 / 101 | 31 / 56 | 20, 63, 112 | 195 (19 / 30) | +2.4 (−0.7 to +5.3), p 0.15 |
+| with it at half | 170 / 259 | 119 / 182 | 11, 38, 102 | 151 (45 / 12) | −7.3 (−10.7 to −4.2), p < 0.0001 |
+| with it, clock × 1.5 | 38 / 66 | 34 / 62 | 9, 43, 107 | 159 (48 / 23) | −5.6 (−9.1 to −2.0), p 0.004 |
+| torques × 1.5 | 99 / 159 | 52 / 79 | 30, 42, 87 | 159 (48 / 23) | −5.6 (−9.1 to −2.0), p 0.004 |
+| with it, torques × 1.5 | 6 / 16 | 91 / 148 | 12, 46, 77 | 135 (69 / 20) | −10.9 (−14.9 to −7.1), p < 0.0001 |
+| torques × 2 | 67 / 113 | 11 / 24 | 39, 54, 87 | 180 (53 / 49) | −0.9 (−5.3 to +3.6), p 0.77 |
+| **with it at half, torques × 1.5** | 440 / 656 (67%) | 435 / 635 (69%) | 10, 35, 77 | **122** (76 / 14) | −13.8 (−17.8 to −9.8), p < 0.0001 |
+
+The rule from the practice with a control, per strength: 20 to 10 falls (11 / 1, p 0.006), 51 to 35 (23 / 7, p 0.005), 113 to 77 (42 / 6, p < 0.0001).
+
+**H1.** Both practices proved "with it, clock × 1.5".
+
+| Lever | Practice, plain | Practice, with control | Test falls at 1.0, 1.5, 2.0 m/s | Pooled (saved / caused) | Against never acting |
+|---|---|---|---|---|---|
+| never act (carry on) | 22 / 57 (39%) | 148 / 322 (46%) | 11, 65, 104 | 180 | |
+| dummy | | | 11, 65, 105 | 181 (4 / 5) | +0.2 points (−1.1 to +1.6), p 1.0 |
+| stop | 23 / 57 | 48 / 97 | 14, 69, 107 | 190 (17 / 27) | +2.2 (−0.7 to +5.1), p 0.17 |
+| with it at half | 30 / 68 | 51 / 104 | 10, 57, 99 | 166 (29 / 15) | −3.1 (−6.0 to −0.2), p 0.049 |
+| **with it, clock × 1.5** | 721 / 1,242 (58%) | 528 / 882 (60%) | 7, 33, 85 | **125** (73 / 18) | −12.2 (−16.4 to −8.2), p < 0.0001 |
+| torques × 1.5 | 4 / 17 | 7 / 22 | 24, 77, 122 | 223 (17 / 60) | +9.6 (+6.0 to +13.3), p < 0.0001 |
+| with it, torques × 1.5 | 3 / 15 | 3 / 17 | 32, 89, 134 | 255 (7 / 82) | +16.7 (+12.9 to +20.7), p < 0.0001 |
+| torques × 2 | 0 / 7 | 2 / 13 | 40, 92, 128 | 260 (19 / 99) | +17.8 (+13.1 to +22.0), p < 0.0001 |
+| with it at half, torques × 1.5 (the G1's) | 13 / 37 | 17 / 43 | 25, 79, 129 | 233 (16 / 69) | +11.8 (+8.0 to +15.6), p < 0.0001 |
+
+The proven rule per strength: 11 to 7 falls (9 / 5, p 0.42), 65 to 33 (40 / 8, p < 0.0001), 104 to 85 (24 / 5, p 0.0006).
+
+**Against what was set as success.**
+- G1, plain Thompson sampling: not met. No lever was proven, so the rule does nothing. Practice did try stage D's lever most (656 of 1,500 runs, no fall in 67%), but carry on had 130 tries with no fall in 62%, and that is no proof. The made-up practices had put the chance of a proof at 58%.
+- G1, with a control: met. The proven lever is stage D's, found now with one try per alarm, and on fresh pushes it cuts falls from 184 to 122 (−13.8 points, p < 0.0001), with more saved than caused at every strength.
+- H1, both practices: met. A lever was proven, and it cuts falls from 180 to 125 (−12.2 points, p < 0.0001).
+
+**Reading.**
+- The method carries over where the lever did not. Each robot's own practice, with one lever tried per alarm and no rewinding, found a lever that cuts push falls by about a third on fresh runs (G1 34%, H1 31%). The two levers differ: stiffer joints with a half "with it" command for the G1, quicker steps with a full "with it" command for the H1.
+- Neither robot's lever is the other's best. The H1's lever is middling on the G1 (184 to 159). The G1's lever harms the H1 again, as in stage F (180 to 233 here, 190 to 236 there).
+- This also answers what stage F left open. On the H1 every lever with a torque factor adds falls (+10 to +18 points), with or without a command, and "with it" without one helps. So the torque factor is what harms the H1. Practice saw that early: the four torque levers got 76 and 95 of the 1,500 tries.
+- Plain Thompson sampling is not enough for the proof asked here. It worked on the H1, where the gap was large (58% against 39% with only 57 tries of carry on), and failed on the G1, where it was smaller. Keeping every fifth run for carry on fixed that at the cost of 300 runs that try nothing.
+- The practice itself is not cheap: of each 1,500 practice pushes, 541 and 547 ended in a fall on the G1 and 684 and 696 on the H1.
+
+**Limits.** One practice of each kind per robot: whether a practice ends with a proof is partly luck, and it was not repeated on other seeds. The control was added to the plan after the made-up practices and before any real run; the plain practice is the plan as first set, and on the G1 it failed. The seven levers were chosen in stages C and D with the G1 in view. The rule is one fixed lever at every alarm; it does not learn when to leave the robot alone. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. At 1.0 m/s the H1 had only 11 falls to save. The test tried every lever on the same states, which only the simulator allows; the practice did not.

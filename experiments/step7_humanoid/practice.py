@@ -93,16 +93,15 @@ def record(robot, part):
 def tables() -> dict:
     rng, out = np.random.default_rng(0), {}
     for robot, (data, _, _, _, strengths) in ROBOTS.items():
-        out[robot], rule = {}, {}
+        out[robot] = {}
         for practice in PRACTICES:
             rows = saved(data / f"{practice}.csv")
             tries, stayed_up = tally(rows)
-            rule[practice] = ARMS[proven(tries, stayed_up, rng)]
             out[robot][practice] = {"runs": len(rows), "runs_with_no_alarm": int((rows[:, 3] < 0).sum()), "tries": dict(zip(ARMS, tries.tolist())),
-                                    "no_fall": dict(zip(ARMS, stayed_up.tolist())), "proven_lever": rule[practice]}
-        for name, recorded in h1.with_pooled({str(strength): data / f"test_{strength}.npz" for strength in strengths}).items():
+                                    "no_fall": dict(zip(ARMS, stayed_up.tolist())), "proven_lever": ARMS[proven(tries, stayed_up, rng)]}
+        for name, recorded in h1.with_pooled({str(strength): data / f"test_{strength}.npz" for strength in strengths}).items():       # the proven-lever rule's falls are its lever's
             fell, out[robot][name] = alarm_states(recorded, LEVERS)
-            out[robot][name] |= paired(fell | {f"proven_lever_{practice}": fell[lever] for practice, lever in rule.items()}, rng)
+            out[robot][name] |= paired(fell, rng)
     return out
 
 
