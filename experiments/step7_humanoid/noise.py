@@ -62,12 +62,12 @@ def alarm_on_quiet_runs(normal, fall_height=FALL_HEIGHT) -> dict:
             "mishap_free_runs_that_fell": int(fallen(normal["height"], normal["tilt"], fall_height).any(axis=1).sum())}
 
 
-def alarm_states(sets) -> tuple:
+def alarm_states(sets, levers=LEVERS) -> tuple:
     """Of recorded test sets: per lever, whether each alarm state fell under it; and what the alarm did."""
     d = {k: np.concatenate([c[k] for c in sets]) for k in ("alarm_row", "mishap_row", "fall_s", "fell_unwarned")}
     warned = d["alarm_row"] >= 0
     late = (d["alarm_row"] - d["mishap_row"])[warned]
-    return dict(zip(LEVERS, ~np.isnan(d["fall_s"][warned]).T)), {
+    return dict(zip(levers, ~np.isnan(d["fall_s"][warned]).T)), {
         "runs": len(warned), "alarm_states": int(warned.sum()), "falls_without_an_alarm": int(d["fell_unwarned"].sum()),
         "alarm_before_the_mishap": int((late < 0).sum()), "alarm_s_after_the_mishap": quartiles((late[late >= 0] + 1) / CTRL_HZ)}
 

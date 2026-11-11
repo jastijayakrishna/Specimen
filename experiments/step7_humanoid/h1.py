@@ -48,6 +48,19 @@ def chosen(falls) -> list:
     return sorted(out)
 
 
+def tested(walker, path, first_seed, strength, expected, threshold, levers):
+    """The alarm states of 150 pushed runs, every lever tried at each: recorded once. x, the learner's inputs, is not kept."""
+    if not path.exists():
+        states = [alarm_state(walker, first_seed + i, "push", strength, expected, threshold, levers) for i in range(TEST_RUNS)]
+        np.savez(path, **{k: np.array([s[k] for s in states]) for k in states[0] if k != "x"})
+
+
+def with_pooled(files) -> dict:
+    """{name: its recorded test set} and, under "pooled", all of them."""
+    sets = {name: [dict(np.load(file))] for name, file in files.items()}
+    return sets | {"pooled": [s for (s,) in sets.values()]}
+
+
 def record(part):
     walker = Walker("h1")
     if part == "quiet":
@@ -57,9 +70,7 @@ def record(part):
     else:
         expected, threshold, _, _ = calibration(quiet(walker))
         strength = chosen([down.any(axis=1).sum() for down in scan(walker)])[int(part)]
-        if not (DATA / f"push_{strength}.npz").exists():
-            states = [alarm_state(walker, TEST_SEED + int(part) * TEST_RUNS + i, "push", strength, expected, threshold, LEVERS) for i in range(TEST_RUNS)]
-            np.savez(DATA / f"push_{strength}.npz", **{k: np.array([s[k] for s in states]) for k in states[0] if k != "x"})       # x: the learner's inputs, not used here
+        tested(walker, DATA / f"push_{strength}.npz", TEST_SEED + int(part) * TEST_RUNS, strength, expected, threshold, LEVERS)
 
 
 def tables() -> dict:
@@ -68,8 +79,7 @@ def tables() -> dict:
     out = {"walk": walk(robot="h1"), "fall_height_m": H1_FALL_HEIGHT, **alarm_on_quiet_runs(quiet(None), H1_FALL_HEIGHT),
            "scan": {"falls_of_30": dict(zip(map(str, SCAN), falls)), "still_down_at_10_s": share(np.concatenate([down[down.any(axis=1), -1] for down in scanned]))},
            "chosen": chosen(falls)}
-    sets = {str(strength): [dict(np.load(DATA / f"push_{strength}.npz"))] for strength in out["chosen"]}
-    sets["pooled"] = [s for (s,) in sets.values()]
+    sets = with_pooled({str(strength): DATA / f"push_{strength}.npz" for strength in out["chosen"]})
     for name, recorded in sets.items():
         fell, out[name] = alarm_states(recorded)
         out[name] |= paired(fell, rng)
