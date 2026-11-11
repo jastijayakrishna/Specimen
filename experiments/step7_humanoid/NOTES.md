@@ -547,3 +547,40 @@ For the eased return the lever description got an optional sixth part; a lever w
 **Success, fixed now:** rule (i) or rule (ii) has fewer falls than the baseline on the test states with p < 0.05 (exact McNemar), and does not have more falls than the baseline in either class. If neither rule proves anything on practice, the answer is "these candidates do not improve on the proven lever". The test then shows which candidates, if any, would have helped after sideways pushes, and that is hindsight.
 
 Data: `data/humanoid/sideways/`. Results: `results/sideways.json`.
+
+## Stage H results (`results/sideways.json`): fresh seeds, read once
+
+**What practice fixed.** On the 600 practice states the single candidate with proven gain over the baseline was "quicker": the baseline with the gait clock × 2. By class: sideways, quicker; fore and aft, nothing proven, so the baseline.
+
+Falls out of 600 fresh alarm states (200 each at 1.5, 2.0, 2.5 m/s), every choice on the same states:
+
+| Choice | All (600) | Sideways (295) | Fore and aft (305) |
+|---|---|---|---|
+| never act | 275 | 176 | 99 |
+| dummy | 279 | 178 | 101 |
+| baseline (stage D's proven lever) | 157 | 110 | 47 |
+| clock × 1.5 | 130 | 89 | 41 |
+| **clock × 2 ("quicker"): rule (i)** | **125** | **84** | 41 |
+| held 2 s | 139 | 103 | 36 |
+| eased back over 0.5 s | 141 | 99 | 42 |
+| sideways part in full | 172 | 110 | 62 |
+| sideways part in full, clock × 1.5 | 133 | 89 | 44 |
+| the same without the torque factor | 187 | 111 | 76 |
+| rule (ii): quicker when sideways, else the baseline | 131 | 84 | 47 |
+
+| Against the baseline lever | All | Sideways | Fore and aft |
+|---|---|---|---|
+| rule (i) | −5.3 points (−8.7 to −2.2), 66 saved / 34 caused, p 0.002 | −8.8 (−14.2 to −3.4), p 0.003 | −2.0 (−5.2 to +1.3), p 0.36 |
+| rule (ii) | −4.3 (−7.2 to −1.5), 48 / 22, p 0.003 | −8.8, p 0.003 | 0.0 |
+
+Against never acting, rule (i): −25.0 points (−28.7 to −21.2), 159 saved and 9 caused. The alarm came a median 0.06 s after the push in practice and test; no run fell without one.
+
+**The criterion set beforehand is met** by rule (i): fewer falls than the baseline lever (p 0.002) and not more in either class. Rule (ii) meets it too and is no better than rule (i).
+
+**Reading.**
+- Quicker steps are what a sideways push needed. With the clock at twice its pace on top of the proven lever, falls after a push go from 275 to 125 on fresh runs (the baseline lever: 157), and after sideways pushes from 176 to 84 (the baseline: 110).
+- Following the sideways motion in full does not help, and without the torque factor it harms (187). Holding for 2 s and easing back each help a little (139 and 141), mostly where stage D saw falls after the hand-back; they were not proven on practice and are hindsight here.
+- A response for each class is not needed: one response does as well as two.
+- What is left: of the 157 falls under the baseline, 61 happen under every candidate too. They are strong pushes (92 of the baseline's falls are at 2.5 m/s, 13 at 1.5 m/s) and fast (half within 0.76 s of the alarm).
+
+**Limits.** Practice rewound the simulator (full information), as in stage D; stage G's one-try practice was not repeated with the new candidates. One robot (G1), no sensor noise, pushes only. The clock at × 2 is outside what the policy was trained on. The candidates were chosen after looking at stage D's test states by direction, so the direction split is not independent of those states; the stage H practice and test seeds are fresh.
