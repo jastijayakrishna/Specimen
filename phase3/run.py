@@ -17,12 +17,12 @@ never practised; needs the runs of `python -m phase2.run`) and on the same misha
 """
 import argparse
 import json
-import os
 from pathlib import Path
 
 import numpy as np
 
 from catch.detectors.features import command_features, feel_features
+from catch.record import save_run
 from catch.sense.errors import FULLY_CLOSED_M
 from catch.world import SIM_HZ, seed
 from phase2 import report                    # importing phase2 puts scripts/ on the path, for pilot_eval
@@ -54,13 +54,6 @@ def judged(s, n, fix_row, force_limit):
     return bool(holding), bool(np.linalg.norm(s["force"][fix_row:n, :3], axis=1).max() > force_limit)
 
 
-def save(path, e):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{os.getpid()}.tmp.{path.name}")     # learners run side by side and share the plain changed-world runs
-    np.savez_compressed(tmp, **e)
-    tmp.replace(path)
-
-
 def practise(n, job, k, sim, monitor, learner, force_limit):
     path, i = DATA / job / f"learner{k}" / "practice" / f"{n}.npz", 1000 + 20_000 * k + n     # every learner has its own seeds
     if path.exists():
@@ -80,7 +73,7 @@ def practise(n, job, k, sim, monitor, learner, force_limit):
             monitor.check(rec)                                   # senses the finished run
             holding, hard = judged(monitor.sensed, len(run["q"]), tried["fix_row"], force_limit)
             e.update(tried, holding=holding, hard_contact=hard)
-        save(path, e)
+        save_run(path, e)
     if e["alarm_row"] >= 0:
         learner.learn(str(e["alarm_name"]), e["x"], str(e["fix"]), bool(e["ok"]) and not bool(e["hard_contact"]))
     return e
@@ -110,7 +103,7 @@ def test(job, k, practice, sim, monitor, learner):
                     policy = scenarios.World(ppo, env, scenarios.KINDS[1 + i % 3], rng)
                 learned = arm != "none_world"
                 e = episode(env, rec, policy, job, name, i, monitor if learned else None, best if learned else None)
-                save(path, e)
+                save_run(path, e)
 
 
 def compare(name, folders, rng):

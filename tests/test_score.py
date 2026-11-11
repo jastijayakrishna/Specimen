@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from catch.calibrate import confident_threshold, conformal_threshold
-from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, score_table, summarize
+from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, proportion_ci, score_table, summarize
 
 
 def test_conformal_threshold_is_39th_of_40_at_five_percent():
@@ -64,3 +64,16 @@ def test_table_of_runs_gives_the_same_held_maximum_as_each_run_alone():
     alone = [held_score(r).max() for r in runs]
     assert np.array_equal(held_maxima(score_table(runs)), alone)
     assert alone[-1] == -np.inf                     # too short for any score to last three rows
+
+
+def test_the_interval_of_a_rate_is_exact_and_never_of_zero_width():
+    assert proportion_ci(np.ones(10)) == pytest.approx((0.6915, 1.0), abs=1e-4)
+    assert proportion_ci(np.zeros(49)) == pytest.approx((0.0, 0.0725), abs=1e-4)
+    assert proportion_ci(np.array([1, 0, 1, 1])) == pytest.approx((0.1941, 0.9937), abs=1e-4)
+
+
+def test_a_score_that_is_not_a_number_raises_the_alarm_instead_of_silencing_it():
+    broken = np.zeros(20)
+    broken[10:] = np.nan
+    assert first_alarm(broken, 1.0) == 12 and held_maxima(broken[None])[0] == np.inf
+    assert first_alarm(np.zeros(20), 1.0) is None

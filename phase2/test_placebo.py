@@ -89,14 +89,6 @@ def test_every_arm_runs_the_same_seed_in_the_same_world_and_the_arms_differ_only
     assert moves[:60] == moves[60:] and all(10 < moves[:60].count(fix) < 30 for fix in FIXES)
 
 
-def test_the_exact_mcnemar_test_is_a_two_sided_binomial_test_on_the_runs_where_one_arm_alone_succeeded():
-    a = np.array([True] * 8 + [False] * 1 + [True] * 5 + [False] * 6)
-    b = np.array([False] * 8 + [True] * 1 + [True] * 5 + [False] * 6)
-    assert placebo.mcnemar(a, b) == {"only_catch_succeeded": 8, "only_the_other_succeeded": 1, "mcnemar_p": pytest.approx(20 / 512)}
-    assert placebo.mcnemar(b, a)["mcnemar_p"] == pytest.approx(20 / 512)
-    assert placebo.mcnemar(a, a) == {"only_catch_succeeded": 0, "only_the_other_succeeded": 0, "mcnemar_p": 1.0}
-
-
 QUIET, OVER = np.full(6, 0.5), np.full(6, 1.5)
 
 
@@ -129,7 +121,7 @@ def test_arms_are_compared_on_the_seeds_every_arm_ran_and_recoveries_and_harms_a
     for other, only_catch, only_other in (("none", 2, 1), ("random_time", 2, 1), ("random_move", 1, 1), ("random_time_matched", 2, 2)):
         pair = out[f"catch_vs_{other}"]
         assert pair["difference"] == pytest.approx((only_catch - only_other) / 6) and pair["ci95"][0] <= pair["difference"] <= pair["ci95"][1]
-        assert (pair["only_catch_succeeded"], pair["only_the_other_succeeded"], pair["mcnemar_p"]) == (only_catch, only_other, 1.0)
+        assert (pair["only_first_succeeded"], pair["only_second_succeeded"], pair["mcnemar_p"]) == (only_catch, only_other, 1.0)
     old = out["false_alarms"]["thresholds_of_the_normal_world"]      # the plain policy's successes: runs 2, 3 and 5
     assert {k: (e["alarms"], e["runs"]) for k, e in old.items()} == {"slippery": (1, 1), "weak joint": (0, 2), "all": (1, 3)}
 

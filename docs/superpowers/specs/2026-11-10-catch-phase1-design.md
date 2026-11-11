@@ -181,7 +181,7 @@ Conditions are set when the scene is built, one change at a time.
 
 ### 5.2 Mishaps
 
-A mishap is triggered by a simulator event, after a seeded delay of 0–0.3 s. It happens at most once per episode.
+A mishap is triggered by a simulator event, after a seeded delay of 0.05–0.3 s (one control step at least). It happens at most once per episode.
 
 | # | Mishap | Trigger, then action | Jobs | Held out? |
 |---|---|---|---|---|

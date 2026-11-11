@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from catch.record import Recorder
+from catch.record import Recorder, save_run
 from catch.replay import Demos, replay
 from catch.sim import make_env
 from catch.stress.mishaps import Bump, Drop
@@ -36,9 +36,7 @@ def main(job):
             rng = np.random.default_rng(seed("pilot", job, i))
             mishap = {"drop": Drop, "bump": Bump}[name](rng) if name in ("drop", "bump") else None
             e = replay(env, rec, demos, i, mishap=mishap)
-            tmp = path.with_suffix(".tmp.npz")
-            np.savez_compressed(tmp, **e)
-            tmp.replace(path)
+            save_run(path, e)
             done += 1
             if done % 50 == 0:
                 print(f"{job} {name} {i}: {done} episodes, {time.time() - t0:.0f} s", flush=True)

@@ -87,7 +87,7 @@ def failure_windows(job, k, det):
     out = []
     for e, s, _ in pe.episodes(job, "bump", k):
         if e["mishap_applied"] and not e["success"][-1]:
-            start = pe.onset(job, "bump", e)[0]
+            start = pe.onset(job, "bump", e, k)[0]
             out.append(held_score(det.score(s), PERSIST_ROWS)[int(e["mishap_row"]):start + IN_TIME_ROWS + 1].max())
     return np.array(out)
 

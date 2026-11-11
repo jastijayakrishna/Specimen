@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from catch.policy import load_ppo_actor, make_policy_env, rollout
-from catch.record import Recorder
+from catch.record import Recorder, save_run
 from catch.sense.model import model_for_job
 from catch.world import seed
 from phase2.monitor import Timer, build
@@ -65,9 +65,7 @@ def main():
     t0 = time.time()
     for done, (name, i, path) in enumerate(todo, 1):
         e = episode(env, rec, policy, job, name, i, monitor, lambda row, failure: fix)
-        tmp = path.with_suffix(".tmp.npz")
-        np.savez_compressed(tmp, **e)
-        tmp.replace(path)
+        save_run(path, e)
         if done % 50 == 0:
             print(f"{job} {args.arm} {path.stem}: {done} of {len(todo)} runs, {time.time() - t0:.0f} s", flush=True)
     env.close()

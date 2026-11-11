@@ -15,7 +15,7 @@ class Mishap:
 
     def __init__(self, rng):
         self.rng = rng
-        self.delay = int(rng.integers(0, int(0.3 * CTRL_HZ) + 1))   # 0 to 0.3 s after the trigger
+        self.delay = int(rng.integers(0, int(0.3 * CTRL_HZ) + 1))   # fires 0.05 to 0.3 s after the trigger: a draw of 0 also waits one control step
         self.armed_at = None      # control step when the trigger condition first held
         self.row = None           # physics row when the mishap started
         self.strength = 0.0

@@ -17,7 +17,7 @@ import numpy as np
 from catch.calibrate import conformal_threshold
 from catch.detectors.catch_net import CatchDetector
 from catch.detectors.physics_checks import PhysicsChecks
-from catch.score import PERSIST_ROWS, bootstrap_ci, first_alarm, held_score, in_time
+from catch.score import PERSIST_ROWS, first_alarm, held_score, in_time, proportion_ci
 from catch.sense.errors import sense
 from catch.sense.model import model_for_job
 from catch.truth import STATE_NAMES, contact_state
@@ -46,14 +46,14 @@ def episodes(job, name, k):
     return _cache[key]
 
 
-def reach_deadline(job):
+def reach_deadline(job, k):
     """Row by which 90% of the job's successful runs have first touched something (truth, grading only)."""
-    firsts = [int(np.argmax(e["robot_contact_n"] >= CONTACT_N)) for e, _, _ in episodes(job, "train", 0)
+    firsts = [int(np.argmax(e["robot_contact_n"] >= CONTACT_N)) for e, _, _ in episodes(job, "train", k)
               if (e["robot_contact_n"] >= CONTACT_N).any()]
     return int(np.quantile(firsts, 0.9))
 
 
-def onset(job, name, e):
+def onset(job, name, e, k):
     """(row, kind): when the trouble starts in a failed mishap episode (spec section 7, simplified)."""
     row = int(e["mishap_row"])
     if name == "drop":
@@ -66,7 +66,7 @@ def onset(job, name, e):
         if first_touch is not None and first_touch < close_row:
             return first_touch, "contact"
         return close_row, "missed grasp"
-    deadline = reach_deadline(job)
+    deadline = reach_deadline(job, k)
     if first_touch is not None and first_touch <= deadline:
         return first_touch, "contact"
     return max(deadline, row), "never reached"
@@ -90,7 +90,6 @@ def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
     out = {"clean_runs": len(clean)}
     for point, t in thr.items():
         out[f"false_alarm_rate@{point}"] = float(np.mean(clean_max > t))
-    rng = np.random.default_rng(0)
     for name in ("drop", "bump"):
         runs = episodes(job, name, k)
         if not runs:
@@ -106,10 +105,10 @@ def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
                 alarms = [first_alarm(score_fn(s), t, rows) for _, s in applied]
                 noticed = np.array([in_time(a, m, m) for a, m in zip(alarms, starts)], dtype=float)
                 res[f"noticed_rate@{point}"] = float(noticed.mean())
-                res[f"noticed_ci@{point}"] = bootstrap_ci(noticed, rng)
+                res[f"noticed_ci@{point}"] = proportion_ci(noticed)
                 res[f"alarms_before_drop@{point}"] = int(sum(a is not None and a < m for a, m in zip(alarms, starts)))
         if failed:
-            onsets = [onset(job, name, e) for e, _ in failed]
+            onsets = [onset(job, name, e, k) for e, _ in failed]
             scores = [score_fn(s) for _, s in failed]
             for point, t in thr.items():
                 alarms = [first_alarm(sc, t, rows) for sc in scores]
@@ -118,7 +117,7 @@ def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
                 res[f"alarms_before_mishap@{point}"] = int(sum(a is not None and a < m for a, m in zip(alarms, starts)))
                 react = [(a - o[0]) / SIM_HZ for a, o, c in zip(alarms, onsets, caught) if c]
                 res[f"catch_rate@{point}"] = float(caught.mean())
-                res[f"catch_ci@{point}"] = bootstrap_ci(caught, rng)
+                res[f"catch_ci@{point}"] = proportion_ci(caught)
                 res[f"median_reaction_s@{point}"] = float(np.median(react)) if react else None
                 if point == "calibrated" and name_fn is not None:
                     named = [name_fn(s, a) in RIGHT_NAMES[o[1]] for (e, s), a, o, c in

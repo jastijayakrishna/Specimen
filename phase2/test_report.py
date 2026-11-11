@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from phase2 import report
 
@@ -30,3 +31,13 @@ def test_mishap_runs_count_where_the_mishap_landed_on_the_plain_policy_and_arms_
     low, high = bump["lift"]["vs_none"]["ci95"]
     assert 0.0 <= low <= 1 / 3 <= high <= 1.0
     assert bump["home_vs_timer"]["difference"] == 0.0
+
+
+def test_a_paired_comparison_counts_the_runs_where_one_arm_alone_succeeded_and_tests_them_exactly():
+    a = np.array([True] * 8 + [False] * 1 + [True] * 5 + [False] * 6)
+    b = np.array([False] * 8 + [True] * 1 + [True] * 5 + [False] * 6)
+    out = report.paired(a, b, np.random.default_rng(0))
+    assert (out["only_first_succeeded"], out["only_second_succeeded"]) == (8, 1) and out["mcnemar_p"] == pytest.approx(20 / 512)
+    assert report.paired(b, a, np.random.default_rng(0))["mcnemar_p"] == pytest.approx(20 / 512)
+    same = report.paired(a, a, np.random.default_rng(0))
+    assert (same["only_first_succeeded"], same["only_second_succeeded"], same["mcnemar_p"]) == (0, 0, 1.0)

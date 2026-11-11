@@ -1,9 +1,21 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-pytestmark = pytest.mark.sim
+from catch.record import save_run
 
 
+def test_a_saved_run_is_whole_or_absent_and_its_temporary_is_never_taken_for_a_run(tmp_path, monkeypatch):
+    path = tmp_path / "runs" / "drop_5.npz"
+    save_run(path, {"ok": np.True_})
+    assert bool(np.load(path)["ok"]) and [p.name for p in path.parent.iterdir()] == ["drop_5.npz"]
+    monkeypatch.setattr(Path, "replace", lambda tmp, final: None)       # stopped between writing and renaming
+    save_run(tmp_path / "runs" / "drop_6.npz", {"ok": np.True_})
+    assert [p.name for p in path.parent.glob("drop_*.npz")] == ["drop_5.npz"]
+
+
+@pytest.mark.sim
 def test_recorder_logs_five_physics_rows_per_control_step():
     from catch.record import Recorder
     from catch.sim import make_env

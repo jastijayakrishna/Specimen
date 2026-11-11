@@ -30,16 +30,15 @@ import time
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import binomtest
 
 from catch.calibrate import conformal_threshold
+from catch.record import save_run
 from catch.score import first_alarm, held_score
 from catch.world import CTRL_HZ, SIM_HZ, seed
 from phase2 import report
 from phase2.fixes import FIXES
 from phase2.monitor import Timer, build
 from phase2.run import LIMIT, episode, setup
-from phase3.run import save
 from phase3.scenarios import KINDS, World
 from policy_false_alarms import rate
 
@@ -94,15 +93,8 @@ def record(job, count):
         alarm_rows = {n: e["alarm_row"] for n, e in report.load(DATA / job / "catch", "clean").items() if n < count}
         todo, t0 = [n for n in range(count) if not (DATA / job / arm / f"clean_{n}.npz").exists()], time.time()
         for n in todo:
-            save(DATA / job / arm / f"clean_{n}.npz", run(job, n, arm, sim, monitor, alarm_rows))
+            save_run(DATA / job / arm / f"clean_{n}.npz", run(job, n, arm, sim, monitor, alarm_rows))
         print(f"{job} {arm}: {len(todo)} new runs in {time.time() - t0:.0f} s", flush=True)
-
-
-def mcnemar(a, b):
-    """The exact McNemar test of catch (a) against another arm (b): a two-sided binomial test on the runs where one alone succeeded."""
-    only_a, only_b = int((a & ~b).sum()), int((b & ~a).sum())
-    return {"only_catch_succeeded": only_a, "only_the_other_succeeded": only_b,
-            "mcnemar_p": float(binomtest(only_a, only_a + only_b).pvalue) if only_a + only_b else 1.0}
 
 
 def false_alarms(kinds, scores, rng):
@@ -132,7 +124,7 @@ def table(job, data=DATA):
            "failures_recovered": {arm: by_kind(~ok["none"] & ok[arm]) for arm in ARMS[1:]},
            "successes_harmed": {arm: by_kind(ok["none"] & ~ok[arm]) for arm in ARMS[1:]}}
     for other in ("none", "random_time", "random_time_matched", "random_move"):
-        out[f"catch_vs_{other}"] = report.paired(ok["catch"], ok[other], rng) | mcnemar(ok["catch"], ok[other])
+        out[f"catch_vs_{other}"] = report.paired(ok["catch"], ok[other], rng)
     clean = [np.load(data / job / "none" / f"clean_{n}.npz") for n in np.array(seeds)[ok["none"]]]
     out["false_alarms"] = false_alarms(kinds[ok["none"]], [(e["catch_over_threshold"], e["physics_over_threshold"]) for e in clean], rng)
     return out

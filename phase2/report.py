@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from scipy.stats import binomtest
+
 from catch.score import bootstrap_ci
 from catch.world import CTRL_HZ
 from phase2.run import ARMS, DATA
@@ -29,8 +31,11 @@ def load(folder, name):
 
 
 def paired(a, b, rng):
-    d = a.astype(float) - b
-    return {"difference": float(d.mean()), "ci95": bootstrap_ci(d, rng)}
+    """Arm a against arm b on the same seeds: the difference in success rate with its bootstrap interval, and the exact McNemar
+    test (a two-sided binomial test on the runs where one arm alone succeeded), which stays honest when those runs are few."""
+    d, only_a, only_b = a.astype(float) - b, int((a & ~b).sum()), int((b & ~a).sum())
+    return {"difference": float(d.mean()), "ci95": bootstrap_ci(d, rng), "only_first_succeeded": only_a, "only_second_succeeded": only_b,
+            "mcnemar_p": float(binomtest(only_a, only_a + only_b).pvalue) if only_a + only_b else 1.0}
 
 
 def table(job, data=DATA):

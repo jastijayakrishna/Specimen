@@ -1,13 +1,11 @@
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 
-from phase2 import report
 from phase2.fixes import FIXES
 from phase3 import run
 from phase3.learner import Learner
-from phase3.run import CELLS, judged, save
+from phase3.run import CELLS, judged
 
 
 def felt(width_m, closed=True, force_n=1.0, rows=400):
@@ -22,12 +20,6 @@ def test_the_robot_judges_a_run_by_what_its_gripper_and_hand_felt():
     assert judged(felt(0.0), 400, 100, 10.0) == (False, False)              # closed on nothing
     assert judged(felt(0.04, closed=False), 400, 100, 10.0) == (False, False)
     assert judged(felt(0.04, force_n=30.0), 400, 100, 10.0) == (True, True)
-
-
-def test_a_run_that_a_learner_has_written_and_not_yet_renamed_is_not_read_as_a_finished_run(tmp_path, monkeypatch):
-    monkeypatch.setattr(Path, "replace", lambda tmp, path: None)             # stopped, or seen by another learner, between the two
-    save(tmp_path / "drop_5.npz", {"ok": True})
-    assert report.load(tmp_path, "drop") == {}
 
 
 def test_only_force_after_the_alarm_counts_as_hard_contact():

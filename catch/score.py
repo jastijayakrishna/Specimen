@@ -1,5 +1,6 @@
 """Scoring of alarms against truth (spec section 9)."""
 import numpy as np
+from scipy.stats import binomtest
 
 from catch.world import SIM_HZ
 
@@ -10,6 +11,7 @@ IN_TIME_ROWS = int(0.5 * SIM_HZ)    # caught in time: at most 0.5 s after the tr
 def held_score(score, rows=PERSIST_ROWS):
     """Row t holds the lowest score of the last `rows` rows, so one threshold test covers persistence."""
     s = np.asarray(score, dtype=float)
+    s = np.where(np.isnan(s), np.inf, s)        # a reading that is not a number is itself a fault: it alarms
     out = s.copy()
     for d in range(1, rows):
         out[d:] = np.minimum(out[d:], s[:-d])
@@ -29,6 +31,7 @@ def held_maxima(table, rows=PERSIST_ROWS):
     """Each run's highest held score, from a score_table: held_score(run).max() for every run at once."""
     if table.shape[1] < rows:
         return np.full(len(table), -np.inf)
+    table = np.where(np.isnan(table), np.inf, table)
     held = table[:, rows - 1:].copy()
     for d in range(1, rows):
         held = np.minimum(held, table[:, rows - 1 - d:table.shape[1] - d])
@@ -61,8 +64,14 @@ def summarize(fail_alarms, fail_onsets, clean_alarms) -> dict:
     }
 
 
+def proportion_ci(hits):
+    """Exact (Clopper-Pearson) 95% interval for a rate from per-episode hits. Unlike the bootstrap it has width when every episode agrees."""
+    interval = binomtest(int(np.sum(hits)), len(hits)).proportion_ci()
+    return float(interval.low), float(interval.high)
+
+
 def bootstrap_ci(values, rng, n=2000, level=0.95):
-    """Percentile bootstrap interval for the mean of per-episode values."""
+    """Percentile bootstrap interval for the mean of per-episode values. For a rate use proportion_ci."""
     v = np.asarray(values, dtype=float)
     means = v[rng.integers(0, len(v), size=(n, len(v)))].mean(axis=1)
     return float(np.quantile(means, (1 - level) / 2)), float(np.quantile(means, 1 - (1 - level) / 2))

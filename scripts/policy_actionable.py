@@ -51,7 +51,7 @@ def median(values):
 
 def bumps(job, dets):
     failed = [(e, s) for e, s, _ in pe.episodes(job, "bump", K) if e["mishap_applied"] and not e["success"][-1]]
-    onsets = [pe.onset(job, "bump", e)[0] for e, _ in failed]
+    onsets = [pe.onset(job, "bump", e, K)[0] for e, _ in failed]
     moved = lambda e, row: float(np.linalg.norm(e["obj_pose"][min(row, len(e["q"]) - 1), 0, :2] - e["obj_pose"][0, 0, :2]))
     closed = [e["target"][o:, 7] < 0 for (e, _), o in zip(failed, onsets)]
     out = {"failures": len(failed),

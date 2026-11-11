@@ -42,7 +42,7 @@ def spread(rates):
 def caught(job, k, score_fn, threshold):
     """Share of failed bump runs caught in time at one threshold."""
     failed = [(e, s) for e, s, _ in pe.episodes(job, "bump", k) if e["mishap_applied"] and not e["success"][-1]]
-    return round(float(np.mean([in_time(first_alarm(score_fn(s), threshold), pe.onset(job, "bump", e)[0], int(e["mishap_row"]))
+    return round(float(np.mean([in_time(first_alarm(score_fn(s), threshold), pe.onset(job, "bump", e, k)[0], int(e["mishap_row"]))
                                 for e, s in failed])), 3)
 
 

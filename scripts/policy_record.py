@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from catch.policy import load_ppo_actor, make_policy_env, rollout
-from catch.record import Recorder
+from catch.record import Recorder, save_run
 from catch.stress.mishaps import Bump, Drop
 from catch.thermal import ThermalGuard
 from catch.world import JOBS, seed
@@ -88,9 +88,7 @@ def main():
             guard.wait()
         mishap = MISHAPS[name](np.random.default_rng(s + 1)) if name in MISHAPS else None
         e = rollout(env, rec, policy, s, limit, mishap=mishap)
-        tmp = path.with_suffix(".tmp.npz")
-        np.savez_compressed(tmp, **e)
-        tmp.replace(path)
+        save_run(path, e)
         done += 1
         if done % 50 == 0:
             print(f"{job} {path.stem}: {done} of {len(todo)} episodes, {time.time() - t0:.0f} s", flush=True)
