@@ -19,7 +19,7 @@ from branch import SETS
 from decide import LEVERS as STAGE_D, alarm_state
 from learn import compare
 from run import CALIBRATE, FIT, calibration, quartiles, share
-from walker import CTRL_HZ, Walker, episode, fallen
+from walker import CTRL_HZ, FALL_HEIGHT, Walker, episode, fallen
 
 DATA, OUT = Path("data/humanoid/noise"), Path(__file__).with_name("results") / "noise.json"
 LEVELS = (0.0, 0.25, 0.5, 1.0)
@@ -27,14 +27,18 @@ LEVERS = {name: STAGE_D[name] for name in ("carry_on", "dummy_0", "with_it_half_
 QUIET_RUNS, TEST_RUNS, FIRST_SEED = 350, 100, 20_000        # mishap-free runs on stage 2's seeds; test seeds no stage has used
 
 
-def quiet(walker, level) -> dict:
-    """The level's mishap-free logs: recorded once, then read."""
-    path = DATA / str(level) / "normal.npz"
+def logs(walker, path, seeds, mishap=None, strength=None) -> dict:
+    """The logs of one run per seed: recorded once, then read."""
     if not path.exists():
-        runs = [episode(walker, seed) for seed in range(QUIET_RUNS)]
+        runs = [episode(walker, seed, mishap, strength) for seed in seeds]
         path.parent.mkdir(parents=True, exist_ok=True)
         np.savez(path, **{k: np.array([r[k] for r in runs]) for k in runs[0]})
     return dict(np.load(path))
+
+
+def quiet(walker, level) -> dict:
+    """The level's mishap-free logs."""
+    return logs(walker, DATA / str(level) / "normal.npz", range(QUIET_RUNS))
 
 
 def record(level):
@@ -51,27 +55,38 @@ def record(level):
             seed += TEST_RUNS
 
 
+def alarm_on_quiet_runs(normal, fall_height=FALL_HEIGHT) -> dict:
+    """The velocity alarm's threshold from mishap-free runs, and its false alarms on those that did not set it."""
+    _, threshold, _, score = calibration(normal)
+    return {"threshold_m_per_s": threshold["velocity"], "false_alarms_fresh_mishap_free": share(held_maxima(score["velocity"][FIT + CALIBRATE:]) > threshold["velocity"]),
+            "mishap_free_runs_that_fell": int(fallen(normal["height"], normal["tilt"], fall_height).any(axis=1).sum())}
+
+
+def alarm_states(sets) -> tuple:
+    """Of recorded test sets: per lever, whether each alarm state fell under it; and what the alarm did."""
+    d = {k: np.concatenate([c[k] for c in sets]) for k in ("alarm_row", "mishap_row", "fall_s", "fell_unwarned")}
+    warned = d["alarm_row"] >= 0
+    late = (d["alarm_row"] - d["mishap_row"])[warned]
+    return dict(zip(LEVERS, ~np.isnan(d["fall_s"][warned]).T)), {
+        "runs": len(warned), "alarm_states": int(warned.sum()), "falls_without_an_alarm": int(d["fell_unwarned"].sum()),
+        "alarm_before_the_mishap": int((late < 0).sum()), "alarm_s_after_the_mishap": quartiles((late[late >= 0] + 1) / CTRL_HZ)}
+
+
+def paired(fell, rng) -> dict:
+    """Falls under each lever on the same states, and each lever against carry on."""
+    return {"falls": {name: int(f.sum()) for name, f in fell.items()},
+            "against_carry_on": {name: compare(f, fell["carry_on"], rng) for name, f in fell.items() if name != "carry_on"}}
+
+
 def tables() -> dict:
     rng, out = np.random.default_rng(0), {}
     for level in LEVELS:
-        _, threshold, normal, score = calibration(quiet(None, level))
-        fresh = slice(FIT + CALIBRATE, None)
-        out[str(level)] = {"threshold_m_per_s": threshold["velocity"], "false_alarms_fresh_mishap_free": share(held_maxima(score["velocity"][fresh]) > threshold["velocity"]),
-                           "mishap_free_runs_that_fell": int(fallen(normal["height"], normal["tilt"]).any(axis=1).sum())}
-        tested = {}
+        out[str(level)], tested = alarm_on_quiet_runs(quiet(None, level)), {}
         for mishap, strengths in SETS.items():
-            d = [dict(np.load(DATA / str(level) / f"{mishap}_{s}.npz")) for s in strengths]
-            d = {k: np.concatenate([c[k] for c in d]) for k in d[0]}
-            warned = d["alarm_row"] >= 0
-            late = (d["alarm_row"] - d["mishap_row"])[warned]
-            tested[mishap] = dict(zip(LEVERS, ~np.isnan(d["fall_s"][warned]).T))
-            out[str(level)][mishap] = {"runs": len(warned), "alarm_states": int(warned.sum()), "falls_without_an_alarm": int(d["fell_unwarned"].sum()),
-                                       "alarm_before_the_mishap": int((late < 0).sum()), "alarm_s_after_the_mishap": quartiles((late[late >= 0] + 1) / CTRL_HZ)}
+            tested[mishap], out[str(level)][mishap] = alarm_states([dict(np.load(DATA / str(level) / f"{mishap}_{s}.npz")) for s in strengths])
         tested["all_three"] = {name: np.concatenate([tested[mishap][name] for mishap in SETS]) for name in LEVERS}
         for mishap, fell in tested.items():
-            out[str(level)].setdefault(mishap, {}).update(
-                falls={name: int(f.sum()) for name, f in fell.items()},
-                against_carry_on={name: compare(f, fell["carry_on"], rng) for name, f in fell.items() if name != "carry_on"})
+            out[str(level)].setdefault(mishap, {}).update(paired(fell, rng))
     return out
 
 

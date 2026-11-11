@@ -1,0 +1,86 @@
+"""Stage F of acting on an alarm: do the velocity alarm and stage D's proven lever, untuned, carry over to a second robot, the Unitree H1? See NOTES.md.
+
+Mishap-free runs give the alarm its threshold, as in stage 2. A scan of pushes with no lever finds the three strengths where
+falls and recoveries mix. Fresh runs at those strengths then go to their first velocity alarm, and from the state there carry
+on, the dummy and the lever are tried. No sensor noise.
+
+Record, one part per process:                   .venv/Scripts/python.exe -I experiments/step7_humanoid/h1.py quiet       (and: scan)
+then one chosen strength per process:           .venv/Scripts/python.exe -I experiments/step7_humanoid/h1.py 0           (and: 1, 2)
+Then, for results/h1.json:                      .venv/Scripts/python.exe -I experiments/step7_humanoid/h1.py
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2])]        # -I leaves this folder and the repo root off the path
+from decide import alarm_state
+from noise import LEVERS, QUIET_RUNS, alarm_on_quiet_runs, alarm_states, logs, paired
+from run import calibration, share, walk
+from walker import H1_FALL_HEIGHT, Walker, fallen
+
+DATA, OUT = Path("data/humanoid/h1"), Path(__file__).with_name("results") / "h1.json"
+SCAN, SCAN_RUNS, SCAN_SEED = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0), 30, 1_000       # pushes (m/s) with no lever, on seeds used for nothing else
+TEST_RUNS, TEST_SEED = 150, 30_000                                          # per chosen strength, on seeds no stage has used
+
+
+def quiet(walker) -> dict:
+    """The mishap-free logs, on stage 2's seeds."""
+    return logs(walker, DATA / "normal.npz", range(QUIET_RUNS))
+
+
+def scan(walker) -> list:
+    """Per scanned strength, [run, row]: is the robot down?"""
+    recorded = [logs(walker, DATA / f"scan_{v}.npz", range(SCAN_SEED + i * SCAN_RUNS, SCAN_SEED + (i + 1) * SCAN_RUNS), "push", v) for i, v in enumerate(SCAN)]
+    return [fallen(log["height"], log["tilt"], H1_FALL_HEIGHT) for log in recorded]
+
+
+def chosen(falls) -> list:
+    """The three scanned strengths whose falls are closest to a half, a quarter and three quarters of the runs, taken in that order, none twice.
+
+    On a tie the half takes the weakest push and the other two the push nearest to the half's."""
+    left, out = dict(zip(SCAN, falls)), []
+    for part in (0.5, 0.25, 0.75):
+        near = out[0] if out else 0
+        out.append(min(left, key=lambda v: (abs(left[v] - part * SCAN_RUNS), abs(v - near))))
+        del left[out[-1]]
+    return sorted(out)
+
+
+def record(part):
+    walker = Walker("h1")
+    if part == "quiet":
+        quiet(walker)
+    elif part == "scan":
+        scan(walker)
+    else:
+        expected, threshold, _, _ = calibration(quiet(walker))
+        strength = chosen([down.any(axis=1).sum() for down in scan(walker)])[int(part)]
+        if not (DATA / f"push_{strength}.npz").exists():
+            states = [alarm_state(walker, TEST_SEED + int(part) * TEST_RUNS + i, "push", strength, expected, threshold, LEVERS) for i in range(TEST_RUNS)]
+            np.savez(DATA / f"push_{strength}.npz", **{k: np.array([s[k] for s in states]) for k in states[0] if k != "x"})       # x: the learner's inputs, not used here
+
+
+def tables() -> dict:
+    rng, scanned = np.random.default_rng(0), scan(None)
+    falls = [int(down.any(axis=1).sum()) for down in scanned]
+    out = {"walk": walk(robot="h1"), "fall_height_m": H1_FALL_HEIGHT, **alarm_on_quiet_runs(quiet(None), H1_FALL_HEIGHT),
+           "scan": {"falls_of_30": dict(zip(map(str, SCAN), falls)), "still_down_at_10_s": share(np.concatenate([down[down.any(axis=1), -1] for down in scanned]))},
+           "chosen": chosen(falls)}
+    sets = {str(strength): [dict(np.load(DATA / f"push_{strength}.npz"))] for strength in out["chosen"]}
+    sets["pooled"] = [s for (s,) in sets.values()]
+    for name, recorded in sets.items():
+        fell, out[name] = alarm_states(recorded)
+        out[name] |= paired(fell, rng)
+    lever = [out[name]["against_carry_on"]["with_it_half_stiff"] for name in sets]
+    out["carries_over"] = bool(lever[-1]["difference_in_fall_rate"] < 0 and lever[-1]["mcnemar_p"] < 0.05 and all(c["falls_prevented"] > c["falls_caused"] for c in lever[:-1]))
+    return out
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        record(sys.argv[1])
+    else:
+        OUT.write_text(json.dumps(tables(), indent=1))
+        print(OUT.read_text())
