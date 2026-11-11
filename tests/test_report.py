@@ -41,6 +41,22 @@ CLAIMS = [
     ("| Falls with the other robot's response | 159 | 233 |", HUMANOID + "practice.json",
      {"g1/pooled/falls/with_it_quick": 159, "h1/pooled/falls/with_it_half_stiff": 233}),
     ("(184 to 122, and 180 to 125, of 450)", HUMANOID + "practice.json", {"g1/pooled/alarm_states": 450, "h1/pooled/alarm_states": 450}),
+    ("| Falls doing nothing | 275 | 176 | 99 |", HUMANOID + "sideways.json",
+     {"test/all/falls/carry_on": 275, "test/sideways/falls/carry_on": 176, "test/fore_and_aft/falls/carry_on": 99}),
+    ("| Falls with the earlier proven response | 157 | 110 | 47 |", HUMANOID + "sideways.json",
+     {"test/all/falls/baseline": 157, "test/sideways/falls/baseline": 110, "test/fore_and_aft/falls/baseline": 47}),
+    ("| Falls with quicker steps added | **125** | **84** | 41 |", HUMANOID + "sideways.json",
+     {"test/all/falls/rule_one": 125, "test/sideways/falls/rule_one": 84, "test/fore_and_aft/falls/rule_one": 41}),
+    ("(66 falls saved, 34 caused, p 0.002)", HUMANOID + "sideways.json",
+     {"test/all/against_baseline/rule_one/falls_prevented": 66, "test/all/against_baseline/rule_one/falls_caused": 34}),
+    ("(339 successes against 330 of 600, p 0.23)", ARM + "PickCube-v1_placebo.json",
+     {"succeeded/catch/all": 339, "succeeded/none/all": 330, "runs/all": 600}),
+    ("made equally often, did harm (304)", ARM + "PickCube-v1_placebo.json", {"succeeded/random_time_matched/all": 304}),
+    ("False alarms rose to 55 of 330 successful runs", ARM + "PickCube-v1_placebo.json",
+     {"false_alarms/thresholds_of_the_normal_world/all/alarms": 55, "false_alarms/thresholds_of_the_normal_world/all/runs": 330}),
+    ("(110 to 141 successes against 102)", "experiments/step3_learn/results/PickCube-v1_learner2.json", {"test/bump/learned": 110, "test/bump/none": 102}),
+    ("(110 to 141 successes against 102)", "experiments/step3_learn/results/PickCube-v1_learner1.json", {"test/bump/learned": 141, "test/bump/none": 102}),
+    ("stayed below the hand-picked best response (148)", "experiments/step3_learn/results/PickCube-v1_learner0.json", {"test/bump/lift": 148}),
 ]
 
 

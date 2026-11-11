@@ -14,7 +14,9 @@ Three findings hold on runs that played no part in building anything:
 2. **A response cannot be copied between robots.** A one-second response that cut the first humanoid's falls after a push by a third made the second humanoid fall more (190 falls became 236 of 450).
 3. **Each robot can earn its own response.** Practising 1,500 pushes with one try per alarm, and adopting a response only with statistical proof that it beats doing nothing, each humanoid found its own response and cut its falls by about a third on fresh pushes (184 to 122, and 180 to 125, of 450).
 
-Much of what I tried did not work, and section 5 lists it. Everything is in simulation.
+Going deeper into what was left, I found that the first humanoid's remaining falls were mostly after pushes from the side, and that taking quicker steps on top of its proven response catches many of them: on 600 fresh pushes falls went from 275 doing nothing to 125.
+
+Much of what I tried did not work, and section 6 lists it. Everything is in simulation.
 
 ## 1. Method
 
@@ -64,27 +66,42 @@ Each robot practised 1,500 pushes, trying one response per alarm as a real robot
 
 One detail mattered. A practice that always tries what looks best so far soon stops trying "do nothing", and then cannot prove that anything beats it; on the G1 it proved nothing. Giving "do nothing" every fifth run fixed this on both robots. That change was written into the plan before any practice ran, and both versions are reported in the notes.
 
-## 5. What did not work
+## 5. What was left: pushes from the side
+
+Sorting the first humanoid's test pushes by direction showed where its proven response failed. After pushes from the front or back it left few falls; after pushes from the side, many. Choosing a different one of the seven responses for each direction did not help, so I wrote six variants of the proven response aimed at a side push or at the hand-back, and let practice decide among them.
+
+Practice proved one: the same response with the walking rhythm at twice its pace.
+
+| 600 fresh pushes on the G1 | All | From the side (295) | Front or back (305) |
+|---|---|---|---|
+| Falls doing nothing | 275 | 176 | 99 |
+| Falls with the earlier proven response | 157 | 110 | 47 |
+| Falls with quicker steps added | **125** | **84** | 41 |
+
+The gain over the earlier response is beyond chance (66 falls saved, 34 caused, p 0.002), and it is not worse for pushes from the front or back. Following the sideways motion more strongly did not help. Of the falls that remain, most are after the strongest pushes and come within a second.
+
+## 6. What did not work
 
 - **Learning which response to use, state by state.** A network that chooses among the responses from the robot's state was no better than always using the one proven response (541 falls against 519), and worse after pushes. Its one gain was on the slippery floor, where it held back more often (221 falls against 246 doing nothing).
 - **Carrying over to a mishap that was never practised.** With a mishap left out of practice, the humanoid's rules gained nothing on it. The arm did better: four learners that practised only on mishaps they caused themselves recovered some failures after the simulator's bump, which they had never seen (110 to 141 successes against 102), but all four stayed below the hand-picked best response (148), and their practice had collapsed onto one scenario.
+- **The arm's own failures in changed conditions.** With a slippery or heavy object or a weak joint, and no injected mishap, acting on the alarm did not beat doing nothing (339 successes against 330 of 600, p 0.23). The alarm's timing still mattered: the same move at a blind moment, made equally often, did harm (304). False alarms rose to 55 of 330 successful runs until the thresholds were set again in those conditions.
 - **The first humanoid attempt.** With a slower alarm and three weak responses, a learned rule did not beat doing nothing. The cause turned out to be the responses and the alarm's delay, not the learning.
 - **Hard cases.** A joint with no torque cannot be saved by any command. On a slippery floor acting at once does harm.
 - **Real robot data.** On a public Franka dataset (REASSEMBLE) the arm's body model fits (hand force error 2.5 N on a 7.8 N signal), but the simple physics checks flagged only 16 of 133 failures.
 - **Perfect sensors.** With no sensor error at all, the arm's contact detector alone caught only about a third of bump failures (70% when joined with the physics checks); it leans on small disturbances in the signal.
 
-## 6. Limits
+## 7. Limits
 
 - Simulation only. One arm task. Two humanoids, each with one released walking policy.
-- The humanoid's results are for pushes. Foot contact is taken as known, and sensor noise is independent from step to step, with no bias, delay or drift.
+- The humanoid's results are for pushes, and the side-push result is for one robot with practice that rewound the simulator. Foot contact is taken as known, and sensor noise is independent from step to step, with no bias, delay or drift.
 - Each practice was run once per robot; whether a practice ends in a proof is partly luck.
 - Practice costs falls: 540 to 700 of 1,500 practice pushes ended in one. On hardware that means a harness, or practice in simulation first.
 - The seven candidate responses were written by hand. A response is one second long and then hands back; when the G1's response was used on the H1, 59 of the 69 falls it caused came after the hand-back.
 
-## 7. Related work
+## 8. Related work
 
 Runtime monitors for learned robot policies that set thresholds from successful runs exist (Sentinel, FAIL-Detect, SAFE), as do recovery by a fixed move followed by handing back (RecoveryChaining), trial-and-error recovery after damage (Cully et al., 2015), and accepting a change only with statistical confidence (Thomas et al., 2015). Humanoid work on stopping safely and falling safely exists too. I do not claim any of these parts as new. What I have not found elsewhere is the paired evidence that a body-signal alarm carries over between humanoids while the response does not, and that a proof-gated practice lets each robot find its own. Sources, and how each was checked, are in [research-review.md](research-review.md).
 
-## 8. Reproduce
+## 9. Reproduce
 
 Each step is a folder in `experiments/` with its code, its tests and its results; the [README](../README.md) gives the commands. The humanoid's full record, stage by stage with each plan and each result, is in [experiments/step7_humanoid/NOTES.md](../experiments/step7_humanoid/NOTES.md). All of it runs on a laptop CPU.
