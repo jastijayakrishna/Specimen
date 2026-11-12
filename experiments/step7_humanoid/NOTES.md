@@ -631,3 +631,53 @@ In stages D, G and H a person wrote the candidate responses (seven levers, then 
 8. **Known before the run.** Falls later than 5 s after the alarm are not seen, in practice or on the test; a response held 3 s and eased over 1 s is watched for only 1 s after it has let go, and in stage F the falls a lever caused came mostly after its hold. The budget, the 16 responses, the changes every 250 tries, the step of a tenth, the 40 tries and the 250 confirmation tries were set by the owner before any made-up practice and were not tuned. The earlier levers were written and chosen with these robots' pushes in view, the finalists get 2,000 pushes each. The G1 test states are stage H's, which the hand-written levers were measured on once already and the finalists never.
 
 To reuse the earlier programs two functions got an optional count (`practice.tally`: how many choices; `h1.tested`: how many runs). Without it they run as before.
+
+## Stage I results (`results/self_found.json`): fresh seeds, read once
+
+Every one of the 12,000 practice pushes and of the 1,200 test runs raised the alarm. On the test it came a median 0.06 s after the push, and before the push in 11 (G1) and 14 (H1) of the 600 runs. No run fell without an alarm. The G1's 600 test states, and their fall times under the four earlier choices, are those stage H stored (asserted when the table is made).
+
+**What each practice found.** The knobs are in the plan's order: forward and sideways share of the felt velocity in the command, clock, torque factor, hold, easing, with the clock, the hold and the easing as the lever applies them. Counts are no fall / tries.
+
+| Practice (first seed) | Finalist's knobs | Search: finalist | Search: do nothing | Confirmation: finalist | Confirmation: do nothing | Fisher p | Adopted | Falls in the 2,000 practice pushes |
+|---|---|---|---|---|---|---|---|---|
+| G1, 1 (110,000) | 0.61, 0.19, × 2.5, × 1.91, 2.68 s, 0.82 s | 68 / 76 (89%) | 157 / 300 (52%) | 196 / 250 (78%) | 150 / 250 (60%) | < 0.0001 | yes | 585 |
+| G1, 2 (112,000) | 0.62, 0.57, × 1.5, × 1.35, 2.02 s, 0.58 s | 104 / 125 (83%) | 152 / 301 (50%) | 181 / 250 (72%) | 147 / 250 (59%) | 0.0009 | yes | 618 |
+| G1, 3 (114,000) | 0.42, 0.42, × 2.2, × 1.69, 2.52 s, 0.88 s | 52 / 61 (85%) | 160 / 300 (53%) | 211 / 250 (84%) | 137 / 250 (55%) | < 0.0001 | yes | 585 |
+| H1, 1 (120,000) | 0.38, 0.73, × 1.8, × 1.19, 2.66 s, 0.26 s | 125 / 156 (80%) | 145 / 302 (48%) | 181 / 250 (72%) | 118 / 250 (47%) | < 0.0001 | yes | 709 |
+| H1, 2 (122,000) | 0.31, 0.37, × 2.1, × 1.56, 2.56 s, 0.28 s | 42 / 56 (75%) | 142 / 300 (47%) | 176 / 250 (70%) | 126 / 250 (50%) | < 0.0001 | yes | 801 |
+| H1, 3 (124,000) | 0.05, 0.00, × 2.4, × 1.38, 3.00 s, 0.34 s | 174 / 228 (76%) | 142 / 303 (47%) | 184 / 250 (74%) | 122 / 250 (49%) | < 0.0001 | yes | 829 |
+
+Each search tried all of its 56 responses, and 8 to 11 of them at least 40 times. Every finalist is a changed copy made during the search (at the 5th, 3rd and 5th change on the G1; the 2nd, 5th and 3rd on the H1), not one of the 16 starting points. The search's own tries flatter its finalist, as the made-up practices said they would: 89%, 83% and 85% no fall in the search against 78%, 72% and 84% in the confirmation on the G1, and 80%, 75%, 76% against 72%, 70%, 74% on the H1. The proof used the confirmation only.
+
+**Test.** Falls within 5 s of the alarm out of 600 alarm states per robot, every choice on the same states. Saved / caused and the change in fall rate are against doing nothing; intervals are paired bootstrap, p is the exact McNemar test. The last column is against the hand-written lever with the fewest falls on these states.
+
+| G1: choice | Falls at 1.5, 2.0, 2.5 m/s | Pooled (saved / caused) | Against doing nothing | Against stage H's "quicker" (saved / caused) |
+|---|---|---|---|---|
+| do nothing | 30, 86, 159 | 275 | | |
+| dummy | 32, 87, 160 | 279 (1 / 5) | +0.7 points (0.0 to +1.5), p 0.22 | |
+| stage D's proven lever, hand-written | 13, 52, 92 | 157 (138 / 20) | −19.7 (−23.5 to −15.8), p < 0.0001 | |
+| stage H's "quicker", hand-written | 6, 35, 84 | 125 (159 / 9) | −25.0 (−28.8 to −21.2), p < 0.0001 | |
+| **practice 1's response** | 6, 34, 62 | **102** (185 / 12) | −28.8 (−32.8 to −24.8), p < 0.0001 | −3.8 (−7.0 to −0.8), p 0.015 (53 / 30) |
+| **practice 2's response** | 4, 34, 76 | **114** (168 / 7) | −26.8 (−30.7 to −23.2), p < 0.0001 | −1.8 (−4.7 to +0.8), p 0.23 (40 / 29) |
+| **practice 3's response** | 4, 31, 57 | **92** (187 / 4) | −30.5 (−34.0 to −26.5), p < 0.0001 | −5.5 (−8.2 to −2.8), p 0.0002 (54 / 21) |
+
+| H1: choice | Falls at 1.0, 1.5, 2.0 m/s | Pooled (saved / caused) | Against doing nothing | Against stage G's "with it, clock × 1.5" (saved / caused) |
+|---|---|---|---|---|
+| do nothing | 16, 93, 144 | 253 | | |
+| dummy | 15, 90, 144 | 249 (6 / 2) | −0.7 points (−1.7 to +0.2), p 0.29 | |
+| stage G's "with it, clock × 1.5", hand-written | 4, 56, 120 | 180 (91 / 18) | −12.2 (−15.2 to −8.8), p < 0.0001 | |
+| **practice 1's response** | 2, 22, 71 | **95** (162 / 4) | −26.3 (−29.8 to −22.8), p < 0.0001 | −14.2 (−17.3 to −11.2), p < 0.0001 (95 / 10) |
+| **practice 2's response** | 3, 26, 80 | **109** (157 / 13) | −24.0 (−28.0 to −20.2), p < 0.0001 | −11.8 (−15.5 to −8.7), p < 0.0001 (94 / 23) |
+| **practice 3's response** | 2, 19, 67 | **88** (179 / 14) | −27.5 (−31.5 to −23.7), p < 0.0001 | −15.3 (−19.2 to −11.8), p < 0.0001 (116 / 24) |
+
+**Against what was set as success.** Met on both robots. All three practices of each robot adopted a response (two were asked for), and each of the six has fewer falls than doing nothing on the test with p < 0.0001. No adopted response has more falls than doing nothing.
+
+**Reading.**
+- Given only the knobs, each robot found a response of its own. With 2,000 pushes, one try per alarm and no rewinding, all six practices ended with a response that was proven on fresh pushes and then cut the falls on the test by about three fifths: 275 to 102, 114 and 92 on the G1, 253 to 95, 109 and 88 on the H1. Each caused 4 to 14 falls and saved 157 to 187.
+- Within the 5 s watch the self-found responses are not worse than what a person wrote, and mostly better. G1: 102, 114 and 92 falls against 125 for stage H's "quicker" (p 0.015, 0.23, 0.0002). H1: 95, 109 and 88 against 180 for its stage G lever (each p < 0.0001). The next point says how far the 5 s watch can be trusted here.
+- **The watch is short for responses held this long.** The six let go 2.6 to 3.5 s after the alarm, so the 5 s watch sees only 1.5 to 2.4 s of the robot on its own again. On the G1 that looks enough: 4, 8 and 7 of the three responses' falls came after they had let go, and 1, 0 and 3 in the watch's last second (doing nothing: 2). On the H1 it is not: 26, 56 and 24 of their falls came after they had let go, and 16, 30 and 18 in the last second, against 4 for doing nothing and 7 for the hand-written lever. So H1 falls were still coming when the watch ended, and the H1 counts of the self-found responses are too low by an amount this test does not show. The same holds for the confirmation that adopted them.
+- **What the six share:** a quicker gait clock (× 1.5 to × 2.5), a hold of 2 to 3 s where the proven hand-written levers were held 1 s, and a torque factor above 1 (× 1.2 to × 1.9). In the rest they differ: the command follows the felt velocity by anything from nothing (the H1's third response steps almost on the spot, at × 2.4, for 3 s) to 0.7 of it. Which knob does the work was not separated. On the H1 all three have a torque factor above 1 (× 1.19, × 1.56, × 1.38); in stage G a factor of 1.5 harmed the H1, there with the normal clock and a 1 s hold.
+- The made-up practices put the chance that a practice adopts anything between 22% and 88%, by how much of the box helps. Six of six says that for these robots much of it does. "Do nothing" was almost never the sampler's own choice: it had 300 to 303 of the 1,500 search tries, and 300 are its fixed share.
+- **Cost.** Of each 2,000 practice pushes 585, 618 and 585 ended in a fall on the G1 and 709, 801 and 829 on the H1.
+
+**Limits.** The 5 s watch, as above. Three practices per robot: six of six shows the chance of adoption is high, not what it is. The box was drawn by a person who knew from stages C to H which knobs matter; the robot found the point, not the knobs. The hand-written levers were each chosen among 7 candidates, the G1's "quicker" on 600 rewound practice states; the best of them here was picked on the test states. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. The clock and torque factors are outside what the policies were trained on. A response held 2 to 3 s is also what the robot would do on a false alarm (7 of 150 mishap-free runs raise one); what a response costs there has not been measured in any stage. The G1 was practised on pushes of 1.0 to 3.0 m/s and tested at 1.5, 2.0 and 2.5.
