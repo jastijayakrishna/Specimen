@@ -2,9 +2,10 @@
 
 A thing is a cube that differs from the one the policy was trained on: heavier, more slippery, another size. The robot is
 not told how. The dials change how the policy's own actions are carried out; the policy is never retrained:
-- clamp: the fingers close as they are, and CLAMP_AFTER control steps after the close command they stiffen by this factor,
-         so they press that much harder on what they hold (touch gently, then clamp)
-- pause: control steps the arm waits after the close command before it moves on
+- clamp: the fingers close as they are; once the robot feels that they hold something they stiffen by this factor, so they
+         press that much harder on it (touch gently, then clamp)
+- pause: control steps the arm waits after that touch before it moves on
+The touch is felt, not told: the fingers are commanded further shut than they are and have stopped moving.
 `bank` records many tries of every dial setting on every thing once, so that learners can be compared on the same tries.
 The first bank (data/pick/bank: 40 things, a squeeze that came on before the fingers closed, and a slow dial) is described in NOTES.md.
 
@@ -24,11 +25,12 @@ from catch.sim import rigid, task_objects
 from catch.world import seed
 from experiments.step2_recover.run import LIMIT, setup
 
-JOB, DATA = "PickCube-v1", Path("data/pick/bank2")
+JOB, DATA = "PickCube-v1", Path("data/pick/bank3")       # bank2 held 32 things recorded with a clamp that came on before the fingers reached the thing
 THINGS, TRIES, FIRST = 300, 16, 70_000                  # things in the bank; tries of each setting on each; first seed index (unused by earlier steps)
 MASS, FRICTION, HALF = (1.0, 20.0), (0.08, 1.0), (0.015, 0.03)      # ranges the things are drawn from: x mass and x friction on a log scale, half side in m
 DIALS = list(itertools.product((1, 2, 3, 5, 8), (0, 10)))           # every setting of (clamp, pause); the first is the unchanged policy
-CLAMP_AFTER = 8                                         # control steps: 0.4 s for the fingers to reach the thing before they clamp
+SHUT, OPEN = -0.01, 0.04                                # m: where a finger is sent by a gripper command of -1 and of +1
+BLOCKED, STILL = 0.004, 0.02                            # touching: the fingers are this far (m, both together) from where they are sent and slower than this (m/s)
 KEEP = 5                                                # of the 100 rows a second that are recorded, every fifth is kept
 
 
@@ -53,15 +55,21 @@ class Thing:
             old = shape.physical_material
             shape.physical_material = sapien.physx.PhysxMaterial(old.static_friction * self.friction, old.dynamic_friction * self.friction, old.restitution)
         self.policy.reset(s)
-        self.closing = 0
+        self.held = 0
+
+    def touching(self, obs, action) -> bool:
+        """Do the fingers hold something? From the robot's own readings: they are sent further shut than they are, and they have stopped."""
+        o = np.asarray(obs, dtype=np.float32).reshape(-1)           # entries 7, 8: the fingers' positions; 16, 17: their speeds
+        sent = 2 * max(SHUT + (np.clip(action[0, 7], -1, 1) + 1) / 2 * (OPEN - SHUT), 0.0)      # a finger cannot go past shut
+        return bool(o[7] + o[8] - sent > BLOCKED and abs(o[16]) + abs(o[17]) < STILL)
 
     def __call__(self, obs):
         action = np.array(self.policy(obs), dtype=np.float32)
-        if self.closing or action[0, 7] < 0:
-            self.closing += 1
-            if self.closing <= self.pause:
+        if self.held or self.touching(obs, action):
+            self.held += 1
+            if self.held <= self.pause:
                 action[0, :7] = 0.0
-            if self.closing == CLAMP_AFTER:                         # damping grows with the root of stiffness, which keeps the fingers as well damped as before
+            if self.held == 1:                                      # damping grows with the root of stiffness, which keeps the fingers as well damped as before
                 for finger in self.env.unwrapped.agent.robot._objs[0].active_joints[7:]:
                     finger.set_drive_properties(finger.stiffness * self.clamp, finger.damping * self.clamp ** 0.5, force_limit=finger.force_limit * self.clamp, mode=finger.drive_mode)
         return action

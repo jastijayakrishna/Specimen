@@ -80,3 +80,30 @@ This is the same fault as the humanoid's stage B: the levers are too weak, and t
 4. With a wrong memory, tries per thing are at most one and a half times those without memory.
 
 **Known weak points:** as before (success is told by the simulator; "no better" is judged from 16 recorded tries; one policy, cube-shaped things), and one new one: giving up can lose a thing that could have been rescued, which shows as a lower share of hard things with an adoption; it is reported.
+
+## A fault in the clamp, found by looking inside the failures (after 32 things of the second bank were recorded; that bank is abandoned)
+
+Replays of single tries, reading the fingers' gap, the cube's height and the finger forces, showed that the policy gives its first "close" command about 0.15 s into the run, while the hand is still on its way. The clamp and the pause counted from that command, so the fingers stiffened in mid-air and then struck the cube (it was pushed up to 36 cm). The pilot numbers above for "touch gently, then clamp" were therefore of a clamp that did not wait for the touch.
+
+**Fix.** The clamp and the pause now start when the robot feels that it holds something: the fingers are sent further shut than they are by more than 4 mm and have stopped (`Thing.touching`). A simulator test checks that the fingers stay soft until then and that the felt touch comes within 0.15 s of the simulator's own grasp flag. A second fault met on the way: fingers shut on nothing counted as a touch, because they are sent to a point past shut; the point is now held at shut, and a test holds it.
+
+**Re-check with the fixed clamp** (6 tries per cell; clamp × 1, 3, 6, 12 with no pause, then the same with a pause of 10 steps):
+
+| Thing (mass ×, friction ×, half side) | No pause | Pause |
+|---|---|---|
+| 1, 1, 0.02 (the trained cube) | 6, 5, 4, 0 | 5, 5, 4, 0 |
+| 1, 0.1, 0.015 | 5, 1, 2, 0 | 4, 3, 3, 1 |
+| 8, 0.1, 0.02 | 2, 3, 4, 2 | 2, 3, 3, 1 |
+| 12, 0.1, 0.02 | 0, 2, 3, 1 | 0, 4, 3, 1 |
+| 20, 0.1, 0.02 | 0, 1, 1, 1 | 0, 2, 1, 1 |
+| 40, 0.3, 0.02 | 1, 2, 2, 0 | 0, 1, 1, 1 |
+| 24.7, 0.07, 0.025 | 0, 1, 0, 0 | 0, 0, 0, 0 |
+| 18, 0.05, 0.022 | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| 1, 1, 0.03 | 4, 2, 1, 1 | 4, 2, 2, 1 |
+| 1, 0.04, 0.03 | 2, 3, 4, 0 | 1, 1, 3, 0 |
+| 8, 1, 0.03 | 3, 1, 1, 1 | 2, 1, 1, 1 |
+| 20, 1, 0.03 | 0, 0, 0, 0 | 0, 0, 0, 0 |
+
+- The fault was real, but it was not the main limit: with the clamp waiting for the touch the picture is much the same. A clamp of × 3 to × 6 rescues heavy, slippery things of the trained size in part (12 times heavier: 0 to 3 or 4 of 6). A clamp of × 12 fails even on the trained cube, so a very hard clamp is harmful in itself, not only when it comes early. Larger cubes are made worse by any clamp. The heaviest and most slippery things, and large heavy ones, are still not picked by anything tried.
+- Not yet understood: why a hard clamp loses a cube it already holds, and what larger cubes need. Both are for the next look inside the failures.
+- The 300-thing bank is recorded again with the fixed dial (`data/pick/bank3`). The plan and pass rule above stand unchanged.
