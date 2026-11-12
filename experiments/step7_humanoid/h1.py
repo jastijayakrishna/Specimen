@@ -48,10 +48,10 @@ def chosen(falls) -> list:
     return sorted(out)
 
 
-def tested(walker, path, first_seed, strength, expected, threshold, levers):
-    """The alarm states of 150 pushed runs, every lever tried at each: recorded once. x, the learner's inputs, is not kept."""
+def tested(walker, path, first_seed, strength, expected, threshold, levers, runs=TEST_RUNS):
+    """The alarm states of `runs` pushed runs, every lever tried at each: recorded once. x, the learner's inputs, is not kept."""
     if not path.exists():
-        states = [alarm_state(walker, first_seed + i, "push", strength, expected, threshold, levers) for i in range(TEST_RUNS)]
+        states = [alarm_state(walker, first_seed + i, "push", strength, expected, threshold, levers) for i in range(runs)]
         np.savez(path, **{k: np.array([s[k] for s in states]) for k in states[0] if k != "x"})
 
 

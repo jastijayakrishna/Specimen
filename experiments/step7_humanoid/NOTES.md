@@ -584,3 +584,50 @@ Against never acting, rule (i): −25.0 points (−28.7 to −21.2), 159 saved a
 - What is left: of the 157 falls under the baseline, 61 happen under every candidate too. They are strong pushes (92 of the baseline's falls are at 2.5 m/s, 13 at 1.5 m/s) and fast (half within 0.76 s of the alarm).
 
 **Limits.** Practice rewound the simulator (full information), as in stage D; stage G's one-try practice was not repeated with the new candidates. One robot (G1), no sensor noise, pushes only. The clock at × 2 is outside what the policy was trained on. The candidates were chosen after looking at stage D's test states by direction, so the direction split is not independent of those states; the stage H practice and test seeds are fresh.
+
+## Stage I: the robot finds its own response (`self_found.py`), fixed before any outcome was seen
+
+In stages D, G and H a person wrote the candidate responses (seven levers, then seven more) and the robot's practice only chose among them. Here nobody writes a response. The robot is given the knobs and has to find a response by its own practice, one try per alarm, as a real robot would have to.
+
+1. **The knobs.** A response is one point in this box. Nothing else is given.
+
+   | Knob | Lowest | Highest |
+   |---|---|---|
+   | walking command, forward: this many times the forward part of the felt velocity | 0 | 1.5 |
+   | walking command, sideways: this many times its sideways part | 0 | 1.5 |
+   | pace of the gait clock | × 1 | × 2.5 |
+   | joint-torque factor | × 1 | × 2 |
+   | hold | 0.5 s | 3 s |
+   | easing back to normal after the hold | 0 s | 1 s |
+
+   The command's turn part is 0 and it is clipped at ±1, as every command so far. "Do nothing" is a choice of its own, not a point of the box. A response runs through the levers' own code (`levers.lever`, `with_it`, `steps`), which is not changed: it takes the clock's pace in tenths and the hold and the easing in control steps (0.02 s), and an easing shorter than 0.01 s is none. The hand-written levers of the earlier stages are points of this box (the G1's proven lever is 0.5, 0.5, × 1, × 1.5, 1 s, 0 s). The search is not told where they are.
+
+2. **A practice** is 2,000 pushes with one response tried per alarm and no rewinding. Pushes only, no sensor noise, each robot with its own alarm threshold, push strength drawn evenly from 1.0–3.0 m/s for the G1 and 1.0–2.5 m/s for the H1, all as in stage G. A try's outcome is no fall within 5 s of the alarm. A push with no alarm teaches nothing and still counts as one of the 2,000.
+   - **Search, tries 1 to 1,500.** It starts from 16 responses drawn evenly from the box, and "do nothing". Each try is chosen by Thompson sampling as in stage G (a Beta(1, 1) belief per choice about its chance of no fall; one draw from each of the 17; the highest is tried), and every fifth try is given to "do nothing". After tries 250, 500, 750, 1,000 and 1,250 the eight responses with the lower posterior means ((no falls + 1) / (tries + 2); on a tie the response earlier in the search's list stays, and a response kept at the last change is before every copy) are dropped for good. Each of the eight that stay adds one copy of itself with every knob moved by a random step: normal, with a standard deviation of a tenth of the knob's range, clipped to the box. A copy starts at Beta(1, 1); a response that stays keeps its tries. "Do nothing" is never dropped. So a search tries at most 16 + 5 × 8 = 56 responses.
+   - **Finalist.** Of all the search's responses tried at least 40 times, dropped or not, the one whose posterior has the highest 5th percentile. If none was tried 40 times there is no finalist and the rule is "do nothing".
+   - **Confirmation, tries 1,501 to 2,000.** Fresh pushes, the finalist and "do nothing" in turn, 250 each. The finalist is adopted only if it has fewer falls than "do nothing" in these tries with one-sided p < 0.05 (Fisher's exact test). Otherwise the robot's rule is "do nothing". This is the whole proof: the search's own tries count for nothing in it, because the search picked its finalist for having done well in them. Only one response is confirmed, so the 5% is not shared.
+   - **Seeds.** Everything random comes from the practice's first seed. A try's run has the seed "first seed + try number", which fixes its command and the push's time and direction as in every stage; the Thompson draws come from that run seed, and the push strengths, the 16 starting points and the random steps from the first seed, each from a stream of its own. A try's response depends only on the first seed and the tries before it, so a practice stopped and started again is the same practice (a test holds it, on made-up outcomes across every change of responses and on the simulator through the saved file).
+
+3. **Three practices per robot,** each with its own search and confirmation: six in all. First seeds: G1 110,000, 112,000 and 114,000 (runs 110,000–115,999); H1 120,000, 122,000 and 124,000 (runs 120,000–125,999). No stage has used a seed above 90,599.
+
+4. **Test.** Rewinding is used here, where it only measures: every choice is tried from the same alarm state.
+   - G1: stage H's 600 test runs (seeds 90,000–90,599, 200 at each of 1.5, 2.0 and 2.5 m/s), recorded again with these choices: do nothing, the dummy, stage D's proven lever, stage H's "quicker" (the same with the clock × 2), and the three practices' finalists. The table is not made unless every alarm state (what the robot knows at the alarm, 57 numbers) and every fall time under the four earlier choices equal those stage H stored.
+   - H1: 600 fresh runs, seeds 130,000–130,599, 200 at each of 1.0, 1.5 and 2.0 m/s: do nothing, the dummy, the lever its own practice proved in stage G ("with it, clock × 1.5"), and its three finalists.
+   - A finalist is tried on the test whether it was adopted or not.
+
+5. **Reported** (`results/self_found.json`; data in `data/humanoid/self_found/` and `data/humanoid/h1/self_found/`). Per robot and practice: the finalist's knobs; its and "do nothing"'s tries and no-fall counts in the search and in the confirmation; the p-value; adopted or not; the falls during the 2,000 practice pushes. On the test: falls under every choice, per strength and pooled, each against doing nothing (`learn.compare`: saved, caused, paired bootstrap interval, exact McNemar), and each finalist against the hand-written lever with the fewest falls on those states. That lever is picked with hindsight, which favours it.
+
+6. **Success, fixed now.** For a robot: at least two of its three practices adopt a response, and every adopted response has fewer falls than doing nothing on the pooled test states with p < 0.05 (exact McNemar). How an adopted response compares with the best hand-written lever is reported and is not part of success. A practice that adopts nothing is a safe outcome and is reported as that. An adopted response with more falls than doing nothing on the test would be a failure of the proof and is reported first.
+
+7. **Checked on made-up practices before any real one** (no simulator: each choice keeps a made-up robot up with a chosen chance; the practice program is the real one).
+   - **No response differs from doing nothing** (chance of no fall 0.3, 0.57, 0.8 for everything): a finalist was adopted in 42, 42 and 39 of 1,000 practices. So about 4%, within the 5% wanted. Had the finalist been judged on its own search tries with the same test, it would have been adopted in 132 of 300 such practices; that is why the confirmation is on fresh pushes.
+   - **Every response is worse than doing nothing** (0.45 against 0.57): adopted in 0 of 200.
+   - **Every response is better by the same amount** (this measures the confirmation alone): by 15 points, adopted in 192 of 200; by 10 points, in 151 of 200.
+   - **A hill in the box:** doing nothing 0.57; a response 0.75 at one point (0.5, 0.5, × 2, × 1.5, 1 s, 0 s) and less with distance from it, down to 0.45, below doing nothing. With a broad hill (a point drawn from the box has 0.60 on average and three in four are better than doing nothing) a finalist was adopted in 150 of 200 practices, and in 145 of them it was truly better than doing nothing by more than 5 points; the finalist's true chance had a median of 0.68. With a narrower hill 107 of 200, and with a narrow one, where most of the box is worse than doing nothing, 44 of 200. The search moves only a little from its 16 starting points: five changes, each a step of a tenth.
+   - **One knob harms,** as the torque factor did on the H1 in stage G (doing nothing 0.46; a response 0.62 with the torque factor at 1, falling to 0.22 at 2, the other knobs without effect): adopted in 175 of 200, with a median true chance of 0.61.
+   - In none of the worlds with a real effect was a response adopted that was truly no better than doing nothing.
+   - So the proof is safe, and whether a practice ends with an adopted response depends on how much of the box helps, which nobody knows for these robots. With a chance of 75% per practice, two of three adopt in 84% of cases; with 54%, in 56%; with 22%, in 13%. Nothing in the plan was changed after these checks.
+
+8. **Known before the run.** Falls later than 5 s after the alarm are not seen, in practice or on the test; a response held 3 s and eased over 1 s is watched for only 1 s after it has let go, and in stage F the falls a lever caused came mostly after its hold. The budget, the 16 responses, the changes every 250 tries, the step of a tenth, the 40 tries and the 250 confirmation tries were set by the owner before any made-up practice and were not tuned. The earlier levers were written and chosen with these robots' pushes in view, the finalists get 2,000 pushes each. The G1 test states are stage H's, which the hand-written levers were measured on once already and the finalists never.
+
+To reuse the earlier programs two functions got an optional count (`practice.tally`: how many choices; `h1.tested`: how many runs). Without it they run as before.

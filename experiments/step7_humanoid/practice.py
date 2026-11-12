@@ -36,11 +36,11 @@ def saved(path):
     return np.loadtxt(path, delimiter=",", ndmin=2) if path.exists() else np.empty((0, 6))
 
 
-def tally(rows) -> tuple:
+def tally(rows, levers=len(ARMS)) -> tuple:
     """Per lever: how often it was tried at an alarm, and how often the robot then did not fall."""
     lever, alarmed, fell = rows[:, 2].astype(int), rows[:, 3] >= 0, ~np.isnan(rows[:, 5])
-    tries = np.bincount(lever[alarmed], minlength=len(ARMS))
-    return tries, tries - np.bincount(lever[alarmed & fell], minlength=len(ARMS))
+    tries = np.bincount(lever[alarmed], minlength=levers)
+    return tries, tries - np.bincount(lever[alarmed & fell], minlength=levers)
 
 
 def posterior(tries, stayed_up, rng, size=None):
