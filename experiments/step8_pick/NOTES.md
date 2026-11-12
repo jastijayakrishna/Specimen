@@ -249,3 +249,9 @@ Against the pass rule: all four parts hold. Part 1: 19.7 tries late against 21.7
 - The no-memory arm's search tries also change from third to third (25.7, 21.6, 23.9), because the thirds hold different things; the thing-by-thing intervals, not the thirds, are the evidence.
 
 **Limits.** One simulator, one policy, cube-shaped things whose mass, friction and size vary. The family was moved to the heavy and slippery after the third version; the fourth version's design was fixed before it ran and met fresh things on fresh seeds. Practice is costly: 34 tries per thing on average with memory. The feel says size and weight but not slipperiness, which may be why recognition by feel saves only part of the search. Every try was a simulator run that the simulator judged; nothing here ran on hardware.
+
+## Fifth run: replication of the fourth version, fixed before any outcome
+
+The fourth version's code, unchanged in what the robot does, on 120 new things drawn from the same family with fresh seeds (indices from 67,001 of the live block; the third and fourth versions used 1 to 66,000), 2 sequences per arm (the seed block holds no more). Results to `results/live5.json`, data to `data/pick/live5`.
+
+Pass rule: the fourth version's four parts, and a fifth that turns the fourth version's after-the-fact finding into a test stated before looking: with memory, search tries on the hard things of the last third are fewer than with the wrong memory, thing by thing, with a 95% interval entirely below zero (recognition by feel).

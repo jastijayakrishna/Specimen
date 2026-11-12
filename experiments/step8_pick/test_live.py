@@ -53,7 +53,7 @@ def test_every_live_try_has_a_seed_of_its_own_that_no_earlier_work_used():
     assert len(set(learning)) == len(learning) and len(set(measuring)) == THINGS * MEASURE and not set(learning) & set(measuring)      # the measuring starts of a thing are the same in every sequence
     assert min(learning + measuring) == FIRST + 1 and max(learning + measuring) < SEEDS_PER_JOB and seed("live", JOB, max(measuring)) > 0      # the block is live learning's own (tests/test_world.py); FIRST draws the things
     assert SLOTS == 2 * LOOKS[0] + SEARCH + 2 * PROOF[-1]   # the most tries one meeting can take: the unchanged way twice over, the search, both ways afresh in the proof
-    assert FIRST > 25_921 and len(PROOF) == len(LOOKS)       # the third version's tries took indices 1 to 25,921; learn.proven shares its 5% among as many looks
+    assert FIRST >= 66_000 and len(PROOF) == len(LOOKS)      # the third and fourth versions' tries took indices 1 to 66,000; learn.proven shares its 5% among as many looks
 
 
 def among(point, points) -> bool:
@@ -247,6 +247,7 @@ def test_the_table_counts_by_third_of_the_sequence_and_holds_the_pass_rule_again
     rule = out["pass_rule"]
     assert rule["1_search_shorter_late_than_early_and_than_without_memory"] and not rule["2_bad_adoptions_at_most_5_percent_in_every_arm"]
     assert not rule["3_success_late_higher_with_memory"] and rule["4_wrong_memory_costs_at_most_1.5_times_the_tries_and_keeps_2"]
+    assert out["memory"]["late_hard_things_search_tries_against_wrong_memory"] == paired and rule["5_recognition_by_feel_fewer_late_search_tries_than_the_wrong_memory"]     # here the wrong memory's meetings are the no-memory ones
 
 
 def test_the_proof_never_counts_the_first_tries_that_made_the_robot_search_because_they_went_badly_by_selection():
