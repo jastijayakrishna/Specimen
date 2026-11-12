@@ -43,7 +43,7 @@ Much of what I tried did not work, and section 6 lists it. Everything is in simu
 | Humanoid H1, untuned: delay; false alarms | 0.06 s; 7 of 150 |
 | Humanoid G1 at the policy's full training noise | 287 of 300 pushes alarmed, median 0.12 s |
 
-Two cautions. On the arm, a generic anomaly score on the same gripper signals caught fewer bump failures (61–79%), but one that was also given the arm's torques matched the detector (93–95%) and noticed more drops, so expected-against-sensed is not better overall on this task. And the alarm says "something hit me", not "I will fall": it also fires on nearly every push the robot survives.
+Three cautions. On the arm, a generic anomaly score on the same gripper signals caught fewer bump failures (61–79%), but one that was also given the arm's torques matched the detector (93–95%) and noticed more drops, so expected-against-sensed is not better overall on this task. In the second engine the detector noticed far fewer drops within 0.5 s (5–8%, against 25–33% in the first), and the physics checks alone caught 39% of bump failures there against 67%, so the expected-against-sensed half carries the second engine's result. And the alarm says "something hit me", not "I will fall": it also fires on nearly every push the robot survives.
 
 ## 3. Acting on the alarm
 

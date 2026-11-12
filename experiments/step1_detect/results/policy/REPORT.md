@@ -21,7 +21,7 @@ It is still not a Phase 1 result: one job, a policy that reads the simulator's s
 | bump landed | 162 of 300 | 101 (62%) | 3.3 s |
 
 - **Drops cost it nothing.** It commands the gripper open 0.05 s after every drop and holds the cube again after a median of 0.33 s. It can do that because the simulator's "is grasped" flag is one of its inputs.
-- **Bumps cost it 36 points.** Of 61 failures after a bump, 53 are missed grasps and 8 are unexpected contacts.
+- **Bumps cost it 35 points.** From the same 162 starts it succeeds 157 times without a bump and 101 times with one. Of 61 failures after a bump, 53 are missed grasps and 8 are unexpected contacts.
 - **A bump lands in only 54% of runs.** This policy reaches the cube fast, and a bump is skipped once the hand has touched something.
 
 ## Detectors at the nominal error level (range over three training seeds)
@@ -86,9 +86,9 @@ Gripper-only Catch, five training seeds (`experiments/step1_detect/policy_level0
 | Physics checks | 4.0% | 3.2–5.0% |
 | Catch, job's own expectation | 1.9–4.5% | 1.4–5.5% |
 | Catch, gripper signals only | 3.2–4.0% | 2.5–4.9% |
-| Fused | 3.4–3.6% | 2.6–4.6% |
+| Fused | 3.4–3.7% | 2.6–4.6% |
 
-- **With the thresholds the pilot used, the fused detector is below 5%** at every error level (2.2–3.6%). Two single detectors are above it at one level each: 6.0% and 6.2%.
+- **With the thresholds the pilot used, the fused detector is below 5%** at every error level (2.2–3.7%). Two single detectors are above it at one level each: 6.0% and 6.2%.
 - **That depends on which 100 runs set the threshold.** Drawing the 100 calibration runs again 2,000 times from all 2,362 normal runs gives a mean of 4.9%, as designed, but one threshold's own rate ranges from about 1.6% to 10%, and is above 5% for about 43% of draws. Theory says the same (1.6–9.9%, 44%). For the fused detector it is above 5% for 17–24% of draws.
 - **So 100 runs keep the target on average, not every time.** A threshold that keeps to 5% with 95% confidence is the 99th of 100 scores instead of the 96th (`catch.calibrate.confident_threshold`). It stays below 5% in 96% of draws. For gripper-only Catch it measures 1.0–1.2% and costs about 10 points: 88–90% of bump failures caught becomes 77–80%.
 - **Limits.** One job, one policy, one simulator. The fused detector has no confident version yet, because its two parts are calibrated separately.
