@@ -105,7 +105,7 @@ def meet(ok, felt, rng, memory=None) -> dict:
             if worked[d] >= FOUND and worked[d] > tried[d] / 2:
                 find = d
         if find:
-            new, old = [0, 0], [int(worked[0]), int(tried[0])]
+            new, old = [0, 0], [0, 0]                       # both ways afresh: the first tries made it search because they went badly, so they would flatter the find
             for look in LOOKS:
                 while new[1] < look:
                     new[0] += bool(ok[find, order[find].pop()])

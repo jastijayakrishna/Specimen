@@ -107,3 +107,47 @@ Replays of single tries, reading the fingers' gap, the cube's height and the fin
 - The fault was real, but it was not the main limit: with the clamp waiting for the touch the picture is much the same. A clamp of × 3 to × 6 rescues heavy, slippery things of the trained size in part (12 times heavier: 0 to 3 or 4 of 6). A clamp of × 12 fails even on the trained cube, so a very hard clamp is harmful in itself, not only when it comes early. Larger cubes are made worse by any clamp. The heaviest and most slippery things, and large heavy ones, are still not picked by anything tried.
 - Not yet understood: why a hard clamp loses a cube it already holds, and what larger cubes need. Both are for the next look inside the failures.
 - The 300-thing bank is recorded again with the fixed dial (`data/pick/bank3`). The plan and pass rule above stand unchanged.
+
+## Third version: live, continuous, neural; fixed before any outcome
+
+The owner's three objections to the second version, all correct: it chose among ten fixed settings; its memory was a table, not a network that keeps learning; and it learned from recorded tries, not live ones. This version answers each. The 300-thing bank stays as a cheap rehearsal and a source of baselines.
+
+**Motions.** A motion is one point in a box of five continuous knobs round the unchanged policy (`motion.py`): clamp (the fingers stiffen × 1 to × 10, log scale) and its delay after the felt touch (0 to 12 control steps); grip height (the policy is shown the thing 15 mm lower to 15 mm higher); approach angle (the wrist turns the hand until the fingers' line is within 45 to 0 degrees of square to the thing's faces, the arm waiting while it is far off); close speed (the gripper's command goes from open to shut over 1 to 10 control steps, the arm waiting). The neutral point moves the robot exactly as the unchanged way, and each knob acts when and how it says; simulator tests hold both.
+
+**Knob pilot** (touch timing corrected; 8 things, 6 tries per cell on the same 6 starts, practice seed indices 99,540 to 99,545). Rule, fixed before it ran: a knob value is a candidate if it changes some thing's successes by 3 or more of 6 against its reference (the neutral motion; for the delays, clamp × 3 at no delay).
+
+| Thing (mass ×, friction ×, half side) | neutral | clamp 3 | clamp 8 | clamp 3, delay 6 | clamp 3, delay 12 | pause 6 | pause 12 | height −15 mm | height +12 mm | square 20 | square 0 | lift 0.7 | lift 0.4 | close 4 | close 8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 8, 0.1, 0.02 | 0 | 4 | 3 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 20, 0.3, 0.02 | 1 | 6 | 1 | 3 | 2 | 1 | 1 | 1 | 0 | 2 | 1 | 2 | 2 | 2 | 1 |
+| 1, 1, 0.03 | 5 | 0 | 0 | 0 | 0 | 5 | 5 | 5 | 4 | 5 | 6 | 5 | 5 | 6 | 5 |
+| 8, 0.3, 0.03 | 1 | 3 | 0 | 2 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 0 |
+| 8, 0.1, 0.015 | 3 | 5 | 3 | 2 | 3 | 3 | 3 | 5 | 3 | 5 | 6 | 5 | 4 | 2 | 2 |
+| 20, 0.1, 0.015 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4, 0.15, 0.025 | 3 | 5 | 3 | 3 | 3 | 3 | 4 | 6 | 2 | 5 | 5 | 4 | 4 | 6 | 5 |
+| 1, 1, 0.02 (trained cube) | 6 | 6 | 4 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 | 6 |
+
+- Kept: clamp (+4, +5, −5), its delay (it only harms: the search can keep it short), height (+3), approach angle (+3), close speed (+3). Dropped: pause and lift, which changed nothing by 3. The rule's second stage, confirming candidates on 12 fresh starts, was not run; the live search is where they meet the test.
+- Clamp × 3 lifts heavy things of the trained size (0 to 4, 1 to 6 of 6) and ruins the large light cube (5 to 0). No one setting is right for every thing: that is what the memory is for.
+
+**Faults found and fixed before any live run.**
+- The touch rule in `things.py` came on with the policy's close command, the fingers still open; found in 36 runs, which my own test could not see. The touch is now read from finger positions alone (two steps short of where they were sent, little ground covered in between). The simulator test requires the touch never to come before the simulator's own grasp flag and the fingers to be on the cube by then.
+- The proof reused the 4 unchanged tries that had decided to search. Those tries went badly by selection, so they flattered the find. Both learners (`learn.py`, `live.py`) now try both ways afresh in the proof. On made-up things the fix leaves the memory's gain as it was (late search tries per thing over 200 sequences: 6.09 with it, 6.08 without), and where nothing beats the unchanged way a find is adopted in at most 5% of meetings (a test in each learner).
+- With the fresh proof a meeting can take 68 tries, and 3 sequences of 120 things no longer fit in the free part of the practice seed block. Live learning has its own block (`catch.world.SEED_BASE["live"]`).
+
+**The learner (`live.py`), live, for each new thing.**
+1. 4 tries of the unchanged way. With 3 or 4 successes it changes nothing.
+2. Otherwise a search: 8 candidate motions; each try goes to the one with the highest draw from its Beta posterior; every 8 tries the worse half is replaced by changed copies of the better half (each knob moved by a normal step of 0.15 of its range). The find is the first candidate to have worked 3 times and more often than not. The search ends after 40 tries, or after 3 when the memory gives under 0.1 chance that any motion beats the unchanged way by 0.2.
+3. Proof on fresh tries of both ways, looked at after 4, 8 and 12 tries of each; one-sided exact test, 5% shared among the looks. Only a proven find is adopted. The memory never enters the proof.
+4. Memory: five small networks (32 hidden units, each on its own resample of the rows), trained again after every thing on all of the robot's tries so far. Input: what the thing felt like in its first unchanged tries (finger gap once closed; rise in shoulder and elbow load) and the motion's five knobs. Output: the chance that the try works. With memory the search starts from 6 motions the networks rate best for this feel (each picked by one network drawn at random) and 2 random ones.
+5. An adopted motion is measured on 12 further tries from the thing's own measuring starts, which teach nothing; the unchanged way is measured on the same starts.
+
+**Arms and scale.** No memory; memory; wrong memory (every thing's tries filed under another thing's feel). 3 sequences per arm, 120 things each, one process per sequence. Sequence k meets the things in the same order in every arm, and try n of thing t starts from the same seed in every arm, so the arms are compared thing by thing.
+
+**Pass rule, fixed before any live outcome.**
+1. (Main.) With memory, search tries per hard thing in the last third of a sequence are fewer than in the first third, and the thing-by-thing difference against no memory over the late hard things has a 95% interval entirely below zero. A hard thing: fewer than 3 of its own first 4 unchanged tries worked (the same in every arm).
+2. Adopted motions no better than the unchanged way on the measuring tries are at most 5% of meetings in every arm.
+3. Success after learning in the last third is higher with memory than without (its thing-by-thing interval is reported).
+4. The wrong memory takes at most 1.5 times the tries of no memory, and keeps rule 2.
+
+**Expected weak points.** The feel tells size and weight but not slipperiness, so a slippery thing may at first feel like a grippy one; 12 measuring tries judge "no better" noisily; one policy, cube-shaped things; practice costs failed tries.
