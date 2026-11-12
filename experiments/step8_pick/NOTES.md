@@ -192,32 +192,6 @@ Each change answers a bottleneck measured in the third version. Everything else 
 
 ## Fourth version: results (`results/live4.json`): the pass rule is met
 
-Nine live sequences, 18:17 to 20:58 on 2026-11-12: 3 arms × 3 sequences × 120 fresh things, every try a fresh simulator run, none interrupted. The unchanged way picks these things 39% of the time on their measuring tries (third version's things: 79%).
-
-| | No memory | Memory | Wrong memory |
-|---|---|---|---|
-| Search tries per hard thing, first, middle, last third | 25.7, 21.6, 23.9 | 21.7, 17.7, 19.7 | 22.6, 19.8, 22.4 |
-| Late hard things, against no memory, thing by thing (76) | | −4.1 tries (−6.0 to −2.6) | −1.4 (−3.5 to +0.6) |
-| Hard meetings (the same 223 in every arm) ending adopted | 44% | 49% | 52% |
-| Adopted and no better than unchanged, of 360 meetings | 2 (0.1% to 2.0%) | 0 (0% to 1.0%) | 0 (0% to 1.0%) |
-| Success after learning, first, middle, last third | 0.50, 0.54, 0.52 | 0.52, 0.57, 0.56 | 0.53, 0.58, 0.56 |
-| Late things, success against no memory (120) | | +0.041 (+0.007 to +0.075) | +0.042 (+0.012 to +0.074) |
-| All tries | 13,572 | 12,183 | 12,788 |
-
-Against the pass rule: all four parts hold. With memory the late searches are shorter than the early ones and than those without memory (interval entirely below zero); bad adoptions stay under 5% in every arm; late success is higher with memory; the wrong memory costs fewer tries than no memory and adopts nothing bad.
-
-**Memory against wrong memory** (added after the outcome, not part of the pass rule; `late_*_against_wrong_memory` in the result file). Late hard things: −2.7 search tries (−4.8 to −0.6). Late success: −0.001 (−0.040 to +0.033).
-
-**Reading.**
-- **Two different things were learned.** The shorter search is the memory of each thing's feel: the right memory beats the wrong one by 2.7 tries. The higher success is not: a wrong memory raises it just as much, so it comes from what any memory learns about this family of heavy, slippery things, not from recognising the thing. Which motions carry it was not looked at.
-- **The changes the third version called for worked.** Confirming before searching gave 223 hard meetings instead of 68, and the larger proof adopted a motion in 44% to 52% of them instead of 6% to 12%.
-- **Safety held:** 2 adoptions in 1,080 meetings were no better than the unchanged way, both without memory.
-- **The robot is still far from picking these things.** Success after learning is 52% to 58% against 39% unchanged; half the hard meetings end with nothing adopted.
-
-**Limits.** One policy, cube-shaped things, one simulator, no sensor noise beyond the simulator's. The family was chosen after the third version to hold more hard things. The memory-against-wrong-memory comparison was chosen after seeing the result. The feel tells size and weight but not slipperiness. Each thing costs 34 to 38 tries, failed ones included.
-
-## Fourth version: results (`results/live4.json`): the pass rule is met
-
 Nine live sequences, 18:17 to 20:59 on 2026-11-12, none interrupted: 3 arms × 3 sequences × 120 fresh things, 38,543 live tries in all. The unchanged way picks these things 39% of the time on their measuring tries; 223 of the 360 meetings in each arm were confirmed hard (the same 223 in every arm).
 
 | | No memory | Memory | Wrong memory |
