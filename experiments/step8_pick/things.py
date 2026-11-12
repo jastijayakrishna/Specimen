@@ -5,7 +5,7 @@ not told how. The dials change how the policy's own actions are carried out; the
 - clamp: the fingers close as they are; once the robot feels that they hold something they stiffen by this factor, so they
          press that much harder on it (touch gently, then clamp)
 - pause: control steps the arm waits after that touch before it moves on
-The touch is felt, not told: the fingers are commanded further shut than they are and have stopped moving.
+The touch is felt, not told: the fingers stand short of where they were sent and have stopped moving.
 `bank` records many tries of every dial setting on every thing once, so that learners can be compared on the same tries.
 The first bank (data/pick/bank: 40 things, a squeeze that came on before the fingers closed, and a slow dial) is described in NOTES.md.
 
@@ -29,8 +29,7 @@ JOB, DATA = "PickCube-v1", Path("data/pick/bank3")       # bank2 held 32 things 
 THINGS, TRIES, FIRST = 300, 16, 70_000                  # things in the bank; tries of each setting on each; first seed index (unused by earlier steps)
 MASS, FRICTION, HALF = (1.0, 20.0), (0.08, 1.0), (0.015, 0.03)      # ranges the things are drawn from: x mass and x friction on a log scale, half side in m
 DIALS = list(itertools.product((1, 2, 3, 5, 8), (0, 10)))           # every setting of (clamp, pause); the first is the unchanged policy
-SHUT, OPEN = -0.01, 0.04                                # m: where a finger is sent by a gripper command of -1 and of +1
-BLOCKED, STILL = 0.004, 0.02                            # touching: the fingers are this far (m, both together) from where they are sent and slower than this (m/s)
+BLOCKED, MOVED = 0.004, 0.001                           # m, both fingers together: a touch is fingers this far from where they were sent that moved less than this in a control step
 KEEP = 5                                                # of the 100 rows a second that are recorded, every fifth is kept
 
 
@@ -55,17 +54,20 @@ class Thing:
             old = shape.physical_material
             shape.physical_material = sapien.physx.PhysxMaterial(old.static_friction * self.friction, old.dynamic_friction * self.friction, old.restitution)
         self.policy.reset(s)
-        self.held = 0
+        self.held, self.gap = 0, 0.0
 
-    def touching(self, obs, action) -> bool:
-        """Do the fingers hold something? From the robot's own readings: they are sent further shut than they are, and they have stopped."""
-        o = np.asarray(obs, dtype=np.float32).reshape(-1)           # entries 7, 8: the fingers' positions; 16, 17: their speeds
-        sent = 2 * max(SHUT + (np.clip(action[0, 7], -1, 1) + 1) / 2 * (OPEN - SHUT), 0.0)      # a finger cannot go past shut
-        return bool(o[7] + o[8] - sent > BLOCKED and abs(o[16]) + abs(o[17]) < STILL)
+    def touching(self, obs) -> bool:
+        """Do the fingers hold something? From the robot's own readings: they stand short of where they were last sent,
+        and over the last control step they did not move. Fingers that have only just been sent shut are still moving."""
+        o = np.asarray(obs, dtype=np.float32).reshape(-1)           # entries 7, 8: the fingers' positions
+        gap, before = float(o[7] + o[8]), self.gap
+        self.gap = gap
+        sent = sum(max(float(finger.drive_target[0]), 0.0) for finger in self.env.unwrapped.agent.robot._objs[0].active_joints[7:])     # a finger cannot go past shut
+        return gap - sent > BLOCKED and abs(gap - before) < MOVED
 
     def __call__(self, obs):
         action = np.array(self.policy(obs), dtype=np.float32)
-        if self.held or self.touching(obs, action):
+        if self.touching(obs) or self.held:
             self.held += 1
             if self.held <= self.pause:
                 action[0, :7] = 0.0

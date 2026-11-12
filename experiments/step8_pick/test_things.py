@@ -33,16 +33,25 @@ def test_the_try_seeds_are_new_and_never_shared_between_things():
     assert len(set(seeds)) == THINGS * TRIES and FIRST >= 70_000
 
 
-def test_the_robot_feels_a_touch_only_when_its_fingers_are_sent_further_shut_than_they_are_and_have_stopped():
-    env = type("Env", (), {"unwrapped": type("U", (), {})()})()
+def test_the_robot_feels_a_touch_only_when_its_fingers_stand_short_of_where_they_were_sent_and_have_stopped_moving():
+    fingers = [type("Finger", (), {"drive_target": np.array([0.0])})() for _ in range(2)]
+    robot = type("Robot", (), {"active_joints": [None] * 7 + fingers})()
+    env = type("Env", (), {"unwrapped": type("U", (), {"agent": type("A", (), {"robot": type("R", (), {"_objs": [robot]})()})()})()})()
     thing, obs = Thing(Still(), env, (1.0, 1.0, 0.02)), np.zeros(42, dtype=np.float32)
-    shut, open_ = np.array([[0.0] * 7 + [-1.0]]), np.array([[0.0] * 7 + [1.0]])
-    obs[7:9] = 0.02                                         # the fingers are 4 cm apart and still
-    assert thing.touching(obs, shut) and not thing.touching(obs, open_)        # sent shut and stopped short: holding; sent open: not
-    obs[16:18] = 0.05
-    assert not thing.touching(obs, shut)                    # still closing: nothing stops them yet
-    obs[7:9], obs[16:18] = 0.0, 0.0
-    assert not thing.touching(obs, shut)                    # shut on nothing
+    thing.gap = 0.0                                         # as reset leaves it, without a simulator
+
+    def felt(gap):
+        obs[7:9] = gap / 2
+        return thing.touching(obs)
+    assert not felt(0.08)                                   # open and at rest, just sent shut: they have not moved yet, but a step ago is unknown
+    assert not felt(0.06) and not felt(0.045)               # closing: still moving
+    assert felt(0.0448) and felt(0.0448)                    # stopped 4.5 cm apart though sent shut: something is between them
+    for finger in fingers:
+        finger.drive_target = np.array([0.04])
+    assert not felt(0.0448)                                 # sent open again: not holding
+    for finger in fingers:
+        finger.drive_target = np.array([-0.01])             # sent past shut, as the gripper's command of -1 does
+    assert not felt(0.02) and not felt(0.0) and not felt(0.0)                    # shut on nothing
     assert env.unwrapped.cube_half_size == 0.02
 
 
@@ -66,21 +75,20 @@ def test_in_the_simulator_a_thing_is_as_heavy_slippery_and_large_as_asked_and_a_
 
 
 @pytest.mark.sim
-def test_in_the_simulator_the_fingers_stay_soft_until_they_hold_the_cube_and_the_felt_touch_comes_with_the_simulator_s_grasp():
+def test_in_the_simulator_the_fingers_stay_soft_until_they_are_on_the_cube_and_the_felt_touch_never_comes_before_the_simulator_s_grasp():
     env, rec, policy = setup(JOB)
     seen = []
 
     class Watched(Thing):
         def __call__(self, obs):
-            fingers = self.env.unwrapped.agent.robot._objs[0].active_joints[7:]
-            before = fingers[0].stiffness
+            fingers, o = self.env.unwrapped.agent.robot._objs[0].active_joints[7:], np.asarray(obs).reshape(-1)
             action = super().__call__(obs)
-            seen.append((self.held, bool(np.asarray(obs).reshape(-1)[18] > 0.5), before, fingers[0].stiffness))      # entry 18: the simulator's own grasp flag
+            seen.append((self.held, bool(o[18] > 0.5), float(o[7] + o[8]), fingers[0].stiffness))      # entry 18: the simulator's own grasp flag
             return action
     e = rollout(env, rec, Watched(policy, env, (1.0, 1.0, 0.02), (3, 0)), seed("practice", JOB, FIRST + 1), LIMIT)
     env.close()
-    held, grasped, before, after = (np.array(column) for column in zip(*seen))
-    first, soft = int(np.flatnonzero(held)[0]), before[0]
-    assert e["ok"] and first > 3                            # the touch does not come at the run's start, where the policy first tells the gripper to close
-    assert (after[:first] == soft).all() and after[first] == pytest.approx(3 * soft)       # soft until the touch, then the clamp
-    assert abs(first - int(np.flatnonzero(grasped)[0])) <= 3                                 # within 0.15 s of the simulator's grasp
+    held, grasped, gap, after = (np.array(column) for column in zip(*seen))
+    first, flag, soft = int(np.flatnonzero(held)[0]), int(np.flatnonzero(grasped)[0]), after[0]
+    assert e["ok"] and (after[:first] == soft).all() and after[first] == pytest.approx(3 * soft)       # soft until the touch, then the clamp
+    assert 0 <= first - flag <= 3                           # never before the simulator's own grasp, and within 0.15 s of it
+    assert 0.03 < gap[first] < 0.05                         # and the fingers are on the 4 cm cube by then, not still open
