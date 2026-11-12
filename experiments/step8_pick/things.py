@@ -1,0 +1,91 @@
+"""New things to pick, and the dials round the unchanged picking policy. CPU simulator.
+
+A thing is a cube that differs from the one the policy was trained on: heavier, more slippery, another size. The robot is
+not told how. The dials change how the policy's own actions are carried out; the policy is never retrained:
+- squeeze: x the fingers' stiffness, so x how hard they press on what is between them
+- slow:    x the arm's motion once the gripper has been told to close
+- settle:  control steps the arm waits after that before it moves on
+`bank` records many tries of every dial setting on every thing once, so that learners can be compared on the same tries.
+
+  python -m experiments.step8_pick.things 0 4        # part 0 of 4; run every part, each in its own process
+  python -m experiments.step8_pick.things 0 4 back   # the same part from its last thing backwards: a second process that meets the first in the middle
+"""
+import itertools
+import sys
+from pathlib import Path
+
+import numpy as np
+import sapien
+
+from catch.policy import rollout
+from catch.record import save_run
+from catch.sim import rigid, task_objects
+from catch.world import seed
+from experiments.step2_recover.run import LIMIT, setup
+
+JOB, DATA = "PickCube-v1", Path("data/pick/bank")
+THINGS, TRIES, FIRST = 40, 20, 30_000                   # things in the bank; tries of each setting on each; first seed index (unused by earlier steps)
+MASS, FRICTION, HALF = (1.0, 40.0), (0.04, 1.0), (0.015, 0.03)      # ranges the things are drawn from: x mass and x friction on a log scale, half side in m
+DIALS = list(itertools.product((1, 2, 3, 5), (1.0, 0.5), (0, 10)))  # every setting of (squeeze, slow, settle); the first is the unchanged policy
+KEEP = 5                                                # of the 100 rows a second that are recorded, every fifth is kept
+
+
+def things() -> np.ndarray:
+    """[thing, 3]: mass factor, friction factor, half side of every thing in the bank. The same every time."""
+    rng = np.random.default_rng(seed("practice", JOB, FIRST))
+    return np.stack([np.exp(rng.uniform(*np.log(MASS), THINGS)), np.exp(rng.uniform(*np.log(FRICTION), THINGS)), rng.uniform(*HALF, THINGS)], axis=1)
+
+
+class Thing:
+    """The policy with a thing under it and the dials round it."""
+
+    def __init__(self, policy, env, thing, dials=DIALS[0]):
+        self.policy, self.env, (self.mass, self.friction, self.half), (self.squeeze, self.slow, self.settle) = policy, env, thing, dials
+        env.unwrapped.cube_half_size = float(self.half)             # read when the scene is rebuilt at the run's start
+
+    def reset(self, s):
+        robot, body = self.env.unwrapped.agent.robot._objs[0], rigid(task_objects(self.env)[0])
+        body.inertia, body.mass = body.inertia * self.mass, body.mass * self.mass
+        pads = [shape for link in robot.links if "finger" in link.name for shape in link.collision_shapes]
+        for shape in pads + list(body.collision_shapes):
+            old = shape.physical_material
+            shape.physical_material = sapien.physx.PhysxMaterial(old.static_friction * self.friction, old.dynamic_friction * self.friction, old.restitution)
+        for finger in robot.active_joints[7:]:                      # damping grows with the root of stiffness, which keeps the fingers as well damped as before
+            finger.set_drive_properties(finger.stiffness * self.squeeze, finger.damping * self.squeeze ** 0.5, force_limit=finger.force_limit * self.squeeze, mode=finger.drive_mode)
+        self.policy.reset(s)
+        self.closing = 0
+
+    def __call__(self, obs):
+        action = np.array(self.policy(obs), dtype=np.float32)
+        if self.closing or action[0, 7] < 0:
+            self.closing += 1
+            action[0, :7] *= 0.0 if self.closing <= self.settle else self.slow
+        return action
+
+
+def attempt(env, rec, policy, thing, dials, s) -> dict:
+    """One try. ok: the simulator's verdict. The rest is what the robot itself reads, thinned: joint angles and torques, and its own commands."""
+    e = rollout(env, rec, Thing(policy, env, thing, dials), s, LIMIT)
+    return {"ok": bool(e["ok"]), "steps": int(e["steps"]), "q": e["q"][::KEEP].astype(np.float32), "torque": e["joint_torque"][::KEEP].astype(np.float32),
+            "target": e["target"][::KEEP].astype(np.float32)}
+
+
+def bank(part, parts, back=False):
+    """Every setting on every thing, TRIES times, for the things of this part: one file per thing, written when all its tries are done."""
+    env, rec, policy = setup(JOB)
+    for t, thing in sorted(enumerate(things()), reverse=back):
+        path = DATA / f"thing_{t}.npz"
+        if t % parts != part or path.exists():
+            continue
+        out = {"thing": thing, "ok": np.zeros((len(DIALS), TRIES), dtype=bool), "steps": np.zeros((len(DIALS), TRIES), dtype=np.int32)}
+        for d, dials in enumerate(DIALS):
+            for n in range(TRIES):                                  # a try's start is the same for every setting: seed by thing and try
+                a = attempt(env, rec, policy, thing, dials, seed("practice", JOB, FIRST + 1 + t * TRIES + n))
+                out["ok"][d, n], out["steps"][d, n] = a["ok"], a["steps"]
+                out |= {f"{k}_{d}_{n}": a[k] for k in ("q", "torque", "target")}
+        save_run(path, out)
+        print(f"thing {t}: {out['ok'].sum(axis=1).tolist()}", flush=True)
+
+
+if __name__ == "__main__":
+    bank(int(sys.argv[1]), int(sys.argv[2]), len(sys.argv) > 3)
