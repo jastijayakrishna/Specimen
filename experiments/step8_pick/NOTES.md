@@ -209,7 +209,7 @@ Against the pass rule: all four parts hold. With memory the late searches are sh
 **Memory against wrong memory** (added after the outcome, not part of the pass rule; `late_*_against_wrong_memory` in the result file). Late hard things: −2.7 search tries (−4.8 to −0.6). Late success: −0.001 (−0.040 to +0.033).
 
 **Reading.**
-- **Two different things were learned.** The shorter search is the memory of each thing's feel: the right memory beats the wrong one by 2.7 tries. The higher success is not: a wrong memory raises it just as much, so it comes from what any memory learns about this family of heavy, slippery things (in the pilot, a firmer clamp after the touch helps heavy things of the trained size), not from recognising the thing.
+- **Two different things were learned.** The shorter search is the memory of each thing's feel: the right memory beats the wrong one by 2.7 tries. The higher success is not: a wrong memory raises it just as much, so it comes from what any memory learns about this family of heavy, slippery things, not from recognising the thing. Which motions carry it was not looked at.
 - **The changes the third version called for worked.** Confirming before searching gave 223 hard meetings instead of 68, and the larger proof adopted a motion in 44% to 52% of them instead of 6% to 12%.
 - **Safety held:** 2 adoptions in 1,080 meetings were no better than the unchanged way, both without memory.
 - **The robot is still far from picking these things.** Success after learning is 52% to 58% against 39% unchanged; half the hard meetings end with nothing adopted.

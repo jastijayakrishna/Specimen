@@ -11,7 +11,7 @@ on 12 tries a way, and met things of the bank's family.
 
   python -m experiments.step8_pick.live memory 0     # one sequence per process: arm (none, memory, wrong) and number (0 to 2); started again, it carries on
   python -m experiments.step8_pick.live baseline     # the unchanged way, and the bank's one best setting, on every thing's measuring starts
-  python -m experiments.step8_pick.live              # writes experiments/step8_pick/results/live.json
+  python -m experiments.step8_pick.live              # writes experiments/step8_pick/results/live5.json
 """
 import itertools
 import json
@@ -33,9 +33,9 @@ from experiments.step8_pick.learn import OUT as BANK_RESULT
 from experiments.step8_pick.motion import NEUTRAL, Light, Motion, tried
 from experiments.step8_pick.things import HALF, JOB, Thing
 
-OUT, DATA = Path(__file__).with_name("results") / "live4.json", Path("data/pick/live4")
+OUT, DATA = Path(__file__).with_name("results") / "live5.json", Path("data/pick/live5")      # the fourth version's run: live4, with 3 sequences from 30,000
 ARMS = ("none", "memory", "wrong")
-THINGS, SEQUENCES, FIRST = 120, 3, 30_000              # things, each met once in every sequence; sequences per arm; seed indices start after FIRST
+THINGS, SEQUENCES, FIRST = 120, 2, 67_000              # things, each met once in every sequence; sequences per arm; seed indices start after FIRST
 MASS, FRICTION = (3.0, 20.0), (0.08, 0.4)               # x mass and x friction, on a log scale: the heavy and slippery side of the bank's family, where the unchanged way fails
 CONFIRM, PROOF = 4, (8, 16, 24)                         # searched on only if at most CONFIRM of 8 unchanged tries worked; tries of each way at the proof's three looks
 SLOTS, MEASURE = 2 * LOOKS[0] + SEARCH + 2 * PROOF[-1], 12      # the most learning tries one meeting can take; tries that measure a way on a thing
@@ -260,11 +260,11 @@ def table(runs, unchanged) -> dict:
             "tries": sum(m["tries"] for m in meetings), "tries_per_thing": float(np.mean([m["tries"] for m in meetings]))}
     late = set(thirds[2].tolist())
 
-    def against_none(arm, value, hard_only) -> dict:
-        """Each thing of the last third met by this arm and by the one without memory, in the same sequence at the same place
+    def against(arm, value, hard_only, other="none") -> dict:
+        """Each thing of the last third met by this arm and by the other one, in the same sequence at the same place
         and from the same starts: the mean of value(arm's meeting) - value(the other's), with its 95% paired bootstrap interval."""
         d = []
-        for ours, theirs in zip(runs[arm], runs["none"]):
+        for ours, theirs in zip(runs[arm], runs[other]):
             for m, n in zip(ours, theirs):
                 assert (m["thing"], m["position"], m["hard"]) == (n["thing"], n["position"], n["hard"])     # same order, same first tries
                 if m["position"] in late and (m["hard"] or not hard_only):
@@ -274,8 +274,12 @@ def table(runs, unchanged) -> dict:
     def after(m) -> float:
         return float(np.mean(m["measured"] if m["adopted"] else unchanged[m["thing"]]))
     for arm in ARMS[1:]:
-        out[arm] |= {"late_hard_things_search_tries_against_no_memory": against_none(arm, lambda m: m["tries_search"], True),
-                     "late_things_success_after_against_no_memory": against_none(arm, after, False)}
+        out[arm] |= {"late_hard_things_search_tries_against_no_memory": against(arm, lambda m: m["tries_search"], True),
+                     "late_things_success_after_against_no_memory": against(arm, after, False)}
+    # Added after the fourth version's outcome, and part 5 of the pass rule of its replication: is the gain the memory of each
+    # thing's feel, or what any memory learns about the family? The wrong memory keeps the second and loses the first.
+    out["memory"] |= {"late_hard_things_search_tries_against_wrong_memory": against("memory", lambda m: m["tries_search"], True, "wrong"),
+                      "late_things_success_after_against_wrong_memory": against("memory", after, False, "wrong")}
     none, memory, wrong = (out[arm] for arm in ARMS)
     share = lambda arm: arm["adoptions_no_better_than_unchanged"][0] / arm["adoptions_no_better_than_unchanged"][1]
     search = "search_tries_per_hard_thing_by_third"
@@ -283,7 +287,8 @@ def table(runs, unchanged) -> dict:
         "1_search_shorter_late_than_early_and_than_without_memory": bool(memory[search][2] < memory[search][0] and memory["late_hard_things_search_tries_against_no_memory"]["ci95"][1] < 0),
         "2_bad_adoptions_at_most_5_percent_in_every_arm": all(share(arm) <= 0.05 for arm in (none, memory, wrong)),
         "3_success_late_higher_with_memory": bool(memory["success_after_by_third"][2] > none["success_after_by_third"][2]),
-        "4_wrong_memory_costs_at_most_1.5_times_the_tries_and_keeps_2": bool(wrong["tries"] <= 1.5 * none["tries"] and share(wrong) <= 0.05)}}
+        "4_wrong_memory_costs_at_most_1.5_times_the_tries_and_keeps_2": bool(wrong["tries"] <= 1.5 * none["tries"] and share(wrong) <= 0.05),
+        "5_recognition_by_feel_fewer_late_search_tries_than_the_wrong_memory": bool(memory["late_hard_things_search_tries_against_wrong_memory"]["ci95"][1] < 0)}}
 
 
 if __name__ == "__main__":
