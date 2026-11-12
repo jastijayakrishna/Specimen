@@ -1,12 +1,14 @@
 # Catch feasibility pilot (laptop, 2026-11-10)
 
+All numbers were regenerated on 2026-11-12 from the same recordings. The first results predated the fix that makes a training seed fix a detector exactly, and the three result files had come from different runs of the code. Intervals are now exact binomial ones. The physics checks have no training seed and did not change; the Catch numbers moved, and the conclusions did not.
+
 ## Summary
 
 - **The sensing pipeline works.** From joint torques alone, the robot's estimate of a known 5 N push on its hand is 4.999 N. With nothing touching it, the estimate is 0.02–0.04 N.
-- **Best detector:** hand-built physics checks fused with a Catch variant whose expectation is learned from the job's own successful runs and which reads only the gripper. On the two grasp jobs it catches 95–100% of drops and bump failures at 0–8% false alarms, at every sensor-error level and training seed tested.
-- **Catch as written in the spec is not reliable.** Across five training seeds its drop catch rate ranges from 30% to 77% on PickCube and from 7% to 64% on StackCube.
+- **Best detector:** hand-built physics checks fused with a Catch variant whose expectation is learned from the job's own successful runs and which reads only the gripper. On the two grasp jobs it catches 96–99% of drops and 90–100% of bump failures at 0–8% false alarms, at every sensor-error level and training seed tested.
+- **Catch as written in the spec is not reliable.** Across five training seeds its drop catch rate ranges from 40% to 85% on PickCube and from 0% to 76% on StackCube.
 - **The hand-built physics checks are a strong baseline:** 99% of drops on both grasp jobs, 98% of PickCube bump failures, but only 46% of StackCube bump failures.
-- **Feel is blind to PushCube's failures.** No detector catches more than about a quarter of them. The hand presses the table with about 31 N whether or not the cube is in the right place.
+- **Feel is blind to PushCube's failures.** No detector catches more than about a fifth of them. The hand presses the table with about 31 N whether or not the cube is in the right place.
 - **This is not a Phase 1 result.** The robot replays recorded demos and never reacts, the simulator is the CPU one, and the best detector was chosen after seeing these test episodes.
 
 ## What was run
@@ -50,10 +52,10 @@ Error level 1, mean of three training seeds:
 | Detector | PickCube drops | PickCube bumps | StackCube drops | StackCube bumps | False alarms (Pick / Stack) |
 |---|---|---|---|---|---|
 | Physics checks | 99% | 98% | 99% | 46% | 1% / 1% |
-| Catch, own expectation, gripper only | 100% | 73% | 89% | 90% | 2% / 9% |
-| Both fused | 99% | 100% | 98% | 97% | 2% / 1% |
+| Catch, own expectation, gripper only | 99% | 85% | 89% | 85% | 3% / 9% |
+| Both fused | 99% | 100% | 97% | 98% | 4% / 1% |
 
-- The fused detector holds from error level 0 to level 4: 97–99% of drops and 96–100% of bump failures on both jobs (full table below).
+- The fused detector holds from error level 0 to level 4: 96–99% of drops and 90–100% of bump failures on both jobs (full table below).
 - Its false alarms on PickCube are 5–8% at levels 0, 2 and 4, at or above the 5% target.
 
 ### 2. Catch as specified is unstable
@@ -62,9 +64,9 @@ Error level 1, five training seeds (mean, lowest–highest):
 
 | Detector | PickCube drops | StackCube drops | StackCube bumps |
 |---|---|---|---|
-| Catch, as specified | 56% (30–77) | 38% (7–64) | 22% (10–31) |
-| Catch, own expectation, all signals | 70% (38–92) | 3% (0–7) | 54% (31–94) |
-| Catch, own expectation, gripper only | 100% (99–100) | 88% (88–89) | 89% (88–91) |
+| Catch, as specified | 60% (40–85) | 45% (0–76) | 15% (0–37) |
+| Catch, own expectation, all signals | 82% (60–97) | 22% (2–64) | 68% (40–85) |
+| Catch, own expectation, gripper only | 99% (99–99) | 88% (88–89) | 87% (78–92) |
 
 Two causes:
 - **Coverage.** Two training jobs don't contain the third job's normal behaviours. PushCube works with a closed, empty gripper; StackCube releases its cube. A shared expectation treats those as failures. Learning the expectation from the job's own successful runs removes this.
@@ -79,18 +81,18 @@ Two causes:
 ### 4. Reaction time
 
 - Physics checks react to a drop in 0.07–0.09 s.
-- Gripper-only Catch takes 0.10–0.22 s.
-- With a fingertip sensor, Catch reacts in 0.03 s and catches 100% of PickCube drops and bump failures.
+- Gripper-only Catch takes 0.09–0.23 s.
+- With a fingertip sensor, Catch reacts in 0.03 s and catches 99% of PickCube drops and 100% of its bump failures.
 
 ### 5. Naming the failure
 
 - On the two grasp jobs, the physics checks name every caught failure correctly at level 1.
-- Catch names caught drops correctly in most variants, and caught bump failures less reliably (29–92%, depending on the variant).
+- Catch names caught drops correctly in most variants, and caught bump failures less reliably (31–95%, depending on the variant).
 
 ### 6. PushCube
 
-- Bump failures there are a cube pushed off course or missed. Every detector stays at or below 24%, and the physics checks false-alarm on 12% of runs.
-- The feel network trained on the other two jobs reads PushCube's contact states wrongly (0% balanced accuracy). With all three jobs in training it reaches 98%, but detection still only reaches 24%.
+- Bump failures there are a cube pushed off course or missed. Every detector stays at or below 20%, and the physics checks false-alarm on 12% of runs.
+- The feel network trained on the other two jobs reads PushCube's contact states wrongly (0% balanced accuracy). With all three jobs in training it reaches 98%, but detection still only reaches 8%.
 - This is the regime where a camera should lead. It matches hypothesis H1 in the spec.
 
 ## What this means for Phase 1
@@ -117,59 +119,59 @@ Two causes:
 | Run | Job | Detector | False alarms | Drops caught | Bump failures caught | Reaction (drop) |
 |---|---|---|---|---|---|---|
 | level 0, seed 0 | PickCube | Physics checks | 6% | 95% | 100% | +0.07 s |
-| level 0, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 98% | 93% | +0.19 s |
+| level 0, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 84% | +0.09 s |
 | level 0, seed 0 | PickCube | Both fused | 6% | 98% | 100% | +0.07 s |
 | level 0, seed 0 | PushCube | Physics checks | 12% | – | 12% | – |
 | level 0, seed 0 | PushCube | Catch, own expectation, gripper only | 4% | – | 0% | – |
-| level 0, seed 0 | PushCube | Both fused | 8% | – | 12% | – |
+| level 0, seed 0 | PushCube | Both fused | 7% | – | 12% | – |
 | level 0, seed 0 | StackCube | Physics checks | 1% | 99% | 51% | +0.09 s |
-| level 0, seed 0 | StackCube | Catch, own expectation, gripper only | 10% | 88% | 92% | +0.15 s |
-| level 0, seed 0 | StackCube | Both fused | 0% | 99% | 98% | +0.15 s |
+| level 0, seed 0 | StackCube | Catch, own expectation, gripper only | 11% | 88% | 90% | +0.23 s |
+| level 0, seed 0 | StackCube | Both fused | 0% | 99% | 98% | +0.23 s |
 | level 1, seed 0 | PickCube | Physics checks | 1% | 99% | 98% | +0.07 s |
-| level 1, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 72% | +0.22 s |
+| level 1, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 93% | +0.15 s |
 | level 1, seed 0 | PickCube | Both fused | 4% | 99% | 100% | +0.07 s |
 | level 1, seed 0 | PushCube | Physics checks | 12% | – | 12% | – |
-| level 1, seed 0 | PushCube | Catch, own expectation, gripper only | 16% | – | 0% | – |
-| level 1, seed 0 | PushCube | Both fused | 9% | – | 10% | – |
+| level 1, seed 0 | PushCube | Catch, own expectation, gripper only | 0% | – | 0% | – |
+| level 1, seed 0 | PushCube | Both fused | 7% | – | 10% | – |
 | level 1, seed 0 | StackCube | Physics checks | 1% | 99% | 46% | +0.08 s |
-| level 1, seed 0 | StackCube | Catch, own expectation, gripper only | 9% | 88% | 91% | +0.14 s |
-| level 1, seed 0 | StackCube | Both fused | 1% | 98% | 98% | +0.09 s |
+| level 1, seed 0 | StackCube | Catch, own expectation, gripper only | 9% | 88% | 90% | +0.16 s |
+| level 1, seed 0 | StackCube | Both fused | 2% | 96% | 98% | +0.09 s |
 | level 2, seed 0 | PickCube | Physics checks | 8% | 98% | 97% | +0.07 s |
-| level 2, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 72% | +0.14 s |
+| level 2, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 82% | +0.12 s |
 | level 2, seed 0 | PickCube | Both fused | 5% | 98% | 100% | +0.07 s |
 | level 2, seed 0 | PushCube | Physics checks | 12% | – | 12% | – |
-| level 2, seed 0 | PushCube | Catch, own expectation, gripper only | 4% | – | 0% | – |
-| level 2, seed 0 | PushCube | Both fused | 8% | – | 12% | – |
+| level 2, seed 0 | PushCube | Catch, own expectation, gripper only | 0% | – | 0% | – |
+| level 2, seed 0 | PushCube | Both fused | 7% | – | 12% | – |
 | level 2, seed 0 | StackCube | Physics checks | 1% | 99% | 43% | +0.09 s |
-| level 2, seed 0 | StackCube | Catch, own expectation, gripper only | 9% | 88% | 92% | +0.11 s |
+| level 2, seed 0 | StackCube | Catch, own expectation, gripper only | 11% | 88% | 92% | +0.13 s |
 | level 2, seed 0 | StackCube | Both fused | 1% | 98% | 98% | +0.10 s |
 | level 4, seed 0 | PickCube | Physics checks | 10% | 98% | 92% | +0.07 s |
-| level 4, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 98% | 68% | +0.13 s |
-| level 4, seed 0 | PickCube | Both fused | 8% | 97% | 99% | +0.07 s |
+| level 4, seed 0 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 84% | +0.12 s |
+| level 4, seed 0 | PickCube | Both fused | 8% | 98% | 100% | +0.07 s |
 | level 4, seed 0 | PushCube | Physics checks | 12% | – | 12% | – |
-| level 4, seed 0 | PushCube | Catch, own expectation, gripper only | 2% | – | 0% | – |
-| level 4, seed 0 | PushCube | Both fused | 9% | – | 12% | – |
+| level 4, seed 0 | PushCube | Catch, own expectation, gripper only | 3% | – | 0% | – |
+| level 4, seed 0 | PushCube | Both fused | 8% | – | 8% | – |
 | level 4, seed 0 | StackCube | Physics checks | 3% | 97% | 42% | +0.09 s |
-| level 4, seed 0 | StackCube | Catch, own expectation, gripper only | 7% | 91% | 88% | +0.10 s |
-| level 4, seed 0 | StackCube | Both fused | 1% | 99% | 96% | +0.11 s |
+| level 4, seed 0 | StackCube | Catch, own expectation, gripper only | 12% | 90% | 92% | +0.12 s |
+| level 4, seed 0 | StackCube | Both fused | 1% | 98% | 90% | +0.12 s |
 | level 1, seed 1 | PickCube | Physics checks | 1% | 99% | 98% | +0.07 s |
-| level 1, seed 1 | PickCube | Catch, own expectation, gripper only | 2% | 100% | 74% | +0.22 s |
-| level 1, seed 1 | PickCube | Both fused | 1% | 99% | 100% | +0.07 s |
+| level 1, seed 1 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 71% | +0.18 s |
+| level 1, seed 1 | PickCube | Both fused | 4% | 99% | 100% | +0.07 s |
 | level 1, seed 1 | PushCube | Physics checks | 12% | – | 12% | – |
-| level 1, seed 1 | PushCube | Catch, own expectation, gripper only | 5% | – | 0% | – |
-| level 1, seed 1 | PushCube | Both fused | 10% | – | 12% | – |
+| level 1, seed 1 | PushCube | Catch, own expectation, gripper only | 6% | – | 0% | – |
+| level 1, seed 1 | PushCube | Both fused | 13% | – | 10% | – |
 | level 1, seed 1 | StackCube | Physics checks | 1% | 99% | 46% | +0.08 s |
-| level 1, seed 1 | StackCube | Catch, own expectation, gripper only | 9% | 90% | 90% | +0.14 s |
+| level 1, seed 1 | StackCube | Catch, own expectation, gripper only | 10% | 89% | 78% | +0.19 s |
 | level 1, seed 1 | StackCube | Both fused | 1% | 98% | 98% | +0.09 s |
 | level 1, seed 2 | PickCube | Physics checks | 1% | 99% | 98% | +0.07 s |
-| level 1, seed 2 | PickCube | Catch, own expectation, gripper only | 1% | 100% | 72% | +0.17 s |
-| level 1, seed 2 | PickCube | Both fused | 2% | 99% | 100% | +0.07 s |
+| level 1, seed 2 | PickCube | Catch, own expectation, gripper only | 3% | 99% | 91% | +0.16 s |
+| level 1, seed 2 | PickCube | Both fused | 4% | 99% | 100% | +0.07 s |
 | level 1, seed 2 | PushCube | Physics checks | 12% | – | 12% | – |
-| level 1, seed 2 | PushCube | Catch, own expectation, gripper only | 3% | – | 0% | – |
-| level 1, seed 2 | PushCube | Both fused | 10% | – | 12% | – |
+| level 1, seed 2 | PushCube | Catch, own expectation, gripper only | 1% | – | 0% | – |
+| level 1, seed 2 | PushCube | Both fused | 8% | – | 12% | – |
 | level 1, seed 2 | StackCube | Physics checks | 1% | 99% | 46% | +0.08 s |
-| level 1, seed 2 | StackCube | Catch, own expectation, gripper only | 9% | 88% | 90% | +0.16 s |
-| level 1, seed 2 | StackCube | Both fused | 1% | 98% | 95% | +0.09 s |
+| level 1, seed 2 | StackCube | Catch, own expectation, gripper only | 9% | 89% | 88% | +0.18 s |
+| level 1, seed 2 | StackCube | Both fused | 1% | 98% | 98% | +0.09 s |
 
 ## Seed study (error level 1)
 
@@ -182,21 +184,21 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 | Physics checks | PickCube | 1% (1–1) | 99% (99–99) | 98% (98–98) |
 | Physics checks | PushCube | 12% (12–12) | – | 12% (12–12) |
 | Physics checks | StackCube | 1% (1–1) | 99% (99–99) | 46% (46–46) |
-| Catch, as specified | PickCube | 1% (1–2) | 56% (30–77) | 99% (98–100) |
-| Catch, as specified | PushCube | 3% (0–8) | – | 5% (0–12) |
-| Catch, as specified | StackCube | 7% (3–10) | 38% (7–64) | 22% (10–31) |
-| Catch, job's own expectation | PickCube | 3% (2–3) | 70% (38–92) | 99% (98–100) |
-| Catch, job's own expectation | PushCube | 3% (1–5) | – | 7% (2–18) |
-| Catch, job's own expectation | StackCube | 5% (2–8) | 3% (0–7) | 54% (31–94) |
-| same, gripper signals only | PickCube | 2% (0–3) | 100% (99–100) | 78% (71–91) |
-| same, gripper signals only | PushCube | 5% (2–8) | – | 0% (0–0) |
-| same, gripper signals only | StackCube | 9% (9–10) | 88% (88–89) | 89% (88–91) |
-| same, plus fingertip sensor | PickCube | 3% (3–3) | 100% (99–100) | 100% (100–100) |
-| same, plus fingertip sensor | PushCube | 4% (2–10) | – | 3% (0–16) |
-| same, plus fingertip sensor | StackCube | 8% (2–10) | 91% (87–99) | 74% (62–94) |
-| Catch (own expectation) + physics checks | PickCube | 3% (3–3) | 98% (98–99) | 99% (98–100) |
-| Catch (own expectation) + physics checks | PushCube | 8% (7–8) | – | 15% (14–16) |
-| Catch (own expectation) + physics checks | StackCube | 3% (1–5) | 97% (94–99) | 49% (44–58) |
+| Catch, as specified | PickCube | 2% (1–4) | 60% (40–85) | 100% (100–100) |
+| Catch, as specified | PushCube | 3% (0–7) | – | 2% (0–8) |
+| Catch, as specified | StackCube | 6% (0–11) | 45% (0–76) | 15% (0–37) |
+| Catch, job's own expectation | PickCube | 3% (2–3) | 82% (60–97) | 100% (99–100) |
+| Catch, job's own expectation | PushCube | 4% (1–7) | – | 8% (4–14) |
+| Catch, job's own expectation | StackCube | 10% (7–12) | 22% (2–64) | 68% (40–85) |
+| same, gripper signals only | PickCube | 3% (3–3) | 99% (99–99) | 80% (71–93) |
+| same, gripper signals only | PushCube | 5% (0–9) | – | 0% (0–0) |
+| same, gripper signals only | StackCube | 11% (9–16) | 88% (88–89) | 87% (78–92) |
+| same, plus fingertip sensor | PickCube | 3% (3–3) | 99% (99–100) | 100% (98–100) |
+| same, plus fingertip sensor | PushCube | 3% (1–5) | – | 7% (2–10) |
+| same, plus fingertip sensor | StackCube | 9% (8–10) | 89% (87–91) | 84% (68–97) |
+| Catch (own expectation) + physics checks | PickCube | 3% (2–3) | 99% (98–99) | 99% (98–100) |
+| Catch (own expectation) + physics checks | PushCube | 8% (7–9) | – | 16% (14–16) |
+| Catch (own expectation) + physics checks | StackCube | 4% (1–7) | 96% (93–99) | 67% (43–98) |
 
 ## Alarm after 100 ms above threshold
 
@@ -205,26 +207,26 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 | Physics checks | PickCube | 6% (6–6) | 97% (97–97) | 94% (94–94) |
 | Physics checks | PushCube | 11% (11–11) | – | 0% (0–0) |
 | Physics checks | StackCube | 4% (4–4) | 97% (97–97) | 38% (38–38) |
-| Catch, as specified | PickCube | 1% (0–1) | 31% (22–45) | 91% (85–95) |
-| Catch, as specified | PushCube | 6% (1–12) | – | 11% (0–16) |
-| Catch, as specified | StackCube | 7% (1–11) | 25% (11–40) | 12% (2–28) |
-| Catch, job's own expectation | PickCube | 3% (1–6) | 71% (38–92) | 96% (94–97) |
-| Catch, job's own expectation | PushCube | 4% (0–8) | – | 8% (2–20) |
-| Catch, job's own expectation | StackCube | 8% (5–11) | 45% (15–62) | 88% (88–89) |
-| same, gripper signals only | PickCube | 6% (0–14) | 94% (86–100) | 77% (64–85) |
-| same, gripper signals only | PushCube | 4% (0–7) | – | 0% (0–0) |
-| same, gripper signals only | StackCube | 2% (1–4) | 100% (100–100) | 59% (58–60) |
-| same, plus fingertip sensor | PickCube | 1% (0–5) | 100% (98–100) | 100% (100–100) |
-| same, plus fingertip sensor | PushCube | 4% (1–7) | – | 1% (0–6) |
-| same, plus fingertip sensor | StackCube | 7% (4–14) | 97% (95–99) | 89% (79–94) |
+| Catch, as specified | PickCube | 0% (0–1) | 30% (22–42) | 94% (93–94) |
+| Catch, as specified | PushCube | 5% (1–9) | – | 4% (0–10) |
+| Catch, as specified | StackCube | 5% (2–9) | 34% (14–49) | 3% (0–7) |
+| Catch, job's own expectation | PickCube | 2% (1–5) | 85% (62–97) | 96% (93–98) |
+| Catch, job's own expectation | PushCube | 5% (3–9) | – | 9% (0–20) |
+| Catch, job's own expectation | StackCube | 9% (6–12) | 80% (36–97) | 79% (55–89) |
+| same, gripper signals only | PickCube | 4% (0–12) | 95% (88–99) | 81% (72–87) |
+| same, gripper signals only | PushCube | 3% (3–4) | – | 0% (0–0) |
+| same, gripper signals only | StackCube | 6% (1–15) | 100% (100–100) | 60% (56–66) |
+| same, plus fingertip sensor | PickCube | 2% (0–4) | 99% (98–100) | 100% (100–100) |
+| same, plus fingertip sensor | PushCube | 4% (1–5) | – | 2% (0–6) |
+| same, plus fingertip sensor | StackCube | 7% (4–11) | 98% (97–99) | 78% (57–93) |
 
 ## Episodes
 
 | Job | Clean test runs | Drops applied → failed | Bumps applied → failed | Bump failure kinds |
 |---|---|---|---|---|
 | PickCube-v1 | 100 | 86 → 86 | 100 → 97 | 53 missed grasp, 44 contact |
-| PushCube-v1 | 100 | no grasp | 100 → 49 | 15 never reached, 34 contact |
-| StackCube-v1 | 100 | 100 → 100 | 100 → 99 | 50 contact, 49 missed grasp |
+| PushCube-v1 | 100 | no grasp | 100 → 49 | 34 contact, 15 never reached |
+| StackCube-v1 | 100 | 100 → 100 | 100 → 99 | 49 missed grasp, 50 contact |
 
 ## Nominal error level (1), thresholds from 40 successful runs
 
@@ -232,49 +234,49 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 
 | Detector | False alarms | Drops caught in time | Bump failures caught in time | Reaction (drop) | Names right (drop / bump) |
 |---|---|---|---|---|---|
-| Physics checks | 1% | 99% (97–100) | 98% (95–100) | +0.07 s | 100% / 100% |
-| Catch, as specified | 0% | 84% (76–92) | 100% (100–100) | +0.23 s | 100% / 68% |
-| Catch, job's own expectation | 2% | 92% (86–97) | 98% (95–100) | +0.23 s | 100% / 68% |
-| same, hand force only (no joint torques) | 1% | 91% (84–97) | 94% (89–98) | +0.28 s | 100% / 58% |
-| same, gripper signals only | 3% | 98% (94–100) | 92% (86–97) | +0.17 s | 100% / 60% |
-| same, plus fingertip sensor | 3% | 100% (100–100) | 100% (100–100) | +0.03 s | 84% / 92% |
-| Catch (own expectation) + physics checks | 3% | 99% (97–100) | 98% (95–100) | +0.07 s | – / – |
-| Catch (as specified) + physics checks | 1% | 99% (97–100) | 98% (95–100) | +0.07 s | – / – |
-| Catch, trained on all three jobs | 4% | 60% (50–71) | 98% (95–100) | +0.28 s | 100% / 92% |
-| Catch as specified, gripper signals only | 4% | 77% (67–86) | 87% (79–93) | +0.18 s | 95% / 63% |
-| Catch as specified, plus fingertip sensor | 1% | 100% (100–100) | 100% (100–100) | +0.03 s | 84% / 97% |
+| Physics checks | 1% | 99% (94–100) | 98% (93–100) | +0.07 s | 100% / 100% |
+| Catch, as specified | 4% | 71% (60–80) | 100% (96–100) | +0.24 s | 100% / 72% |
+| Catch, job's own expectation | 3% | 88% (80–94) | 99% (94–100) | +0.24 s | 100% / 75% |
+| same, hand force only (no joint torques) | 3% | 79% (69–87) | 96% (90–99) | +0.28 s | 100% / 57% |
+| same, gripper signals only | 3% | 99% (94–100) | 93% (86–97) | +0.15 s | 100% / 59% |
+| same, plus fingertip sensor | 3% | 99% (94–100) | 100% (96–100) | +0.03 s | 84% / 84% |
+| Catch (own expectation) + physics checks | 3% | 99% (94–100) | 98% (93–100) | +0.07 s | – / – |
+| Catch (as specified) + physics checks | 1% | 99% (94–100) | 99% (94–100) | +0.07 s | – / – |
+| Catch, trained on all three jobs | 4% | 98% (92–100) | 100% (96–100) | +0.23 s | 100% / 62% |
+| Catch as specified, gripper signals only | 3% | 99% (94–100) | 87% (78–93) | +0.17 s | 100% / 63% |
+| Catch as specified, plus fingertip sensor | 2% | 91% (82–96) | 100% (96–100) | +0.03 s | 82% / 84% |
 
 **PushCube-v1** (left out of training)
 
 | Detector | False alarms | Drops caught in time | Bump failures caught in time | Reaction (drop) | Names right (drop / bump) |
 |---|---|---|---|---|---|
-| Physics checks | 12% | – | 12% (4–22) | – | – / 0% |
-| Catch, as specified | 0% | – | 6% (0–14) | – | – / 0% |
-| Catch, job's own expectation | 1% | – | 6% (0–12) | – | – / 0% |
-| same, hand force only (no joint torques) | 4% | – | 12% (4–22) | – | – / 100% |
-| same, gripper signals only | 9% | – | 0% (0–0) | – | – / – |
-| same, plus fingertip sensor | 3% | – | 10% (2–20) | – | – / 0% |
-| Catch (own expectation) + physics checks | 8% | – | 16% (6–27) | – | – / – |
-| Catch (as specified) + physics checks | 7% | – | 14% (6–24) | – | – / – |
-| Catch, trained on all three jobs | 1% | – | 24% (12–37) | – | – / 92% |
-| Catch as specified, gripper signals only | 10% | – | 0% (0–0) | – | – / – |
-| Catch as specified, plus fingertip sensor | 0% | – | 0% (0–0) | – | – / – |
+| Physics checks | 12% | – | 12% (5–25) | – | – / 0% |
+| Catch, as specified | 0% | – | 0% (0–7) | – | – / – |
+| Catch, job's own expectation | 3% | – | 14% (6–27) | – | – / 14% |
+| same, hand force only (no joint torques) | 6% | – | 20% (10–34) | – | – / 100% |
+| same, gripper signals only | 0% | – | 0% (0–7) | – | – / – |
+| same, plus fingertip sensor | 3% | – | 6% (1–17) | – | – / 0% |
+| Catch (own expectation) + physics checks | 9% | – | 16% (7–30) | – | – / – |
+| Catch (as specified) + physics checks | 7% | – | 12% (5–25) | – | – / – |
+| Catch, trained on all three jobs | 2% | – | 8% (2–20) | – | – / 75% |
+| Catch as specified, gripper signals only | 3% | – | 0% (0–7) | – | – / – |
+| Catch as specified, plus fingertip sensor | 0% | – | 0% (0–7) | – | – / – |
 
 **StackCube-v1** (left out of training)
 
 | Detector | False alarms | Drops caught in time | Bump failures caught in time | Reaction (drop) | Names right (drop / bump) |
 |---|---|---|---|---|---|
-| Physics checks | 1% | 99% (97–100) | 46% (37–57) | +0.08 s | 100% / 100% |
-| Catch, as specified | 7% | 64% (54–73) | 10% (5–16) | +0.25 s | 100% / 50% |
-| Catch, job's own expectation | 7% | 6% (2–11) | 94% (89–98) | +0.47 s | 100% / 89% |
-| same, hand force only (no joint torques) | 0% | 0% (0–0) | 45% (36–56) | – | – / 29% |
-| same, gripper signals only | 9% | 89% (83–95) | 91% (85–96) | +0.16 s | 100% / 54% |
-| same, plus fingertip sensor | 10% | 87% (80–93) | 94% (89–98) | +0.03 s | 47% / 85% |
-| Catch (own expectation) + physics checks | 4% | 98% (95–100) | 58% (48–68) | +0.09 s | – / – |
-| Catch (as specified) + physics checks | 7% | 94% (89–98) | 48% (39–59) | +0.09 s | – / – |
-| Catch, trained on all three jobs | 3% | 70% (61–79) | 97% (93–100) | +0.27 s | 100% / 71% |
-| Catch as specified, gripper signals only | 0% | 100% (100–100) | 63% (53–72) | +0.21 s | 100% / 79% |
-| Catch as specified, plus fingertip sensor | 7% | 99% (97–100) | 45% (35–55) | +0.07 s | 65% / 100% |
+| Physics checks | 1% | 99% (95–100) | 46% (36–57) | +0.08 s | 100% / 100% |
+| Catch, as specified | 11% | 62% (52–72) | 13% (7–21) | +0.24 s | 100% / 31% |
+| Catch, job's own expectation | 10% | 64% (54–73) | 84% (75–90) | +0.23 s | 100% / 78% |
+| same, hand force only (no joint torques) | 5% | 2% (0–7) | 14% (8–23) | +0.34 s | 100% / 43% |
+| same, gripper signals only | 9% | 88% (80–94) | 90% (82–95) | +0.16 s | 100% / 55% |
+| same, plus fingertip sensor | 8% | 89% (81–94) | 94% (87–98) | +0.03 s | 48% / 60% |
+| Catch (own expectation) + physics checks | 1% | 99% (95–100) | 46% (36–57) | +0.09 s | – / – |
+| Catch (as specified) + physics checks | 8% | 93% (86–97) | 47% (37–58) | +0.09 s | – / – |
+| Catch, trained on all three jobs | 3% | 63% (53–72) | 99% (95–100) | +0.25 s | 100% / 55% |
+| Catch as specified, gripper signals only | 4% | 75% (65–83) | 61% (50–70) | +0.31 s | 37% / 82% |
+| Catch as specified, plus fingertip sensor | 7% | 93% (86–97) | 96% (90–99) | +0.07 s | 61% / 95% |
 
 ## Drops caught in time, by error level (calibrated thresholds)
 
@@ -282,14 +284,14 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 |---|---|---|---|---|---|
 | Physics checks | PickCube | 95% | 99% | 98% | 98% |
 | Physics checks | StackCube | 99% | 99% | 99% | 97% |
-| Catch, as specified | PickCube | 78% | 84% | 34% | 40% |
-| Catch, as specified | StackCube | 0% | 64% | 0% | 30% |
-| Catch, job's own expectation | PickCube | 93% | 92% | 48% | 47% |
-| Catch, job's own expectation | StackCube | 96% | 6% | 0% | 7% |
-| same, hand force only (no joint torques) | PickCube | 98% | 91% | 52% | 55% |
-| same, hand force only (no joint torques) | StackCube | 37% | 0% | 0% | 8% |
-| Catch (own expectation) + physics checks | PickCube | 95% | 99% | 98% | 98% |
-| Catch (own expectation) + physics checks | StackCube | 96% | 98% | 99% | 98% |
+| Catch, as specified | PickCube | 40% | 71% | 51% | 56% |
+| Catch, as specified | StackCube | 88% | 62% | 3% | 36% |
+| Catch, job's own expectation | PickCube | 85% | 88% | 83% | 71% |
+| Catch, job's own expectation | StackCube | 85% | 64% | 0% | 50% |
+| same, hand force only (no joint torques) | PickCube | 98% | 79% | 37% | 41% |
+| same, hand force only (no joint torques) | StackCube | 25% | 2% | 15% | 7% |
+| Catch (own expectation) + physics checks | PickCube | 97% | 99% | 98% | 98% |
+| Catch (own expectation) + physics checks | StackCube | 60% | 99% | 99% | 99% |
 
 ## Bump failures caught in time, by error level (calibrated thresholds)
 
@@ -298,18 +300,18 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 | Physics checks | PickCube | 100% | 98% | 97% | 92% |
 | Physics checks | PushCube | 12% | 12% | 12% | 12% |
 | Physics checks | StackCube | 51% | 46% | 43% | 42% |
-| Catch, as specified | PickCube | 65% | 100% | 97% | 98% |
-| Catch, as specified | PushCube | 0% | 6% | 0% | 0% |
-| Catch, as specified | StackCube | 0% | 10% | 17% | 36% |
-| Catch, job's own expectation | PickCube | 93% | 98% | 97% | 97% |
-| Catch, job's own expectation | PushCube | 8% | 6% | 2% | 12% |
-| Catch, job's own expectation | StackCube | 6% | 94% | 30% | 27% |
-| same, hand force only (no joint torques) | PickCube | 92% | 94% | 96% | 97% |
-| same, hand force only (no joint torques) | PushCube | 22% | 12% | 10% | 12% |
-| same, hand force only (no joint torques) | StackCube | 10% | 45% | 8% | 5% |
-| Catch (own expectation) + physics checks | PickCube | 100% | 98% | 97% | 97% |
-| Catch (own expectation) + physics checks | PushCube | 18% | 16% | 14% | 12% |
-| Catch (own expectation) + physics checks | StackCube | 43% | 58% | 43% | 46% |
+| Catch, as specified | PickCube | 4% | 100% | 99% | 98% |
+| Catch, as specified | PushCube | 0% | 0% | 0% | 10% |
+| Catch, as specified | StackCube | 83% | 13% | 16% | 28% |
+| Catch, job's own expectation | PickCube | 100% | 99% | 99% | 98% |
+| Catch, job's own expectation | PushCube | 0% | 14% | 10% | 18% |
+| Catch, job's own expectation | StackCube | 8% | 84% | 30% | 64% |
+| same, hand force only (no joint torques) | PickCube | 85% | 96% | 99% | 95% |
+| same, hand force only (no joint torques) | PushCube | 2% | 20% | 2% | 12% |
+| same, hand force only (no joint torques) | StackCube | 3% | 14% | 8% | 17% |
+| Catch (own expectation) + physics checks | PickCube | 100% | 98% | 97% | 98% |
+| Catch (own expectation) + physics checks | PushCube | 12% | 16% | 16% | 14% |
+| Catch (own expectation) + physics checks | StackCube | 43% | 46% | 44% | 45% |
 
 ## False alarms on successful runs, by error level (calibrated thresholds)
 
@@ -318,18 +320,18 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 | Physics checks | PickCube | 6% | 1% | 8% | 10% |
 | Physics checks | PushCube | 12% | 12% | 12% | 12% |
 | Physics checks | StackCube | 1% | 1% | 1% | 3% |
-| Catch, as specified | PickCube | 3% | 0% | 0% | 1% |
+| Catch, as specified | PickCube | 3% | 4% | 1% | 3% |
 | Catch, as specified | PushCube | 0% | 0% | 0% | 4% |
-| Catch, as specified | StackCube | 0% | 7% | 2% | 16% |
-| Catch, job's own expectation | PickCube | 4% | 2% | 3% | 3% |
-| Catch, job's own expectation | PushCube | 11% | 1% | 7% | 4% |
-| Catch, job's own expectation | StackCube | 8% | 7% | 1% | 6% |
-| same, hand force only (no joint torques) | PickCube | 4% | 1% | 1% | 3% |
-| same, hand force only (no joint torques) | PushCube | 6% | 4% | 5% | 3% |
-| same, hand force only (no joint torques) | StackCube | 4% | 0% | 3% | 2% |
-| Catch (own expectation) + physics checks | PickCube | 6% | 3% | 4% | 8% |
-| Catch (own expectation) + physics checks | PushCube | 12% | 8% | 9% | 8% |
-| Catch (own expectation) + physics checks | StackCube | 7% | 4% | 1% | 2% |
+| Catch, as specified | StackCube | 3% | 11% | 1% | 10% |
+| Catch, job's own expectation | PickCube | 9% | 3% | 2% | 4% |
+| Catch, job's own expectation | PushCube | 3% | 3% | 7% | 5% |
+| Catch, job's own expectation | StackCube | 8% | 10% | 2% | 10% |
+| same, hand force only (no joint torques) | PickCube | 4% | 3% | 2% | 1% |
+| same, hand force only (no joint torques) | PushCube | 2% | 6% | 2% | 4% |
+| same, hand force only (no joint torques) | StackCube | 10% | 5% | 3% | 2% |
+| Catch (own expectation) + physics checks | PickCube | 6% | 3% | 2% | 8% |
+| Catch (own expectation) + physics checks | PushCube | 8% | 9% | 9% | 8% |
+| Catch (own expectation) + physics checks | StackCube | 4% | 1% | 1% | 1% |
 
 ## Drops caught in time at exactly 5% false alarms on the test runs
 
@@ -337,14 +339,14 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 |---|---|---|---|---|---|
 | Physics checks | PickCube | 98% | 99% | 98% | 98% |
 | Physics checks | StackCube | 99% | 89% | 91% | 90% |
-| Catch, as specified | PickCube | 76% | 92% | 42% | 43% |
-| Catch, as specified | StackCube | 89% | 59% | 5% | 23% |
-| Catch, job's own expectation | PickCube | 92% | 90% | 50% | 52% |
-| Catch, job's own expectation | StackCube | 96% | 5% | 0% | 8% |
-| same, hand force only (no joint torques) | PickCube | 93% | 92% | 63% | 57% |
-| same, hand force only (no joint torques) | StackCube | 37% | 15% | 5% | 13% |
+| Catch, as specified | PickCube | 38% | 72% | 66% | 65% |
+| Catch, as specified | StackCube | 87% | 38% | 5% | 33% |
+| Catch, job's own expectation | PickCube | 83% | 90% | 77% | 70% |
+| Catch, job's own expectation | StackCube | 83% | 10% | 0% | 29% |
+| same, hand force only (no joint torques) | PickCube | 93% | 79% | 38% | 42% |
+| same, hand force only (no joint torques) | StackCube | 24% | 2% | 25% | 13% |
 | Catch (own expectation) + physics checks | PickCube | 98% | 98% | 98% | 98% |
-| Catch (own expectation) + physics checks | StackCube | 96% | 97% | 95% | 95% |
+| Catch (own expectation) + physics checks | StackCube | 83% | 95% | 97% | 93% |
 
 ## Bump failures caught in time at exactly 5% false alarms on the test runs
 
@@ -353,35 +355,35 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 | Physics checks | PickCube | 100% | 100% | 97% | 92% |
 | Physics checks | PushCube | 12% | 12% | 12% | 12% |
 | Physics checks | StackCube | 51% | 46% | 49% | 47% |
-| Catch, as specified | PickCube | 65% | 100% | 100% | 98% |
-| Catch, as specified | PushCube | 0% | 8% | 0% | 0% |
-| Catch, as specified | StackCube | 17% | 9% | 27% | 30% |
-| Catch, job's own expectation | PickCube | 96% | 100% | 100% | 98% |
-| Catch, job's own expectation | PushCube | 6% | 6% | 2% | 12% |
-| Catch, job's own expectation | StackCube | 4% | 79% | 59% | 27% |
-| same, hand force only (no joint torques) | PickCube | 95% | 99% | 98% | 97% |
-| same, hand force only (no joint torques) | PushCube | 18% | 18% | 14% | 12% |
-| same, hand force only (no joint torques) | StackCube | 12% | 96% | 39% | 11% |
-| Catch (own expectation) + physics checks | PickCube | 100% | 100% | 97% | 97% |
-| Catch (own expectation) + physics checks | PushCube | 16% | 16% | 12% | 12% |
-| Catch (own expectation) + physics checks | StackCube | 43% | 80% | 48% | 46% |
+| Catch, as specified | PickCube | 5% | 100% | 99% | 98% |
+| Catch, as specified | PushCube | 0% | 2% | 0% | 12% |
+| Catch, as specified | StackCube | 83% | 11% | 18% | 21% |
+| Catch, job's own expectation | PickCube | 100% | 99% | 99% | 98% |
+| Catch, job's own expectation | PushCube | 0% | 14% | 8% | 18% |
+| Catch, job's own expectation | StackCube | 0% | 65% | 37% | 47% |
+| same, hand force only (no joint torques) | PickCube | 85% | 100% | 99% | 97% |
+| same, hand force only (no joint torques) | PushCube | 4% | 18% | 8% | 12% |
+| same, hand force only (no joint torques) | StackCube | 1% | 21% | 64% | 84% |
+| Catch (own expectation) + physics checks | PickCube | 100% | 98% | 97% | 98% |
+| Catch (own expectation) + physics checks | PushCube | 12% | 14% | 16% | 14% |
+| Catch (own expectation) + physics checks | StackCube | 43% | 93% | 55% | 48% |
 
 ## How well the feel network reads the true contact state (balanced accuracy)
 
 | Feel network | Job | level 0 | level 1 | level 2 | level 4 |
 |---|---|---|---|---|---|
-| Catch, as specified | PickCube | 68% | 74% | 70% | 77% |
+| Catch, as specified | PickCube | 59% | 66% | 68% | 77% |
 | Catch, as specified | PushCube | 0% | 0% | 0% | 0% |
-| Catch, as specified | StackCube | 50% | 57% | 54% | 62% |
-| same, hand force only (no joint torques) | PickCube | 65% | 66% | 73% | 81% |
-| same, hand force only (no joint torques) | PushCube | 3% | 0% | 0% | 0% |
-| same, hand force only (no joint torques) | StackCube | 41% | 60% | 57% | 55% |
-| Catch as specified, gripper signals only | PickCube | – | 62% | – | – |
+| Catch, as specified | StackCube | 53% | 61% | 60% | 63% |
+| same, hand force only (no joint torques) | PickCube | 63% | 62% | 67% | 78% |
+| same, hand force only (no joint torques) | PushCube | 1% | 0% | 0% | 0% |
+| same, hand force only (no joint torques) | StackCube | 40% | 59% | 59% | 60% |
+| Catch as specified, gripper signals only | PickCube | – | 61% | – | – |
 | Catch as specified, gripper signals only | PushCube | – | 0% | – | – |
-| Catch as specified, gripper signals only | StackCube | – | 56% | – | – |
-| Catch as specified, plus fingertip sensor | PickCube | – | 82% | – | – |
-| Catch as specified, plus fingertip sensor | PushCube | – | 80% | – | – |
-| Catch as specified, plus fingertip sensor | StackCube | – | 68% | – | – |
-| Catch, trained on all three jobs | PickCube | – | 82% | – | – |
+| Catch as specified, gripper signals only | StackCube | – | 54% | – | – |
+| Catch as specified, plus fingertip sensor | PickCube | – | 73% | – | – |
+| Catch as specified, plus fingertip sensor | PushCube | – | 81% | – | – |
+| Catch as specified, plus fingertip sensor | StackCube | – | 67% | – | – |
+| Catch, trained on all three jobs | PickCube | – | 90% | – | – |
 | Catch, trained on all three jobs | PushCube | – | 98% | – | – |
-| Catch, trained on all three jobs | StackCube | – | 79% | – | – |
+| Catch, trained on all three jobs | StackCube | – | 88% | – | – |
