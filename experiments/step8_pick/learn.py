@@ -2,8 +2,10 @@
 
 For each thing: it tries its unchanged way; if that mostly works it changes nothing. Otherwise it searches the dial
 settings, one try at a time, keeps its best find only if fresh tries prove it better than the unchanged way, and then
-remembers what it learned beside what the thing felt like. With memory on, what worked on things that felt alike is
-tried first on the next thing. The proof never uses memory: a wrong memory costs tries and cannot cause an adoption.
+remembers how every setting went there, beside what the thing felt like. With memory on, it asks of each new thing
+which remembered thing it is like, by its feel and by how its own tries have gone so far, tries first what worked
+there, and stops searching when the things it resembles could not be helped. The proof never uses memory: a wrong
+memory costs tries and cannot cause an adoption.
 
 Tries come from the bank of experiments/step8_pick/things.py, so every learner meets the same recorded tries.
 
@@ -13,49 +15,59 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.special import betaln
 from scipy.stats import fisher_exact
 
 from experiments.step8_pick.things import DATA, DIALS, THINGS
 
 OUT = Path(__file__).with_name("results") / "learned.json"
-LOOKS = (5, 10, 15)             # tries of each way at which the proof is checked; the 5% is shared among the looks
-ENOUGH = 4                      # of the first 5 unchanged tries: with this many successes nothing needs changing
+LOOKS = (4, 8, 12)              # tries of each way at which the proof is checked; the 5% is shared among the looks
+ENOUGH = 3                      # of the first 4 unchanged tries: with this many successes nothing needs changing
 SEARCH, FOUND = 40, 3           # most tries spent searching; a setting is the find once it has worked this often and more often than not
-PRIOR = 3.0                     # memory counts as at most this many tries of a setting, so a few real tries outweigh it
-REPEATS = 300
+NEW_KIND = 1.0                  # how much "like nothing I remember" weighs beside the remembered things, before any try
+HOPE, GIVE_UP, AT_LEAST = 0.2, 0.1, 3      # the search stops once the chance that some setting beats the unchanged way by HOPE is under GIVE_UP, after AT_LEAST tries
+REPEATS = 100
 
 
 def signature(q, torque, target) -> np.ndarray:
-    """What one unchanged try felt like, from the robot's own readings: how wide the fingers stopped, how much the arm's torques
-    rose after closing, how far the fingers closed in the end, and how long the try took."""
+    """What one unchanged try felt like, from the robot's own readings: how wide the fingers stayed once closed (the thing's size),
+    and how much the load on the shoulder and elbow rose while they held it (its weight, as far as the grip carried it)."""
     closing = np.flatnonzero(target[:, 7] < 0)
     if not len(closing):
-        return np.array([q[-1, 7:].sum(), 0.0, q[-1, 7:].sum(), len(q)])
+        return np.zeros(2)
     start = closing[0]
-    held = q[min(start + 10, len(q) - 1), 7:].sum()
-    return np.array([held, np.abs(torque[start:] - torque[start]).max(), q[-1, 7:].sum(), len(q)])
+    gap = q[start + 6:start + 14, 7:].sum(axis=1)
+    load = np.abs(torque[start + 6:, [1, 3]] - torque[max(start - 5, 0):start + 1, [1, 3]].mean(axis=0))
+    return np.array([np.median(gap) if len(gap) else 0.0, load.max() if len(load) else 0.0])
 
 
 class Memory:
-    """What the robot learned on earlier things: for each, what it felt like and how often each setting worked there."""
+    """What the robot learned on earlier things: for each, what it felt like and how each setting went there (a Beta posterior per setting)."""
 
     def __init__(self):
-        self.felt, self.worked, self.tried = [], [], []
+        self.felt, self.a, self.b = [], [], []
 
     def add(self, felt, worked, tried):
-        self.felt.append(felt), self.worked.append(worked), self.tried.append(tried)
+        self.felt.append(felt), self.a.append(1 + worked), self.b.append(1 + tried - worked)
 
-    def prior(self, felt) -> tuple:
-        """Beta parameters per setting for a thing that feels like `felt`: things that felt alike count most, PRIOR tries at most in all."""
-        flat = np.ones(len(DIALS))
+    def like(self, felt, worked, tried) -> np.ndarray:
+        """The chance that this thing is like each remembered one and, last, like none of them: from how alike they felt and
+        from how well each one's record fits this thing's tries so far."""
+        none = NEW_KIND * np.exp(betaln(1 + worked, 1 + tried - worked).sum())
         if not self.felt:
-            return flat, flat.copy()
-        known = np.array(self.felt)
-        gap = (known - felt) / (known.std(axis=0) + 1e-9)
-        weight = np.exp(-0.5 * (gap ** 2).sum(axis=1))
-        worked, tried = weight @ np.array(self.worked), weight @ np.array(self.tried)
-        rate, trust = (worked + 1) / (tried + 2), PRIOR * tried / (tried + 1)        # little evidence nearby: little trust
-        return 1 + trust * rate, 1 + trust * (1 - rate)
+            return np.ones(1)
+        known, a, b = np.array(self.felt), np.array(self.a), np.array(self.b)
+        feel = np.exp(-0.5 * (((known - felt) / (known.std(axis=0) + 1e-9)) ** 2).sum(axis=1))
+        rate = a / (a + b)
+        fit = np.exp((worked * np.log(rate) + (tried - worked) * np.log(1 - rate)).sum(axis=1))
+        weight = np.append(feel * fit, none)
+        return weight / weight.sum()
+
+    def draw(self, felt, worked, tried, rng, n) -> np.ndarray:
+        """[n, setting]: n guesses at each setting's chance of working on this thing, each from one thing it may be like, with this thing's own tries added."""
+        kind = rng.choice(len(self.felt) + 1, size=n, p=self.like(felt, worked, tried))
+        a, b = np.array(self.a + [np.ones(len(worked))])[kind], np.array(self.b + [np.ones(len(worked))])[kind]
+        return rng.beta(a + worked, b + tried - worked)
 
 
 def proven(new, old) -> bool:
@@ -79,10 +91,12 @@ def meet(ok, felt, rng, memory=None) -> dict:
         attempt(0)
     out = {"tries_unchanged": LOOKS[0], "tries_search": 0, "tries_proof": 0, "adopted": 0}
     if worked[0] < ENOUGH:
-        a, b = memory.prior(felt[first].mean(axis=0)) if memory else (np.ones(len(DIALS)), np.ones(len(DIALS)))
-        find = 0
+        feel, find = felt[first].mean(axis=0), 0
         while not find and out["tries_search"] < SEARCH:
-            draw = rng.beta(a + worked, b + tried - worked)
+            draws = memory.draw(feel, worked, tried, rng, 30) if memory else rng.beta(1 + worked, 1 + tried - worked, size=(30, len(DIALS)))
+            if out["tries_search"] >= AT_LEAST and np.mean(draws[:, 1:].max(axis=1) > draws[:, 0] + HOPE) < GIVE_UP:
+                break                                                               # nothing it knows of is likely to help here
+            draw = draws[0]
             draw[0] = -1                                                            # the unchanged way is not searched
             draw[tried >= ok.shape[1] - LOOKS[-1]] = -1                             # the bank must keep enough fresh tries of a setting for its proof
             d = int(draw.argmax())

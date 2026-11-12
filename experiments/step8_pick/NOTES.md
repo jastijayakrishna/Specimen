@@ -56,3 +56,27 @@ This is the same fault as the humanoid's stage B: the levers are too weak, and t
 2. A search that gives up early on a thing where nothing looks promising, and a memory that learns which things are like that. Knowing what not to try is also learning.
 3. A feeling that carries the thing's weight and slipperiness: how the arm's torques change while it lifts, and when the fingers start to slide.
 4. A family of things without so many that nothing can pick.
+
+## Second version: what changed after the first result, and the plan for the 300-thing bank (fixed before the learner met any of its tries)
+
+**Checks made between the two versions (scratch runs, 6 tries per cell):**
+- Gripping lower or higher (the policy is shown the thing 6 or 12 mm off in height) changes almost nothing: 0, 0, 0, 0 of 6 on two things nothing rescued; 3, 3, 3, 4 on one that the squeeze rescues. Where the fingers close is not what fails.
+- "Touch gently, then clamp": the fingers close as they are and stiffen 0.4 s after the close command. Clamp × 1, 3, 6, 12: a light, very slippery thing 1, 5, 3, 1; a 13 times heavier slippery thing 0, 4, 3, 1; the trained cube 6, 6, 6, 3; a small slippery cube 6, 5, 4, 5 (the first squeeze dial took it from 0.9 to 0.3). So it rescues what the first dial rescued and harms the easy things much less. Five things 15 to 25 times heavier and very slippery stay at 0 of 6 at every clamp: this hand cannot hold them.
+- What an unchanged try feels like gives back the thing's size fairly (leave-one-thing-out R2 0.58), its weight weakly (0.40) and its slipperiness not at all (0.05). So feel alone cannot say what a thing needs. How its own tries go has to be used as well.
+
+**What is new in this version:**
+- **Dials:** clamp × 1, 2, 3, 5 or 8 (gentle, then clamp) and a pause of 0 or 10 control steps before the arm moves on. 10 settings; the first is the unchanged policy. The slow dial and the squeeze-while-closing dial are gone.
+- **Things:** 300, mass × 1 to 20 and friction × 0.08 to 1 on a log scale, half side 0.015 to 0.03 m. The corner nothing can hold is mostly left out; some of it remains on purpose.
+- **Bank:** every setting on every thing, 16 tries: 48,000 tries (`data/pick/bank2`).
+- **Memory:** for every earlier thing the robot keeps how each setting went there. For a new thing it works out which remembered thing it is like, from its feel and from how its own tries have gone so far, and lets a share stand for "like nothing I remember". It tries first what worked on the things it is like.
+- **Giving up:** after at least 3 search tries the search stops when the chance that any setting beats the unchanged way by 0.2 is under 0.1. Without memory that rarely happens; with memory it happens on things that resemble those nothing could help.
+- **Proof:** unchanged, with looks at 4, 8 and 12 tries of each way and the 5% shared among the three.
+- Checked on made-up things first (`test_learn.py`): memory halves the search on later things, a wrong memory brings no bad adoption, and where nothing helps a setting is adopted in at most about one meeting in twenty.
+
+**Success, stated before looking (300 things, 100 random orders):**
+1. With memory, search tries per hard thing in the last fifth of the sequence are fewer than in the first fifth and fewer than without memory in the last fifth.
+2. Adoptions no better than the unchanged way stay at or under 5% of meetings, with memory, without it and with a wrong memory.
+3. Success after learning with memory is above the one best setting for all things, and not below the learner without memory.
+4. With a wrong memory, tries per thing are at most one and a half times those without memory.
+
+**Known weak points:** as before (success is told by the simulator; "no better" is judged from 16 recorded tries; one policy, cube-shaped things), and one new one: giving up can lose a thing that could have been rescued, which shows as a lower share of hard things with an adoption; it is reported.
