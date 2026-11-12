@@ -235,8 +235,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -264,8 +264,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -292,8 +292,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }
@@ -737,8 +737,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -766,8 +766,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -794,8 +794,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }
@@ -1239,8 +1239,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -1268,8 +1268,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -1296,8 +1296,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }
@@ -1741,8 +1741,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -1770,8 +1770,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -1798,8 +1798,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }
@@ -2243,8 +2243,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -2272,8 +2272,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -2300,8 +2300,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }
@@ -2745,8 +2745,8 @@
      ],
      "median_reaction_s@five_percent_on_test": null,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -2774,8 +2774,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    },
@@ -2802,8 +2802,8 @@
      ],
      "median_reaction_s@five_percent_on_test": 0.45,
      "onset_kinds": {
-      "never reached": 15,
-      "contact": 34
+      "contact": 34,
+      "never reached": 15
      }
     }
    }

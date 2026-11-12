@@ -224,9 +224,9 @@ Seeds: 0, 1, 2, 3, 4. Each cell is the mean over seeds, with the lowest and high
 
 | Job | Clean test runs | Drops applied → failed | Bumps applied → failed | Bump failure kinds |
 |---|---|---|---|---|
-| PickCube-v1 | 100 | 86 → 86 | 100 → 97 | 53 missed grasp, 44 contact |
+| PickCube-v1 | 100 | 86 → 86 | 100 → 97 | 44 contact, 53 missed grasp |
 | PushCube-v1 | 100 | no grasp | 100 → 49 | 34 contact, 15 never reached |
-| StackCube-v1 | 100 | 100 → 100 | 100 → 99 | 49 missed grasp, 50 contact |
+| StackCube-v1 | 100 | 100 → 100 | 100 → 99 | 50 contact, 49 missed grasp |
 
 ## Nominal error level (1), thresholds from 40 successful runs
 

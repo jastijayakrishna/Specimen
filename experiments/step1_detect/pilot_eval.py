@@ -124,7 +124,7 @@ def evaluate(job, k, score_fn, name_fn, thresholds, rows=PERSIST_ROWS):
                     named = [name_fn(s, a) in RIGHT_NAMES[o[1]] for (e, s), a, o, c in
                              zip(failed, alarms, onsets, caught) if c]
                     res["naming_accuracy"] = float(np.mean(named)) if named else None
-            res["onset_kinds"] = {kind: int(sum(o[1] == kind for o in onsets)) for kind in {o[1] for o in onsets}}
+            res["onset_kinds"] = {kind: int(sum(o[1] == kind for o in onsets)) for kind in sorted({o[1] for o in onsets})}
         out[name] = res
     return out
 
