@@ -60,6 +60,8 @@ def check(model, paths) -> dict:
         "free_torque_rms_nm": np.sqrt((torque ** 2).mean(axis=0)).round(3).tolist(),
         "free_torque_mean_nm": torque.mean(axis=0).round(3).tolist(),
         "touch_force_correlation_xyz": [round(float(np.corrcoef(ours[:, k], sensor[:, k])[0, 1]), 3) for k in range(3)],
+        "touch_force_correlation_xyz_sensor_below_and_above_zero": [[round(float(np.corrcoef(ours[side, k], sensor[side, k])[0, 1]), 3)
+                                                                    for side in (sensor[:, k] < 0, sensor[:, k] > 0)] for k in range(3)],
         "touch_force_rms_error_n_xyz": np.sqrt(((ours - sensor) ** 2).mean(axis=0)).round(2).tolist(),
         "touch_sensor_rms_n_xyz": np.sqrt((sensor ** 2).mean(axis=0)).round(2).tolist(),
     }

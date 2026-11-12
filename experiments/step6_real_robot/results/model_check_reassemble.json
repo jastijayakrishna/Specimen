@@ -45,6 +45,20 @@
    0.9,
    0.904
   ],
+  "touch_force_correlation_xyz_sensor_below_and_above_zero": [
+   [
+    0.532,
+    0.461
+   ],
+   [
+    0.702,
+    0.895
+   ],
+   [
+    0.26,
+    0.944
+   ]
+  ],
   "touch_force_rms_error_n_xyz": [
    6.32,
    2.22,
@@ -81,6 +95,20 @@
    0.574,
    0.897,
    0.904
+  ],
+  "touch_force_correlation_xyz_sensor_below_and_above_zero": [
+   [
+    0.532,
+    0.461
+   ],
+   [
+    0.692,
+    0.894
+   ],
+   [
+    0.258,
+    0.945
+   ]
   ],
   "touch_force_rms_error_n_xyz": [
    6.32,

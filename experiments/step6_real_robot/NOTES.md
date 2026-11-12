@@ -65,7 +65,7 @@ One snap during a failed BNC insertion (72 N at the sensor, 117 N by our estimat
 | Published model alone | 0.52 | 3.45 | 1.87 | 1.87 | 0.26 | 0.45 | 0.19 |
 | With the fitted mass | 0.54 | 0.66 | 0.48 | 0.54 | 0.27 | 0.19 | 0.19 |
 
-Hand force against the sensor in contact, x, y, z: correlation 0.80, 0.76, 0.97; RMS error 2.8, 1.9, 2.5 N; sensor RMS 1.8, 1.5, 7.8 N. Sideways, the error is larger than the force being measured; only the vertical force is read well.
+Hand force against the sensor in contact, x, y, z: correlation 0.80, 0.76, 0.97; RMS error 2.8, 1.9, 2.5 N; sensor RMS 1.8, 1.5, 7.8 N. Sideways, the error is larger than the force being measured; only the vertical force is read well. The correlations pool both directions of each axis, which inflates them most on the vertical one, where pushes and pulls form two clusters. Within one direction (sensor force below zero, above zero) they are 0.72 and 0.60 on x, 0.64 and 0.59 on y, 0.72 and 0.81 on z (`touch_force_correlation_xyz_sensor_below_and_above_zero` in `results/model_check_port.json`, added 2026-11-12; the other numbers did not change).
 
 ## The detection test
 
