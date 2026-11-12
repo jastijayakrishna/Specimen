@@ -1,0 +1,113 @@
+{
+ "none": {
+  "search_tries_per_hard_thing_by_third": [
+   24.130434782608695,
+   22.625,
+   20.0
+  ],
+  "hard_things": 68,
+  "hard_things_with_an_adoption": 0.10294117647058823,
+  "adoptions_no_better_than_unchanged": [
+   1,
+   360
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   7.032477149815585e-05,
+   0.015378874001263127
+  ],
+  "success_after_by_third": [
+   0.7923611111111112,
+   0.7770833333333333,
+   0.8166666666666665
+  ],
+  "tries": 4070,
+  "tries_per_thing": 11.305555555555555
+ },
+ "memory": {
+  "search_tries_per_hard_thing_by_third": [
+   20.82608695652174,
+   16.5,
+   18.142857142857142
+  ],
+  "hard_things": 68,
+  "hard_things_with_an_adoption": 0.11764705882352941,
+  "adoptions_no_better_than_unchanged": [
+   0,
+   360
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   0.0,
+   0.010194566882059402
+  ],
+  "success_after_by_third": [
+   0.7826388888888888,
+   0.7826388888888888,
+   0.83125
+  ],
+  "tries": 3768,
+  "tries_per_thing": 10.466666666666667,
+  "late_hard_things_search_tries_against_no_memory": {
+   "things": 21,
+   "mean": -1.8571428571428572,
+   "ci95": [
+    -8.19047619047619,
+    3.380952380952381
+   ]
+  },
+  "late_things_success_after_against_no_memory": {
+   "things": 120,
+   "mean": 0.014583333333333334,
+   "ci95": [
+    0.0,
+    0.032638888888888884
+   ]
+  }
+ },
+ "wrong": {
+  "search_tries_per_hard_thing_by_third": [
+   19.695652173913043,
+   21.666666666666668,
+   25.19047619047619
+  ],
+  "hard_things": 68,
+  "hard_things_with_an_adoption": 0.058823529411764705,
+  "adoptions_no_better_than_unchanged": [
+   0,
+   360
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   0.0,
+   0.010194566882059402
+  ],
+  "success_after_by_third": [
+   0.7770833333333333,
+   0.7763888888888888,
+   0.8236111111111111
+  ],
+  "tries": 4006,
+  "tries_per_thing": 11.127777777777778,
+  "late_hard_things_search_tries_against_no_memory": {
+   "things": 21,
+   "mean": 5.190476190476191,
+   "ci95": [
+    -0.9059523809523788,
+    10.858333333333327
+   ]
+  },
+  "late_things_success_after_against_no_memory": {
+   "things": 120,
+   "mean": 0.006944444444444445,
+   "ci95": [
+    0.0,
+    0.017361111111111112
+   ]
+  }
+ },
+ "success_unchanged": 0.7875,
+ "pass_rule": {
+  "1_search_shorter_late_than_early_and_than_without_memory": false,
+  "2_bad_adoptions_at_most_5_percent_in_every_arm": true,
+  "3_success_late_higher_with_memory": true,
+  "4_wrong_memory_costs_at_most_1.5_times_the_tries_and_keeps_2": true
+ }
+}

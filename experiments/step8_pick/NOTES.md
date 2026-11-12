@@ -151,3 +151,29 @@ The owner's three objections to the second version, all correct: it chose among 
 4. The wrong memory takes at most 1.5 times the tries of no memory, and keeps rule 2.
 
 **Expected weak points.** The feel tells size and weight but not slipperiness, so a slippery thing may at first feel like a grippy one; 12 measuring tries judge "no better" noisily; one policy, cube-shaped things; practice costs failed tries.
+
+## Third version: results (`results/live.json`): the main test is NOT met
+
+Nine live sequences, 16:54 to 18:06 on 2026-11-12: 3 arms × 3 sequences × 120 things, every try a fresh simulator run. One sequence died at start-up when the laptop ran out of memory and was started again from nothing; no other run was interrupted. The unchanged way picks the live things 79% of the time on their measuring tries.
+
+| | No memory | Memory | Wrong memory |
+|---|---|---|---|
+| Search tries per hard thing, first, middle, last third | 24.1, 22.6, 20.0 | 20.8, 16.5, 18.1 | 19.7, 21.7, 25.2 |
+| Late hard things, against no memory, thing by thing (21) | | −1.9 tries (−8.2 to +3.4) | +5.2 (−0.9 to +10.9) |
+| Hard meetings (the same 68 in every arm) ending with a find / adopted | 49 / 7 | 46 / 8 | 45 / 4 |
+| Searches given up before 40 tries / using all 40 | 0 / 21 | 11 / 11 | 5 / 19 |
+| Adopted and no better than unchanged, of 360 meetings | 1 (0.0% to 1.5%) | 0 (0% to 1.0%) | 0 (0% to 1.0%) |
+| Success after learning, first, middle, last third | 0.79, 0.78, 0.82 | 0.78, 0.78, 0.83 | 0.78, 0.78, 0.82 |
+| Late things, success against no memory (120) | | +0.015 (0.000 to 0.033) | +0.007 (0.000 to 0.017) |
+| All tries | 4,070 | 3,768 | 4,006 |
+
+Against the pass rule: 1 fails (the interval includes zero); 2, 3 and 4 hold.
+
+**Why, from the per-thing records:**
+- **Half the "hard" things were not hard.** The 68 hard meetings came from 32 things. 16 of them are picked by the unchanged way 50% to 100% of the time on their measuring tries; their first 4 tries were unlucky. On these there is nothing to find: 63 proofs, finds at 71% against the unchanged way's 74%, 1 adopted. Every search there is wasted, and it dilutes the main test.
+- **The proof is too small for the gains the search finds.** On the 16 truly hard things (unchanged way at most 25%), the finds picked the thing 42% of the time in their proofs against 9% for the unchanged way, yet 18 of 77 were adopted, and 46 that worked at least a quarter of the time were turned down. With 12 fresh tries a side and the 5% shared among three looks, a find needs about 6 of 12 against 0 of 12.
+- **Few things carry the test.** 16 truly hard things in 120, and 21 late hard meetings in the paired test.
+- **What the memory did learn:** to stop early on things like those nothing had helped (11 searches given up, none without memory; things 63, 78, 118 among them). The wrong memory did not.
+- **Safety held throughout:** one adoption in 1,080 meetings was no better than the unchanged way.
+
+**What this calls for (a fourth version, on fresh things and fresh seeds, planned before it runs):** confirm that a thing is hard before searching; a proof large enough to confirm a find at about 40% against 10%; and more truly hard things, so the main test has the power to show what the memory does.
