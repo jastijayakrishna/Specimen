@@ -8,6 +8,7 @@ Each robot practises three times. Its three finalists are then measured on test 
 
 Record, one practice per process:               .venv/Scripts/python.exe -I experiments/step7_humanoid/self_found.py g1 0       (and: g1 1, g1 2, h1 0, h1 1, h1 2)
 then one test strength per process:             .venv/Scripts/python.exe -I experiments/step7_humanoid/self_found.py g1 test 1.5        (and: 2.0, 2.5; h1 test 1.0, 1.5, 2.0)
+the same test watched 10 s after the alarm:      .venv/Scripts/python.exe -I experiments/step7_humanoid/self_found.py g1 test 1.5 10     (into watched_10_s/)
 Then, for results/self_found.json:              .venv/Scripts/python.exe -I experiments/step7_humanoid/self_found.py
 """
 import json
@@ -20,6 +21,7 @@ from scipy.stats import fisher_exact
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2])]        # -I leaves this folder and the repo root off the path
 import h1
+import levers as stage_c
 import sideways
 from decide import LEVERS as STAGE_D, alarm_state, recorded
 from learn import compare
@@ -123,8 +125,10 @@ def found(robot, practice) -> dict:
     return verdict(rows, seed) | {"first_seed": seed, "tries_with_no_alarm": int((rows[:, 3] < 0).sum()), "falls_in_practice": int((~np.isnan(rows[:, 5])).sum())}
 
 
-def record(robot, part, strength=None):
+def record(robot, part, strength=None, watch_s=None):
     data, seed, references, tests = ROBOTS[robot]
+    if watch_s:                 # every response's outcome is read this many seconds after the alarm instead of levers.HORIZON's 5
+        stage_c.HORIZON, data = int(watch_s) * CTRL_HZ, data / f"watched_{watch_s}_s"
     walker, (expected, threshold) = Walker(robot), alarm_of(robot)
     data.mkdir(parents=True, exist_ok=True)
     if part != "test":
@@ -153,6 +157,10 @@ def tables() -> dict:
         best = min(list(references)[2:], key=out[robot]["pooled"]["falls"].get)         # the hand-written lever with fewest falls on these states, picked with hindsight
         for name, said in own.items():                  # fell is now that of the pooled states, the last of the sets
             said["test"] = {"against_do_nothing": out[robot]["pooled"]["against_carry_on"][name], f"against_{best}": compare(fell[name], fell[best], rng)}
+        watched = [dict(np.load(data / "watched_10_s" / f"test_{v}.npz")) for v in tests]       # the same states, outcomes read 10 s after the alarm
+        fell10, out[robot]["watched_10_s"] = alarm_states(watched, references | own)
+        watch_rng = np.random.default_rng(1)        # its own generator, so the 5 s numbers above stay as they were
+        out[robot]["watched_10_s"] |= paired(fell10, watch_rng) | {f"against_{best}": {name: compare(fell10[name], fell10[best], watch_rng) for name in own}}
         adopted = {name: said["test"]["against_do_nothing"] for name, said in own.items() if said["adopted"]}
         out[robot] |= {"adopted_and_more_falls_than_do_nothing_on_the_test": [name for name, c in adopted.items() if c["difference_in_fall_rate"] > 0],
                        "success": len(adopted) >= 2 and all(c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < 0.05 for c in adopted.values())}

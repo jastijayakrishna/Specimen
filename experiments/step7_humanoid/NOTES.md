@@ -681,3 +681,17 @@ Each search tried all of its 56 responses, and 8 to 11 of them at least 40 times
 - **Cost.** Of each 2,000 practice pushes 585, 618 and 585 ended in a fall on the G1 and 709, 801 and 829 on the H1.
 
 **Limits.** The 5 s watch, as above. Three practices per robot: six of six shows the chance of adoption is high, not what it is. The box was drawn by a person who knew from stages C to H which knobs matter; the robot found the point, not the knobs. The hand-written levers were each chosen among 7 candidates, the G1's "quicker" on 600 rewound practice states; the best of them here was picked on the test states. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. The clock and torque factors are outside what the policies were trained on. A response held 2 to 3 s is also what the robot would do on a false alarm (7 of 150 mishap-free runs raise one); what a response costs there has not been measured in any stage. The G1 was practised on pushes of 1.0 to 3.0 m/s and tested at 1.5, 2.0 and 2.5.
+
+**The test watched for 10 s** (recorded 2026-11-12 in `watched_10_s/` beside each robot's test files, analysed later the same day; numbers in `results/self_found.json` under `watched_10_s`). Same 600 alarm states per robot (seed, push row and alarm row checked equal), every response tried again with the outcome read 10 s after the alarm instead of 5 s. No fall seen at 5 s disappears at 10 s.
+
+| Robot | Do nothing | Hand-written | Self-found 1 / 2 / 3 | Self-found against hand-written (exact McNemar) |
+|---|---|---|---|---|
+| G1, 5 s | 275 | 125 | 102 / 114 / 92 | |
+| G1, 10 s | 275 | 125 | 102 / 115 / 92 | p 0.015 / 0.28 / 0.0002 |
+| H1, 5 s | 253 | 180 | 95 / 109 / 88 | |
+| H1, 10 s | 253 | 182 | 102 / 120 / 98 | p < 10⁻⁷ for each |
+
+- The G1's counts barely move: its 5 s watch was long enough.
+- The H1's self-found responses gain 7, 11 and 10 falls, as the last-second counts predicted. The latest fall comes 8.9 s after the alarm, so none fall in the 10 s watch's last second. With the longer watch each still has under half the falls of doing nothing (p < 10⁻²⁸) and clearly fewer than the hand-written lever.
+- The practices' confirmations still used the 5 s watch. Their adoptions stand, because every adopted response also wins on the 10 s test.
+- The program that first recorded `watched_10_s/` was not kept. `self_found.py <robot> test <strength> 10` now records the same thing: run for the H1 at 2.0 m/s into an empty folder, it gave a file identical in every field to the saved one.
