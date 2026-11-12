@@ -33,12 +33,12 @@ def test_the_try_seeds_are_new_and_never_shared_between_things():
     assert len(set(seeds)) == THINGS * TRIES and FIRST >= 70_000
 
 
-def test_the_robot_feels_a_touch_only_when_its_fingers_stand_short_of_where_they_were_sent_and_have_stopped_moving():
+def test_the_robot_feels_a_touch_only_when_its_fingers_stand_short_of_where_they_were_sent_for_two_steps_and_have_all_but_stopped():
     fingers = [type("Finger", (), {"drive_target": np.array([0.0])})() for _ in range(2)]
     robot = type("Robot", (), {"active_joints": [None] * 7 + fingers})()
     env = type("Env", (), {"unwrapped": type("U", (), {"agent": type("A", (), {"robot": type("R", (), {"_objs": [robot]})()})()})()})()
     thing, obs = Thing(Still(), env, (1.0, 1.0, 0.02)), np.zeros(42, dtype=np.float32)
-    thing.gap = 0.0                                         # as reset leaves it, without a simulator
+    thing.gap = thing.short = 0.0                           # as reset leaves it, without a simulator
 
     def felt(gap):
         obs[7:9] = gap / 2
@@ -49,6 +49,9 @@ def test_the_robot_feels_a_touch_only_when_its_fingers_stand_short_of_where_they
     for finger in fingers:
         finger.drive_target = np.array([0.04])
     assert not felt(0.0448)                                 # sent open again: not holding
+    for finger in fingers:
+        finger.drive_target = np.array([0.0105])
+    assert not felt(0.044)                                  # turning round: told to close a little while opening; short of the target for this step only
     for finger in fingers:
         finger.drive_target = np.array([-0.01])             # sent past shut, as the gripper's command of -1 does
     assert not felt(0.02) and not felt(0.0) and not felt(0.0)                    # shut on nothing
