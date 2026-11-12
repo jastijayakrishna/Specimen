@@ -9,7 +9,7 @@ Later steps act on the alarm, learn which fix to use, and try the idea in a seco
 
 One simulated push from step 7, played twice from the identical state at the alarm: left the robot does nothing, right it uses the response its own practice proved. The full video is `docs/push_pairs.mp4`.
 
-## The seven steps
+## The eight steps
 
 Each step is a folder in `experiments/`. Each keeps its results in its own `results/` folder, next to its code. The paths in the last column are inside the step's folder.
 
@@ -22,6 +22,7 @@ Each step is a folder in `experiments/`. Each keeps its results in its own `resu
 | 5 | `experiments/step5_baseline/` | Does expected-versus-sensed contact beat a generic anomaly score on the same signals? | `results/anomaly_baseline.json` |
 | 6 | `experiments/step6_real_robot/` | Do the arm model and the physics checks hold on recorded data from a real Franka arm (REASSEMBLE)? | `NOTES.md`, `results/` |
 | 7 | `experiments/step7_humanoid/` | Can a walking humanoid notice from its foot contacts that it is about to fall, and act on it? | `NOTES.md`, `results/` |
+| 8 | `experiments/step8_pick/` | Can the arm work out by itself how to pick a thing it was not trained on, and get quicker at it with experience? | `NOTES.md`, `results/` |
 
 Two more documents:
 
@@ -120,6 +121,13 @@ The video `docs/push_pairs.mp4` and the picture above are made from the test run
 .venv/Scripts/python.exe -I experiments/step7_humanoid/video.py
 ```
 
+**Step 8: new things to pick.** Needs the ready-made policy of step 1.
+
+```bash
+uv run python -m experiments.step8_pick.things 0 4    # records the bank of tries; run parts 0 to 3, each in its own process
+uv run python -m experiments.step8_pick.learn         # the learner on the bank
+```
+
 Each program's first lines say what it does, what it needs and what it writes.
 
 ## What is in `catch/`
@@ -149,5 +157,6 @@ Recordings are large, so they are in `data/`, which is not in git. The programs 
 | `data/phase4/` | step 4 |
 | `data/reassemble/` | step 6 |
 | `data/humanoid/` | step 7 |
+| `data/pick/` | step 8 |
 
 Some of these folders keep the steps' earlier working names (`phase2` is step 2, and so on). ManiSkill keeps its demos outside the repo, in `~/.maniskill/demos`.
