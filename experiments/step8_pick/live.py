@@ -1,11 +1,13 @@
-"""Third version: the robot meets new things live, searches a box of motions, and remembers with neural networks. See NOTES.md.
+"""Fourth version: the robot meets new things live, searches a box of motions, and remembers with neural networks. See NOTES.md.
 
 Every try is a fresh simulator run that the learner chooses at that moment. For each new thing: 4 tries of the unchanged
-way; if they mostly work it changes nothing. Otherwise it searches the motions of experiments/step8_pick/motion.py with a
-small evolving bandit, proves its find on fresh tries against the unchanged way (learn.proven), and adopts only a proven
+way; if they mostly work it changes nothing; if not, 4 more, and only a thing that stays bad is searched on. It searches the motions of experiments/step8_pick/motion.py with a
+small evolving bandit, proves its find on up to 24 fresh tries of each way (learn.proven), and adopts only a proven
 find. Its memory is five small networks, retrained after every thing on all of its own tries so far, that say from what a
 thing felt like and a motion's knobs the chance that the motion picks it. With memory the search starts from the motions
 the networks rate best and stops when they see no hope. The proof never uses the memory.
+The third version (code at commit 9ac5594; data/pick/live, results/live.json) confirmed nothing before searching, proved
+on 12 tries a way, and met things of the bank's family.
 
   python -m experiments.step8_pick.live memory 0     # one sequence per process: arm (none, memory, wrong) and number (0 to 2); started again, it carries on
   python -m experiments.step8_pick.live baseline     # the unchanged way, and the bank's one best setting, on every thing's measuring starts
@@ -29,25 +31,27 @@ from experiments.step8_pick import things as bank
 from experiments.step8_pick.learn import AT_LEAST, ENOUGH, FOUND, GIVE_UP, HOPE, LOOKS, NEW_KIND, SEARCH, proven
 from experiments.step8_pick.learn import OUT as BANK_RESULT
 from experiments.step8_pick.motion import NEUTRAL, Light, Motion, tried
-from experiments.step8_pick.things import FRICTION, HALF, JOB, MASS, Thing
+from experiments.step8_pick.things import HALF, JOB, Thing
 
-OUT, DATA = Path(__file__).with_name("results") / "live.json", Path("data/pick/live")
+OUT, DATA = Path(__file__).with_name("results") / "live4.json", Path("data/pick/live4")
 ARMS = ("none", "memory", "wrong")
-THINGS, SEQUENCES = 120, 3                              # things, each met once in every sequence; sequences per arm
-SLOTS, MEASURE = LOOKS[0] + SEARCH + 2 * LOOKS[-1], 12   # the most learning tries one meeting can take; tries that measure a way on a thing
+THINGS, SEQUENCES, FIRST = 120, 3, 30_000              # things, each met once in every sequence; sequences per arm; seed indices start after FIRST
+MASS, FRICTION = (3.0, 20.0), (0.08, 0.4)               # x mass and x friction, on a log scale: the heavy and slippery side of the bank's family, where the unchanged way fails
+CONFIRM, PROOF = 4, (8, 16, 24)                         # searched on only if at most CONFIRM of 8 unchanged tries worked; tries of each way at the proof's three looks
+SLOTS, MEASURE = 2 * LOOKS[0] + SEARCH + 2 * PROOF[-1], 12      # the most learning tries one meeting can take; tries that measure a way on a thing
 CANDIDATES, GENERATION, STEP = 8, 8, 0.15               # motions in play; tries between two changes of them; a changed copy's step, as a share of each knob's range
 POOL, FRESH = 256, 2                                    # random motions the networks rate for a thing; starting candidates that are not the networks' choice
 
 
 def things() -> np.ndarray:
     """[thing, 3]: mass factor, friction factor, half side of every live thing, drawn from the bank's family with a seed of their own."""
-    rng = np.random.default_rng(seed("live", JOB, 0))
+    rng = np.random.default_rng(seed("live", JOB, FIRST))
     return np.stack([np.exp(rng.uniform(*np.log(MASS), THINGS)), np.exp(rng.uniform(*np.log(FRICTION), THINGS)), rng.uniform(*HALF, THINGS)], axis=1)
 
 
 def seed_index(k, t, n) -> int:
     """The seed index of try n of thing t in sequence k, the same in every arm. Tries from SLOTS on measure, on starts that are the thing's own in every sequence."""
-    return 1 + ((k * THINGS + t) * SLOTS + n if n < SLOTS else SEQUENCES * THINGS * SLOTS + t * MEASURE + n - SLOTS)
+    return FIRST + 1 + ((k * THINGS + t) * SLOTS + n if n < SLOTS else SEQUENCES * THINGS * SLOTS + t * MEASURE + n - SLOTS)
 
 
 def search(attempt, rng, start, hope=None) -> tuple:
@@ -147,16 +151,19 @@ def meet(attempt, rng, memory=None) -> tuple:
     """One new thing. attempt(point or None): one fresh try of a motion, or of the unchanged way: did it work, and what it felt like.
     Returns the meeting's record, and what the memory gets: the thing's feel and every try, the unchanged ones as the neutral motion."""
     first = [attempt(None) for _ in range(LOOKS[0])]
-    feel, old = np.mean([felt for _, felt in first], axis=0), [sum(ok for ok, _ in first), LOOKS[0]]
-    tries, out = [(NEUTRAL, ok) for ok, _ in first], {"unchanged_ok": old[0], "tries_search": 0, "tries_proof": 0, "adopted": None}
-    if old[0] < ENOUGH:
+    out = {"unchanged_ok": sum(ok for ok, _ in first), "hard": False, "tries_search": 0, "tries_proof": 0, "adopted": None}
+    if out["unchanged_ok"] < ENOUGH:                        # as many again, to tell a hard thing from bad luck
+        first += [attempt(None) for _ in range(LOOKS[0])]
+    feel, old = np.mean([felt for _, felt in first], axis=0), [sum(ok for ok, _ in first), len(first)]
+    tries, out["hard"] = [(NEUTRAL, ok) for ok, _ in first], len(first) > LOOKS[0] and old[0] <= CONFIRM
+    if out["hard"]:
         pool, knows = rng.random((POOL, len(NEUTRAL))), memory is not None and memory.net is not None
         find, searched = search(lambda point: attempt(point)[0], rng, memory.start(feel, pool, rng) if knows else pool[:CANDIDATES],
                                 (lambda *counts: memory.hope(feel, old, pool, *counts)) if knows else None)
         tries, out["tries_search"] = tries + searched, len(searched)
         if find is not None:
             new, old = [0, 0], [0, 0]                       # both ways afresh: the first tries made it search because they went badly, so they would flatter the find
-            for look in LOOKS:
+            for look in PROOF:
                 for way, point in ((new, find), (old, None)):
                     while way[1] < look:
                         ok = attempt(point)[0]
@@ -166,7 +173,7 @@ def meet(attempt, rng, memory=None) -> tuple:
                 if proven(new, old):
                     out["adopted"] = find.tolist()
                     break
-            out["tries_proof"] = len(tries) - LOOKS[0] - len(searched)
+            out["tries_proof"] = len(tries) - len(first) - len(searched)
     return out | {"tries": len(tries)}, feel, tries
 
 
@@ -235,11 +242,11 @@ def measured(name, dials=bank.DIALS[0]) -> np.ndarray:
 
 def table(runs, unchanged) -> dict:
     """runs[arm][sequence]: the meetings' records. unchanged[thing, try]: the unchanged way on each thing's measuring starts.
-    A hard thing is one the learner searched on: fewer than ENOUGH of its own first 4 unchanged tries worked."""
+    A hard thing is one the learner searched on: its own first unchanged tries, the same in every arm, stayed bad."""
     thirds, out = np.array_split(np.arange(len(runs["none"][0])), 3), {}
     for arm, sequences in runs.items():
         meetings = [m for run in sequences for m in run]
-        hard = [m for m in meetings if m["unchanged_ok"] < ENOUGH]
+        hard = [m for m in meetings if m["hard"]]
         bad = sum(m["adopted"] is not None and sum(m["measured"]) <= unchanged[m["thing"]].sum() for m in meetings)
         after = {m["position"]: [] for m in meetings}
         for m in meetings:
@@ -259,8 +266,8 @@ def table(runs, unchanged) -> dict:
         d = []
         for ours, theirs in zip(runs[arm], runs["none"]):
             for m, n in zip(ours, theirs):
-                assert (m["thing"], m["position"], m["unchanged_ok"]) == (n["thing"], n["position"], n["unchanged_ok"])     # same order, same first tries
-                if m["position"] in late and (m["unchanged_ok"] < ENOUGH or not hard_only):
+                assert (m["thing"], m["position"], m["hard"]) == (n["thing"], n["position"], n["hard"])     # same order, same first tries
+                if m["position"] in late and (m["hard"] or not hard_only):
                     d.append(value(m) - value(n))
         return {"things": len(d), "mean": float(np.mean(d)), "ci95": list(bootstrap_ci(np.array(d, dtype=float), np.random.default_rng(0)))}
 

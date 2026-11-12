@@ -4,10 +4,10 @@ import pytest
 from catch.world import SEEDS_PER_JOB, seed
 from experiments.step8_pick import things as bank
 from experiments.step8_pick.learn import ENOUGH, FOUND, LOOKS, SEARCH
-from experiments.step8_pick.live import (CANDIDATES, FRESH, GENERATION, MEASURE, POOL, SEQUENCES, SLOTS, STEP, THINGS, Memory, Saved, meet, search, seed_index,
+from experiments.step8_pick.live import (CANDIDATES, CONFIRM, FIRST, FRESH, FRICTION, MASS, PROOF, GENERATION, MEASURE, POOL, SEQUENCES, SLOTS, STEP, THINGS, Memory, Saved, meet, search, seed_index,
                                          sequence, table, things)
 from experiments.step8_pick.motion import BOX, NEUTRAL
-from experiments.step8_pick.things import FRICTION, HALF, JOB, MASS
+from experiments.step8_pick.things import HALF, JOB
 
 D = len(BOX)
 A_FEEL, B_FEEL = np.array([0.04, 8.0]), np.array([0.06, 2.0])                   # what the two made-up kinds of thing feel like: finger gap, load
@@ -22,11 +22,11 @@ class World:
     """Made-up things. kind[t]: 0 or 1 as above, or None for a thing no motion helps. base: the unchanged way's chance on every
     thing; a motion that suits has 0.9, any other `other`. A try's luck is fixed by the thing and the try's number."""
 
-    def __init__(self, kinds, base=0.05, other=0.05, luck=0):
-        self.kinds, self.base, self.other, self.luck = kinds, base, other, luck
+    def __init__(self, kinds, base=0.05, other=0.05, luck=0, good=0.9):
+        self.kinds, self.base, self.other, self.luck, self.good = kinds, base, other, luck, good
 
     def rate(self, t, point) -> float:
-        return self.base if point is None else 0.9 if self.kinds[t] is not None and suits(self.kinds[t], point) else self.other
+        return self.base if point is None else self.good if self.kinds[t] is not None and suits(self.kinds[t], point) else self.other
 
     def __call__(self, t, n, point):
         rng = np.random.default_rng([self.luck, t, n])
@@ -39,7 +39,7 @@ def one(world, t=0):
     return lambda point: world(t, next(n), point)
 
 
-def test_the_live_things_are_drawn_from_the_banks_family_and_are_not_the_banks_things():
+def test_the_live_things_are_heavy_and_slippery_things_of_the_banks_sizes_and_none_of_them_is_a_banks_thing():
     a = things()
     assert np.array_equal(a, things()) and a.shape == (THINGS, 3) and THINGS >= 120
     for column, (low, high) in zip(a.T, (MASS, FRICTION, HALF)):
@@ -51,8 +51,9 @@ def test_every_live_try_has_a_seed_of_its_own_that_no_earlier_work_used():
     learning = [seed_index(k, t, n) for k in range(SEQUENCES) for t in range(THINGS) for n in range(SLOTS)]
     measuring = [seed_index(k, t, SLOTS + j) for k in range(SEQUENCES) for t in range(THINGS) for j in range(MEASURE)]
     assert len(set(learning)) == len(learning) and len(set(measuring)) == THINGS * MEASURE and not set(learning) & set(measuring)      # the measuring starts of a thing are the same in every sequence
-    assert min(learning + measuring) == 1 and max(learning + measuring) < SEEDS_PER_JOB and seed("live", JOB, max(measuring)) > 0      # the block is live learning's own (tests/test_world.py); 0 draws the things
-    assert SLOTS == LOOKS[0] + SEARCH + 2 * LOOKS[-1]       # the most tries one meeting can take: the proof tries both ways afresh
+    assert min(learning + measuring) == FIRST + 1 and max(learning + measuring) < SEEDS_PER_JOB and seed("live", JOB, max(measuring)) > 0      # the block is live learning's own (tests/test_world.py); FIRST draws the things
+    assert SLOTS == 2 * LOOKS[0] + SEARCH + 2 * PROOF[-1]   # the most tries one meeting can take: the unchanged way twice over, the search, both ways afresh in the proof
+    assert FIRST > 25_921 and len(PROOF) == len(LOOKS)       # the third version's tries took indices 1 to 25,921; learn.proven shares its 5% among as many looks
 
 
 def among(point, points) -> bool:
@@ -98,7 +99,7 @@ def test_the_search_stops_early_only_when_it_is_told_there_is_no_hope_and_not_be
 
 def test_a_thing_the_unchanged_way_picks_is_left_alone_after_its_first_tries():
     m, feel, tries = meet(one(World([0], base=1.0)), np.random.default_rng(0))
-    assert m == {"unchanged_ok": 4, "tries_search": 0, "tries_proof": 0, "adopted": None, "tries": 4}
+    assert m == {"unchanged_ok": 4, "hard": False, "tries_search": 0, "tries_proof": 0, "adopted": None, "tries": 4}
     assert np.allclose(feel, A_FEEL, rtol=0.2) and [ok for _, ok in tries] == [True] * 4 and all((p == NEUTRAL).all() for p, _ in tries)
 
 
@@ -106,13 +107,13 @@ def test_a_motion_that_picks_a_hard_thing_is_found_proven_on_fresh_tries_against
     world = World([None], base=0.0, other=1.0)             # the unchanged way never picks it, any motion always
     m, feel, tries = meet(one(world), np.random.default_rng(1))
     found = np.array(m["adopted"])
-    assert m["unchanged_ok"] == 0 and FOUND <= m["tries_search"] <= 2 * CANDIDATES + 1 and sum((p == found).all() for p, _ in tries[4:4 + m["tries_search"]]) == FOUND
-    assert m["tries_proof"] == 8                            # 4 fresh tries of the find and 4 fresh of the unchanged way: the first look proves it
-    assert all((p == found).all() and ok for p, ok in tries[-8:-4]) and all((p == NEUTRAL).all() and not ok for p, ok in tries[-4:])
-    assert m["tries"] == 4 + m["tries_search"] + 8 == len(tries)
+    assert m["unchanged_ok"] == 0 and m["hard"] and FOUND <= m["tries_search"] <= 2 * CANDIDATES + 1 and sum((p == found).all() for p, _ in tries[8:8 + m["tries_search"]]) == FOUND
+    assert m["tries_proof"] == 16                           # 8 fresh tries of the find and 8 fresh of the unchanged way: the first look proves it
+    assert all((p == found).all() and ok for p, ok in tries[-16:-8]) and all((p == NEUTRAL).all() and not ok for p, ok in tries[-8:])
+    assert m["tries"] == 8 + m["tries_search"] + 16 == len(tries)
     world = World([None], base=0.0, other=0.5)              # a motion that works half the time needs the later looks, with fresh unchanged tries too
     m, feel, tries = meet(one(world), np.random.default_rng(1))
-    assert m["tries_proof"] in (8, 16, 24) and m["tries"] == 4 + m["tries_search"] + m["tries_proof"] == len(tries)
+    assert m["tries_proof"] in (16, 32, 48) and m["tries"] == 8 + m["tries_search"] + m["tries_proof"] == len(tries)
 
 
 def test_where_no_motion_beats_the_unchanged_way_one_is_adopted_in_at_most_about_one_meeting_in_twenty():
@@ -225,7 +226,7 @@ def test_a_sequence_stopped_and_started_again_equals_one_run_in_one_go(tmp_path)
 
 def test_the_table_counts_by_third_of_the_sequence_and_holds_the_pass_rule_against_it():
     def record(position, thing, unchanged_ok, search_tries, measured=None):
-        return {"position": position, "thing": thing, "unchanged_ok": unchanged_ok, "tries_search": search_tries, "tries_proof": 8 if measured else 0, "adopted": [0.5] * D if measured else None,
+        return {"position": position, "thing": thing, "unchanged_ok": unchanged_ok, "hard": unchanged_ok < ENOUGH, "tries_search": search_tries, "tries_proof": 8 if measured else 0, "adopted": [0.5] * D if measured else None,
                 "tries": 4 + search_tries + (8 if measured else 0), "measured": measured and [True] * measured + [False] * (MEASURE - measured)}
     unchanged = np.zeros((6, MEASURE), dtype=bool)
     unchanged[:, :3] = True                                 # the unchanged way picks every thing 3 times of 12
@@ -252,3 +253,22 @@ def test_the_proof_never_counts_the_first_tries_that_made_the_robot_search_becau
     world, rng = World([None] * 600, base=0.6, other=0.6), np.random.default_rng(5)       # nothing beats the unchanged way, which often looks bad in its first 4 tries
     meetings = [meet(one(world, t), rng)[0] for t in range(600)]
     assert sum(m["unchanged_ok"] < ENOUGH for m in meetings) > 250 and sum(m["adopted"] is not None for m in meetings) <= 600 * 0.05
+
+
+def scripted(results):
+    """The attempt function of a thing whose unchanged tries go as listed, and whose motions never work."""
+    left = iter(results)
+    return lambda point: (next(left, False) if point is None else False, A_FEEL)
+
+
+def test_a_thing_whose_first_tries_went_badly_gets_as_many_again_and_is_searched_on_only_if_it_stays_bad():
+    m, _, tries = meet(scripted([False, False, True, True] + [True] * 4), np.random.default_rng(0))
+    assert m == {"unchanged_ok": 2, "hard": False, "tries_search": 0, "tries_proof": 0, "adopted": None, "tries": 8} and len(tries) == 8   # bad luck: 6 of 8
+    m, _, _ = meet(scripted([False, False, True, True] + [False, True, False, True]), np.random.default_rng(0))
+    assert m["hard"] and m["tries_search"] > 0 and 4 == CONFIRM                                                            # 4 of 8: searched on
+
+
+def test_the_proof_is_large_enough_to_adopt_a_motion_that_works_half_the_time_against_a_tenth_in_most_of_the_meetings_that_find_it():
+    world, rng = World([0] * 200, base=0.1, other=0.1, good=0.5), np.random.default_rng(7)
+    meetings = [meet(one(world, t), rng)[0] for t in range(200)]
+    assert sum(m["adopted"] is not None for m in meetings) >= 0.45 * sum(m["hard"] for m in meetings)        # measured: 60%; with 12 tries a way, 28%

@@ -177,3 +177,15 @@ Against the pass rule: 1 fails (the interval includes zero); 2, 3 and 4 hold.
 - **Safety held throughout:** one adoption in 1,080 meetings was no better than the unchanged way.
 
 **What this calls for (a fourth version, on fresh things and fresh seeds, planned before it runs):** confirm that a thing is hard before searching; a proof large enough to confirm a find at about 40% against 10%; and more truly hard things, so the main test has the power to show what the memory does.
+
+## Fourth version: fixed before any outcome
+
+Each change answers a bottleneck measured in the third version. Everything else is as there: the five knobs, the search, the memory, the three arms, 3 sequences of 120 things, 12 measuring tries.
+
+1. **Confirm before searching.** A thing with fewer than 3 of its first 4 unchanged tries working gets 4 more, and is searched on only if at most 4 of the 8 worked. (Third version: 16 of the 32 things searched on were picked by the unchanged way 50% to 100% of the time.) The confirming tries are the same in every arm, so a thing is hard in all arms or in none.
+2. **A larger proof.** Up to 24 fresh tries of each way, looked at after 8, 16 and 24, the 5% shared among the three looks. (Third version: finds at 42% against 9% were turned down in 46 of 77 proofs.) In made-up worlds a motion at 50% against 10% is now adopted in 60% of hard meetings, against 28% with the third version's proof; where nothing helps, a find is adopted in at most 5% of meetings (tests).
+3. **More truly hard things.** 120 fresh things, none shared with the bank or the third version: mass × 3 to 20 and friction × 0.08 to 0.4 on a log scale, half side 0.015 to 0.03 m. This is the heavy and slippery side of the bank's family, where the unchanged way fails; it was chosen after the third version showed only 16 truly hard things in 120. Fresh seeds: indices from 30,001 of the live block.
+
+**Pass rule:** the same four parts as the third version. A hard thing is one the learner searched on after confirming (the same in every arm).
+
+**Known remaining limit, before running:** the search's find rule (a candidate that has worked 3 times and more often than not) can miss a motion that works about 40% of the time: in made-up worlds a 40% motion against 10% is adopted in 28% of hard meetings.
