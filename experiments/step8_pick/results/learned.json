@@ -1,0 +1,90 @@
+{
+ "no_memory": {
+  "tries_per_hard_thing_by_fifth_of_the_sequence": [
+   45.024110218140066,
+   44.260381593714925,
+   45.406761177753545,
+   44.226019845644984,
+   45.29321663019694
+  ],
+  "search_tries_per_hard_thing_by_fifth": [
+   30.489092996555684,
+   30.809203142536475,
+   30.03053435114504,
+   30.488423373759648,
+   31.23413566739606
+  ],
+  "success_after_by_fifth": [
+   0.6748749999999999,
+   0.6722083333333333,
+   0.6654375,
+   0.6659375,
+   0.6591874999999999
+  ],
+  "hard_things_with_an_adoption": 0.22977777777777778,
+  "adoptions_no_better_than_unchanged": 0.0,
+  "tries_per_thing": 21.617583333333332
+ },
+ "memory": {
+  "tries_per_hard_thing_by_fifth_of_the_sequence": [
+   44.915477497255765,
+   44.56894553881808,
+   44.546472564389695,
+   44.31677704194261,
+   44.61812297734628
+  ],
+  "search_tries_per_hard_thing_by_fifth": [
+   31.413830954994513,
+   30.25260718424102,
+   30.352743561030234,
+   30.381898454746135,
+   30.03344120819849
+  ],
+  "success_after_by_fifth": [
+   0.6640416666666666,
+   0.68225,
+   0.6696458333333334,
+   0.6666875000000001,
+   0.6649166666666667
+  ],
+  "hard_things_with_an_adoption": 0.2388888888888889,
+  "adoptions_no_better_than_unchanged": 0.0,
+  "tries_per_thing": 21.475416666666668
+ },
+ "wrong_memory": {
+  "tries_per_hard_thing_by_fifth_of_the_sequence": [
+   44.17198177676538,
+   43.85825892857143,
+   43.68303094983992,
+   43.99890230515916,
+   44.53986332574032
+  ],
+  "search_tries_per_hard_thing_by_fifth": [
+   29.929384965831435,
+   30.426339285714285,
+   29.6008537886873,
+   30.135016465422613,
+   29.966970387243737
+  ],
+  "success_after_by_fifth": [
+   0.6812708333333334,
+   0.6771041666666667,
+   0.6696875,
+   0.6703125,
+   0.6818958333333334
+  ],
+  "hard_things_with_an_adoption": 0.2673333333333333,
+  "adoptions_no_better_than_unchanged": 0.0,
+  "tries_per_thing": 21.220166666666668
+ },
+ "things": 40,
+ "hard_things": 15,
+ "success_unchanged": 0.6174999999999999,
+ "success_one_best_setting_for_all": 0.6224999999999999,
+ "the_one_best_setting": [
+  2,
+  1.0,
+  0
+ ],
+ "success_best_setting_per_thing": 0.7224999999999999
+}

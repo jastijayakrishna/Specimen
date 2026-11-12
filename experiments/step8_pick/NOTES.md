@@ -29,3 +29,30 @@ Successes of 10 with the unchanged policy. Columns: friction × 1, × 0.3, × 0.
 - **Compared, 300 random orders of the 40 things each:** no memory; memory; a wrong memory (filled beforehand with lessons filed under shuffled feelings). Beside them: the unchanged policy, the one setting that is best over all things (chosen with hindsight), and the best setting for each thing (hindsight).
 - **Success, stated before looking.** With memory: (1) search tries per hard thing (unchanged success under 70%) in the last fifth of the sequence are fewer than in the first fifth and fewer than without memory in the last fifth; (2) adoptions that are no better than the unchanged way stay at or under 5% of meetings, with memory, without, and with the wrong memory; (3) success after learning is above the one best setting for all.
 - **Known weak points before running:** "no better than unchanged" is judged from 20 recorded tries per setting, which is noisy. The lesson signal is the simulator's success check, not yet the robot's own alarm. A fixed setting is not the only simple rival: a reflex that squeezes harder when it feels a slip is not in the bank. Everything is one simulator, one policy, cube-shaped things.
+
+## First result on the recorded bank (`results/learned.json`): the pass rule is NOT met
+
+| | No memory | Memory | Wrong memory |
+|---|---|---|---|
+| Search tries per hard thing, first to last fifth of the sequence | 30.5, 30.8, 30.0, 30.5, 31.2 | 31.4, 30.3, 30.4, 30.4, 30.0 | 29.9, 30.4, 29.6, 30.1, 30.0 |
+| Hard things with an adoption | 23% | 24% | 27% |
+| Adoptions no better than the unchanged way | 0% | 0% | 0% |
+| Success after learning (all things) | 0.67 | 0.67 | 0.67 |
+
+Beside them: unchanged policy 0.617; the one best setting for all things (squeeze × 2) 0.622; the best setting for each thing 0.722.
+
+- **(1) fails.** Memory does not cut the tries: the curve is flat and equal to no memory.
+- **(2) holds.** No adoption was worse than or equal to the unchanged way, with any memory.
+- **(3) holds narrowly:** 0.67 against 0.62 for the one best setting.
+
+**Why it fails (thing by thing, from the bank):**
+- Of the 15 hard things only 6 can be rescued by any setting (gain of 0.5 to 0.65), all by squeeze × 2 or × 3. For the other 9, mostly 15 to 36 times heavier and slippery, no setting helps at all, so the search spends its 40 tries and adopts nothing.
+- The slow and wait dials help nowhere on average and usually harm. So the settings hold one useful direction, the squeeze, and a search over 15 settings is mostly wasted.
+- What the robot felt does not tell a thing that can be rescued from one that cannot: the four numbers mostly say "this try failed". So memory has nothing to sort by.
+- With 6 learnable things in 40, a sequence holds 6 lessons. There is little to remember.
+
+This is the same fault as the humanoid's stage B: the levers are too weak, and the learner cannot fix that. What it calls for:
+1. Dials that change the way of gripping, not only its strength: where on the thing the fingers close (lower, higher), and from which side. A first check of "grip lower" on the things nothing rescued is being run.
+2. A search that gives up early on a thing where nothing looks promising, and a memory that learns which things are like that. Knowing what not to try is also learning.
+3. A feeling that carries the thing's weight and slipperiness: how the arm's torques change while it lifts, and when the fingers start to slide.
+4. A family of things without so many that nothing can pick.
