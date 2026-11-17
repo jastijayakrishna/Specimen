@@ -60,6 +60,7 @@ SEED_BASE = {
     "final": 60_000_000,
     "pilot": 70_000_000,
     "false_alarms": 80_000_000,     # a large sample of normal runs that no detector is fitted or calibrated on
+    "live": 90_000_000,             # step 8's live learning: every try from a start of its own
 }
 
 

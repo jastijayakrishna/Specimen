@@ -1,0 +1,45 @@
+"""Feasibility pilot, part 1: record demo replays of one practice job (amendment A4).
+
+Usage: uv run python -m experiments.step1_detect.pilot_record PickCube-v1
+Writes data/pilot/<job>/<set>_<demo>.npz and skips files that already exist.
+"""
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from catch.record import Recorder, save_run
+from catch.replay import Demos, replay
+from catch.sim import make_env
+from catch.stress.mishaps import Bump, Drop
+from catch.world import JOBS, seed
+from experiments.step1_detect.pilot_eval import SETS
+
+
+def main(job):
+    out = Path("data/pilot") / job
+    out.mkdir(parents=True, exist_ok=True)
+    env, demos = make_env(job), Demos(job)
+    rec = Recorder(env)
+    t0, done = time.time(), 0
+    for name, indices in SETS.items():
+        if name == "drop" and not JOBS[job].grasp:
+            continue
+        for i in indices:
+            path = out / f"{name}_{i}.npz"
+            if path.exists():
+                continue
+            rng = np.random.default_rng(seed("pilot", job, i))
+            mishap = {"drop": Drop, "bump": Bump}[name](rng) if name in ("drop", "bump") else None
+            e = replay(env, rec, demos, i, mishap=mishap)
+            save_run(path, e)
+            done += 1
+            if done % 50 == 0:
+                print(f"{job} {name} {i}: {done} episodes, {time.time() - t0:.0f} s", flush=True)
+    env.close()
+    print(f"{job}: finished, {done} new episodes in {time.time() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

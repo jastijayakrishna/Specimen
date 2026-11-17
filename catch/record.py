@@ -3,6 +3,8 @@
 CPU simulator only (laptop stage). Signals are what a real arm reports; truth is
 kept in separate keys and never reaches a detector.
 """
+import os
+
 import numpy as np
 
 from catch.sim import task_objects
@@ -110,3 +112,12 @@ class Recorder:
         out = {k: np.stack(v) for k, v in self.rows.items()}
         out.update({k: np.stack(v) for k, v in self.ctrl.items()})
         return out
+
+
+def save_run(path, e):
+    """Write a run whole or not at all. The temporary's name matches no pattern that runs are read by, and it carries the
+    process number, so recorders running side by side never share one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{os.getpid()}.tmp.{path.name}")
+    np.savez_compressed(tmp, **e)
+    tmp.replace(path)

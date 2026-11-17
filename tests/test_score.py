@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from catch.calibrate import confident_threshold, conformal_threshold
-from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, score_table, summarize
+from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, proportion_ci, score_table
 
 
 def test_conformal_threshold_is_39th_of_40_at_five_percent():
@@ -28,12 +28,6 @@ def test_alarm_counts_as_in_time_up_to_half_a_second_after_onset():
 def test_alarm_before_an_injected_mishap_is_a_false_alarm_not_a_catch():
     assert not in_time(alarm=40, onset=100, not_before=60)
     assert in_time(alarm=60, onset=100, not_before=60)
-
-
-def test_summarize_reports_catch_rate_false_alarms_and_reaction_time():
-    out = summarize(fail_alarms=[110, None, 300, 90], fail_onsets=[100, 100, 100, 100], clean_alarms=[None, None, 5, None])
-    assert out["catch_rate"] == 0.5 and out["false_alarm_rate"] == 0.25
-    assert out["median_reaction_s"] == pytest.approx(0.0)     # alarms at +0.10 s and -0.10 s
 
 
 def test_bootstrap_interval_contains_the_mean():
@@ -64,3 +58,16 @@ def test_table_of_runs_gives_the_same_held_maximum_as_each_run_alone():
     alone = [held_score(r).max() for r in runs]
     assert np.array_equal(held_maxima(score_table(runs)), alone)
     assert alone[-1] == -np.inf                     # too short for any score to last three rows
+
+
+def test_the_interval_of_a_rate_is_exact_and_never_of_zero_width():
+    assert proportion_ci(np.ones(10)) == pytest.approx((0.6915, 1.0), abs=1e-4)
+    assert proportion_ci(np.zeros(49)) == pytest.approx((0.0, 0.0725), abs=1e-4)
+    assert proportion_ci(np.array([1, 0, 1, 1])) == pytest.approx((0.1941, 0.9937), abs=1e-4)
+
+
+def test_a_score_that_is_not_a_number_raises_the_alarm_instead_of_silencing_it():
+    broken = np.zeros(20)
+    broken[10:] = np.nan
+    assert first_alarm(broken, 1.0) == 12 and held_maxima(broken[None])[0] == np.inf
+    assert first_alarm(np.zeros(20), 1.0) is None

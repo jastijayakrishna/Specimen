@@ -18,7 +18,6 @@ class Demos:
         self.h5 = h5py.File(folder / "trajectory.h5", "r")
         meta = json.loads((folder / "trajectory.json").read_text())
         self.episodes = meta["episodes"]
-        self.control_mode = meta["env_info"]["env_kwargs"]["control_mode"]
 
     def __len__(self):
         return len(self.episodes)

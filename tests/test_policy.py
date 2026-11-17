@@ -6,10 +6,10 @@ pytestmark = pytest.mark.sim
 
 @pytest.fixture(scope="module")
 def rig():
-    from catch.policy import load_ppo_actor, make_policy_env
+    from catch.policy import PPOPolicy, make_policy_env
     from catch.record import Recorder
     env = make_policy_env("PickCube-v1")
-    yield env, Recorder(env), load_ppo_actor("PickCube-v1")
+    yield env, Recorder(env), PPOPolicy("PickCube-v1")
     env.close()
 
 

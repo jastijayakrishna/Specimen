@@ -1,0 +1,130 @@
+{
+ "none": {
+  "search_tries_per_hard_thing_by_third": [
+   23.354166666666668,
+   23.13953488372093,
+   23.942857142857143
+  ],
+  "hard_things": 126,
+  "hard_things_with_an_adoption": 0.5634920634920635,
+  "adoptions_no_better_than_unchanged": [
+   2,
+   240
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   0.001010803403267187,
+   0.029776977411869545
+  ],
+  "success_after_by_third": [
+   0.5770833333333333,
+   0.5916666666666667,
+   0.690625
+  ],
+  "tries": 7974,
+  "tries_per_thing": 33.225
+ },
+ "memory": {
+  "search_tries_per_hard_thing_by_third": [
+   20.208333333333332,
+   18.325581395348838,
+   18.82857142857143
+  ],
+  "hard_things": 126,
+  "hard_things_with_an_adoption": 0.6111111111111112,
+  "adoptions_no_better_than_unchanged": [
+   0,
+   240
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   0.0,
+   0.015252810401278702
+  ],
+  "success_after_by_third": [
+   0.609375,
+   0.6302083333333334,
+   0.7072916666666667
+  ],
+  "tries": 7709,
+  "tries_per_thing": 32.12083333333333,
+  "late_hard_things_search_tries_against_no_memory": {
+   "things": 35,
+   "mean": -5.114285714285714,
+   "ci95": [
+    -9.000714285714285,
+    -1.0
+   ]
+  },
+  "late_things_success_after_against_no_memory": {
+   "things": 80,
+   "mean": 0.01666666666666666,
+   "ci95": [
+    -0.022916666666666675,
+    0.05729166666666667
+   ]
+  },
+  "late_hard_things_search_tries_against_wrong_memory": {
+   "things": 35,
+   "mean": 0.17142857142857143,
+   "ci95": [
+    -2.9728571428571406,
+    3.4285714285714284
+   ]
+  },
+  "late_things_success_after_against_wrong_memory": {
+   "things": 80,
+   "mean": 0.03437499999999999,
+   "ci95": [
+    -0.0073177083333332915,
+    0.08020833333333333
+   ]
+  }
+ },
+ "wrong": {
+  "search_tries_per_hard_thing_by_third": [
+   19.083333333333332,
+   18.837209302325583,
+   18.65714285714286
+  ],
+  "hard_things": 126,
+  "hard_things_with_an_adoption": 0.5793650793650794,
+  "adoptions_no_better_than_unchanged": [
+   1,
+   240
+  ],
+  "adoptions_no_better_than_unchanged_interval": [
+   0.00010548530263540188,
+   0.022995275839816785
+  ],
+  "success_after_by_third": [
+   0.5958333333333334,
+   0.6302083333333334,
+   0.6729166666666666
+  ],
+  "tries": 7671,
+  "tries_per_thing": 31.9625,
+  "late_hard_things_search_tries_against_no_memory": {
+   "things": 35,
+   "mean": -5.285714285714286,
+   "ci95": [
+    -8.885714285714286,
+    -1.742142857142861
+   ]
+  },
+  "late_things_success_after_against_no_memory": {
+   "things": 80,
+   "mean": -0.017708333333333333,
+   "ci95": [
+    -0.05625,
+    0.019791666666666666
+   ]
+  }
+ },
+ "success_unchanged": 0.48680555555555555,
+ "pass_rule": {
+  "1_search_shorter_late_than_early_and_than_without_memory": true,
+  "2_bad_adoptions_at_most_5_percent_in_every_arm": true,
+  "3_success_late_higher_with_memory": true,
+  "4_wrong_memory_costs_at_most_1.5_times_the_tries_and_keeps_2": true,
+  "5_recognition_by_feel_fewer_late_search_tries_than_the_wrong_memory": false
+ }
+}

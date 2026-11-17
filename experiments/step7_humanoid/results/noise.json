@@ -1,0 +1,646 @@
+{
+ "0.0": {
+  "threshold_m_per_s": 0.18977497041700886,
+  "false_alarms_fresh_mishap_free": {
+   "count": 7,
+   "of": 150,
+   "ci95": [
+    0.019,
+    0.094
+   ]
+  },
+  "mishap_free_runs_that_fell": 0,
+  "push": {
+   "runs": 300,
+   "alarm_states": 300,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 7,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.08
+   ],
+   "falls": {
+    "carry_on": 133,
+    "dummy_0": 136,
+    "with_it_half_stiff": 85
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.009999999999999953,
+     "ci95": [
+      -0.0033333333333333335,
+      0.023333333333333334
+     ],
+     "falls_prevented": 1,
+     "falls_caused": 4,
+     "mcnemar_p": 0.375
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.16000000000000003,
+     "ci95": [
+      -0.21,
+      -0.11333333333333333
+     ],
+     "falls_prevented": 56,
+     "falls_caused": 8,
+     "mcnemar_p": 5.562672242319724e-10
+    }
+   }
+  },
+  "slip": {
+   "runs": 300,
+   "alarm_states": 300,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 5,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.1,
+    0.12,
+    0.24,
+    0.78
+   ],
+   "falls": {
+    "carry_on": 170,
+    "dummy_0": 173,
+    "with_it_half_stiff": 164
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.010000000000000009,
+     "ci95": [
+      -0.013416666666666521,
+      0.03666666666666667
+     ],
+     "falls_prevented": 6,
+     "falls_caused": 9,
+     "mcnemar_p": 0.6072387695312499
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.020000000000000018,
+     "ci95": [
+      -0.07,
+      0.03008333333333288
+     ],
+     "falls_prevented": 36,
+     "falls_caused": 30,
+     "mcnemar_p": 0.5385827752459466
+    }
+   }
+  },
+  "weak": {
+   "runs": 200,
+   "alarm_states": 157,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 8,
+   "alarm_s_after_the_mishap": [
+    0.08,
+    0.34,
+    0.56,
+    0.76,
+    3.22
+   ],
+   "falls": {
+    "carry_on": 113,
+    "dummy_0": 115,
+    "with_it_half_stiff": 109
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.01273885350318471,
+     "ci95": [
+      -0.01910828025477707,
+      0.050955414012738856
+     ],
+     "falls_prevented": 3,
+     "falls_caused": 5,
+     "mcnemar_p": 0.7265625
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.02547770700636942,
+     "ci95": [
+      -0.07643312101910828,
+      0.025477707006369428
+     ],
+     "falls_prevented": 10,
+     "falls_caused": 6,
+     "mcnemar_p": 0.454498291015625
+    }
+   }
+  },
+  "all_three": {
+   "falls": {
+    "carry_on": 416,
+    "dummy_0": 424,
+    "with_it_half_stiff": 358
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.010568031704095149,
+     "ci95": [
+      -0.002642007926023778,
+      0.02509907529722589
+     ],
+     "falls_prevented": 10,
+     "falls_caused": 18,
+     "mcnemar_p": 0.1849333420395851
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.07661822985468958,
+     "ci95": [
+      -0.10700132100396301,
+      -0.04491413474240423
+     ],
+     "falls_prevented": 102,
+     "falls_caused": 44,
+     "mcnemar_p": 1.770466736333928e-06
+    }
+   }
+  }
+ },
+ "0.25": {
+  "threshold_m_per_s": 0.47293702287599143,
+  "false_alarms_fresh_mishap_free": {
+   "count": 4,
+   "of": 150,
+   "ci95": [
+    0.007,
+    0.067
+   ]
+  },
+  "mishap_free_runs_that_fell": 0,
+  "push": {
+   "runs": 300,
+   "alarm_states": 300,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 2,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.08
+   ],
+   "falls": {
+    "carry_on": 133,
+    "dummy_0": 134,
+    "with_it_half_stiff": 85
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.0033333333333332993,
+     "ci95": [
+      -0.006666666666666667,
+      0.016666666666666666
+     ],
+     "falls_prevented": 1,
+     "falls_caused": 2,
+     "mcnemar_p": 1.0
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.16000000000000003,
+     "ci95": [
+      -0.20674999999999985,
+      -0.11
+     ],
+     "falls_prevented": 57,
+     "falls_caused": 9,
+     "mcnemar_p": 1.1827848105236058e-09
+    }
+   }
+  },
+  "slip": {
+   "runs": 300,
+   "alarm_states": 300,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 9,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.12,
+    0.2,
+    0.32,
+    1.36
+   ],
+   "falls": {
+    "carry_on": 162,
+    "dummy_0": 158,
+    "with_it_half_stiff": 177
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": -0.01333333333333342,
+     "ci95": [
+      -0.03333333333333333,
+      0.006666666666666667
+     ],
+     "falls_prevented": 8,
+     "falls_caused": 4,
+     "mcnemar_p": 0.3876953125
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": 0.04999999999999993,
+     "ci95": [
+      0.0033333333333333335,
+      0.09666666666666666
+     ],
+     "falls_prevented": 21,
+     "falls_caused": 36,
+     "mcnemar_p": 0.06273668035582848
+    }
+   }
+  },
+  "weak": {
+   "runs": 200,
+   "alarm_states": 144,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 2,
+   "alarm_s_after_the_mishap": [
+    0.16,
+    0.54,
+    0.8,
+    1.42,
+    6.88
+   ],
+   "falls": {
+    "carry_on": 120,
+    "dummy_0": 121,
+    "with_it_half_stiff": 119
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.00694444444444442,
+     "ci95": [
+      -0.013888888888888888,
+      0.034722222222222224
+     ],
+     "falls_prevented": 1,
+     "falls_caused": 2,
+     "mcnemar_p": 1.0
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.006944444444444531,
+     "ci95": [
+      -0.05572916666666636,
+      0.04861111111111111
+     ],
+     "falls_prevented": 8,
+     "falls_caused": 7,
+     "mcnemar_p": 1.0
+    }
+   }
+  },
+  "all_three": {
+   "falls": {
+    "carry_on": 415,
+    "dummy_0": 413,
+    "with_it_half_stiff": 381
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": -0.0026881720430107503,
+     "ci95": [
+      -0.013440860215053764,
+      0.008064516129032258
+     ],
+     "falls_prevented": 10,
+     "falls_caused": 8,
+     "mcnemar_p": 0.8145294189453125
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.045698924731182755,
+     "ci95": [
+      -0.07661290322580645,
+      -0.01478494623655914
+     ],
+     "falls_prevented": 86,
+     "falls_caused": 52,
+     "mcnemar_p": 0.0047862663560003784
+    }
+   }
+  }
+ },
+ "0.5": {
+  "threshold_m_per_s": 0.9402689223040378,
+  "false_alarms_fresh_mishap_free": {
+   "count": 2,
+   "of": 150,
+   "ci95": [
+    0.002,
+    0.047
+   ]
+  },
+  "mishap_free_runs_that_fell": 0,
+  "push": {
+   "runs": 300,
+   "alarm_states": 300,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 3,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.06,
+    0.08,
+    0.08,
+    0.22
+   ],
+   "falls": {
+    "carry_on": 132,
+    "dummy_0": 133,
+    "with_it_half_stiff": 85
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.003333333333333355,
+     "ci95": [
+      -0.01,
+      0.02
+     ],
+     "falls_prevented": 2,
+     "falls_caused": 3,
+     "mcnemar_p": 1.0
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.15666666666666668,
+     "ci95": [
+      -0.20341666666666652,
+      -0.11
+     ],
+     "falls_prevented": 54,
+     "falls_caused": 7,
+     "mcnemar_p": 4.32210722073334e-10
+    }
+   }
+  },
+  "slip": {
+   "runs": 300,
+   "alarm_states": 297,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 2,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.18,
+    0.3,
+    0.52,
+    2.56
+   ],
+   "falls": {
+    "carry_on": 178,
+    "dummy_0": 172,
+    "with_it_half_stiff": 177
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": -0.02020202020202022,
+     "ci95": [
+      -0.04040404040404041,
+      0.0
+     ],
+     "falls_prevented": 8,
+     "falls_caused": 2,
+     "mcnemar_p": 0.109375
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.0033670033670034627,
+     "ci95": [
+      -0.05387205387205387,
+      0.04713804713804714
+     ],
+     "falls_prevented": 29,
+     "falls_caused": 28,
+     "mcnemar_p": 1.0
+    }
+   }
+  },
+  "weak": {
+   "runs": 200,
+   "alarm_states": 128,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 0,
+   "alarm_s_after_the_mishap": [
+    0.18,
+    0.82,
+    1.31,
+    2.14,
+    6.48
+   ],
+   "falls": {
+    "carry_on": 120,
+    "dummy_0": 120,
+    "with_it_half_stiff": 120
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "falls_prevented": 0,
+     "falls_caused": 0,
+     "mcnemar_p": 1.0
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "falls_prevented": 0,
+     "falls_caused": 0,
+     "mcnemar_p": 1.0
+    }
+   }
+  },
+  "all_three": {
+   "falls": {
+    "carry_on": 430,
+    "dummy_0": 425,
+    "with_it_half_stiff": 382
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": -0.006896551724137945,
+     "ci95": [
+      -0.01793103448275862,
+      0.002758620689655172
+     ],
+     "falls_prevented": 10,
+     "falls_caused": 5,
+     "mcnemar_p": 0.30175781249999994
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.06620689655172407,
+     "ci95": [
+      -0.09655172413793103,
+      -0.037241379310344824
+     ],
+     "falls_prevented": 83,
+     "falls_caused": 35,
+     "mcnemar_p": 1.1639894566590552e-05
+    }
+   }
+  }
+ },
+ "1.0": {
+  "threshold_m_per_s": 1.8691864421533637,
+  "false_alarms_fresh_mishap_free": {
+   "count": 1,
+   "of": 150,
+   "ci95": [
+    0.0,
+    0.037
+   ]
+  },
+  "mishap_free_runs_that_fell": 0,
+  "push": {
+   "runs": 300,
+   "alarm_states": 287,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 3,
+   "alarm_s_after_the_mishap": [
+    0.06,
+    0.08,
+    0.12,
+    0.28,
+    2.32
+   ],
+   "falls": {
+    "carry_on": 126,
+    "dummy_0": 128,
+    "with_it_half_stiff": 97
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.006968641114982577,
+     "ci95": [
+      -0.006968641114982578,
+      0.020905923344947737
+     ],
+     "falls_prevented": 1,
+     "falls_caused": 3,
+     "mcnemar_p": 0.625
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.10104529616724739,
+     "ci95": [
+      -0.156794425087108,
+      -0.04878048780487805
+     ],
+     "falls_prevented": 45,
+     "falls_caused": 16,
+     "mcnemar_p": 0.0002642786618272985
+    }
+   }
+  },
+  "slip": {
+   "runs": 300,
+   "alarm_states": 261,
+   "falls_without_an_alarm": 0,
+   "alarm_before_the_mishap": 2,
+   "alarm_s_after_the_mishap": [
+    0.1,
+    0.36,
+    0.76,
+    1.08,
+    2.82
+   ],
+   "falls": {
+    "carry_on": 180,
+    "dummy_0": 184,
+    "with_it_half_stiff": 186
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.015325670498084198,
+     "ci95": [
+      0.0038314176245210726,
+      0.03065134099616858
+     ],
+     "falls_prevented": 0,
+     "falls_caused": 4,
+     "mcnemar_p": 0.125
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": 0.02298850574712641,
+     "ci95": [
+      -0.02681992337164751,
+      0.07279693486590039
+     ],
+     "falls_prevented": 18,
+     "falls_caused": 24,
+     "mcnemar_p": 0.44079906734259566
+    }
+   }
+  },
+  "weak": {
+   "runs": 200,
+   "alarm_states": 120,
+   "falls_without_an_alarm": 5,
+   "alarm_before_the_mishap": 0,
+   "alarm_s_after_the_mishap": [
+    0.48,
+    1.25,
+    1.91,
+    2.48,
+    7.16
+   ],
+   "falls": {
+    "carry_on": 118,
+    "dummy_0": 118,
+    "with_it_half_stiff": 116
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "falls_prevented": 0,
+     "falls_caused": 0,
+     "mcnemar_p": 1.0
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.016666666666666607,
+     "ci95": [
+      -0.041666666666666664,
+      0.0
+     ],
+     "falls_prevented": 2,
+     "falls_caused": 0,
+     "mcnemar_p": 0.5
+    }
+   }
+  },
+  "all_three": {
+   "falls": {
+    "carry_on": 424,
+    "dummy_0": 430,
+    "with_it_half_stiff": 399
+   },
+   "against_carry_on": {
+    "dummy_0": {
+     "difference_in_fall_rate": 0.008982035928143728,
+     "ci95": [
+      0.0014970059880239522,
+      0.017964071856287425
+     ],
+     "falls_prevented": 1,
+     "falls_caused": 7,
+     "mcnemar_p": 0.0703125
+    },
+    "with_it_half_stiff": {
+     "difference_in_fall_rate": -0.03742514970059885,
+     "ci95": [
+      -0.0658682634730539,
+      -0.005988023952095809
+     ],
+     "falls_prevented": 65,
+     "falls_caused": 40,
+     "mcnemar_p": 0.018740915408258067
+    }
+   }
+  }
+ }
+}

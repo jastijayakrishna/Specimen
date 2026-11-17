@@ -1,0 +1,181 @@
+{
+ "practice": {
+  "runs": 5000,
+  "decisions": 3036,
+  "networks_trusted": true,
+  "runs_with_an_alarm_first_and_last_third": [
+   0.5798319327731093,
+   0.6188475390156063
+  ],
+  "holding_at_the_end_agrees_with_job_done": 0.7951251646903821,
+  "hard_contact_by_fix": {
+   "carry on": 0.11063829787234042,
+   "lift": 0.078397212543554,
+   "home": 0.06412583182093164
+  },
+  "tries_by_failure_name": {
+   "other": {
+    "carry on": 30,
+    "lift": 65,
+    "home": 50
+   },
+   "bump": {
+    "carry on": 131,
+    "lift": 1014,
+    "home": 1495
+   },
+   "missed grasp": {
+    "carry on": 7,
+    "lift": 6,
+    "home": 70
+   },
+   "drop": {
+    "carry on": 67,
+    "lift": 63,
+    "home": 38
+   }
+  },
+  "duty_choice_by_failure_name": {
+   "other": "carry on",
+   "bump": "home",
+   "missed grasp": "home",
+   "drop": "carry on"
+  }
+ },
+ "test": {
+  "clean": {
+   "counted": 300,
+   "none": 294,
+   "timer": 295,
+   "home": 295,
+   "lift": 296,
+   "learned": 294,
+   "learned_vs_none": {
+    "difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "learned_vs_timer": {
+    "difference": -0.0033333333333333335,
+    "ci95": [
+     -0.01,
+     0.0
+    ]
+   },
+   "learned_vs_home": {
+    "difference": -0.0033333333333333335,
+    "ci95": [
+     -0.01,
+     0.0
+    ]
+   },
+   "learned_vs_lift": {
+    "difference": -0.006666666666666667,
+    "ci95": [
+     -0.016666666666666666,
+     0.0
+    ]
+   }
+  },
+  "drop": {
+   "counted": 261,
+   "none": 258,
+   "timer": 257,
+   "home": 257,
+   "lift": 253,
+   "learned": 258,
+   "learned_vs_none": {
+    "difference": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "learned_vs_timer": {
+    "difference": 0.0038314176245210726,
+    "ci95": [
+     0.0,
+     0.011494252873563218
+    ]
+   },
+   "learned_vs_home": {
+    "difference": 0.0038314176245210726,
+    "ci95": [
+     0.0,
+     0.011494252873563218
+    ]
+   },
+   "learned_vs_lift": {
+    "difference": 0.019157088122605363,
+    "ci95": [
+     0.0038314176245210726,
+     0.034482758620689655
+    ]
+   }
+  },
+  "bump": {
+   "counted": 164,
+   "none": 102,
+   "timer": 110,
+   "home": 132,
+   "lift": 148,
+   "learned": 123,
+   "learned_vs_none": {
+    "difference": 0.12804878048780488,
+    "ci95": [
+     0.06707317073170732,
+     0.1951219512195122
+    ]
+   },
+   "learned_vs_timer": {
+    "difference": 0.07926829268292683,
+    "ci95": [
+     0.012195121951219513,
+     0.1524390243902439
+    ]
+   },
+   "learned_vs_home": {
+    "difference": -0.054878048780487805,
+    "ci95": [
+     -0.0975609756097561,
+     -0.012195121951219513
+    ]
+   },
+   "learned_vs_lift": {
+    "difference": -0.1524390243902439,
+    "ci95": [
+     -0.21341463414634146,
+     -0.0975609756097561
+    ]
+   }
+  }
+ },
+ "test_in_changed_worlds": {
+  "drop": {
+   "counted": 121,
+   "none": 111,
+   "learned": 111,
+   "learned_vs_none": {
+    "difference": 0.0,
+    "ci95": [
+     -0.03305785123966942,
+     0.03305785123966942
+    ]
+   }
+  },
+  "bump": {
+   "counted": 82,
+   "none": 41,
+   "learned": 49,
+   "learned_vs_none": {
+    "difference": 0.0975609756097561,
+    "ci95": [
+     0.012195121951219513,
+     0.1951219512195122
+    ]
+   }
+  }
+ }
+}

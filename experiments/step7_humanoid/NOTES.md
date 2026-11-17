@@ -1,0 +1,697 @@
+# Catch on a humanoid: feasibility notes (2026-11-11)
+
+## Corrections and branching: fixed before any outcome was seen
+
+Written before the first branch was run. Results follow in the later sections.
+
+**Command interface.** The policy reads a velocity command (forward m/s, sideways m/s, turn rad/s) in its observation. Training drew each of the three from −1 to 1 (`legged_gym/envs/base/legged_robot_config.py`, not overridden for the G1).
+
+**Corrections.** Each replaces the command for 1.0 s from the control step after the alarm, then the original command returns. `v` is the pelvis velocity in the body frame at the alarm.
+
+| Correction | Command held for 1.0 s |
+|---|---|
+| carry on | the original command |
+| stop | (0, 0, 0) |
+| go with it | (v forward, v sideways, 0), each clipped to ±1 |
+| turn into it | original forward and sideways, turn rate = angle of `v` from straight ahead ÷ 1.0 s, clipped to ±1 |
+
+`v` is simulator truth here. A real robot would need a base-velocity estimate.
+
+**Alarm.** The run's first contact-mismatch alarm from 2 s on, with the stage 3 threshold (0.2114, 60 ms above it). This includes the rare alarm before the mishap. Whether the tilt-rate alarm (threshold 0.6539) had fired by then is logged.
+
+**Branching.** At the alarm the physics state (MuJoCo's integration state, which includes the solver's warm start), the policy's LSTM memory, its last action, the joint targets, the clock and the run's row are saved. The mishap's schedule is a function of the seed and the row, so it resumes with the row. Each correction runs from that state for 5.0 s (mishap-to-fall times in stage 2: 75% within 2 s, longest 4.8 s). The outcome is whether the fall rule fires in those 5 s. A branch ends at its fall.
+
+**Stage A sets** (fresh seeds from 2000): push 1.5, 2.0, 2.5 m/s, 70 runs each; slip friction 0.1, 0.05, 0.02, 70 runs each; weak joint scale 0.1, 0.0, 150 runs each. These are the strengths where falls and recoveries mixed in stage 2.
+
+**Stop rule.** If no correction changes the outcome in more than about 5% of alarm states for any mishap kind, stage B is not run.
+
+**Stage B, also fixed now.**
+- Practice: 400 push runs, seeds from 5000, strength uniform 1.0–3.0 m/s, seeded direction. The first two thirds of their alarm states fit the learner, the last third chooses the margin.
+- The stage A alarm states are the stage B test sets. Nothing in stage B is chosen from them.
+- Inputs at the alarm (51 numbers): gravity direction in the body frame (2), gyro (3), joint positions relative to default (12), joint velocities (12), joint torques (12), command (3), sine and cosine of the gait clock (2), mismatch score (1), each foot's expected share of contact and felt contact (4).
+- Learner: `experiments.step3_learn.learner.Ensemble` with four outputs, fitted on every correction's outcome for every fitting state. Value = the lowest of the five networks' chances of not falling.
+- Learned rule: use the correction (other than carry on) of highest value if it exceeds carry on's value by more than a margin, else carry on. Margin: the smallest of 0, 0.05, …, 1 for which at most 5% of the margin states get a choice that falls where carry on does not.
+- Hand rule: the single correction with fewest falls on the practice states, used when torso tilt at the alarm exceeds a threshold. Threshold: the one with fewest falls on the practice states, the largest on ties.
+- "Best fixed rule" in the comparisons means the best of never and always-each-correction on that test set, chosen with hindsight, which favours it.
+
+## What was installed and downloaded
+
+- Nothing was installed. `.venv` already had Python 3.11.9, mujoco 3.3.7, torch 2.15.0+cpu, numpy 2.4.6, scipy 1.17.1, PyYAML 6.0.3, pytest 9.2.0.
+- `data/humanoid/unitree_rl_gym`: a shallow clone of github.com/unitreerobotics/unitree_rl_gym at commit 276801e (2025-07-25), BSD-3-Clause, 195 MB. Used from it: `deploy/pre_train/g1/motion.pt` (sha256 cf668f75…c1759d), `deploy/deploy_mujoco/configs/g1.yaml`, `resources/robots/g1_description/scene.xml` with `g1_12dof.xml` and its meshes. None of its scripts were run. The policy is loaded with `torch.jit.load` on the CPU and the config with `yaml.safe_load`.
+- The policy is an LSTM (47 inputs, 64 units) with a 32-unit layer to 12 actions. That matches the repo's G1 training config, which trains with pushes up to 1.5 m/s every 5 s and friction 0.1–1.25. It is not stated that the shipped file came from that config.
+
+## Stage 1: the walker runs headless (`experiments/step7_humanoid/results/results.json`, key `walk`)
+
+At the config's command (0.5 m/s forward) for 20 s: no fall, 0.46 m/s forward, pelvis height 0.763–0.775 m, tilt at most 0.064 rad. Speed on this laptop varied with the other load between 1.5 and 9 simulated seconds per wall second.
+
+The loop differs from the deploy script in two ways that change no number: the policy's memory is zeroed at each reset, and the floor's friction is given priority over the foot's (the 20 s walk ends at the same position to the last digit).
+
+## Stage 2: mishaps (10 s runs, one mishap at a seeded time between 2 and 6 s, 30 seeds per cell)
+
+Fall rule, fixed after stage 1 and before any mishap run: pelvis below 0.5 m or tilt above 0.8 rad. All 147 runs where it fired were still down at 10 s. None of the 350 mishap-free runs fell. The command of each run is seeded: forward 0–1 m/s, sideways ±0.3 m/s, turn ±0.5 rad/s.
+
+| Push (m/s) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|---|---|
+| Falls of 30 | 0 | 1 | 7 | 9 | 22 | 28 |
+
+| Floor friction for 2 s | 0.2 | 0.1 | 0.05 | 0.02 |
+|---|---|---|---|---|
+| Falls of 30 | 0 | 7 | 18 | 25 |
+
+| One joint's torque limit scaled by | 0.3 | 0.2 | 0.1 | 0.0 |
+|---|---|---|---|---|
+| Falls of 30 | 0 | 0 | 9 | 21 |
+
+Every mishap has a range where the robot sometimes recovers and sometimes falls.
+
+## Stage 3: expected versus felt contact
+
+- **Expected contact.** Read from 50 mishap-free runs: how often each of the four contact states (none, left, right, both) occurs at each of the 40 values of the gait clock. The left foot is down from clock 0.05 to 0.55 and the right from 0.55 to 1.05, with both down for about two steps at each change. This agrees with the training reward (a foot is in stance while its phase is below 0.55, the right foot half a cycle later).
+- **Felt contact.** Each foot's normal force from the floor, above 1 N.
+- **Mismatch score.** 1 minus the share of mishap-free walking in the felt state at that clock value, averaged over 0.2 s. The baselines get the same average: tilt rate (the gyro's roll and pitch rates) and tilt angle.
+- **Thresholds.** `conformal_threshold` at 5% per 10 s run on the held maxima of 150 other mishap-free runs. An alarm needs 3 rows (60 ms) above. Scores start at 2 s.
+
+| | Mismatch | Tilt rate | Tilt angle |
+|---|---|---|---|
+| False alarms, 150 fresh mishap-free runs | 1 (0–3.7%) | 4 (0.7–6.7%) | 13 (4.7–14.4%) |
+| Push: falls with an alarm before (67) | 63 | 67 | 67 |
+| Push: median lead | 0.42 s | 0.42 s | 0.30 s |
+| Push: recoveries with an alarm (113) | 110 | 85 | 82 |
+| Slip: falls with an alarm before (50) | 50 | 50 | 50 |
+| Slip: median lead | 0.80 s | 0.70 s | 0.47 s |
+| Slip: recoveries with an alarm (70) | 54 | 43 | 35 |
+| Weak joint: falls with an alarm before (30) | 30 | 29 | 30 |
+| Weak joint: median lead | 0.64 s | 0.76 s | 0.66 s |
+| Weak joint: recoveries with an alarm (90) | 17 | 5 | 9 |
+
+The mismatch score is no better than the gyro's tilt rate at warning of a fall. It has fewer false alarms, and it fires on more of the disturbances the robot survives. The tilt-angle baseline is partly circular, because tilt is half of the fall rule.
+
+Limits: the simulator has no sensor noise, so mishap-free runs differ only by their command. Falls later than the end of the 10 s are not seen.
+
+## Stage A results (`experiments/step7_humanoid/results/branching.json`)
+
+Restoring a saved state and carrying on reproduces the rest of the original run exactly, for a push, a slip and a weak joint, saved before and after the mishap (test in `test_walker.py`).
+
+Counts are of alarm states. Help: carry on falls and the correction does not. Harm: the reverse.
+
+| Set | Alarm states | Falls: carry on | stop | go with it | turn into it | Oracle | A correction changes the outcome | Best is not carry on |
+|---|---|---|---|---|---|---|---|---|
+| Push 1.5 | 70 | 9 | 5 | 5 | 10 | 4 | 6 | 5 |
+| Push 2.0 | 70 | 24 | 25 | 19 | 29 | 15 | 20 | 9 |
+| Push 2.5 | 70 | 53 | 54 | 52 | 53 | 46 | 14 | 7 |
+| Push, all | 210 | 86 | 84 | 76 | 92 | 65 | 40 (14–25%) | 21 (6–15%) |
+| Slip 0.1 | 70 | 13 | 13 | 15 | 14 | 5 | 18 | 8 |
+| Slip 0.05 | 70 | 40 | 38 | 43 | 48 | 30 | 27 | 10 |
+| Slip 0.02 | 70 | 59 | 47 | 58 | 64 | 42 | 27 | 17 |
+| Slip, all | 210 | 112 | 98 | 116 | 126 | 77 | 72 (28–41%) | 35 (12–22%) |
+| Weak 0.1 | 111 of 150 runs | 46 | 45 | 47 | 53 | 39 | 20 | 7 |
+| Weak 0.0 | 127 of 150 runs | 113 | 116 | 116 | 115 | 109 | 10 | 4 |
+| Weak, all | 238 | 159 | 161 | 163 | 168 | 148 | 30 (9–18%) | 11 (2–8%) |
+
+| Set | stop: help / harm | go with it: help / harm | turn into it: help / harm |
+|---|---|---|---|
+| Push, all (210) | 10 / 8 | 18 / 8 | 6 / 12 |
+| Slip, all (210) | 31 / 17 | 12 / 16 | 13 / 27 |
+| Weak, all (238) | 7 / 9 | 6 / 10 | 3 / 12 |
+
+- The stop rule did not fire: a correction changes the outcome in 19%, 34% and 13% of alarm states.
+- Help and harm are close to equal for most corrections. Two stand out: "go with it" on pushes (18 against 8) and "stop" on the slippery floor (31 against 17, most of it at friction 0.02).
+- 3 alarm states of each kind came before the mishap. The tilt-rate alarm had also fired by the mismatch alarm in 71% of push states, 30% of slip states and 62% of weak-joint states.
+- Not tested: how much of the changed outcomes is only the sensitivity of a near-fall to any change at all. A placebo correction (a tiny change of command) would measure that.
+
+## Stage B results (`experiments/step7_humanoid/results/learned.json`)
+
+Practice: 400 push runs gave 400 alarm states (266 to fit, 134 for the margin). Falls there: carry on 192, stop 188, go with it 162, turn into it 207. This is full-information practice: every correction's outcome is known for every state because the simulator can be rewound. A real robot could not do it.
+
+- **Margin chosen: 0.** At margin 0 the learned choice was worse than carry on in 2 of the 134 margin states (0.2–5.3%), inside the 5% allowed. So the rule intervenes whenever any correction's value is above carry on's.
+- **Hand rule chosen:** "go with it" when tilt at the alarm exceeds 0.080 rad.
+
+Falls out of the alarm states, every rule on the same states:
+
+| Rule | Push (210) | Slip (210), never practised | Weak joint (238), never practised |
+|---|---|---|---|
+| never intervene | 86 | 112 | 159 |
+| always stop | 84 | 98 | 161 |
+| always go with it | 76 | 116 | 163 |
+| always turn into it | 92 | 126 | 168 |
+| hand rule | 76 | 113 | 160 |
+| learned rule | 80 | 110 | 159 |
+| oracle | 65 | 77 | 148 |
+
+| Learned rule against | Push | Slip | Weak joint |
+|---|---|---|---|
+| never intervene: fall rate | −2.9 points (−6.7 to +1.4), p = 0.24 | −1.0 (−6.2 to +4.3), p = 0.86 | 0.0 (−2.5 to +2.5), p = 1.0 |
+| falls prevented / caused | 12 / 6 | 16 / 14 | 5 / 5 |
+| best fixed rule on that set | go with it: +1.9 (−1.0 to +5.2), p = 0.39 | stop: +5.7 (+0.5 to +11.0), p = 0.043 | never: 0.0, p = 1.0 |
+| hand rule | +1.9 (−1.4 to +5.2), p = 0.39 | −1.4 (−5.7 to +2.4), p = 0.66 | −0.4 (−2.9 to +2.1), p = 1.0 |
+| left alone (and no correction was better) | 29 (25) | 45 (42) | 53 (53) |
+| choice worse than carry on | 6 (1.1–6.1%) | 14 (3.7–10.9%) | 5 (0.7–4.8%) |
+
+Intervals are paired bootstrap, p-values exact McNemar. The learned rule chose "go with it" most often on every set (113, 92 and 94 states).
+
+**Reading.** The learned rule does not beat never intervening on any set, does not beat the hand rule or the best fixed rule on pushes, and is worse than always stopping on the slippery floor. It left the robot alone in only 14–22% of alarm states, so it did not learn when to leave itself alone; it learned roughly "go with it", which is what the practice pushes reward on average. That habit does not carry to the slippery floor, where stopping is the better fixed choice. The oracle shows room (21, 35 and 11 falls fewer than carry on), but with these inputs, this learner and 266 practice states none of that room was reached, and part of it may be chance sensitivity rather than anything a rule could know in advance.
+
+## Stage C: why so few falls change (`experiments/step7_humanoid/levers.py`), fixed before any outcome was seen
+
+Read from the saved stage A and B states first, with no new simulation:
+
+- **Most falls happen whatever is chosen.** Under all four choices: 65 of 86 push falls (76%), 77 of 112 slip falls (69%), 148 of 159 weak-joint falls (93%).
+- **Those falls are fast.** Push: the alarm comes a median 0.24 s after the push, and a fall that nothing changed follows a median 0.32 s after the alarm. 11 of those 65 push falls (and 8 of the weak-joint ones) were robots already down at the alarm: a late alarm, not a weak lever. A fall that some correction prevented came a median 1.14 s after it. The robot takes a step every 0.4 s.
+- **The network can tell danger, not what helps.** "Will it fall if left alone" from the 51 inputs: AUC 0.86 on pushes, 0.64 on the slippery floor, 0.50 on the weak joint (gyro size alone: 0.78, 0.64, 0.83). "Where does this correction help": AUC 0.44–0.56 on the push test states.
+- **No signal in the logs fires sooner at 5% false alarms.** Of mismatch, tilt rate and step-to-step jumps of gyro, joint speed and torque, with means over 1 to 10 rows, the fastest fires a median 0.16–0.20 s after a push.
+
+Stage C runs the stage A seeds again, so the alarm states are the same, and must reproduce stage A's outcomes for carry on, stop and go with it exactly (checked when the table is made).
+
+| Question | What is run |
+|---|---|
+| Is a changed outcome only the luck of a near-fall? | Three dummies: the command moved by 0.001 along one axis for 1 s |
+| Is the lever too weak? | Command = pelvis velocity × −0.5, 0.5, 1 (clipped at ±1), and × 1 clipped at ±2; × 1 held 0.5 s and 2 s; gait clock × 1.5 and × 0.5; joint torques × 1.5; a crouch (hip −0.2, knee +0.4, ankle −0.2 rad on the targets); and "with it" joined with clock × 1.5, clock × 2, torques × 1.5, crouch |
+| Does the alarm come too late? | Carry on, one dummy, stop, with it, clock × 1.5 and with it joined with clock × 1.5, torques × 1.5 and crouch, started 0.02 s and 0.1 s after the mishap strikes |
+
+All levers are held 1 s unless stated, then let go. The clock, torque and crouch levers are outside what the policy was trained on. The early starts use the simulator's knowledge of when the mishap struck. Counts on these seeds are a second look at the stage A states, so any lever that looks good here needs fresh seeds before it is believed.
+
+## A faster alarm: the velocity the legs feel (`walker.felt_velocity`, `run.surprise`; `results.json`, key `velocity`)
+
+- **Felt velocity.** A foot that presses on the floor is taken to stand still, so the pelvis moves against that foot's velocity relative to it. This needs joint angles, joint speeds, the gyro and which feet press; it is computed from the logged row, never from the simulator's state. While walking it is within 0.02 m/s of the true pelvis velocity (median, per axis), and a 2 m/s push shows in it in the control step the push lands in (tests in `test_walker.py`).
+- **Score.** How far the felt velocity (forward, sideways) is from what the legs felt one gait cycle (0.8 s) earlier, a mean over 3 rows. Threshold and alarm as for the other scores (from 2 s on, 5% per 10 s run, 3 rows above). Threshold: 0.190 m/s.
+- **How it was chosen.** On the stage 2 logs, four definitions (step-to-step jump, against one cycle earlier, against the last cycle's mean, against the command) and four smoothings were compared. So the numbers below are on logs that helped choose it; stage D measures it on fresh seeds.
+- **The threshold is set by the start.** The robot is dropped in and is still settling at 2 s: in mishap-free runs the score's largest value is 0.13 (median over runs) between 2 and 2.8 s and 0.017 after 3.8 s, and all 7 false alarms came before 2.5 s. A monitor started at 3.8 s would get a threshold of 0.10 by the same rule.
+- **Delays count from the instant the mishap strikes** to the end of the alarm's row, so an alarm in the mishap's own row is 0.02 s late. With 3 rows above the threshold the shortest possible delay is 0.06 s.
+
+| | Mismatch | Velocity | Tilt rate |
+|---|---|---|---|
+| False alarms, 150 fresh mishap-free runs | 1 | 7 (1.9–9.4%) | 4 |
+| Push: median delay after the push | 0.24 s | 0.06 s (longest 0.08 s) | 0.20 s |
+| Push: falls with an alarm before (67) | 63 | 67 | 67 |
+| Push: lead before the fall, median (shortest) | 0.42 s (0.02 s) | 0.56 s (0.20 s) | 0.42 s (0.10 s) |
+| Push: recoveries with an alarm (113) | 110 | 113 | 85 |
+| Slip: median delay after the floor turns slippery | 0.38 s | 0.16 s | 0.66 s |
+| Slip: falls with an alarm before (50) | 50 | 50 | 50 |
+| Slip: median lead | 0.80 s | 1.05 s | 0.70 s |
+| Slip: recoveries with an alarm (70) | 54 | 57 | 43 |
+| Weak joint: median delay after the joint weakens | 0.66 s | 0.45 s | 0.42 s |
+| Weak joint: falls with an alarm before (30) | 30 | 30 | 29 |
+| Weak joint: median lead | 0.64 s | 0.79 s | 0.76 s |
+| Weak joint: recoveries with an alarm (90) | 17 | 10 | 5 |
+
+A push fall comes a median 0.6 s after the push, so this lead is nearly all there is. Like the others, the alarm fires on pushes and slips the robot survives; it says "something hit me", not "I will fall". The delays and leads count alarms from the mishap on; in 6 of the 420 mishap runs the run's first velocity alarm came before the mishap.
+
+Limits: no sensor noise; each run has one constant command (a commanded change of speed would also raise the score); foot contact is taken as known.
+
+## Stage C results (`experiments/step7_humanoid/results/levers.json`)
+
+All 658 alarm states and their outcomes under carry on, stop and "with it" are those of stage A to the row (asserted when the table is made). That check caught one fault in the first version of `levers.py`: when the alarm fell on the row of an early start, the levers read a stale pelvis orientation. One state (seed 2289) was affected; the code is fixed, a test holds it, and that state was recorded again.
+
+Falls out of the alarm states, levers started at the stage A alarm. Saved / caused are against carry on; p is the exact McNemar test.
+
+| Lever (held 1 s) | Push (210) | Slip (210) | Weak joint (238) |
+|---|---|---|---|
+| carry on | 86 | 112 | 159 |
+| dummy (three of them) | 86, 88, 86 | 113, 114, 115 | 159, 162, 157 |
+| stop | 84 (10 / 8) | 98 (31 / 17, p 0.06) | 161 (7 / 9) |
+| against the push, half | 112 (2 / 28) | 120 | 168 |
+| with it, half | 70 (21 / 5, p 0.002) | 102 (27 / 17) | 167 |
+| with it | 76 (18 / 8) | 116 | 163 |
+| with it, clipped at 2 not 1 | 91 (17 / 22) | 116 | 163 |
+| with it, 0.5 s / 2 s | 76 / 73 | 117 / 116 | 165 / 162 |
+| clock × 1.5 / × 0.5 | 86 / 90 | 115 / 111 | 163 / 173 |
+| with it, clock × 1.5 / × 2 | 71 (21 / 6, p 0.006) / 72 | 124 / 116 | 165 / 163 |
+| torques × 1.5 ("stiff") | 60 (28 / 2, p < 0.001) | 117 (13 / 18) | 161 |
+| with it, torques × 1.5 | 62 (34 / 10, p < 0.001) | 113 | 158 |
+| crouch | 195 (1 / 110) | 198 | 191 |
+| best lever for each state | 41 | 55 | 130 |
+| best of the three dummies for each state | 85 | 105 | 154 |
+| a dummy changes the outcome in | 4 states | 16 states | 12 states |
+
+Levers started 0.02 s after the mishap (in brackets: the same lever at the stage A alarm, on the same states):
+
+| Lever | Push (207, carry on 84) | Slip (207, carry on 109) | Weak joint (235, carry on 153) |
+|---|---|---|---|
+| dummy | 84 (84) | 111 (111) | 158 (157) |
+| stop | 77 (83) | 129 (95) | 154 (159) |
+| with it | 72 (75) | 110 (115) | 160 (160) |
+| clock × 1.5 | 78 (84) | 134 (113) | 162 (160) |
+| with it, clock × 1.5 | 61 (70) | 132 (123) | 163 (162) |
+| with it, torques × 1.5 | 65 (61) | 124 (112) | 147 (155) |
+| best lever for each state | 37 | 67 | 128 |
+
+What this answers:
+
+- **Luck?** A single lever's saved-against-caused count is sound, and on pushes a dummy changes only 4 of 210 outcomes. The "best lever for each state" rows are not sound as a measure of room: a large lever flips near-falls both ways, and picking the best afterwards keeps only the lucky flips. The best of three levers that are no better than carry on (against the push, clock × 1.5, command clipped at 2) still leaves only 64 of the 86 push falls; on the slippery floor three such levers leave 76 of 112, where the three best leave 69. So most of the slip "room", and part of the push room, is hindsight. A 0.001 dummy does not measure this, because it flips far fewer outcomes than a real lever.
+- **Lever too weak?** Yes, that was the main fault. Stage B had no lever that cut push falls by more than 12%. Stiffer joints cut them by 30% (86 to 60) and cause 2 falls. With hindsight, the best of three levers (stiff, with it and stiff, with it at half) and carry on leaves 41 falls; see "Luck?" for how little that proves. 41 push falls, 55 slip falls and 130 weak-joint falls happen under every lever tried.
+- **Alarm too late?** Partly. Starting at 0.02 s helps "with it" with a faster clock on pushes (70 to 61) and not the stiff lever. On the slippery floor acting at once is harmful (stop: 95 to 129 falls): there, waiting is better. The early and the alarm branches each run 5 s from their own start; for the weak joint that alone moves carry on from 153 to 157 falls, so its bracketed pairs differ by up to 4 for that reason.
+- The crouch, going against the push, a slower clock and a command beyond the trained range do harm and are dropped. For a joint with no torque nothing tried helps.
+
+These are a second look at the stage A states. Stage D tests what was learned here on fresh seeds.
+
+## Stage D: the pipeline with its faults fixed (`experiments/step7_humanoid/decide.py`), fixed before any outcome was seen
+
+- **Alarm:** the velocity alarm, threshold 0.190 m/s from the stage 2 mishap-free runs.
+- **Levers at every alarm state:** carry on; one dummy; stop; with it at half; with it with clock × 1.5; torques × 1.5; torques × 2; with it with torques × 1.5; with it at half with torques × 1.5. All held 1 s. The levers read the velocity the legs feel, not the simulator's.
+- **Practice:** 400 runs per mishap on seeds from 10,000: pushes of 1–3 m/s, friction 0.02–0.1 (log scale), a joint at 0–15% strength. Every lever's outcome is known for every practice state (the simulator is rewound), which a real robot could not do.
+- **Test:** 150 fresh runs for each stage A strength (450 push, 450 slip, 300 weak joint).
+- **Inputs (57):** the 51 of stage B, the felt velocity (3), its change over one gait cycle (2), the velocity score.
+- **Learned rule:** `step3_learn`'s ensemble fitted on a random two thirds of the practice states. On the other third, the margin with the most proven gain is chosen, where proven gain is a low percentile (bootstrap) of falls under carry on minus falls under the rule. If no margin has a proven gain above 0 the rule never acts.
+- **Changed after an independent review and before the table was first built:** the percentile was the 5th; with 21 margins or 7 levers to pick from, that called luck a gain in 17–19% of trials on made-up levers with no effect. It is now the (5 / number of candidates)-th, which a test holds at 5% or less.
+- **Proven lever:** the single lever with the most proven gain over carry on on the practice states, or carry on if none is proven.
+- Both are built twice for every test mishap: with all three mishaps practised, and with that mishap left out of practice.
+- **Compared on the same test states:** never; always each lever; the dummy; proven lever; learned rule; the best lever for each state. Runs with no alarm are counted and reported apart.
+
+## Stage D results (`experiments/step7_humanoid/results/decided.json`): fresh seeds, read once
+
+**The velocity alarm on fresh runs.** Every one of the 450 push and 450 slip runs and 225 of the 300 weak-joint runs raised it; no run fell without an alarm first. Median delay after the mishap: push 0.06 s (longest 0.08 s), slip 0.12 s, weak joint 0.44 s. The alarm came before the mishap in 11, 6 and 3 runs (1.9% of 1,050); those states are counted below like any other, with the lever spent early.
+
+Falls out of the alarm states, every rule on the same states. The last column pools the three, as a robot is not told which mishap it meets. Saved / caused are against never acting.
+
+| Rule | Push (450) | Slip (450) | Weak joint (225) | All three (1,125) |
+|---|---|---|---|---|
+| never act | 211 | 246 | 168 | 625 |
+| dummy | 212 | 251 | 166 | 629 (15 / 19) |
+| always stop | 209 | 251 | 169 | 629 |
+| always with it at half | 162 | 245 | 171 | 578 |
+| always with it, clock × 1.5 | 164 | 279 | 172 | 615 |
+| always torques × 1.5 | 157 | 249 | 164 | 570 |
+| always torques × 2 | 178 | 234 | 160 | 572 |
+| always with it, torques × 1.5 | 149 | 264 | 164 | 577 |
+| always with it at half, torques × 1.5 | 127 | 230 | 162 | 519 |
+| **proven lever** (all three practised) | 127 | 230 | 162 | **519** (174 / 68) |
+| **learned rule** (all three practised) | 152 | 221 | 168 | **541** (127 / 43) |
+| proven lever, this mishap never practised | 211 | 230 | 162 | 603 (77 / 55) |
+| learned rule, this mishap never practised | 211 | 247 | 165 | 623 (35 / 33) |
+| best lever for each state, in hindsight | 77 | 110 | 132 | 319 |
+
+| Against never acting, fall rate | Push | Slip | Weak joint | All three |
+|---|---|---|---|---|
+| proven lever | −18.7 points (−22.9 to −14.4), p < 0.0001 | −3.6 (−8.0 to +0.9), p 0.14 | −2.7 (−7.1 to +1.8), p 0.33 | −9.4 (−12.2 to −6.9), p < 0.0001 |
+| learned rule | −13.1 (−16.7 to −9.3), p < 0.0001 | −5.6 (−9.1 to −1.8), p 0.005 | 0.0 (−2.7 to +3.1), p 1.0 | −7.5 (−9.8 to −5.4), p < 0.0001 |
+| learned against proven lever | +5.6 (+2.2 to +9.1), p 0.003 | −2.0 (−6.0 to +2.2), p 0.41 | +2.7 (−1.3 to +6.7), p 0.26 | +2.0 (−0.4 to +4.3), p 0.12 |
+| proven lever, never practised | 0.0 (it did not act) | −3.6, p 0.14 | −2.7, p 0.33 | −2.0 (−3.9 to 0.0), p 0.07 |
+| learned rule, never practised | 0.0 (it did not act) | +0.2, p 1.0 | −1.3, p 0.70 | −0.2 (−1.5 to +1.2), p 0.90 |
+
+Intervals are paired bootstrap, p-values exact McNemar. The proven lever was "with it at half, torques × 1.5" in every case but one: with pushes left out of practice nothing was proven, and both rules did nothing on pushes. The learned rule's margin was 0.05 with all three practised; it left the robot alone in 98 push, 166 slip and 145 weak-joint states.
+
+**Reading.**
+- Acting on the alarm now cuts falls on fresh runs: by 17% over the three mishaps with one fixed lever found by practice (625 to 519), and by 40% after pushes (211 to 127, 97 falls saved and 13 caused). Stage B's best was 12% on pushes and nothing elsewhere.
+- The learned choice among levers does not beat always using the proven lever: it is worse on pushes (152 against 127, p 0.003) and no different overall (p 0.12). Where it helps is the slippery floor, the one place where it beats never acting and no fixed lever does (221 against 246, p 0.005); it acts in fewer states there.
+- Nothing carried over to a mishap that was left out of practice. With pushes left out the rules found no proof and did nothing, which is safe and gains nothing. On the slippery floor and the weak joint the left-out rules changed nothing that can be told from chance.
+- For a joint with little or no torque no rule helps.
+
+**Limits.** No sensor noise. Practice knew every lever's outcome for every state, which needs a simulator that can be rewound. The lever list, the practice ranges and the alarm were chosen in stages 2 and C with all three mishaps in view, so "never practised" is not "never seen". The hindsight row is inflated by luck (see stage C). One policy, one robot model, one simulator. The first practice run of each mishap has a strength tied to its command by a shared seed (3 of 1,200 runs).
+
+## Stage E: sensor noise (`noise.py`), fixed before any outcome was seen
+
+Stages A to D had perfect sensors. Here every reading carries noise, the policy's and the alarm's alike.
+
+- **Noise.** The policy was trained with uniform noise of ±0.01 rad on joint angles, ±1.5 rad/s on joint speeds, ±0.2 rad/s on the gyro and ±0.05 on the gravity direction (`legged_robot_config.py` in the cloned repo; the G1 config keeps it). Levels 0, 0.25, 0.5 and 1 give that share of it. The fall rule reads the truth. Foot contact is still taken as known, and joint torque carries no noise. With level 0 the walker re-runs the saved stage 2 logs bit for bit.
+- **Nothing is tuned for noise.** The alarm is the velocity alarm as it stands (3-row mean, 3 rows above). Its threshold is set again at each level from that level's mishap-free runs, by the same rule (stage 2's seeds: 50 for the expected contacts, 150 for the threshold, 150 for the false alarms).
+- **Lever.** Only the one stage D's practice proved: with it at half, torques × 1.5, for 1 s, reading the felt velocity, which is now noisy. Beside it carry on and the dummy. All three meet the same noise after the alarm.
+- **Test.** Seeds from 20,000, the same at every level: 100 runs per stage A strength (300 push, 300 slip, 200 weak joint).
+- **Reported per level:** the threshold, false alarms, mishap-free falls, the alarm's delay, falls with no alarm, and falls under the three choices on the same states with the paired comparison.
+- A first look at 12 mishap-free runs at level 1 (no outcome of the test): none fell, and the score's largest value per run had a median of 1.85 m/s, against 0.19 m/s for the threshold without noise. So at full training noise the threshold will be far above the size of the pushes, and the alarm is expected to miss many. If so, the alarm needs a filter, to be chosen on other seeds and tested on fresh ones.
+
+## Stage E results (`results/noise.json`): fresh seeds, read once
+
+No mishap-free run fell at any level.
+
+| Noise level (share of the policy's training noise) | 0 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|
+| Alarm threshold, m/s | 0.19 | 0.47 | 0.94 | 1.87 |
+| False alarms, 150 fresh mishap-free runs | 7 | 4 | 2 | 1 |
+| Push: runs with an alarm (300) | 300 | 300 | 300 | 287 |
+| Push: median delay after the push | 0.06 s | 0.06 s | 0.08 s | 0.12 s |
+| Slip: runs with an alarm (300); median delay | 300; 0.12 s | 300; 0.20 s | 297; 0.30 s | 261; 0.76 s |
+| Weak joint: runs with an alarm (200); median delay | 157; 0.56 s | 144; 0.80 s | 128; 1.31 s | 120; 1.91 s |
+| Falls with no alarm before (push / slip / weak joint) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 5 |
+
+Falls out of the alarm states: never acting, then the lever (saved / caused), then the change in fall rate.
+
+| Noise level | 0 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|
+| Push | 133, 85 (56 / 8), −16.0 points (−21.0 to −11.3) | 133, 85 (57 / 9), −16.0 (−20.7 to −11.0) | 132, 85 (54 / 7), −15.7 (−20.3 to −11.0) | 126, 97 (45 / 16), −10.1 (−15.7 to −4.9) |
+| Slip | 170, 164, −2.0 (−7.0 to +3.0) | 162, 177, +5.0 (+0.3 to +9.7) | 178, 177, −0.3 (−5.4 to +4.7) | 180, 186, +2.3 (−2.7 to +7.3) |
+| Weak joint | 113, 109, −2.5 (−7.6 to +2.5) | 120, 119, −0.7 | 120, 120, 0.0 | 118, 116, −1.7 |
+| All three | 416, 358, −7.7 (−10.7 to −4.5), p < 0.0001 | 415, 381, −4.6 (−7.7 to −1.5), p 0.005 | 430, 382, −6.6 (−9.7 to −3.7), p < 0.0001 | 424, 399, −3.7 (−6.6 to −0.6), p 0.02 |
+| Dummy, all three (saved / caused) | 10 / 18 | 10 / 8 | 10 / 5 | 1 / 7 |
+
+Push p-values are below 0.001 at every level (exact McNemar).
+
+**Reading.**
+- After a push the alarm and the lever hold up under noise. Up to half the training noise nothing changes: the alarm still comes 0.06–0.08 s after every push and the lever cuts falls by 36% (132 to 85). At the full training noise the alarm misses 13 of 300 pushes, comes a median 0.12 s late, and the lever still cuts falls by 23% (126 to 97). The first look had led me to expect worse.
+- Level 0 repeats stage D on a third set of seeds: 133 to 85 here, 211 to 127 there.
+- On the slippery floor the lever gains nothing at any level, as in stage D for a fixed lever, and at level 0.25 it tends to harm (+5.0 points, p 0.06). The alarm there slows from 0.12 s to 0.76 s as noise rises.
+- For the weak joint nothing helps, the alarm slows to 1.9 s, and at full noise 5 runs fell with no alarm.
+
+**Limits.** The noise is uniform and independent from step to step, as in training; real sensors also have bias, delay and drift. Foot contact is still known exactly and joint torque is noise-free. The lever was not re-chosen under noise, and the learned rule was not tested under noise.
+
+## Stage F: a second robot (Unitree H1), fixed before any outcome was seen
+
+Stages 1 to E are one policy on one robot. Stage F repeats the push part of stages D and E on Unitree's H1 (`h1.py`), with nothing about the alarm or the lever changed for it.
+
+**The robot.** From the same clone: `deploy/pre_train/h1/motion.pt` (sha256 44a0fbce…0589eb), `deploy/deploy_mujoco/configs/h1.yaml`, `resources/robots/h1/scene.xml` with `h1.xml`. Loaded as the G1's files are; none of the clone's scripts were run.
+- The H1 is taller and heavier: 51.7 kg against 32.1 kg, pelvis at 1.03 m against 0.77 m. It has 10 leg joints (no ankle roll) against 12. Its torso and arms are fixed to the pelvis in this model.
+- Its policy has the G1's shape: an LSTM (41 inputs, 64 units) with a 32-unit layer to 10 actions. Its training config has the G1's pushes (up to 1.5 m/s every 5 s), friction range, command range and gait clock.
+- The deploy script is one loop for both robots. The two configs differ only in the files, the gains, the default angles and the sizes (a test holds this). So `Walker("h1")` is the same loop with those read from the H1's config, the feet taken as the body each leg's last joint moves, and its own fall height. The G1 walker is unchanged: saved runs repeat bit for bit and the tables of stages 2, C, D and E rebuild to the stored numbers.
+- The crouch lever does not exist for the H1 (it is a zero change). No stage uses it.
+
+**Seen before this plan was written.** At the config's command (0.5 m/s forward) for 20 s the H1 did not fall, walked 0.42 m/s forward with the pelvis at 1.027–1.036 m after the first 2 s, and tilted at most 0.041 rad. Its legs feel the pelvis velocity as the G1's do (median error below 0.02 m/s per axis, same test). Apart from that the H1 ran only inside the tests: seed 1 up to its push, and seed 3 with one mishap of each kind to check that a restored state repeats the run exactly. Whether those runs fell was not looked at.
+
+**Fall rule, fixed now:** pelvis below 0.67 m or tilt above 0.8 rad. 0.67 m is 65% of the walking height, as 0.5 m is for the G1. The tilt limit is the roll at which the H1's training also ended an episode.
+
+**Plan.** Runs are 10 s with a seeded command, as for the G1 (forward 0–1 m/s, sideways ±0.3 m/s, turn ±0.5 rad/s). Those ranges were checked for the G1 only; step 1 shows whether the H1 walks them. No sensor noise.
+1. **Mishap-free runs,** seeds 0–349. As in stage 2 (`run.calibration`): the first 50 give the expected contacts, the next 150 the velocity alarm's threshold (5% per 10 s run), the last 150 its false alarms. Reported: the threshold, the false alarms, and how many of the 350 fell. If some fall, nothing is changed; it is reported and stands as a limit.
+2. **Strength scan,** seeds 1,000–1,179, used for nothing else (the seeds up to 1,599 are left unused): pushes of 0.5, 1.0, 1.5, 2.0, 2.5 and 3.0 m/s, 30 runs each, no lever. Chosen from it: the three strengths whose fall counts are closest to 15, 7.5 and 22.5 of 30, taken in that order, none twice. On a tie the first takes the weakest push and the other two the push nearest to the first's. Only pushes: on the G1 the lever helped after pushes and not on the slippery floor or with a weak joint.
+3. **Test,** seeds 30,000–30,449, 150 runs per chosen strength in rising order of strength. Each run goes to its first velocity alarm (`decide.alarm_state`). From the state there, three choices on the same state: carry on; the dummy (command moved by 0.001 for 1 s); and the one lever stage D's practice proved on the G1, "with it at half, torques × 1.5": the command becomes half the felt pelvis velocity and the joint torques are multiplied by 1.5, for 1 s. The outcome is a fall within 5 s of the alarm. The score (felt velocity against one 0.8 s gait cycle earlier, a mean over 3 rows, 3 rows above the threshold, from 2 s on), the lever's gain, factor and hold are the G1's. Only the threshold is set again, by the same rule, from the H1's own mishap-free runs, as at each noise level of stage E.
+4. **Reported** (`results/h1.json`, data in `data/humanoid/h1/`): walking speed and height; the scan table, and whether every scanned run that fell was still down at 10 s; the threshold and false alarms; the alarm's delay after the push, runs with no alarm and falls with no alarm; falls under the three choices with the paired comparison (`learn.compare`), per strength and pooled. An alarm before the push is counted like any other, as in stage D.
+5. **"The result carries over" means,** fixed now: the lever's pooled fall rate is below carry on's with p < 0.05 (exact McNemar), and at every one of the three strengths the lever saves more falls than it causes. Anything less is reported as not carrying over.
+
+If the scan finds no strength where falls and recoveries mix, the three strengths the rule gives are tested all the same and the reading says so.
+
+## Stage F results (`results/h1.json`): fresh seeds, read once
+
+**The H1 walks in this loop.** At 0.5 m/s commanded: 0.42 m/s forward, pelvis at 1.03 m (the G1: 0.46 m/s, 0.77 m). None of the 350 mishap-free runs fell, so it walks the G1's command ranges.
+
+**Scan** (no lever, 10 s runs). All 93 falls were still down at 10 s.
+
+| Push (m/s) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|---|---|
+| H1, falls of 30 | 0 | 3 | 16 | 23 | 23 | 28 |
+| G1, falls of 30 (stage 2, other seeds) | 0 | 1 | 7 | 9 | 22 | 28 |
+
+The rule chose 1.0, 1.5 and 2.0 m/s: 16 falls is closest to 15, 3 to 7.5, and of the two strengths with 23 falls 2.0 is nearer to 1.5. The H1 falls to weaker pushes than the G1, whose mixed range was 1.5 to 2.5 m/s.
+
+**The alarm carries over.** Threshold 0.152 m/s (G1: 0.190). False alarms: 7 of 150 fresh mishap-free runs (1.9–9.4%), the G1's count. All 450 test runs raised it, a median 0.06 s after the push (longest 0.06 s). In 13 runs (2.9%) it came before the push. No run fell without an alarm.
+
+**The lever does not.** Falls within 5 s of the alarm, the three choices on the same states. Saved / caused are against carry on; intervals are paired bootstrap, p is the exact McNemar test.
+
+| Push (m/s) | Alarm states | Carry on | Dummy | Lever: with it at half, torques × 1.5 | Lever against carry on, fall rate |
+|---|---|---|---|---|---|
+| 1.0 | 150 | 7 | 7 (0 / 0) | 23 (2 / 18) | +10.7 points (+5.3 to +16.7), p 0.0004 |
+| 1.5 | 150 | 79 | 78 (2 / 1) | 84 (15 / 20) | +3.3 (−4.0 to +11.3), p 0.50 |
+| 2.0 | 150 | 104 | 105 (0 / 1) | 129 (6 / 31) | +16.7 (+10.0 to +24.7), p < 0.0001 |
+| Pooled | 450 | 190 | 190 (2 / 2) | 236 (23 / 69) | +10.2 (+6.0 to +14.4), p < 0.0001 |
+
+**Reading.**
+- The result does not carry over. The test set before the run asked for fewer falls with the lever, p < 0.05, and more falls saved than caused at every strength. The opposite happened: the lever caused three falls for each one it saved (69 against 23), and caused more than it saved at every strength. On the G1 the same lever on the same kind of test cut push falls from 133 to 85 (56 saved, 8 caused; stage E, no noise).
+- So the lever is the G1 policy's, not a general one. What stage D proved is that practice on a robot can find a lever that helps that robot. Stage F did not practise on the H1; it carried the G1's answer over, and that answer is harmful there.
+- The alarm did carry over with nothing changed but its threshold, set by the same rule: the same false alarms, and every push noticed within 0.06 s.
+- The dummy changed 4 of 450 outcomes, so the lever's 92 changed outcomes are its own doing and not the luck of a near-fall.
+- A look at the saved fall times after the result was known (not a test): the falls the lever caused came a median 1.2 to 2.2 s after the alarm at the three strengths, 59 of the 69 after the 1 s hold had ended. The robot mostly stays up while the lever is held and goes down after it is let go. Whether the command or the torque factor does the harm was not separated. Leaving out the 13 states where the alarm came before the push changes nothing (186 falls against 231).
+
+**Limits.** One H1 policy, one set of seeds, pushes only, no sensor noise, foot contact known exactly. The lever was carried over, not found again: stage D's practice was not run on the H1, so this says nothing on whether some lever helps the H1. The scan had 30 runs a strength, and carry on's fall rates in the test were 5%, 53% and 69%, not the 25%, 50% and 75% aimed for; at 1.0 m/s there were only 7 falls to save. The fall rule's height (0.67 m) was set from one 20 s walk. In this model the H1's torso and arms are fixed to the pelvis. Falls later than 5 s after the alarm are not seen.
+
+## Stage G: one try per alarm, on both robots, fixed before any outcome was seen
+
+Stage D found the G1's lever by rewinding the simulator and trying every lever on the same alarm state, which no real robot can do. Stage F showed that the lever itself does not carry over. What should carry over is the method: practise, prove, then act. Stage G runs that method on both robots with practice a real robot could do, one lever per alarm (`practice.py`).
+
+1. **Setting.** Pushes only, no sensor noise, each robot on its own with its own alarm threshold (G1: 0.190 m/s from stage 2; H1: 0.152 m/s from stage F). Levers: carry on and stage D's seven real levers (stop; with it at half; with it, clock × 1.5; torques × 1.5; with it, torques × 1.5; torques × 2; with it at half, torques × 1.5), held 1 s, reading the felt velocity.
+2. **Practice,** 1,500 runs per robot. Push strength is drawn evenly from 1.0–3.0 m/s for the G1 (as stage D) and 1.0–2.5 m/s for the H1 (where its scan mixed falls and recoveries), from a stream of its own, not the one the run's command comes from. Each run goes to its first velocity alarm and gets exactly one lever; the outcome is no fall within 5 s of the alarm. The lever is chosen by Thompson sampling: each lever has a Beta(1, 1) belief about its chance of no fall, updated by its own tries; before a run one value is drawn from each (seeded by the run's seed) and the lever with the highest is used. The choice does not read the alarm state. A run with no alarm teaches nothing. An alarm before the push is counted like any other. Each run is saved as it ends, and a practice stopped and started again is the same practice (a test holds it).
+3. **The proven lever.** 100,000 draws from every lever's belief. A lever counts only if it beats carry on in at least 1 − 0.05/7 of the draws (the 5% shared among seven). Of those that count, the one with the highest 5th percentile is the proven lever. If none counts the rule is carry on.
+4. **Checked on made-up practices before any real one** (levers with chosen chances of no fall, no simulator):
+   - Levers no better than carry on: something was called proven in 23, 21 and 42 of 1,000 practices (all chances 0.5, 0.3, 0.8). So at most about 5%, as wanted.
+   - Levers as good as stage D measured them on the G1's test pushes (no fall: carry on 0.53, the best lever 0.72): a lever was proven in only 231 of 400 practices (58%), stage D's lever in 210. The cause: Thompson sampling stops trying what looks worse, and that includes carry on, which was tried a median 30 times of 1,500. The proof is against carry on, so it starves.
+   - **Added for that reason, before any real run: a second practice with a control.** The same, but every fifth run is given carry on. On the made-up practices: false proofs 26, 36 and 25 of 1,000; with stage D's rates a lever was proven in 398 of 400 (stage D's in 335); one lever better by 15 points was proven in 392 of 400 (168 of 300 without the control), by 10 points in 243 of 400.
+   - Both practices are run on each robot and each is judged on its own by point 7. The first is the plan as first set. The made-up practices say the second is the one likely to prove anything.
+5. **Seeds.** Practice: G1 40,000–41,499 (plain) and 42,000–43,499 (with control); H1 50,000–51,499 and 52,000–53,499. Test: G1 60,000–60,449, H1 70,000–70,449.
+6. **Test.** 150 fresh runs for each of the robot's three strengths (G1: 1.5, 2.0, 2.5 m/s; H1: 1.0, 1.5, 2.0 m/s). At each alarm state carry on, the dummy and all seven levers are tried; full information here only measures. Reported per robot: tries and no-fall counts per lever in each practice and the lever it proved, or none; then falls on the test states under never acting, the dummy, every lever and each practice's proven-lever rule, with the paired comparison against never acting, per strength and pooled.
+7. **Success, fixed now.** G1: a lever is proven, and the rule "always that lever" has fewer falls than never acting on the pooled test states with p < 0.05 (exact McNemar). H1: either the same, or no lever is proven, so the rule does nothing, which is safe. In that second case the test table shows whether any single lever would have beaten never acting, so it can be seen whether practice missed something.
+
+Data: `data/humanoid/practice/` (G1) and `data/humanoid/h1/practice/` (H1). Results: `results/practice.json`.
+
+## Stage G results (`results/practice.json`): fresh seeds, read once
+
+Every practice run and every test run raised the alarm (6,000 and 900 runs); on the test it came a median 0.06 s after the push (longest 0.08 s), and before the push in 12 (G1) and 13 (H1) of 450 runs. No run fell without an alarm.
+
+In the tables, practice is "no fall / tries". Test falls are out of 150 alarm states per strength, every choice on the same states; saved / caused and the change in fall rate are against never acting, pooled over the 450; intervals are paired bootstrap, p is the exact McNemar test. A proven-lever rule's falls are those of its lever.
+
+**G1.** Plain practice proved nothing. Practice with a control proved "with it at half, torques × 1.5", the lever stage D found.
+
+| Lever | Practice, plain | Practice, with control | Test falls at 1.5, 2.0, 2.5 m/s | Pooled (saved / caused) | Against never acting |
+|---|---|---|---|---|---|
+| never act (carry on) | 80 / 130 (62%) | 180 / 314 (57%) | 20, 51, 113 | 184 | |
+| dummy | | | 21, 51, 111 | 183 (3 / 2) | −0.2 points (−1.1 to +0.7), p 1.0 |
+| stop | 59 / 101 | 31 / 56 | 20, 63, 112 | 195 (19 / 30) | +2.4 (−0.7 to +5.3), p 0.15 |
+| with it at half | 170 / 259 | 119 / 182 | 11, 38, 102 | 151 (45 / 12) | −7.3 (−10.7 to −4.2), p < 0.0001 |
+| with it, clock × 1.5 | 38 / 66 | 34 / 62 | 9, 43, 107 | 159 (48 / 23) | −5.6 (−9.1 to −2.0), p 0.004 |
+| torques × 1.5 | 99 / 159 | 52 / 79 | 30, 42, 87 | 159 (48 / 23) | −5.6 (−9.1 to −2.0), p 0.004 |
+| with it, torques × 1.5 | 6 / 16 | 91 / 148 | 12, 46, 77 | 135 (69 / 20) | −10.9 (−14.9 to −7.1), p < 0.0001 |
+| torques × 2 | 67 / 113 | 11 / 24 | 39, 54, 87 | 180 (53 / 49) | −0.9 (−5.3 to +3.6), p 0.77 |
+| **with it at half, torques × 1.5** | 440 / 656 (67%) | 435 / 635 (69%) | 10, 35, 77 | **122** (76 / 14) | −13.8 (−17.8 to −9.8), p < 0.0001 |
+
+The rule from the practice with a control, per strength: 20 to 10 falls (11 / 1, p 0.006), 51 to 35 (23 / 7, p 0.005), 113 to 77 (42 / 6, p < 0.0001).
+
+**H1.** Both practices proved "with it, clock × 1.5".
+
+| Lever | Practice, plain | Practice, with control | Test falls at 1.0, 1.5, 2.0 m/s | Pooled (saved / caused) | Against never acting |
+|---|---|---|---|---|---|
+| never act (carry on) | 22 / 57 (39%) | 148 / 322 (46%) | 11, 65, 104 | 180 | |
+| dummy | | | 11, 65, 105 | 181 (4 / 5) | +0.2 points (−1.1 to +1.6), p 1.0 |
+| stop | 23 / 57 | 48 / 97 | 14, 69, 107 | 190 (17 / 27) | +2.2 (−0.7 to +5.1), p 0.17 |
+| with it at half | 30 / 68 | 51 / 104 | 10, 57, 99 | 166 (29 / 15) | −3.1 (−6.0 to −0.2), p 0.049 |
+| **with it, clock × 1.5** | 721 / 1,242 (58%) | 528 / 882 (60%) | 7, 33, 85 | **125** (73 / 18) | −12.2 (−16.4 to −8.2), p < 0.0001 |
+| torques × 1.5 | 4 / 17 | 7 / 22 | 24, 77, 122 | 223 (17 / 60) | +9.6 (+6.0 to +13.3), p < 0.0001 |
+| with it, torques × 1.5 | 3 / 15 | 3 / 17 | 32, 89, 134 | 255 (7 / 82) | +16.7 (+12.9 to +20.7), p < 0.0001 |
+| torques × 2 | 0 / 7 | 2 / 13 | 40, 92, 128 | 260 (19 / 99) | +17.8 (+13.1 to +22.0), p < 0.0001 |
+| with it at half, torques × 1.5 (the G1's) | 13 / 37 | 17 / 43 | 25, 79, 129 | 233 (16 / 69) | +11.8 (+8.0 to +15.6), p < 0.0001 |
+
+The proven rule per strength: 11 to 7 falls (9 / 5, p 0.42), 65 to 33 (40 / 8, p < 0.0001), 104 to 85 (24 / 5, p 0.0006).
+
+**Against what was set as success.**
+- G1, plain Thompson sampling: not met. No lever was proven, so the rule does nothing. Practice did try stage D's lever most (656 of 1,500 runs, no fall in 67%), but carry on had 130 tries with no fall in 62%, and that is no proof. The made-up practices had put the chance of a proof at 58%.
+- G1, with a control: met. The proven lever is stage D's, found now with one try per alarm, and on fresh pushes it cuts falls from 184 to 122 (−13.8 points, p < 0.0001), with more saved than caused at every strength.
+- H1, both practices: met. A lever was proven, and it cuts falls from 180 to 125 (−12.2 points, p < 0.0001).
+
+**Reading.**
+- The method carries over where the lever did not. Each robot's own practice, with one lever tried per alarm and no rewinding, found a lever that cuts push falls by about a third on fresh runs (G1 34%, H1 31%). The two levers differ: stiffer joints with a half "with it" command for the G1, quicker steps with a full "with it" command for the H1.
+- Neither robot's lever is the other's best. The H1's lever is middling on the G1 (184 to 159). The G1's lever harms the H1 again, as in stage F (180 to 233 here, 190 to 236 there).
+- This also answers what stage F left open. On the H1 every lever with a torque factor adds falls (+10 to +18 points), with or without a command, and "with it" without one helps. So the torque factor is what harms the H1. Practice saw that early: the four torque levers got 76 and 95 of the 1,500 tries.
+- Plain Thompson sampling is not enough for the proof asked here. It worked on the H1, where the gap was large (58% against 39% with only 57 tries of carry on), and failed on the G1, where it was smaller. Keeping every fifth run for carry on fixed that at the cost of 300 runs that try nothing.
+- The practice itself is not cheap: of each 1,500 practice pushes, 541 and 547 ended in a fall on the G1 and 684 and 696 on the H1.
+
+**Limits.** One practice of each kind per robot: whether a practice ends with a proof is partly luck, and it was not repeated on other seeds. The control was added to the plan after the made-up practices and before any real run; the plain practice is the plan as first set, and on the G1 it failed. The seven levers were chosen in stages C and D with the G1 in view. The rule is one fixed lever at every alarm; it does not learn when to leave the robot alone. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. At 1.0 m/s the H1 had only 11 falls to save. The test tried every lever on the same states, which only the simulator allows; the practice did not.
+
+## Video (`video.py`, `docs/push_pairs.mp4`): the rule, fixed before any picture was seen
+
+The video plays the same push at the same instant twice, side by side: left the robot does nothing, right it uses the response its own practice with a control proved in stage G. The runs are stage G's test runs, run again to their alarm; the state there is saved and each choice is played from it for 5 s, of which 4 s are shown. The program stops unless the alarm and each choice's fall come at the instant stage G recorded.
+
+Which runs are shown:
+- Per robot the test sets are searched at the middle strength first (G1 2.0 m/s, H1 1.5 m/s), then the weaker, then the stronger, each in seed order.
+- A run is left out if its alarm came before the push, or if either choice falls later than 3.5 s after the alarm, because a clip ends 4 s after it.
+- Shown are the first runs of each kind: (a) falls when it does nothing, stays up with its own response: 2 clips; (b) stays up either way: 1; (c) falls either way: 1; (d) stays up when it does nothing, falls with its own response: 1. For the H1 also (e): stays up when it does nothing, falls with the G1's response: 1.
+- Each clip says how many of the robot's 450 test pushes ended as it does.
+
+**The runs shown.** All came from the middle strength. Fall times are seconds after the alarm, does nothing / response; "–" is no fall in 5 s.
+
+| Kind | G1, push 2.0 m/s: seed, falls | of 450 | H1, push 1.5 m/s: seed, falls | of 450 |
+|---|---|---|---|---|
+| (a) falls when it does nothing, stays up with its own response | 60150: 0.56 / –; 60154: 0.46 / – | 76 | 70154: 0.94 / –; 70155: 2.68 / – | 73 |
+| (b) stays up either way | 60151: – / – | 252 | 70152: – / – | 252 |
+| (c) falls either way | 60190: 0.36 / 0.38 | 108 | 70151: 0.78 / 2.50 | 107 |
+| (d) stays up when it does nothing, falls with its own response | 60157: – / 0.78 | 14 | 70150: – / 2.70 | 18 |
+| (e) stays up when it does nothing, falls with the G1's response | | | 70150: – / 1.90 | 69 |
+
+The rule left out 16 of the G1's 450 runs (12 with the alarm before the push, 4 with a late fall) and 23 of the H1's (13 and 10; for kind (e) 13 and 6). On the H1 the first run of kind (d) is also the first of kind (e): seed 70150 stays up when left alone and falls with either response.
+
+**The check.** For all 11 clips the alarm came at the recorded row and both choices fell, or did not, at the recorded instant; the program asserts it for each clip before any frame is written. After a fall the picture goes on with the same simulation, which stage G had stopped there.
+
+**What the first render got wrong,** found by looking at frames of it: every H1 panel was black, because the G1's renderer was closed after the H1's had been made. The renderer is now closed first, and a black picture stops the program. The camera was also raised so that the dark H1 stands against the floor and not the black sky.
+
+The video is 66 s, 1280 × 720, 25 frames a second, real time. `docs/push_pair.gif` is its first clip at half size and a third of the frames.
+
+## Stage H: sideways pushes (`sideways.py`), fixed before any outcome was seen
+
+**Where the G1's remaining push falls are.** Read from stage D's saved push test states, with no new simulation (`sideways.diagnosis`; the 439 states whose alarm came after the push). The direction is that of the felt velocity's change over one gait cycle, in the robot's own frame: 0° is sent forward, 90° to its left.
+
+| Sent | States | Falls, never acting | Falls, proven lever |
+|---|---|---|---|
+| backward, −180° to −135° | 68 | 18 | 9 |
+| to its right, −135° to −90° | 51 | 39 | 28 |
+| to its right, −90° to −45° | 65 | 49 | 30 |
+| forward, −45° to 0° | 64 | 20 | 6 |
+| forward, 0° to 45° | 32 | 13 | 7 |
+| to its left, 45° to 90° | 45 | 21 | 16 |
+| to its left, 90° to 135° | 52 | 33 | 21 |
+| backward, 135° to 180° | 62 | 12 | 5 |
+| **sideways** (the four middle rows) | 213 | 142 (67%) | 95 (45%) |
+| **fore-and-aft** | 226 | 63 (28%) | 27 (12%) |
+
+- The proven lever solves most fore-and-aft pushes and not the sideways ones: 95 of its 122 falls are sideways. To the right is worse than to the left (58 falls of 116 against 37 of 97).
+- 44 of the 122 falls under the lever come after its 1 s hold has ended, and so do 8 of the 13 falls it causes.
+- A first look at the same states, not rebuilt here: which foot is down at the alarm makes no visible difference; choosing among stage D's seven levers by direction does worse on the test states than the one proven lever (144 falls against 122); of those seven the quicker clock is the best after a push to the left.
+
+**Classes,** from what the robot has: a state is "sideways" when the sideways part of the felt velocity's change over one gait cycle is larger than its forward part (stage D's inputs 55 and 54), else "fore-and-aft".
+
+**Candidates.** The baseline is the proven lever: walking command = half the felt velocity, joint torques × 1.5, for 1 s, then let go in one step. Each candidate is the baseline with one change. All read the felt velocity, and every command is clipped at ±1 as before.
+
+| Candidate | The change |
+|---|---|
+| quick | gait clock × 1.5 |
+| quicker | gait clock × 2 |
+| held 2 s | held 2 s, not 1 |
+| eased | after the hold, command and torque factor go back to normal in a straight line over 0.5 s (25 control steps) |
+| sideways full | command = the sideways part of the felt velocity in full, the forward part at half |
+| sideways full, quick | the same with the clock × 1.5 |
+| sideways full, quick, plain | the same with the clock × 1.5 and no torque factor |
+
+The last is mine, added before any outcome. Every other candidate keeps the torque factor, and in stage D the torque factor with no command did nothing for sideways pushes (for the robot sent to its right and backward it had more falls than never acting on the practice states, 77% against 63%), while a quicker clock with a command was the best there was after a push to the left. A sideways push is caught by stepping out to the side, where the hip has to move fast and not hold its place. So one candidate tests the sideways command and the quicker clock without the stiffer joints.
+
+For the eased return the lever description got an optional sixth part; a lever without it runs exactly as before (the stored outcomes of stages D and G repeat, and the tables rebuild).
+
+**Practice, with rewinding.** As in stage D, and unlike stage G, every choice is tried from every alarm state, which only a simulator allows. 600 push runs, seeds 80,000–80,599, strength drawn evenly from 1.0–3.0 m/s from a stream of its own. At each alarm state: carry on, the dummy, the baseline and the seven candidates.
+
+**Two rules, both fixed on the practice states only.** The proof is stage D's (`decide.proven`): the low percentile of a bootstrap of falls under the baseline minus falls under the candidate, with the 5% shared among the candidates.
+- (i) The one candidate with the most proven gain over the baseline, the 5% shared among the seven; the baseline if none is proven.
+- (ii) By class: in each class the candidate with the most proven gain over the baseline there, the 5% shared among the fourteen pairs of class and candidate; the baseline in a class where none is proven.
+
+**Test.** 600 fresh runs, seeds 90,000–90,599, 200 at each of 1.5, 2.0 and 2.5 m/s, every choice on the same states. Reported: falls under never acting, the dummy, the baseline, each candidate, rule (i) and rule (ii), for all states and for each class, with the paired comparison of each rule against the baseline and against never acting. An alarm before the push is counted like any other; runs with no alarm are reported apart.
+
+**Success, fixed now:** rule (i) or rule (ii) has fewer falls than the baseline on the test states with p < 0.05 (exact McNemar), and does not have more falls than the baseline in either class. If neither rule proves anything on practice, the answer is "these candidates do not improve on the proven lever". The test then shows which candidates, if any, would have helped after sideways pushes, and that is hindsight.
+
+Data: `data/humanoid/sideways/`. Results: `results/sideways.json`.
+
+## Stage H results (`results/sideways.json`): fresh seeds, read once
+
+**What practice fixed.** On the 600 practice states the single candidate with proven gain over the baseline was "quicker": the baseline with the gait clock × 2. By class: sideways, quicker; fore and aft, nothing proven, so the baseline.
+
+Falls out of 600 fresh alarm states (200 each at 1.5, 2.0, 2.5 m/s), every choice on the same states:
+
+| Choice | All (600) | Sideways (295) | Fore and aft (305) |
+|---|---|---|---|
+| never act | 275 | 176 | 99 |
+| dummy | 279 | 178 | 101 |
+| baseline (stage D's proven lever) | 157 | 110 | 47 |
+| clock × 1.5 | 130 | 89 | 41 |
+| **clock × 2 ("quicker"): rule (i)** | **125** | **84** | 41 |
+| held 2 s | 139 | 103 | 36 |
+| eased back over 0.5 s | 141 | 99 | 42 |
+| sideways part in full | 172 | 110 | 62 |
+| sideways part in full, clock × 1.5 | 133 | 89 | 44 |
+| the same without the torque factor | 187 | 111 | 76 |
+| rule (ii): quicker when sideways, else the baseline | 131 | 84 | 47 |
+
+| Against the baseline lever | All | Sideways | Fore and aft |
+|---|---|---|---|
+| rule (i) | −5.3 points (−8.7 to −2.2), 66 saved / 34 caused, p 0.002 | −8.8 (−14.2 to −3.4), p 0.003 | −2.0 (−5.2 to +1.3), p 0.36 |
+| rule (ii) | −4.3 (−7.2 to −1.5), 48 / 22, p 0.003 | −8.8, p 0.003 | 0.0 |
+
+Against never acting, rule (i): −25.0 points (−28.7 to −21.2), 159 saved and 9 caused. The alarm came a median 0.06 s after the push in practice and test; no run fell without one.
+
+**The criterion set beforehand is met** by rule (i): fewer falls than the baseline lever (p 0.002) and not more in either class. Rule (ii) meets it too and is no better than rule (i).
+
+**Reading.**
+- Quicker steps are what a sideways push needed. With the clock at twice its pace on top of the proven lever, falls after a push go from 275 to 125 on fresh runs (the baseline lever: 157), and after sideways pushes from 176 to 84 (the baseline: 110).
+- Following the sideways motion in full does not help, and without the torque factor it harms (187). Holding for 2 s and easing back each help a little (139 and 141), mostly where stage D saw falls after the hand-back; they were not proven on practice and are hindsight here.
+- A response for each class is not needed: one response does as well as two.
+- What is left: of the 157 falls under the baseline, 61 happen under every candidate too. They are strong pushes (92 of the baseline's falls are at 2.5 m/s, 13 at 1.5 m/s) and fast (half within 0.76 s of the alarm).
+
+**Limits.** Practice rewound the simulator (full information), as in stage D; stage G's one-try practice was not repeated with the new candidates. One robot (G1), no sensor noise, pushes only. The clock at × 2 is outside what the policy was trained on. The candidates were chosen after looking at stage D's test states by direction, so the direction split is not independent of those states; the stage H practice and test seeds are fresh.
+
+## Stage I: the robot finds its own response (`self_found.py`), fixed before any outcome was seen
+
+In stages D, G and H a person wrote the candidate responses (seven levers, then seven more) and the robot's practice only chose among them. Here nobody writes a response. The robot is given the knobs and has to find a response by its own practice, one try per alarm, as a real robot would have to.
+
+1. **The knobs.** A response is one point in this box. Nothing else is given.
+
+   | Knob | Lowest | Highest |
+   |---|---|---|
+   | walking command, forward: this many times the forward part of the felt velocity | 0 | 1.5 |
+   | walking command, sideways: this many times its sideways part | 0 | 1.5 |
+   | pace of the gait clock | × 1 | × 2.5 |
+   | joint-torque factor | × 1 | × 2 |
+   | hold | 0.5 s | 3 s |
+   | easing back to normal after the hold | 0 s | 1 s |
+
+   The command's turn part is 0 and it is clipped at ±1, as every command so far. "Do nothing" is a choice of its own, not a point of the box. A response runs through the levers' own code (`levers.lever`, `with_it`, `steps`), which is not changed: it takes the clock's pace in tenths and the hold and the easing in control steps (0.02 s), and an easing shorter than 0.01 s is none. The hand-written levers of the earlier stages are points of this box (the G1's proven lever is 0.5, 0.5, × 1, × 1.5, 1 s, 0 s). The search is not told where they are.
+
+2. **A practice** is 2,000 pushes with one response tried per alarm and no rewinding. Pushes only, no sensor noise, each robot with its own alarm threshold, push strength drawn evenly from 1.0–3.0 m/s for the G1 and 1.0–2.5 m/s for the H1, all as in stage G. A try's outcome is no fall within 5 s of the alarm. A push with no alarm teaches nothing and still counts as one of the 2,000.
+   - **Search, tries 1 to 1,500.** It starts from 16 responses drawn evenly from the box, and "do nothing". Each try is chosen by Thompson sampling as in stage G (a Beta(1, 1) belief per choice about its chance of no fall; one draw from each of the 17; the highest is tried), and every fifth try is given to "do nothing". After tries 250, 500, 750, 1,000 and 1,250 the eight responses with the lower posterior means ((no falls + 1) / (tries + 2); on a tie the response earlier in the search's list stays, and a response kept at the last change is before every copy) are dropped for good. Each of the eight that stay adds one copy of itself with every knob moved by a random step: normal, with a standard deviation of a tenth of the knob's range, clipped to the box. A copy starts at Beta(1, 1); a response that stays keeps its tries. "Do nothing" is never dropped. So a search tries at most 16 + 5 × 8 = 56 responses.
+   - **Finalist.** Of all the search's responses tried at least 40 times, dropped or not, the one whose posterior has the highest 5th percentile. If none was tried 40 times there is no finalist and the rule is "do nothing".
+   - **Confirmation, tries 1,501 to 2,000.** Fresh pushes, the finalist and "do nothing" in turn, 250 each. The finalist is adopted only if it has fewer falls than "do nothing" in these tries with one-sided p < 0.05 (Fisher's exact test). Otherwise the robot's rule is "do nothing". This is the whole proof: the search's own tries count for nothing in it, because the search picked its finalist for having done well in them. Only one response is confirmed, so the 5% is not shared.
+   - **Seeds.** Everything random comes from the practice's first seed. A try's run has the seed "first seed + try number", which fixes its command and the push's time and direction as in every stage; the Thompson draws come from that run seed, and the push strengths, the 16 starting points and the random steps from the first seed, each from a stream of its own. A try's response depends only on the first seed and the tries before it, so a practice stopped and started again is the same practice (a test holds it, on made-up outcomes across every change of responses and on the simulator through the saved file).
+
+3. **Three practices per robot,** each with its own search and confirmation: six in all. First seeds: G1 110,000, 112,000 and 114,000 (runs 110,000–115,999); H1 120,000, 122,000 and 124,000 (runs 120,000–125,999). No stage has used a seed above 90,599.
+
+4. **Test.** Rewinding is used here, where it only measures: every choice is tried from the same alarm state.
+   - G1: stage H's 600 test runs (seeds 90,000–90,599, 200 at each of 1.5, 2.0 and 2.5 m/s), recorded again with these choices: do nothing, the dummy, stage D's proven lever, stage H's "quicker" (the same with the clock × 2), and the three practices' finalists. The table is not made unless every alarm state (what the robot knows at the alarm, 57 numbers) and every fall time under the four earlier choices equal those stage H stored.
+   - H1: 600 fresh runs, seeds 130,000–130,599, 200 at each of 1.0, 1.5 and 2.0 m/s: do nothing, the dummy, the lever its own practice proved in stage G ("with it, clock × 1.5"), and its three finalists.
+   - A finalist is tried on the test whether it was adopted or not.
+
+5. **Reported** (`results/self_found.json`; data in `data/humanoid/self_found/` and `data/humanoid/h1/self_found/`). Per robot and practice: the finalist's knobs; its and "do nothing"'s tries and no-fall counts in the search and in the confirmation; the p-value; adopted or not; the falls during the 2,000 practice pushes. On the test: falls under every choice, per strength and pooled, each against doing nothing (`learn.compare`: saved, caused, paired bootstrap interval, exact McNemar), and each finalist against the hand-written lever with the fewest falls on those states. That lever is picked with hindsight, which favours it.
+
+6. **Success, fixed now.** For a robot: at least two of its three practices adopt a response, and every adopted response has fewer falls than doing nothing on the pooled test states with p < 0.05 (exact McNemar). How an adopted response compares with the best hand-written lever is reported and is not part of success. A practice that adopts nothing is a safe outcome and is reported as that. An adopted response with more falls than doing nothing on the test would be a failure of the proof and is reported first.
+
+7. **Checked on made-up practices before any real one** (no simulator: each choice keeps a made-up robot up with a chosen chance; the practice program is the real one).
+   - **No response differs from doing nothing** (chance of no fall 0.3, 0.57, 0.8 for everything): a finalist was adopted in 42, 42 and 39 of 1,000 practices. So about 4%, within the 5% wanted. Had the finalist been judged on its own search tries with the same test, it would have been adopted in 132 of 300 such practices; that is why the confirmation is on fresh pushes.
+   - **Every response is worse than doing nothing** (0.45 against 0.57): adopted in 0 of 200.
+   - **Every response is better by the same amount** (this measures the confirmation alone): by 15 points, adopted in 192 of 200; by 10 points, in 151 of 200.
+   - **A hill in the box:** doing nothing 0.57; a response 0.75 at one point (0.5, 0.5, × 2, × 1.5, 1 s, 0 s) and less with distance from it, down to 0.45, below doing nothing. With a broad hill (a point drawn from the box has 0.60 on average and three in four are better than doing nothing) a finalist was adopted in 150 of 200 practices, and in 145 of them it was truly better than doing nothing by more than 5 points; the finalist's true chance had a median of 0.68. With a narrower hill 107 of 200, and with a narrow one, where most of the box is worse than doing nothing, 44 of 200. The search moves only a little from its 16 starting points: five changes, each a step of a tenth.
+   - **One knob harms,** as the torque factor did on the H1 in stage G (doing nothing 0.46; a response 0.62 with the torque factor at 1, falling to 0.22 at 2, the other knobs without effect): adopted in 175 of 200, with a median true chance of 0.61.
+   - In none of the worlds with a real effect was a response adopted that was truly no better than doing nothing.
+   - So the proof is safe, and whether a practice ends with an adopted response depends on how much of the box helps, which nobody knows for these robots. With a chance of 75% per practice, two of three adopt in 84% of cases; with 54%, in 56%; with 22%, in 13%. Nothing in the plan was changed after these checks.
+
+8. **Known before the run.** Falls later than 5 s after the alarm are not seen, in practice or on the test; a response held 3 s and eased over 1 s is watched for only 1 s after it has let go, and in stage F the falls a lever caused came mostly after its hold. The budget, the 16 responses, the changes every 250 tries, the step of a tenth, the 40 tries and the 250 confirmation tries were set by the owner before any made-up practice and were not tuned. The earlier levers were written and chosen with these robots' pushes in view, the finalists get 2,000 pushes each. The G1 test states are stage H's, which the hand-written levers were measured on once already and the finalists never.
+
+To reuse the earlier programs two functions got an optional count (`practice.tally`: how many choices; `h1.tested`: how many runs). Without it they run as before.
+
+## Stage I results (`results/self_found.json`): fresh seeds, read once
+
+Every one of the 12,000 practice pushes and of the 1,200 test runs raised the alarm. On the test it came a median 0.06 s after the push, and before the push in 11 (G1) and 14 (H1) of the 600 runs. No run fell without an alarm. The G1's 600 test states, and their fall times under the four earlier choices, are those stage H stored (asserted when the table is made).
+
+**What each practice found.** The knobs are in the plan's order: forward and sideways share of the felt velocity in the command, clock, torque factor, hold, easing, with the clock, the hold and the easing as the lever applies them. Counts are no fall / tries.
+
+| Practice (first seed) | Finalist's knobs | Search: finalist | Search: do nothing | Confirmation: finalist | Confirmation: do nothing | Fisher p | Adopted | Falls in the 2,000 practice pushes |
+|---|---|---|---|---|---|---|---|---|
+| G1, 1 (110,000) | 0.61, 0.19, × 2.5, × 1.91, 2.68 s, 0.82 s | 68 / 76 (89%) | 157 / 300 (52%) | 196 / 250 (78%) | 150 / 250 (60%) | < 0.0001 | yes | 585 |
+| G1, 2 (112,000) | 0.62, 0.57, × 1.5, × 1.35, 2.02 s, 0.58 s | 104 / 125 (83%) | 152 / 301 (50%) | 181 / 250 (72%) | 147 / 250 (59%) | 0.0009 | yes | 618 |
+| G1, 3 (114,000) | 0.42, 0.42, × 2.2, × 1.69, 2.52 s, 0.88 s | 52 / 61 (85%) | 160 / 300 (53%) | 211 / 250 (84%) | 137 / 250 (55%) | < 0.0001 | yes | 585 |
+| H1, 1 (120,000) | 0.38, 0.73, × 1.8, × 1.19, 2.66 s, 0.26 s | 125 / 156 (80%) | 145 / 302 (48%) | 181 / 250 (72%) | 118 / 250 (47%) | < 0.0001 | yes | 709 |
+| H1, 2 (122,000) | 0.31, 0.37, × 2.1, × 1.56, 2.56 s, 0.28 s | 42 / 56 (75%) | 142 / 300 (47%) | 176 / 250 (70%) | 126 / 250 (50%) | < 0.0001 | yes | 801 |
+| H1, 3 (124,000) | 0.05, 0.00, × 2.4, × 1.38, 3.00 s, 0.34 s | 174 / 228 (76%) | 142 / 303 (47%) | 184 / 250 (74%) | 122 / 250 (49%) | < 0.0001 | yes | 829 |
+
+Each search tried all of its 56 responses, and 8 to 11 of them at least 40 times. Every finalist is a changed copy made during the search (at the 5th, 3rd and 5th change on the G1; the 2nd, 5th and 3rd on the H1), not one of the 16 starting points. The search's own tries flatter its finalist, as the made-up practices said they would: 89%, 83% and 85% no fall in the search against 78%, 72% and 84% in the confirmation on the G1, and 80%, 75%, 76% against 72%, 70%, 74% on the H1. The proof used the confirmation only.
+
+**Test.** Falls within 5 s of the alarm out of 600 alarm states per robot, every choice on the same states. Saved / caused and the change in fall rate are against doing nothing; intervals are paired bootstrap, p is the exact McNemar test. The last column is against the hand-written lever with the fewest falls on these states.
+
+| G1: choice | Falls at 1.5, 2.0, 2.5 m/s | Pooled (saved / caused) | Against doing nothing | Against stage H's "quicker" (saved / caused) |
+|---|---|---|---|---|
+| do nothing | 30, 86, 159 | 275 | | |
+| dummy | 32, 87, 160 | 279 (1 / 5) | +0.7 points (0.0 to +1.5), p 0.22 | |
+| stage D's proven lever, hand-written | 13, 52, 92 | 157 (138 / 20) | −19.7 (−23.5 to −15.8), p < 0.0001 | |
+| stage H's "quicker", hand-written | 6, 35, 84 | 125 (159 / 9) | −25.0 (−28.8 to −21.2), p < 0.0001 | |
+| **practice 1's response** | 6, 34, 62 | **102** (185 / 12) | −28.8 (−32.8 to −24.8), p < 0.0001 | −3.8 (−7.0 to −0.8), p 0.015 (53 / 30) |
+| **practice 2's response** | 4, 34, 76 | **114** (168 / 7) | −26.8 (−30.7 to −23.2), p < 0.0001 | −1.8 (−4.7 to +0.8), p 0.23 (40 / 29) |
+| **practice 3's response** | 4, 31, 57 | **92** (187 / 4) | −30.5 (−34.0 to −26.5), p < 0.0001 | −5.5 (−8.2 to −2.8), p 0.0002 (54 / 21) |
+
+| H1: choice | Falls at 1.0, 1.5, 2.0 m/s | Pooled (saved / caused) | Against doing nothing | Against stage G's "with it, clock × 1.5" (saved / caused) |
+|---|---|---|---|---|
+| do nothing | 16, 93, 144 | 253 | | |
+| dummy | 15, 90, 144 | 249 (6 / 2) | −0.7 points (−1.7 to +0.2), p 0.29 | |
+| stage G's "with it, clock × 1.5", hand-written | 4, 56, 120 | 180 (91 / 18) | −12.2 (−15.2 to −8.8), p < 0.0001 | |
+| **practice 1's response** | 2, 22, 71 | **95** (162 / 4) | −26.3 (−29.8 to −22.8), p < 0.0001 | −14.2 (−17.3 to −11.2), p < 0.0001 (95 / 10) |
+| **practice 2's response** | 3, 26, 80 | **109** (157 / 13) | −24.0 (−28.0 to −20.2), p < 0.0001 | −11.8 (−15.5 to −8.7), p < 0.0001 (94 / 23) |
+| **practice 3's response** | 2, 19, 67 | **88** (179 / 14) | −27.5 (−31.5 to −23.7), p < 0.0001 | −15.3 (−19.2 to −11.8), p < 0.0001 (116 / 24) |
+
+**Against what was set as success.** Met on both robots. All three practices of each robot adopted a response (two were asked for), and each of the six has fewer falls than doing nothing on the test with p < 0.0001. No adopted response has more falls than doing nothing.
+
+**Reading.**
+- Given only the knobs, each robot found a response of its own. With 2,000 pushes, one try per alarm and no rewinding, all six practices ended with a response that was proven on fresh pushes and then cut the falls on the test by about three fifths: 275 to 102, 114 and 92 on the G1, 253 to 95, 109 and 88 on the H1. Each caused 4 to 14 falls and saved 157 to 187.
+- Within the 5 s watch the self-found responses are not worse than what a person wrote, and mostly better. G1: 102, 114 and 92 falls against 125 for stage H's "quicker" (p 0.015, 0.23, 0.0002). H1: 95, 109 and 88 against 180 for its stage G lever (each p < 0.0001). The next point says how far the 5 s watch can be trusted here.
+- **The watch is short for responses held this long.** The six let go 2.6 to 3.5 s after the alarm, so the 5 s watch sees only 1.5 to 2.4 s of the robot on its own again. On the G1 that looks enough: 4, 8 and 7 of the three responses' falls came after they had let go, and 1, 0 and 3 in the watch's last second (doing nothing: 2). On the H1 it is not: 26, 56 and 24 of their falls came after they had let go, and 16, 30 and 18 in the last second, against 4 for doing nothing and 7 for the hand-written lever. So H1 falls were still coming when the watch ended, and the H1 counts of the self-found responses are too low by an amount this test does not show. The same holds for the confirmation that adopted them.
+- **What the six share:** a quicker gait clock (× 1.5 to × 2.5), a hold of 2 to 3 s where the proven hand-written levers were held 1 s, and a torque factor above 1 (× 1.2 to × 1.9). In the rest they differ: the command follows the felt velocity by anything from nothing (the H1's third response steps almost on the spot, at × 2.4, for 3 s) to 0.7 of it. Which knob does the work was not separated. On the H1 all three have a torque factor above 1 (× 1.19, × 1.56, × 1.38); in stage G a factor of 1.5 harmed the H1, there with the normal clock and a 1 s hold.
+- The made-up practices put the chance that a practice adopts anything between 22% and 88%, by how much of the box helps. Six of six says that for these robots much of it does. "Do nothing" was almost never the sampler's own choice: it had 300 to 303 of the 1,500 search tries, and 300 are its fixed share.
+- **Cost.** Of each 2,000 practice pushes 585, 618 and 585 ended in a fall on the G1 and 709, 801 and 829 on the H1.
+
+**Limits.** The 5 s watch, as above. Three practices per robot: six of six shows the chance of adoption is high, not what it is. The box was drawn by a person who knew from stages C to H which knobs matter; the robot found the point, not the knobs. The hand-written levers were each chosen among 7 candidates, the G1's "quicker" on 600 rewound practice states; the best of them here was picked on the test states. Pushes only, no sensor noise, foot contact known exactly, one policy per robot, one simulator. The clock and torque factors are outside what the policies were trained on. A response held 2 to 3 s is also what the robot would do on a false alarm (7 of 150 mishap-free runs raise one); what a response costs there has not been measured in any stage. The G1 was practised on pushes of 1.0 to 3.0 m/s and tested at 1.5, 2.0 and 2.5.
+
+**The test watched for 10 s** (recorded 2026-11-12 in `watched_10_s/` beside each robot's test files, analysed later the same day; numbers in `results/self_found.json` under `watched_10_s`). Same 600 alarm states per robot (seed, push row and alarm row checked equal), every response tried again with the outcome read 10 s after the alarm instead of 5 s. No fall seen at 5 s disappears at 10 s.
+
+| Robot | Do nothing | Hand-written | Self-found 1 / 2 / 3 | Self-found against hand-written (exact McNemar) |
+|---|---|---|---|---|
+| G1, 5 s | 275 | 125 | 102 / 114 / 92 | |
+| G1, 10 s | 275 | 125 | 102 / 115 / 92 | p 0.015 / 0.28 / 0.0002 |
+| H1, 5 s | 253 | 180 | 95 / 109 / 88 | |
+| H1, 10 s | 253 | 182 | 102 / 120 / 98 | p < 10⁻⁷ for each |
+
+- The G1's counts barely move: its 5 s watch was long enough.
+- The H1's self-found responses gain 7, 11 and 10 falls, as the last-second counts predicted. The latest fall comes 8.9 s after the alarm, so none fall in the 10 s watch's last second. With the longer watch each still has under half the falls of doing nothing (p < 10⁻²⁸) and clearly fewer than the hand-written lever.
+- The practices' confirmations still used the 5 s watch. Their adoptions stand, because every adopted response also wins on the 10 s test.
+- The program that first recorded `watched_10_s/` was not kept. `self_found.py <robot> test <strength> 10` now records the same thing: run for the H1 at 2.0 m/s into an empty folder, it gave a file identical in every field to the saved one.
