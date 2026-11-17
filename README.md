@@ -1,13 +1,12 @@
 # Catch
 
-Catch is a research project about a robot that notices its own failures.
-A simulated robot arm (ManiSkill 3) predicts from its own commands what contact it should have, such as free, touching or holding.
-It also reads from its joint torques and gripper what contact it has. When the two disagree for long enough, it raises an alarm.
-Later steps act on the alarm, learn which fix to use, and try the idea in a second simulator, against a generic anomaly detector, on real-robot data and on a walking humanoid.
+Can a robot notice trouble from its own body signals and learn a recovery response while keeping its original controller frozen? Catch is an independent research project by Jaya Krishna J. I started with grasp failures on a simulated Franka arm, then used two simulated humanoids to ask what transfers between bodies and what needs to be learned again.
 
-![One push on a simulated humanoid, played twice: left it does nothing, right it uses its own response](docs/push_pair.gif)
+**Main result.** Three separate searches per humanoid found responses that reduced falls over 10 seconds after an alarm. On 600 paired test pushes per robot in MuJoCo, falls went from **275 to 92–115 on Unitree G1** and from **253 to 98–120 on Unitree H1**. The same alarm rule worked on both robots after per-robot threshold calibration. The recovery results are from simulation.
 
-One simulated push from step 7, played twice from the identical state at the alarm: left the robot does nothing, right it uses the response its own practice proved. The full video is `docs/push_pairs.mp4`.
+[Read the research report](docs/report.md) · [See the same push with and without recovery](docs/report.md#the-same-push-with-and-without-recovery) · [Rebuild the main figure](docs/report.md#reproduce-the-main-result) · [Download the 1,200 paired test outcomes](docs/humanoid_recovery_trials.csv)
+
+![Fall counts for the unchanged policy, the hand-written response, and three practice runs on each humanoid](docs/humanoid_recovery.png)
 
 ## The eight steps
 
@@ -21,8 +20,8 @@ Each step is a folder in `experiments/`. Each keeps its results in its own `resu
 | 4 | `experiments/step4_second_engine/` | Does the detector still work when MuJoCo replaces PhysX? | `results/PickCube-v1.json` |
 | 5 | `experiments/step5_baseline/` | Does expected-versus-sensed contact beat a generic anomaly score on the same signals? | `results/anomaly_baseline.json` |
 | 6 | `experiments/step6_real_robot/` | Do the arm model and the physics checks hold on recorded data from a real Franka arm (REASSEMBLE)? | `NOTES.md`, `results/` |
-| 7 | `experiments/step7_humanoid/` | Can a walking humanoid notice from its foot contacts that it is about to fall, and act on it? | `NOTES.md`, `results/` |
-| 8 | `experiments/step8_pick/` | Can the arm work out by itself how to pick a thing it was not trained on, and get quicker at it with experience? | `NOTES.md`, `results/` |
+| 7 | `experiments/step7_humanoid/` | Can a walking humanoid detect a disturbance and find a recovery response through practice? | [Experiment log](experiments/step7_humanoid/NOTES.md), [main results](experiments/step7_humanoid/results/self_found.json) |
+| 8 | `experiments/step8_pick/` | Can the arm discover motions for new simulated objects, and does memory make search faster? | [Experiment log](experiments/step8_pick/NOTES.md), [fifth-run replication](experiments/step8_pick/results/live5.json) |
 
 Two more documents:
 
@@ -127,6 +126,8 @@ The video `docs/push_pairs.mp4` and the picture above are made from the test run
 uv run python -m experiments.step8_pick.things 0 4    # records the bank of tries; run parts 0 to 3, each in its own process
 uv run python -m experiments.step8_pick.learn         # the learner on the bank
 ```
+
+The later experiment searches in live simulator trials. See the [fifth-run protocol](experiments/step8_pick/NOTES.md#fifth-run-replication-of-the-fourth-version-fixed-before-any-outcome) and the entry points in [live.py](experiments/step8_pick/live.py).
 
 Each program's first lines say what it does, what it needs and what it writes.
 

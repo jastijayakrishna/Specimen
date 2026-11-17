@@ -1,72 +1,72 @@
-"""The report quotes numbers; each one must be the number in its result file. A changed result or an edited sentence fails here."""
+"""Keep the research report's result table and headline claims tied to saved runs."""
+
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).parents[1]
 REPORT = (ROOT / "docs/report.md").read_text(encoding="utf-8")
-ARM, HUMANOID = "experiments/step2_recover/results/", "experiments/step7_humanoid/results/"
-# (a sentence or table row of the report, the result file, {place in the file: the number quoted})
-CLAIMS = [
-    ("Of 164 runs where a bump landed, the policy alone succeeded in 102. Lifting on the alarm gave 148", ARM + "PickCube-v1.json",
-     {"bump/counted": 164, "bump/none/succeeded": 102, "bump/lift/succeeded": 148}),
-    ("(132 against 110)", ARM + "PickCube-v1.json", {"bump/home/succeeded": 132, "bump/timer/succeeded": 110}),
-    ("(294 to 296 of 300)", ARM + "PickCube-v1.json", {"clean/none/succeeded": 294, "clean/lift/succeeded": 296, "clean/counted": 300}),
-    ("lifting lost 5 of 261 runs", ARM + "PickCube-v1.json", {"drop/lift/successes_lost": 5, "drop/counted": 261}),
-    ("| Humanoid G1, false alarms in 150 mishap-free runs | 7 |", HUMANOID + "results.json",
-     {"false_alarms_fresh_mishap_free/velocity/count": 7, "false_alarms_fresh_mishap_free/velocity/of": 150}),
-    ("falls went from 625 to 519; after pushes from 211 to 127 (97 saved, 13 caused)", HUMANOID + "decided.json",
-     {"all_three/falls/never": 625, "all_three/falls/proven_lever_practised": 519, "push/falls/never": 211, "push/falls/proven_lever_practised": 127,
-      "push/against_never/proven_lever_practised/falls_prevented": 97, "push/against_never/proven_lever_practised/falls_caused": 13}),
-    ("A dummy response changed nothing (629)", HUMANOID + "decided.json", {"all_three/falls/dummy": 629}),
-    ("(541 falls against 519)", HUMANOID + "decided.json", {"all_three/falls/learned_practised": 541, "all_three/falls/proven_lever_practised": 519}),
-    ("(221 falls against 246 doing nothing)", HUMANOID + "decided.json", {"slip/falls/learned_practised": 221, "slip/falls/never": 246}),
-    ("falls after a push went from 133 to 85, 133 to 85, 132 to 85, and 126 to 97 (300 fresh pushes per level)", HUMANOID + "noise.json",
-     {"0.0/push/falls/carry_on": 133, "0.0/push/falls/with_it_half_stiff": 85, "0.25/push/falls/carry_on": 133, "0.25/push/falls/with_it_half_stiff": 85,
-      "0.5/push/falls/carry_on": 132, "0.5/push/falls/with_it_half_stiff": 85, "1.0/push/falls/carry_on": 126, "1.0/push/falls/with_it_half_stiff": 97,
-      "1.0/push/runs": 300}),
-    ("| Humanoid G1 at the policy's full training noise | 287 of 300 pushes alarmed, median 0.12 s |", HUMANOID + "noise.json",
-     {"1.0/push/alarm_states": 287, "1.0/push/runs": 300, "1.0/push/alarm_s_after_the_mishap/2": 0.12}),
-    ("| Humanoid H1, untuned: delay; false alarms | 0.06 s; 7 of 150 |", HUMANOID + "h1.json",
-     {"pooled/alarm_s_after_the_mishap/2": 0.06, "false_alarms_fresh_mishap_free/count": 7, "false_alarms_fresh_mishap_free/of": 150}),
-    ("(190 falls became 236 of 450)", HUMANOID + "h1.json",
-     {"pooled/falls/carry_on": 190, "pooled/falls/with_it_half_stiff": 236, "pooled/alarm_states": 450}),
-    ("| Falls doing nothing | 184 | 180 |", HUMANOID + "practice.json", {"g1/pooled/falls/carry_on": 184, "h1/pooled/falls/carry_on": 180}),
-    ("| Falls with a dummy response | 183 | 181 |", HUMANOID + "practice.json", {"g1/pooled/falls/dummy_0": 183, "h1/pooled/falls/dummy_0": 181}),
-    ("| Falls with the robot's own proven response | **122** (76 saved, 14 caused) | **125** (73 saved, 18 caused) |", HUMANOID + "practice.json",
-     {"g1/pooled/falls/with_it_half_stiff": 122, "g1/pooled/against_carry_on/with_it_half_stiff/falls_prevented": 76,
-      "g1/pooled/against_carry_on/with_it_half_stiff/falls_caused": 14, "h1/pooled/falls/with_it_quick": 125,
-      "h1/pooled/against_carry_on/with_it_quick/falls_prevented": 73, "h1/pooled/against_carry_on/with_it_quick/falls_caused": 18}),
-    ("| Falls with the other robot's response | 159 | 233 |", HUMANOID + "practice.json",
-     {"g1/pooled/falls/with_it_quick": 159, "h1/pooled/falls/with_it_half_stiff": 233}),
-    ("(184 to 122, and 180 to 125, of 450)", HUMANOID + "practice.json", {"g1/pooled/alarm_states": 450, "h1/pooled/alarm_states": 450}),
-    ("| Falls doing nothing | 275 | 176 | 99 |", HUMANOID + "sideways.json",
-     {"test/all/falls/carry_on": 275, "test/sideways/falls/carry_on": 176, "test/fore_and_aft/falls/carry_on": 99}),
-    ("| Falls with the earlier proven response | 157 | 110 | 47 |", HUMANOID + "sideways.json",
-     {"test/all/falls/baseline": 157, "test/sideways/falls/baseline": 110, "test/fore_and_aft/falls/baseline": 47}),
-    ("| Falls with quicker steps added | **125** | **84** | 41 |", HUMANOID + "sideways.json",
-     {"test/all/falls/rule_one": 125, "test/sideways/falls/rule_one": 84, "test/fore_and_aft/falls/rule_one": 41}),
-    ("(66 falls saved, 34 caused, p 0.002)", HUMANOID + "sideways.json",
-     {"test/all/against_baseline/rule_one/falls_prevented": 66, "test/all/against_baseline/rule_one/falls_caused": 34}),
-    ("(339 successes against 330 of 600, p 0.23)", ARM + "PickCube-v1_placebo.json",
-     {"succeeded/catch/all": 339, "succeeded/none/all": 330, "runs/all": 600}),
-    ("made equally often, did harm (304)", ARM + "PickCube-v1_placebo.json", {"succeeded/random_time_matched/all": 304}),
-    ("False alarms rose to 55 of 330 successful runs", ARM + "PickCube-v1_placebo.json",
-     {"false_alarms/thresholds_of_the_normal_world/all/alarms": 55, "false_alarms/thresholds_of_the_normal_world/all/runs": 330}),
-    ("(110 to 141 successes against 102)", "experiments/step3_learn/results/PickCube-v1_learner2.json", {"test/bump/learned": 110, "test/bump/none": 102}),
-    ("(110 to 141 successes against 102)", "experiments/step3_learn/results/PickCube-v1_learner1.json", {"test/bump/learned": 141, "test/bump/none": 102}),
-    ("stayed below the hand-picked best response (148)", "experiments/step3_learn/results/PickCube-v1_learner0.json", {"test/bump/lift": 148}),
-]
+RESULTS = ROOT / "experiments"
+HUMANOID = RESULTS / "step7_humanoid/results"
+RECOVERY = json.loads((HUMANOID / "self_found.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("sentence, file, numbers", CLAIMS, ids=[c[0][:60] for c in CLAIMS])
-def test_a_number_in_the_report_is_the_number_in_its_result_file(sentence, file, numbers):
-    assert sentence in REPORT
-    result = json.loads((ROOT / file).read_text(encoding="utf-8"))
-    for place, quoted in numbers.items():
-        found = result
-        for key in place.split("/"):
-            found = found[int(key)] if isinstance(found, list) else found[key]
-        assert found == pytest.approx(quoted), place
-        assert f"{quoted:g}" in sentence, f"{quoted} is not in the sentence it is listed under"
+@pytest.mark.parametrize(("label", "g1", "h1"), [
+    ("Unchanged walking policy", "carry_on", "carry_on"),
+    ("Dummy intervention", "dummy_0", "dummy_0"),
+    ("Best previously evaluated hand-written response on these episodes", "quicker", "with_it_quick"),
+    ("Practice 1", "self_found_0", "self_found_0"),
+    ("Practice 2", "self_found_1", "self_found_1"),
+    ("Practice 3", "self_found_2", "self_found_2"),
+])
+def test_recovery_table_matches_the_ten_second_results(label, g1, h1):
+    counts = [RECOVERY[robot]["watched_10_s"]["falls"][method] for robot, method in (("g1", g1), ("h1", h1))]
+    assert f"| {label} | {counts[0]} | {counts[1]} |" in REPORT
+
+
+@pytest.mark.parametrize("robot", ["g1", "h1"])
+def test_headline_matches_the_saved_practices_and_test_outcomes(robot):
+    recorded = RECOVERY[robot]
+    watch = recorded["watched_10_s"]
+    count = watch["alarm_states"]
+    assert count == watch["runs"] == 600
+    assert f"Across {count} paired test pushes per robot" in REPORT
+    assert all(practice["adopted"] for practice in recorded["practices"].values())
+    falls = [watch["falls"][name] for name in recorded["practices"]]
+    assert f'{watch["falls"]["carry_on"]} to {min(falls)}–{max(falls)} on Unitree {robot.upper()}' in REPORT
+    rates = [-100 * watch["against_carry_on"][name]["difference_in_fall_rate"] for name in recorded["practices"]]
+    assert f"{min(rates):.1f}–{max(rates):.1f}" in REPORT
+
+
+def test_arm_timing_comparison_matches_the_saved_results():
+    path = RESULTS / "step2_recover/results/PickCube-v1_placebo.json"
+    result = json.loads(path.read_text(encoding="utf-8"))
+    successes = result["succeeded"]
+    assert f'{successes["catch"]["all"]} successes versus {successes["none"]["all"]} of {result["runs"]["all"]}' in REPORT
+    assert f'The same move at blind timing achieved {successes["random_time_matched"]["all"]}.' in REPORT
+
+
+def test_grasp_replication_reports_the_shuffled_memory_comparison():
+    path = RESULTS / "step8_pick/results/live5.json"
+    result = json.loads(path.read_text(encoding="utf-8"))
+    real = result["memory"]["late_hard_things_search_tries_against_no_memory"]["mean"]
+    shuffled = result["wrong"]["late_hard_things_search_tries_against_no_memory"]["mean"]
+    comparison = result["memory"]["late_hard_things_search_tries_against_wrong_memory"]
+    low, high = comparison["ci95"]
+    assert f"memory saved **{-real:.2f} search tries**" in REPORT
+    assert f"shuffled signatures saved **{-shuffled:.2f} tries**" in REPORT
+    assert f"**{comparison['mean']:+.2f} tries**" in REPORT
+    assert f"**−{-low:.2f} to +{high:.2f}**" in REPORT
+    assert not result["pass_rule"]["5_recognition_by_feel_fewer_late_search_tries_than_the_wrong_memory"]
+
+
+@pytest.mark.parametrize(("outcome", "label"), [("failures", "failed"), ("successes", "successful")])
+def test_franka_result_aggregates_the_saved_action_counts(outcome, label):
+    path = RESULTS / "step6_real_robot/results/detection.json"
+    actions = json.loads(path.read_text(encoding="utf-8"))
+    counts = [action[f"test_{outcome}"] for action in actions.values()]
+    flagged = sum(count["flagged"] for count in counts)
+    total = sum(count["of"] for count in counts)
+    assert f"**{flagged} of {total} {label} segments**" in REPORT

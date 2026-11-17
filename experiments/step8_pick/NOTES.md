@@ -229,3 +229,15 @@ Against the pass rule: all four parts hold. Part 1: 19.7 tries late against 21.7
 The fourth version's code, unchanged in what the robot does, on 120 new things drawn from the same family with fresh seeds (indices from 67,001 of the live block; the third and fourth versions used 1 to 66,000), 2 sequences per arm (the seed block holds no more). Results to `results/live5.json`, data to `data/pick/live5`.
 
 Pass rule: the fourth version's four parts, and a fifth that turns the fourth version's after-the-fact finding into a test stated before looking: with memory, search tries on the hard things of the last third are fewer than with the wrong memory, thing by thing, with a 95% interval entirely below zero (recognition by feel).
+
+### Fifth-run results
+
+The first four criteria passed. The predeclared comparison against shuffled memory did not pass. There were 35 late hard-object meetings in each arm.
+
+| Comparison | Difference in search tries per late hard-object meeting | Reported paired 95% interval |
+|---|---:|---:|
+| Memory − no memory | −5.11 | −9.00 to −1.00 |
+| Shuffled memory − no memory | −5.29 | −8.89 to −1.74 |
+| Memory − shuffled memory | +0.17 | −2.97 to +3.43 |
+
+The search savings versus no memory replicated. The two memory arms produced similar savings, so this run leaves the contribution of matching the sensed signature to the object unresolved. The learner may benefit from reusing motion settings that tend to work across the object family. Late success was 70.7% with memory and 69.1% without it. The paired 95% interval on that difference spans zero (−2.3 to +5.7 percentage points). [Saved summary](results/live5.json)
