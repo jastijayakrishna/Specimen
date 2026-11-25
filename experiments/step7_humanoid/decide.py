@@ -46,6 +46,11 @@ def sets() -> dict:
     return out
 
 
+def realize(lever, x):
+    """A lever is a fixed response, or a function of what the robot knows at the alarm. Fixed responses are what every stage before this one used."""
+    return lever(x) if callable(lever) else lever
+
+
 def alarm_state(walker, seed, mishap, strength, expected, threshold, levers=LEVERS) -> dict:
     """A run up to its first velocity alarm, then every lever from the state there. Without an alarm: alarm_row -1, and whether the run fell."""
     run, rows, alarm = Episode(walker, seed, mishap, strength), [], None
@@ -58,7 +63,7 @@ def alarm_state(walker, seed, mishap, strength, expected, threshold, levers=LEVE
     if alarm is not None:
         now, before = rows[-1]["felt_v"], rows[-1 - BINS]["felt_v"]
         out["x"] = np.concatenate([known(rows[-1], walker.cmd, score["mismatch"][0, -1], expected, walker.default), now, (now - before)[:2], [score["velocity"][0, -1]]])
-        out["fall_s"] = branch(run, levers.values(), now)
+        out["fall_s"] = branch(run, [realize(lever, out["x"]) for lever in levers.values()], now)
     return out
 
 

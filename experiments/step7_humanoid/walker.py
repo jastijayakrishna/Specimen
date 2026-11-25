@@ -68,6 +68,11 @@ class Walker:
         self.feet = self.model.jnt_bodyid[[self.model.nu // 2, self.model.nu]].tolist()        # the body each leg's last joint moves, left then right
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
+        self.contact_estimate = None        # None: the simulator's contact force. Else (actuated-joint indices, |torque| thresholds) for the two feet.
+
+    def estimate_contact(self, indices, thresholds):
+        """Take a foot as down when the named joint's torque exceeds a threshold fit on quiet walking. None restores the simulator force."""
+        self.contact_estimate = None if indices is None else (tuple(indices), np.asarray(thresholds, float))
 
     def reset(self, cmd):
         mujoco.mj_resetData(self.model, self.data)
@@ -107,7 +112,14 @@ class Walker:
         return row | {"felt_v": self.felt_v}
 
     def foot_forces(self):
-        """Normal force (N) of the floor on each foot, left then right."""
+        """Normal force (N) of the floor on each foot, left then right.
+
+        With a contact estimate, the number is the joint torque that stood in for the force, or 0 when the foot counts as up.
+        felt_velocity only uses these as weights."""
+        if self.contact_estimate is not None:
+            indices, thresholds = self.contact_estimate
+            torque = np.abs(self.data.qfrc_actuator[6:][list(indices)])
+            return np.where(torque >= thresholds, torque, 0.0)
         force, wrench = np.zeros(2), np.zeros(6)
         for i, c in enumerate(self.data.contact):
             bodies = self.model.geom_bodyid[c.geom]
