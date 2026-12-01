@@ -1,0 +1,34 @@
+name: Research artifact
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/ruff-action@v3
+        with:
+          args: "check robot report tests replay.py"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: unitreerobotics/unitree_rl_gym
+          ref: 276801e46c5d433564f24658bac64f254b7d2d4b
+          path: data/humanoid/unitree_rl_gym
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run --no-sync python -m pytest -m "not slow" -q
+      - run: uv run --no-sync python report/rebuild_recovery_figure.py --output "${RUNNER_TEMP}/humanoid_recovery.png"
+      - run: uv run --no-sync python report/rebuild_speed_transfer_figure.py --output "${RUNNER_TEMP}/speed-transfer.png"
+      - run: uv run --no-sync python report/check_sensor_factorial.py
+      - run: uv run --no-sync python replay.py
+      - run: uv run --no-sync python replay.py h1

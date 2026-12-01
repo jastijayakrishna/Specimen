@@ -1,0 +1,171 @@
+"""Atomic JSON, NPZ, and crash-safe CSV persistence helpers for deterministic research runs."""
+
+import json
+import os
+import tempfile
+from collections.abc import Callable, Iterable, Sequence
+from hashlib import file_digest, sha256
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+
+def read_json(path: Path) -> Any:
+    """Read and parse a UTF-8 JSON file."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, result: Any) -> None:
+    """Atomically write JSON (rejecting NaN/Infinity) only if the serialized bytes changed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(result, indent=2, allow_nan=False) + "\n"
+    if path.is_file() and path.read_text(encoding="utf-8") == data:
+        return
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=path.name + ".",
+            suffix=".tmp",
+            delete=False,
+        ) as file:
+            temporary = Path(file.name)
+            file.write(data)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def load_npz(path: Path) -> dict[str, np.ndarray]:
+    """Load an NPZ archive into a plain dict while closing the underlying file handle."""
+    with np.load(path) as data:
+        return {key: data[key] for key in data.files}
+
+
+def save_npz_atomic(path: Path, blob: dict[str, Any]) -> None:
+    """Atomically save a dictionary of arrays to an NPZ archive."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    try:
+        with temporary.open("wb") as file:
+            np.savez(file, **blob)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def save_rows(path: Path, states: Sequence[dict[str, Any]]) -> None:
+    """Atomically save a list of row dicts to `path` as an NPZ archive and log progress."""
+    blob = {key: np.array([state[key] for state in states]) for key in states[0]}
+    save_npz_atomic(path, blob)
+    print(path, len(states), flush=True)
+
+
+def stored_rows(path: Path) -> list[dict[str, Any]]:
+    """Load rows previously written by `save_rows`, or return empty list if missing/empty."""
+    if not path.exists() or path.stat().st_size == 0:
+        return []
+    saved = load_npz(path)
+    count = len(saved["seed"])
+    return [{key: saved[key][i].item() if np.ndim(saved[key][i]) == 0 else saved[key][i] for key in saved} for i in range(count)]
+
+
+def keep(path: Path, count: int, make: Callable[[int], dict[str, Any]]) -> None:
+    """Run `make(i)` for missing rows with 25-row atomic partial checkpoints; no-op once `path` exists."""
+    if path.exists():
+        return
+    partial = path.with_name(path.stem + ".partial.npz")
+    states = stored_rows(partial)
+    for i in range(len(states), count):
+        states.append(make(i))
+        if i % 25 == 0 or i + 1 == count:
+            save_rows(partial, states)
+    save_rows(path, states)
+    partial.unlink(missing_ok=True)
+
+
+def append_csv_row(path: Path, values: Iterable[Any]) -> None:
+    """Append one comma-separated row and fsync to protect against mid-line crash truncation."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as file:
+        file.write(",".join(map(str, values)) + "\n")
+        file.flush()
+        os.fsync(file.fileno())
+
+
+def read_csv_rows(path: Path, *, default_width: int, min_commas: int = 1, repair: bool = False) -> np.ndarray:
+    """Load complete CSV rows, dropping (and optionally truncating) an incomplete trailing line."""
+    empty = np.empty((0, default_width))
+    if not path.exists() or path.stat().st_size == 0:
+        return empty
+    payload = path.read_bytes()
+    lines = payload.splitlines(keepends=True)
+    complete = [line for line in lines if line.endswith((b"\n", b"\r")) and line.count(b",") >= min_commas]
+    if not complete:
+        if repair:
+            path.write_bytes(b"")
+        return empty
+    width = complete[0].count(b",") + 1
+    bad_tail = not lines[-1].endswith((b"\n", b"\r")) or lines[-1].count(b",") != width - 1
+    tail = lines.pop() if bad_tail else b""
+    rows = np.loadtxt(lines, delimiter=",", ndmin=2) if lines else np.empty((0, width))
+    if rows.shape[1] != width:
+        raise ValueError(f"Invalid CSV row width in {path}")
+    if repair and tail:
+        with path.open("r+b") as file:
+            file.truncate(len(payload) - len(tail))
+            file.flush()
+            os.fsync(file.fileno())
+    return rows
+
+
+def digest(paths: Iterable[Path | str]) -> str:
+    """Compute a combined SHA-256 hex digest over all given files in order."""
+    hashed = sha256()
+    for path in paths:
+        with Path(path).open("rb") as source:
+            hashed.update(file_digest(source, "sha256").digest())
+    return hashed.hexdigest()
+
+
+class Checkpoint:
+    """Resumable JSON checkpoint storing a frozen protocol plan and per-cohort row lists."""
+
+    def __init__(self, path: Path, plan: Any) -> None:
+        self.path = path
+        self.plan = json.loads(json.dumps(plan, allow_nan=False))
+        self.rows: dict[str, list[Any]] = {}
+        if path.exists():
+            saved = read_json(path)
+            if saved["plan"] != self.plan:
+                raise ValueError(f"The plan for {path} changed. Choose a new --run-dir.")
+            self.rows = saved["rows"]
+
+    def collect(self, part: str, cases: Sequence[Any] | Iterable[Any], record: Callable[[Any], Any]) -> list[Any]:
+        """Collect `record(case)` for remaining items in `cases`, flushing to disk every 8 rows."""
+        case_list = list(cases)
+        rows = self.rows.setdefault(part, [])
+        if len(rows) > len(case_list):
+            raise ValueError(f"Checkpoint {self.path} has too many {part} rows")
+        if len(rows) == len(case_list):
+            return rows
+        since_save = 0
+        try:
+            for case in case_list[len(rows):]:
+                rows.append(record(case))
+                since_save += 1
+                if since_save == 8:
+                    self.save()
+                    since_save = 0
+        finally:
+            if since_save:
+                self.save()
+        return rows
+
+    def save(self) -> None:
+        """Persist the frozen plan and collected rows atomically."""
+        write_json(self.path, {"plan": self.plan, "rows": self.rows})

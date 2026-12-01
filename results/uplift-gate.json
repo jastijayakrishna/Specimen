@@ -1,0 +1,94 @@
+{
+  "g1": {
+    "strength": 1.25,
+    "train_alarmed": 159,
+    "train_carry_falls": 72,
+    "train_act_falls": 20,
+    "selected_tau": null,
+    "cv": {
+      "cv_always_falls": 20,
+      "cv_selected_falls": 20,
+      "fallback_always_act": true
+    },
+    "holdout_runs": 256,
+    "falls": {
+      "carry_on": 114,
+      "always_act_gyro": 32,
+      "uplift_gate": 32,
+      "hindsight_oracle": 30
+    },
+    "acted_episodes": 255,
+    "against_carry_on": {
+      "difference_in_fall_rate": -0.3203125,
+      "ci95": [
+        -0.3828125,
+        -0.26171875
+      ],
+      "falls_prevented": 84,
+      "falls_caused": 2,
+      "mcnemar_p": 9.672843288041967e-23
+    },
+    "against_always_act": {
+      "difference_in_fall_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "falls_prevented": 0,
+      "falls_caused": 0,
+      "mcnemar_p": 1.0
+    },
+    "quiet": {
+      "runs": 40,
+      "acted": 0,
+      "falls_caused": 0,
+      "mean_tracking_cost_m_s": 0.0
+    }
+  },
+  "h1": {
+    "strength": 1.5,
+    "train_alarmed": 160,
+    "train_carry_falls": 110,
+    "train_act_falls": 57,
+    "selected_tau": null,
+    "cv": {
+      "cv_always_falls": 57,
+      "cv_selected_falls": 57,
+      "fallback_always_act": true
+    },
+    "holdout_runs": 256,
+    "falls": {
+      "carry_on": 173,
+      "always_act_gyro": 78,
+      "uplift_gate": 78,
+      "hindsight_oracle": 72
+    },
+    "acted_episodes": 256,
+    "against_carry_on": {
+      "difference_in_fall_rate": -0.37109375,
+      "ci95": [
+        -0.4375,
+        -0.3046875
+      ],
+      "falls_prevented": 101,
+      "falls_caused": 6,
+      "mcnemar_p": 2.3652503567112107e-23
+    },
+    "against_always_act": {
+      "difference_in_fall_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "falls_prevented": 0,
+      "falls_caused": 0,
+      "mcnemar_p": 1.0
+    },
+    "quiet": {
+      "runs": 40,
+      "acted": 0,
+      "falls_caused": 0,
+      "mean_tracking_cost_m_s": 0.0
+    }
+  }
+}

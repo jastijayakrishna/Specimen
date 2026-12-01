@@ -1,27 +1,63 @@
 [project]
-name = "catch"
+name = "specimen"
 version = "0.1.0"
-description = "Catch: a robot that feels its own mistakes (expected vs felt contact states)"
+description = "Push recovery around frozen humanoid walking policies"
 requires-python = ">=3.11"
 dependencies = [
-    "mani_skill==3.0.1",
-    "sapien==3.0.3",
-    "torch",
-    "numpy",
-    "h5py",
+    "mujoco==3.3.7",
+    "numpy==2.4.6",
+    "scipy==1.17.1",
+    "PyYAML==6.0.3",
+    "matplotlib==3.11.2",
+    "torch==2.15.0",
+    "imageio==2.38.1",
+    "imageio-ffmpeg==0.8.1",
+    "Pillow==13.0.0",
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["pytest==9.2.0"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["catch"]
+packages = ["robot"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["sim: needs the ManiSkill CPU simulator (slower)"]
-filterwarnings = ["ignore::UserWarning", "ignore::DeprecationWarning"]
+pythonpath = ["."]
+addopts = "-m 'not sim and not slow'"
+markers = [
+    "sim: tests that execute MuJoCo simulation rollouts",
+    "slow: long-running Monte Carlo statistical calibration checks",
+]
+filterwarnings = [
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning",
+    "ignore:.*torch\\.jit\\.load.*:FutureWarning",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 180
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+include = ["robot", "report", "tests", "replay.py"]
+typeCheckingMode = "standard"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]

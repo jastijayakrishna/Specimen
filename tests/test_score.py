@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from catch.calibrate import confident_threshold, conformal_threshold
-from catch.score import bootstrap_ci, first_alarm, held_maxima, held_score, in_time, proportion_ci, score_table
+from robot.support.calibrate import confident_threshold, conformal_threshold
+from robot.support.score import bootstrap_ci, first_alarm, held_maxima, held_score, proportion_ci, score_table
 
 
 def test_conformal_threshold_is_39th_of_40_at_five_percent():
@@ -18,16 +18,6 @@ def test_first_alarm_needs_three_rows_in_a_row_above_threshold():
     s = np.array([0, 9, 9, 0, 9, 9, 9, 0.0])
     assert first_alarm(s, 5.0) == 6                 # the third of three consecutive rows
     assert first_alarm(np.array([0, 9, 9, 0.0]), 5.0) is None
-
-
-def test_alarm_counts_as_in_time_up_to_half_a_second_after_onset():
-    assert in_time(alarm=150, onset=100) and in_time(alarm=20, onset=100)
-    assert not in_time(alarm=151, onset=100) and not in_time(alarm=None, onset=100)
-
-
-def test_alarm_before_an_injected_mishap_is_a_false_alarm_not_a_catch():
-    assert not in_time(alarm=40, onset=100, not_before=60)
-    assert in_time(alarm=60, onset=100, not_before=60)
 
 
 def test_bootstrap_interval_contains_the_mean():

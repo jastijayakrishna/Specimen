@@ -1,0 +1,286 @@
+{
+  "g1": {
+    "both": {
+      "contact_fit": {
+        "joint": "ankle_roll",
+        "indices": [
+          5,
+          11
+        ],
+        "thresholds": [
+          0.2087014213687141,
+          0.3389666243477678
+        ],
+        "balanced_accuracy": 0.9788633781138929,
+        "per_foot_balanced_accuracy": [
+          0.980551368930717,
+          0.9771753872970688
+        ]
+      },
+      "noise": 1,
+      "calibration": {
+        "velocity": 1.9651882962983551,
+        "gyro": 0.7691278369744001,
+        "velocity_hits": 3,
+        "gyro_hits": 3,
+        "runs": 60,
+        "first_seed": 330000
+      },
+      "disturbed": {
+        "runs": 60,
+        "carry_on": {
+          "falls": 56,
+          "falls_per_100": 93.33333333333333
+        },
+        "gyro": {
+          "falls": 46,
+          "falls_per_100": 76.66666666666667,
+          "alarms": 60,
+          "misses": 0,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": -0.16666666666666663,
+            "ci95": [
+              -0.26666666666666666,
+              -0.08333333333333333
+            ],
+            "falls_prevented": 10,
+            "falls_caused": 0,
+            "mcnemar_p": 0.001953125
+          },
+          "pre_disturbance_alarms": 2,
+          "without_post_onset_alarm": 2
+        },
+        "velocity": {
+          "falls": 47,
+          "falls_per_100": 78.33333333333333,
+          "alarms": 60,
+          "misses": 0,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": -0.15000000000000002,
+            "ci95": [
+              -0.25,
+              -0.06666666666666667
+            ],
+            "falls_prevented": 9,
+            "falls_caused": 0,
+            "mcnemar_p": 0.00390625
+          },
+          "pre_disturbance_alarms": 0,
+          "without_post_onset_alarm": 0
+        },
+        "velocity_against_gyro": {
+          "difference_in_fall_rate": 0.016666666666666607,
+          "ci95": [
+            -0.06666666666666667,
+            0.1
+          ],
+          "falls_prevented": 3,
+          "falls_caused": 4,
+          "mcnemar_p": 1.0
+        }
+      },
+      "quiet": {
+        "runs": 40,
+        "carry_on": {
+          "falls": 0,
+          "falls_per_100": 0.0
+        },
+        "gyro": {
+          "falls": 0,
+          "falls_per_100": 0.0,
+          "alarms": 2,
+          "misses": 38,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "falls_prevented": 0,
+            "falls_caused": 0,
+            "mcnemar_p": 1.0
+          },
+          "tracking_cost_m_s": 0.0021165612070564136,
+          "tracking_cost_pairs": 40,
+          "tracking_cost_when_fired_m_s": 0.04233122414112827
+        },
+        "velocity": {
+          "falls": 0,
+          "falls_per_100": 0.0,
+          "alarms": 3,
+          "misses": 37,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "falls_prevented": 0,
+            "falls_caused": 0,
+            "mcnemar_p": 1.0
+          },
+          "tracking_cost_m_s": 0.015991508880726327,
+          "tracking_cost_pairs": 40,
+          "tracking_cost_when_fired_m_s": 0.21322011840968438
+        },
+        "velocity_against_gyro": {
+          "difference_in_fall_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "falls_prevented": 0,
+          "falls_caused": 0,
+          "mcnemar_p": 1.0
+        }
+      },
+      "meets_rule": false
+    }
+  },
+  "h1": {
+    "both": {
+      "contact_fit": {
+        "joint": "ankle_pitch",
+        "indices": [
+          4,
+          9
+        ],
+        "thresholds": [
+          1.3306339455990268,
+          1.2073641130193993
+        ],
+        "balanced_accuracy": 0.9736464808155361,
+        "per_foot_balanced_accuracy": [
+          0.9732685391835558,
+          0.9740244224475163
+        ]
+      },
+      "noise": 1,
+      "calibration": {
+        "velocity": 2.3642577152370223,
+        "gyro": 0.4463807503184623,
+        "velocity_hits": 3,
+        "gyro_hits": 3,
+        "runs": 60,
+        "first_seed": 331000
+      },
+      "disturbed": {
+        "runs": 60,
+        "carry_on": {
+          "falls": 39,
+          "falls_per_100": 65.0
+        },
+        "gyro": {
+          "falls": 31,
+          "falls_per_100": 51.66666666666667,
+          "alarms": 60,
+          "misses": 0,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": -0.1333333333333333,
+            "ci95": [
+              -0.23333333333333334,
+              -0.04958333333333561
+            ],
+            "falls_prevented": 9,
+            "falls_caused": 1,
+            "mcnemar_p": 0.021484375
+          },
+          "pre_disturbance_alarms": 1,
+          "without_post_onset_alarm": 1
+        },
+        "velocity": {
+          "falls": 33,
+          "falls_per_100": 55.00000000000001,
+          "alarms": 51,
+          "misses": 9,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": -0.09999999999999998,
+            "ci95": [
+              -0.23333333333333334,
+              0.016666666666666666
+            ],
+            "falls_prevented": 10,
+            "falls_caused": 4,
+            "mcnemar_p": 0.1795654296875
+          },
+          "pre_disturbance_alarms": 0,
+          "without_post_onset_alarm": 9
+        },
+        "velocity_against_gyro": {
+          "difference_in_fall_rate": 0.033333333333333326,
+          "ci95": [
+            -0.08333333333333333,
+            0.15
+          ],
+          "falls_prevented": 6,
+          "falls_caused": 8,
+          "mcnemar_p": 0.79052734375
+        }
+      },
+      "quiet": {
+        "runs": 40,
+        "carry_on": {
+          "falls": 0,
+          "falls_per_100": 0.0
+        },
+        "gyro": {
+          "falls": 0,
+          "falls_per_100": 0.0,
+          "alarms": 5,
+          "misses": 35,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "falls_prevented": 0,
+            "falls_caused": 0,
+            "mcnemar_p": 1.0
+          },
+          "tracking_cost_m_s": 0.011425516160710499,
+          "tracking_cost_pairs": 40,
+          "tracking_cost_when_fired_m_s": 0.091404129285684
+        },
+        "velocity": {
+          "falls": 0,
+          "falls_per_100": 0.0,
+          "alarms": 2,
+          "misses": 38,
+          "falls_on_misses": 0,
+          "against_carry_on": {
+            "difference_in_fall_rate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "falls_prevented": 0,
+            "falls_caused": 0,
+            "mcnemar_p": 1.0
+          },
+          "tracking_cost_m_s": 0.004970218733862848,
+          "tracking_cost_pairs": 40,
+          "tracking_cost_when_fired_m_s": 0.09940437467725696
+        },
+        "velocity_against_gyro": {
+          "difference_in_fall_rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "falls_prevented": 0,
+          "falls_caused": 0,
+          "mcnemar_p": 1.0
+        }
+      },
+      "meets_rule": false
+    }
+  }
+}
