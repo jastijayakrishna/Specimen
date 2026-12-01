@@ -162,7 +162,17 @@ def test_uplift_gate_report_matches_saved_results() -> None:
         f = r["falls"]
         assert (
             f"| {robot.upper()} | {f['carry_on']}/{r['holdout_runs']} | {f['always_act_gyro']}/{r['holdout_runs']} | "
-            f"{f['uplift_gate']}/{r['holdout_runs']} | {f['hindsight_oracle']}/{r['holdout_runs']} | {r['acted_episodes']} |" in text
+            f"{f['capture_point_gate']}/{r['holdout_runs']} | {f['tlearner_tau0']}/{r['holdout_runs']} | "
+            f"{f['uplift_gate']}/{r['holdout_runs']} | {f['oracle_carry_gyro']}/{r['holdout_runs']} | "
+            f"{f['oracle_three_options']}/{r['holdout_runs']} | {r['acted_episodes']} |" in text
+        )
+    st = UPLIFT_GATE["speed_transfer"]
+    for key, label in (("cohort_410", "Pilot holdout (`410000`)"), ("cohort_420", "Audit holdout (`420000`)")):
+        c = st[key]
+        f = c["falls"]
+        assert (
+            f"| {label} | {c['runs']} ({c['choice_sensitive_cases']}) | {f['carry_on']} | {f['quicker']} | "
+            f"{f['binary_uplift_raw']} | {f['multi_action_argmin_raw']} | {f['cv_gated_selector']} | {f['oracle_4_action']} |" in text
         )
 
 

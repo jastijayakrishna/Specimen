@@ -4,7 +4,14 @@ import numpy as np
 
 from robot.fused_monitor import FusedWatch
 from robot.lateral_recovery import _sector
-from robot.uplift_gate import fit_ridge_uplift, predict_uplift, select_threshold_cv
+from robot.uplift_gate import (
+    capture_point_index,
+    fit_calibrated_logistic,
+    fit_ridge_uplift,
+    predict_logistic_proba,
+    predict_uplift,
+    select_threshold_cv,
+)
 
 
 def test_fused_watch_smooths_cycle_noise_and_fires_jointly() -> None:
@@ -40,6 +47,22 @@ def test_ridge_uplift_learns_positive_vs_negative_treatment_effect() -> None:
     model = fit_ridge_uplift(x, u)
     preds = predict_uplift(model, np.array([[2.0] + [0.0] * 7, [-2.0] + [0.0] * 7]))
     assert preds[0] > tau and preds[1] < tau
+
+
+def test_calibrated_logistic_tlearner_and_capture_point_index() -> None:
+    rng = np.random.default_rng(19)
+    x = rng.normal(size=(160, 10))
+    y = (x[:, 0] + 0.3 * rng.normal(size=160) > 0.0)
+    model, oof = fit_calibrated_logistic(x, y, l2=5.0, folds=4)
+    preds = predict_logistic_proba(model, np.array([[2.5] + [0.0] * 9, [-2.5] + [0.0] * 9]))
+    assert preds[0] > 0.8 and preds[1] < 0.2
+    assert float(np.mean((y - oof) ** 2)) < 0.15
+    x_cp = np.zeros((2, 10))
+    x_cp[0, :2] = [0.3, 0.4]      # ||g_xy|| = 0.5
+    x_cp[0, -6:-4] = [0.6, 0.8]   # ||v_xy|| = 1.0
+    cp = capture_point_index(x_cp, "g1")
+    assert np.isclose(cp[0], 1.0 + 0.5 * np.sqrt(9.81 * 0.75))
+    assert cp[1] == 0.0
 
 
 def test_sector_maps_world_angles_to_four_90_degree_quadrants() -> None:

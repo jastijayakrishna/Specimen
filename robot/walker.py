@@ -5,6 +5,7 @@ with the numbers of its configs/g1.yaml or h1.yaml: 500 Hz physics, PD torques a
 The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by robot/run.py.
 """
 
+import warnings
 from functools import lru_cache
 from typing import Any
 
@@ -102,7 +103,9 @@ class Walker:
         self.model = mujoco.MjModel.from_xml_path(cfg["xml_path"].format(LEGGED_GYM_ROOT_DIR=GYM))  # type: ignore[attr-defined]
         self.model.opt.timestep = SIM_DT
         self.data, self.scratch = mujoco.MjData(self.model), mujoco.MjData(self.model)  # type: ignore[attr-defined]
-        self.policy = torch.jit.load(cfg["policy_path"].format(LEGGED_GYM_ROOT_DIR=GYM), map_location="cpu")
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=FutureWarning, message=r".*torch\.jit\.load.*")
+            self.policy = torch.jit.load(cfg["policy_path"].format(LEGGED_GYM_ROOT_DIR=GYM), map_location="cpu")
         self.floor = self.model.geom("floor").id
         self.feet = self.model.jnt_bodyid[[self.model.nu // 2, self.model.nu]].tolist()        # the body each leg's last joint moves, left then right
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot

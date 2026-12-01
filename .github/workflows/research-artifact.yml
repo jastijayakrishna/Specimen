@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
+      - uses: jakebailey/pyright-action@v2
       - run: uv run --no-sync python -m pytest -m "not slow" -q
       - run: uv run --no-sync python report/rebuild_recovery_figure.py --output "${RUNNER_TEMP}/humanoid_recovery.png"
       - run: uv run --no-sync python report/rebuild_speed_transfer_figure.py --output "${RUNNER_TEMP}/speed-transfer.png"
