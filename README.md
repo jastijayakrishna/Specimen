@@ -12,6 +12,13 @@ Run this from the repository root with the project’s Python environment active
 
 ```bash
 python replay.py
+python replay.py --watch       # open the live 3D MuJoCo viewer
+```
+
+To inspect any disturbance (`push`, `force`, `slip`, `weak`, `quiet`), monitor (`velocity`, `gyro`, `fused`), or controller (`self_found_0`, `quicker`, `lateral_capture_ema`, `carry_on`) live:
+
+```bash
+python -m robot.watch --robot g1 --mishap force --speed 0.8 --trigger fused --action lateral_capture_ema
 ```
 
 Add `h1` to replay the H1 trial. Each run checks the alarm timing and both outcomes against the published trial.

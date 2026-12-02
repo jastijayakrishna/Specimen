@@ -47,10 +47,20 @@ def replay(robot: str) -> None:
 
 
 def main() -> None:
-    """CLI entrypoint for replaying one published Stage I pair."""
+    """CLI entrypoint for replaying one published Stage I pair or watching it live in MuJoCo."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("robot", nargs="?", choices=CHECKPOINTS, default="g1")
-    replay(parser.parse_args().robot)
+    parser.add_argument("--watch", action="store_true", help="Open the live 3D MuJoCo viewer instead of headless verification")
+    parser.add_argument("--action", default="self_found_0", help="Controller to run on alarm when using --watch")
+    args = parser.parse_args()
+    if args.watch:
+        from robot.watch import watch_episode
+
+        with (RESULTS / "humanoid_recovery_trials.csv").open(newline="", encoding="utf-8") as source:
+            published = next(row for row in csv.DictReader(source) if row["robot"] == args.robot.upper() and int(row["seed"]) == CHECKPOINTS[args.robot][0])
+        watch_episode(robot=args.robot, seed=CHECKPOINTS[args.robot][0], mishap="push", strength=float(published["push_m_s"]), action=args.action)
+    else:
+        replay(args.robot)
 
 
 if __name__ == "__main__":
