@@ -29,7 +29,7 @@ from robot.walker import CTRL_HZ, DECIMATION, SIM_DT, Walker, fallen
 
 DEFAULT_STRENGTH = {"push": 1.5, "force": 1.25, "slip": 0.05, "weak": 0.1}
 DEFAULT_SEED = {"g1": 90000, "h1": 130000}
-ACTIONS = ("self_found_0", "quicker", "stiff", "quick", "lateral_capture_ema", "carry_on")
+ACTIONS = ("self_found_0", "settled_brake", "quicker", "stiff", "quick", "lateral_capture_ema", "carry_on")
 TRIGGERS = ("velocity", "gyro", "fused", "imu_kinematics", "none")
 MISHAPS = ("push", "force", "slip", "weak", "quiet")
 
@@ -61,9 +61,32 @@ def _resolve_action(robot: str, name: str) -> tuple[Any, ...] | None:
         return LEVERS["with_it_half_stiff"]
     if name == "quick":
         return LEVERS["with_it_quick"]
-    if name == "lateral_capture_ema":
+    if name in ("lateral_capture_ema", "settled_brake"):
         return None
     raise ValueError(f"Unknown action: {name}")
+
+
+def _settled_brake_steps(
+    walker: Walker,
+    run: Any,
+    felt0: np.ndarray,
+    cmd0: np.ndarray,
+    horizon: int,
+) -> Iterator[dict[str, Any]]:
+    """Yield 50 Hz steps for short 2–4 step recovery with active braking and early tilt/gyro exit."""
+    settled = 0
+    for idx in range(horizon):
+        walker.cmd = np.array([*np.clip(0.5 * felt0[:2], -1.0, 1.0), 0.0], dtype=np.float32) if idx < 25 else np.zeros(3, dtype=np.float32)
+        walker.tempo, walker.stiffness, walker.crouch = round(2.0 * DECIMATION), 1.5, 0.0
+        row = run.step()
+        yield row
+        if idx >= 15 and row["tilt"] < np.radians(6.5) and np.linalg.norm(row["gyro"][:2]) < 0.55:
+            settled += 1
+        else:
+            settled = 0
+        if settled >= 6 or idx >= 49:
+            break
+    walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
 
 
 def _capture_ema_steps(
@@ -155,6 +178,7 @@ def watch_episode(
     trigger: str = "velocity",
     action: str = "self_found_0",
     playback_speed: float = 1.0,
+    pre_speed: float = 5.0,
     seconds: float = 10.0,
     loop: bool = False,
     headless: bool = False,
@@ -196,6 +220,10 @@ def watch_episode(
             recovery_iter: Iterator[dict[str, Any]] | None = None
             alarm_step: int | None = None
             fall_step: int | None = None
+            alarm_pos: np.ndarray | None = None
+            rec_cycles = 0
+            rec_dist = 0.0
+            prev_phase = 0.0
             last_row: dict[str, Any] = {}
             status = "WALKING"
             for step_idx in range(horizon):
@@ -204,6 +232,8 @@ def watch_episode(
                 t0 = time.perf_counter()
                 row = next(recovery_iter, None) if recovery_iter is not None else None
                 if row is None:
+                    if recovery_iter is not None:
+                        walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
                     recovery_iter = None
                     if fall_step is None and status == "RECOVERING":
                         status = "WALKING"
@@ -212,32 +242,45 @@ def watch_episode(
                         fired = watcher.see(row)
                         if trigger in fired:
                             alarm_step = step_idx
+                            alarm_pos = walker.data.qpos[:2].copy()
+                            prev_phase = float(row["phase"])
                             status = "RECOVERING"
                             print(f"[{robot.upper()} seed={ep_seed}] trigger '{trigger}' fired at step {step_idx} ({step_idx * SIM_DT * DECIMATION:.2f}s) -> {action}", flush=True)
-                            if action == "lateral_capture_ema":
+                            if action == "settled_brake":
+                                recovery_iter = _settled_brake_steps(walker, run, row["felt_v"], cmd0, horizon - step_idx - 1)
+                            elif action == "lateral_capture_ema":
                                 recovery_iter = _capture_ema_steps(walker, run, row["felt_v"], row["gravity"], cmd0, horizon - step_idx - 1)
                             elif lever_choice is not None:
                                 recovery_iter = steps(run, lever_choice, row["felt_v"], cmd0, horizon - step_idx - 1)
+                if status == "RECOVERING" and walker.tempo > DECIMATION:
+                    if float(row["phase"]) < prev_phase:
+                        rec_cycles += 1
+                    if alarm_pos is not None:
+                        rec_dist = max(rec_dist, float(np.linalg.norm(walker.data.qpos[:2] - alarm_pos)))
+                prev_phase = float(row["phase"])
                 last_row = row
                 if fall_step is None and fallen(row["height"], row["tilt"], walker.fall_height):
                     fall_step = step_idx
                     status = "FELL"
                     print(f"[{robot.upper()} seed={ep_seed}] FELL at step {step_idx} ({step_idx * SIM_DT * DECIMATION:.2f}s)", flush=True)
                 if viewer is not None:
-                    with viewer.lock():
-                        viewer.cam.lookat[:2] = walker.data.qpos[:2]
-                        _draw_scene_markers(viewer, walker, run, status, step_idx)
-                        angle_str = f"{np.degrees(run.angle) % 360:.0f} deg" if mishap in ("push", "force") else "-"
-                        mishap_line = f"{mishap} ({eff_strength}, {angle_str})" if eff_strength is not None else "quiet sandbox (Ctrl+RightClick+Drag to push)"
-                        viewer.set_texts([
-                            (mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Specimen", f"{robot.upper()}  seed={ep_seed}  speed={cmd0[0]:.2f} m/s  noise={noise:g}"),  # type: ignore[attr-defined]
-                            (mujoco.mjtFontScale.mjFONTSCALE_100, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Mishap", mishap_line),  # type: ignore[attr-defined]
-                            (mujoco.mjtFontScale.mjFONTSCALE_100, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Monitor / Action", f"{trigger} ({'alarm @ ' + str(alarm_step) if alarm_step is not None else 'watching'}) -> {action}"),  # type: ignore[attr-defined]
-                            (mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Status", f"{status}  t={step_idx * DECIMATION * SIM_DT:.2f}s  h={float(row['height']):.2f}m  tilt={np.degrees(float(row['tilt'])):.1f} deg"),  # type: ignore[attr-defined]
-                        ])
-                    viewer.sync()
-                    if playback_speed > 0:
-                        time.sleep(max(0.0, (DECIMATION * SIM_DT) / playback_speed - (time.perf_counter() - t0)))
+                    pre_push = mishap != "quiet" and step_idx < getattr(run, "at", 0) - 20 and pre_speed > playback_speed
+                    if not pre_push or step_idx % 3 == 0:
+                        with viewer.lock():
+                            viewer.cam.lookat[:2] = walker.data.qpos[:2]
+                            _draw_scene_markers(viewer, walker, run, status, step_idx)
+                            angle_str = f"{np.degrees(run.angle) % 360:.0f} deg" if mishap in ("push", "force") else "-"
+                            mishap_line = f"{mishap} ({eff_strength}, {angle_str})" if eff_strength is not None else "quiet sandbox (Ctrl+RightClick+Drag to push)"
+                            viewer.set_texts([
+                                (mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Specimen", f"{robot.upper()}  seed={ep_seed}  speed={cmd0[0]:.2f} m/s  noise={noise:g}"),  # type: ignore[attr-defined]
+                                (mujoco.mjtFontScale.mjFONTSCALE_100, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Mishap", mishap_line),  # type: ignore[attr-defined]
+                                (mujoco.mjtFontScale.mjFONTSCALE_100, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Monitor / Action", f"{trigger} -> {action} (steps={rec_cycles * 2}, dist={rec_dist:.2f}m)"),  # type: ignore[attr-defined]
+                                (mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT, "Status", f"{status}  t={step_idx * DECIMATION * SIM_DT:.2f}s  h={float(row['height']):.2f}m  tilt={np.degrees(float(row['tilt'])):.1f} deg"),  # type: ignore[attr-defined]
+                            ])
+                        viewer.sync()
+                    cur_speed = pre_speed if pre_push else playback_speed
+                    if cur_speed > 0:
+                        time.sleep(max(0.0, (DECIMATION * SIM_DT) / cur_speed - (time.perf_counter() - t0)))
             summary = {
                 "robot": robot,
                 "seed": ep_seed,
@@ -247,6 +290,8 @@ def watch_episode(
                 "action": action,
                 "alarm_step": alarm_step,
                 "fall_step": fall_step,
+                "recovery_steps": rec_cycles * 2,
+                "recovery_dist_m": round(rec_dist, 3),
                 "final_height_m": float(last_row.get("height", np.nan)),
             }
             if viewer is None or not loop or not viewer.is_running():
@@ -279,6 +324,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--trigger", choices=TRIGGERS, default="velocity")
     parser.add_argument("--action", choices=ACTIONS, default="self_found_0")
     parser.add_argument("--playback-speed", type=float, default=1.0, help="1.0=real-time, 0.5=slow motion, 0=as fast as possible")
+    parser.add_argument("--pre-speed", type=float, default=5.0, help="Playback multiplier before push onset (default 5.0x)")
     parser.add_argument("--seconds", type=float, default=10.0)
     parser.add_argument("--loop", action="store_true", help="Restart the episode automatically until the window is closed")
     parser.add_argument("--headless", action="store_true", help="Run without opening a GUI window (prints outcome JSON)")
