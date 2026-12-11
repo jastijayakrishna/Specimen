@@ -33,6 +33,8 @@ PRACTICE_SEED = {"g1": 500_000, "h1": 520_000}  # practice n starts at seed + 2,
 TEST_SEED = {"g1": 530_000, "h1": 531_000}  # 256 forced runs, then 40 quiet runs from seed + 500
 TEST_N, QUIET_N = 256, 40
 PRACTICE_FORCES = {robot: (min(levels), max(levels)) for robot, levels in FEASIBILITY.items()}  # drawn evenly, as Stage I drew pushes
+SWEEP = {robot: tuple(v for v in levels if v != TEST_STRENGTH[robot]) for robot, levels in FEASIBILITY.items()}  # the other screened levels
+SWEEP_SEED, SWEEP_N = {"g1": 532_000, "h1": 533_000}, 128
 
 
 def realistic_walker(robot: str) -> tuple[Walker, float]:
@@ -88,21 +90,32 @@ def choices(robot: str, root: Path) -> dict[str, tuple[Any, ...]]:
     return out | {name: response([said["knobs"][k] for k in KNOBS]) for name, said in found(robot, root).items()}
 
 
+def branches(walker: Walker, gyro: float, levers: dict[str, tuple[Any, ...]], case: tuple[int, float | None]) -> dict[str, Any]:
+    """One run walked unchanged, then every choice branched from its gyro alarm: each choice's fall row (None: no fall)."""
+    seed, strength = case
+    run, snapshot, fall, command = at_alarm(walker, gyro, seed, strength)
+    falls = {name: recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"] for name, lever in levers.items()}
+    return {"seed": seed, "onset": run.at, "alarm": None if snapshot is None else snapshot[2], "falls": {"carry_on": fall} | falls}
+
+
 def evaluate(robot: str, root: Path) -> None:
     """Every choice branched from the same gyro alarm on the fresh forced runs and the quiet runs."""
     walker, gyro = realistic_walker(robot)
     levers = choices(robot, root)
     first = TEST_SEED[robot]
     progress = Checkpoint(root / f"test-{robot}.checkpoint.json", {"choices": list(levers), "first_seed": first, "strength": TEST_STRENGTH[robot]})
+    progress.collect("forced", [(s, TEST_STRENGTH[robot]) for s in range(first, first + TEST_N)], lambda case: branches(walker, gyro, levers, case))
+    progress.collect("quiet", [(s, None) for s in range(first + 500, first + 500 + QUIET_N)], lambda case: branches(walker, gyro, levers, case))
 
-    def record(case: tuple[int, float | None]) -> dict[str, Any]:
-        seed, strength = case
-        run, snapshot, fall, command = at_alarm(walker, gyro, seed, strength)
-        falls = {name: recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"] for name, lever in levers.items()}
-        return {"seed": seed, "onset": run.at, "alarm": None if snapshot is None else snapshot[2], "falls": {"carry_on": fall} | falls}
 
-    progress.collect("forced", [(s, TEST_STRENGTH[robot]) for s in range(first, first + TEST_N)], record)
-    progress.collect("quiet", [(s, None) for s in range(first + 500, first + 500 + QUIET_N)], record)
+def sweep(robot: str, root: Path) -> None:
+    """The same choices at the other two screened force levels, 128 fresh runs each (secondary; added before any result)."""
+    walker, gyro = realistic_walker(robot)
+    levers = choices(robot, root)
+    progress = Checkpoint(root / f"sweep-{robot}.checkpoint.json", {"choices": list(levers), "strengths": SWEEP[robot]})
+    for i, strength in enumerate(SWEEP[robot]):
+        first = SWEEP_SEED[robot] + 200 * i
+        progress.collect(str(strength), [(s, strength) for s in range(first, first + SWEEP_N)], lambda case: branches(walker, gyro, levers, case))
 
 
 def tables(root: Path) -> dict[str, Any]:
@@ -136,6 +149,17 @@ def tables(root: Path) -> dict[str, Any]:
             "success": len(adopted) >= 2 and all(against["carry_on"][n]["difference_in_fall_rate"] < 0 and against["carry_on"][n]["mcnemar_p"] < 0.05 for n in adopted),
             "beats_hand_written": bool(adopted) and all(int(fell[n].sum()) < int(fell[best].sum()) for n in adopted),
         }
+        sweep_path = root / f"sweep-{robot}.checkpoint.json"
+        if sweep_path.exists():
+            out[robot]["sweep"] = {}
+            for strength, sweep_rows in read_json(sweep_path)["rows"].items():
+                f = {name: np.array([r["falls"][name] is not None for r in sweep_rows]) for name in sweep_rows[0]["falls"]}
+                out[robot]["sweep"][strength] = {
+                    "runs": len(sweep_rows),
+                    "alarms": sum(r["alarm"] is not None for r in sweep_rows),
+                    "falls": {name: int(v.sum()) for name, v in f.items()},
+                    "against": {ref: {n: compare(f[n], f[ref], rng) for n in adopted} for ref in ("carry_on", best)},
+                }
     return out
 
 
@@ -172,16 +196,27 @@ def write_report(result: dict[str, Any]) -> None:
                 cells.append("" if c is None else f"{c['falls_prevented']} / {c['falls_caused']}, p={c['mcnemar_p']:.2g}")
             lines.append(f"| `{name}` | {falls} | {' | '.join(cells)} | {r['quiet']['falls_caused'][name]} |")
         lines += ["", f"Success as fixed: **{'met' if r['success'] else 'not met'}**. Every adopted response has fewer falls than the best hand-written lever: **{'yes' if r['beats_hand_written'] else 'no'}**. Quiet runs: {r['quiet']['alarms']} alarms of {r['quiet']['runs']}.", ""]
+    if all("sweep" in r for r in result.values()):
+        lines += ["## Secondary: the other screened force levels (128 fresh runs each)", "", "Adopted Stage K responses against carry on and against the main test's best hand-written lever (prevented / caused, exact McNemar p).", ""]
+        for robot, r in result.items():
+            best = r["test"]["best_hand_written"]
+            for strength, s in r["sweep"].items():
+                falls = ", ".join(f"`{name}` {v}" for name, v in s["falls"].items())
+                lines.append(f"- **{robot.upper()} at {strength} m/s** (alarm on {s['alarms']} of {s['runs']}): {falls}.")
+                for name, c in s["against"]["carry_on"].items():
+                    h = s["against"][best][name]
+                    lines.append(f"  - `{name}`: vs carry on {c['falls_prevented']} / {c['falls_caused']}, p={c['mcnemar_p']:.2g}; vs `{best}` {h['falls_prevented']} / {h['falls_caused']}, p={h['mcnemar_p']:.2g}.")
+        lines.append("")
     lines += ["Reproduce: `python -m robot.realistic_search --run-dir <dir>`.", ""]
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
 
 
 def run(root: Path, workers: int) -> None:
-    """All six practices in parallel, then both tests, then the tables and the report."""
+    """All six practices in parallel, then both tests and the force sweep, then the tables and the report."""
     with one_walker(root), ProcessPoolExecutor(max_workers=workers) as pool:
         for job in [pool.submit(practice, robot, n, root) for robot in TEST_STRENGTH for n in range(PRACTICES)]:
             job.result()
-        for job in [pool.submit(evaluate, robot, root) for robot in TEST_STRENGTH]:
+        for job in [pool.submit(part, robot, root) for part in (evaluate, sweep) for robot in TEST_STRENGTH]:
             job.result()
     result = tables(root)
     write_json(OUT_JSON, result)
