@@ -777,3 +777,21 @@ Written 2026-12-12 after Stage K and its sweep were read, and committed before a
 4. **Reported.** Per response: adopted or not, p, no-fall counts, and every fall among the 500 pushes (the cost). Compared with each Stage K practice's 437–634 falls.
 5. **Success, fixed now.** For a robot: at least two of the three carried-over responses are adopted. The test performance of these responses under realistic sensing is already known from Stage K's test (G1 41 / 45 / 27, H1 91 / 101 / 88 falls of 256); Stage L adds only whether the cheap confirmation reaches adoption and what it costs.
 6. **Known before the run.** About half the confirmation tries are doing nothing, so roughly half the falls spent are falls the response could not prevent. Stage I's own search spent 585–829 falls in the exact simulator; that cost is not counted here because simulator falls are free, but it would count if the search itself ran on hardware.
+
+## Stage L results (`results/realistic-search.json` under `carry_over`): fresh seeds, read once
+
+| Response carried over | No fall of alarmed tries: response | Doing nothing | Fisher p | Adopted | Falls spent in 500 pushes |
+|---|---|---|---:|---|---:|
+| G1 `self_found_0` | 218 / 248 | 129 / 245 | 2 × 10⁻¹⁸ | yes | 146 |
+| G1 `self_found_1` | 200 / 246 | 123 / 247 | 9 × 10⁻¹⁴ | yes | 170 |
+| G1 `self_found_2` | 214 / 247 | 125 / 248 | 8 × 10⁻¹⁹ | yes | 156 |
+| H1 `self_found_0` | 212 / 248 | 151 / 250 | 2 × 10⁻¹⁰ | yes | 135 |
+| H1 `self_found_1` | 183 / 250 | 138 / 250 | 2 × 10⁻⁵ | yes | 179 |
+| H1 `self_found_2` | 212 / 250 | 131 / 250 | 2 × 10⁻¹⁵ | yes | 157 |
+
+**Against what was set as success.** Met on both robots: all six carried-over responses were adopted.
+
+**Reading.**
+- A response found in the easy simulator (exact contact, no noise, kicks, velocity alarm) and only confirmed in the realistic one was adopted every time, at 135–179 falls per response against 437–634 for searching again (Stage K). Of those falls 99–124 came from the doing-nothing half of the confirmation, which a deployed robot would not need once a response is adopted; the responses themselves fell 30–67 times in about 250 tries.
+- With Stage K's test (the carried-over responses had 41 / 45 / 27 and 91 / 101 / 88 falls of 256, as good as or better than a fresh search), this says the expensive step, the search, can stay in the cheap simulator. What has to happen in the realistic setting is a check.
+- **Limits.** Both settings are simulated, on the same robot models; the realistic one only adds what the sensor study could model (estimated contact, the policy's training noise, finite forces). A real robot's gap is larger. The confirmation still costs about 150 falls, too many for hardware without a harness; a smaller confirmation would need its own power check.

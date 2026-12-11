@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 from scipy.stats import fisher_exact
 
-from robot.checkpoint import Checkpoint, append_csv_row, read_json, write_json
+from robot.checkpoint import Checkpoint, append_csv_row, read_csv_rows, read_json, write_json
 from robot.learn import compare
 from robot.locks import one_walker
 from robot.paths import DATA, REPORT, RESULTS
@@ -129,7 +129,7 @@ def carry_over(robot: str, n: int, root: Path) -> None:
     lever = response([knobs[k] for k in KNOBS])
     first, path = CARRY_SEED[robot] + n * CONFIRM, root / f"carry-{robot}-{n}.csv"
     forces = np.random.default_rng([first, 3]).uniform(*PRACTICE_FORCES[robot], CONFIRM)
-    for i in range(len(saved(path, repair=True)), CONFIRM):
+    for i in range(len(read_csv_rows(path, default_width=5, min_commas=4, repair=True)), CONFIRM):
         run, snapshot, fall, command = at_alarm(walker, gyro, first + i, float(forces[i]))
         if i % 2 == 0 and snapshot is not None:
             fall = recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"]
@@ -140,7 +140,7 @@ def carried(robot: str, root: Path) -> dict[str, Any]:
     """Each carried-over response's confirmation: no falls of alarmed tries for it and for doing nothing, Fisher p, adoption, cost."""
     out = {}
     for n in range(PRACTICES):
-        rows = saved(root / f"carry-{robot}-{n}.csv")
+        rows = read_csv_rows(root / f"carry-{robot}-{n}.csv", default_width=5, min_commas=4)
         assert len(rows) == CONFIRM, f"{robot} carry-over {n} is not finished"
         alarmed = rows[rows[:, 3] >= 0]
         counts = [[int(alarmed[(alarmed[:, 2] == arm), 4].sum()), int((alarmed[:, 2] == arm).sum())] for arm in (0, 1)]
@@ -263,6 +263,20 @@ def write_report(result: dict[str, Any]) -> None:
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
 
 
+def export_trials(root: Path) -> None:
+    """Write `results/realistic-search-trials.csv`: one row per test, quiet or sweep run and choice, with the fall row (blank: no fall)."""
+    lines = ["robot,cohort,force_m_s,seed,onset,alarm,choice,fall_row"]
+    for robot, strength in TEST_STRENGTH.items():
+        cohorts = read_json(root / f"test-{robot}.checkpoint.json")["rows"]
+        cohorts = {"test": cohorts["forced"], "quiet": cohorts["quiet"]} | read_json(root / f"sweep-{robot}.checkpoint.json")["rows"]
+        for cohort, rows in cohorts.items():
+            force = {"test": strength, "quiet": ""}.get(cohort, cohort)
+            for r in rows:
+                for choice, fall in r["falls"].items():
+                    lines.append(",".join(str("" if v is None else v) for v in (robot, "sweep" if cohort not in ("test", "quiet") else cohort, force, r["seed"], r["onset"], r["alarm"], choice, fall)))
+    (RESULTS / "realistic-search-trials.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def run(root: Path, workers: int) -> None:
     """All six practices in parallel, then both tests and the force sweep, then the tables and the report."""
     with one_walker(root), ProcessPoolExecutor(max_workers=workers) as pool:
@@ -275,6 +289,7 @@ def run(root: Path, workers: int) -> None:
     result = tables(root)
     write_json(OUT_JSON, result)
     write_report(result)
+    export_trials(root)
 
 
 if __name__ == "__main__":
