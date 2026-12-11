@@ -2,82 +2,82 @@
 
 **Jaya Krishna J** · Independent robotics research
 
-Specimen learns a temporary recovery move from simulated pushes while keeping the Unitree G1 and H1 walking policies frozen. The search uses no human demonstrations or pre-collected recovery dataset.
+**Question.** Can a humanoid keep its frozen pretrained locomotion policy and learn, from simulated pushes alone, a short intervention that prevents falls? And which parts of that recovery carry over to a different body?
 
-[One-page research brief](report/stage-i.md) · [Full report](report/README.md) · [Video](report/push_pairs.mp4) · [Trial data](results/humanoid_recovery_trials.csv)
-
-## Run one replay
-
-Run this from the repository root with the project’s Python environment active. [Setup instructions](report/reproduce.md#replay-one-published-pair-on-a-cpu)
-
-```bash
-python replay.py
-python replay.py --watch       # open the live 3D MuJoCo viewer
-```
-
-To inspect any disturbance (`push`, `force`, `slip`, `weak`, `quiet`), monitor (`velocity`, `gyro`, `fused`), or controller (`self_found_0`, `quicker`, `lateral_capture_ema`, `carry_on`) live:
-
-```bash
-python -m robot.watch --robot g1 --mishap force --speed 0.8 --trigger fused --action lateral_capture_ema
-```
-
-Add `h1` to replay the H1 trial. Each run checks the alarm timing and both outcomes against the published trial.
-
-## Folder map
-
-| Path | What’s there |
-|---|---|
-| [`robot/`](robot/) | Simulator, alarm, recovery, and learning code |
-| [`results/`](results/) | Saved outcomes and trial data |
-| [`report/`](report/) | Research write-up, figures, video, and experiment notes |
-| [`tests/`](tests/) | All tests |
-| `data/` | Local Unitree assets and simulator recordings |
-| `application/` | Private application drafts, when present |
+The Unitree G1 and H1 policies (LSTM walkers from `unitree_rl_gym`) were trained in Isaac Gym; every experiment here runs them in MuJoCo on CPU, so each result is sim-to-sim. No human demonstrations or recovery datasets are used.
 
 [![The same simulated push, shown twice. The Unitree G1 falls with its original walking policy and stays upright with a temporary recovery response.](report/push_pair.gif)](report/push_pairs.mp4)
 
-*Same simulated G1 push and same state at the alarm. The left runs the original walking policy. The right runs a response selected from hand-written candidates in an earlier practice experiment. The full video also shows cases where intervening caused a fall.*
+*Same G1 push and same saved state at the alarm. Left: the original policy. Right: a temporary intervention. The [full video](report/push_pairs.mp4) also shows cases where intervening caused a fall.*
 
-## What I built
+## Method
 
-I built a system that detects disturbances from body signals, briefly intervenes, and hands control back to the original policy. The question is **which parts of recovery transfer to a different body?**
-
-On the Unitree G1 and H1, I estimated pelvis velocity from joint encoders, a gyro, and simulator foot forces. A sudden change relative to the previous gait cycle triggers the alarm. The same rule worked on both robots after calibrating each robot’s threshold, but a recovery that helped the G1 made the H1 fall more often. That was the reason to give each robot its own search.
-
-I specified six adjustable parameters, including gait-clock speed, joint torque scaling, and how long the intervention lasts. Specimen used Thompson sampling to choose what to try and updated its choices from a binary outcome: did the robot stay upright for five seconds? Each run used 1,500 simulated pushes to search and 500 fresh pushes to confirm its finalist against the original policy. In the paired tests, the selected settings stayed fixed and the original policy resumed control after each intervention. [Search and evaluation code](robot/self_found.py)
-
-## How this fits with prior work
-
-Researchers have demonstrated fall-safety behaviors on a physical G1 using a few human demonstrations, and trained robust humanoid walking controllers end to end from simulated experience. Specimen investigates a smaller question: can a robot keep its existing walking policy and learn a short, body-specific intervention from push trials alone? [Hardware fall-safety study](https://arxiv.org/abs/2511.07407) · [End-to-end humanoid locomotion study](https://arxiv.org/abs/2512.01996) · [Comparison in the report](report/README.md#how-this-fits-with-prior-work)
-
-## What the experiments showed
-
-| Falls within 10 seconds of the alarm | Unitree G1 | Unitree H1 |
-|---|---:|---:|
-| Original walking policy | 275 | 253 |
-| Best hand-written response on these test cases | 125 | 182 |
-| Responses from three independent searches | **102 / 115 / 92** | **102 / 120 / 98** |
-
-Each robot had **600 paired test pushes** in MuJoCo. Each column compares responses on the same saved alarm states. The longer evaluation caught late falls on the H1, and all six responses still improved on the original policy. [Result figure and paired comparisons](report/README.md) · [Experiment log](report/notes.md#stage-i-results-resultsself_foundjson-fresh-seeds-read-once)
-
-**Where the evidence stops.** The headline experiments use exact simulated foot forces, one walking policy per robot, and scripted velocity kicks. In a fresh simulation study with estimated contact, sensor noise, and finite-duration forces, Specimen’s trigger missed the predeclared improvement over a calibrated gyro threshold on both robots. [Validation results](report/validation.md#results)
-
-**Same force, four sensor conditions.** In a larger paired follow-up at independently selected force levels, gyro had fewer falls than Specimen with estimated contact and full noise. G1 recorded 32 versus 71 falls and H1 recorded 78 versus 120, out of 256 disturbances per robot. [Protocol, results, and trial export](report/sensor-factorial.md)
-
-**Learning at a new walking speed.** After 32 recovery-practice pushes at 0.4 m/s, the G1 could reuse its chosen response at 0.8 m/s. It averaged 12.5 falls on 96 fresh pushes across four practice runs. Starting from scratch averaged 39 falls after five new tries. Continuing to learn selected the same actions as frozen reuse at every checkpoint. [Transfer experiment and trial data](report/speed-transfer.md)
-
-**Closing the noisy-monitor latency gap.** Replacing raw `felt_v` with a complementary IMU-kinematics filter and standardized gyro fusion on the exact 256-episode `both` holdout cut falls from 71 to 37 on G1 (`p = 5.38e-6`) and from 120 to 84 on H1 (`p = 2.57e-5`), reducing median post-onset alarm delay from 380–400 ms to 140–200 ms with zero quiet falls caused. [Fused monitor study](report/fused-monitor.md) · [Counterfactual uplift gate](report/uplift-gate.md) · [Lateral capture study](report/lateral-recovery.md)
-
-## Rebuild the main figure
-
-From the repository root, with Python 3.11 and Matplotlib:
-
-```bash
-python report/rebuild_recovery_figure.py
+```mermaid
+flowchart LR
+    P[Frozen pretrained<br>locomotion policy] --> S[MuJoCo G1 / H1]
+    S --> E[Leg-odometry velocity estimate<br>encoders + gyro + foot contact]
+    E --> D{Change detector<br>vs one gait cycle earlier}
+    D -- alarm --> I[Temporary intervention<br>command gains, gait clock,<br>PD gain scale, hold, ease]
+    I --> S
+    I -- after hold + ease --> P
+    T[Thompson sampling<br>1,500 practice pushes] --> I
+    T --> C[Held-out confirmation<br>500 fresh pushes, Fisher's exact test]
 ```
 
-The script checks the fall counts and paired outcomes against the saved experiment summary, then rebuilds the figure from the [1,200 bundled test cases](results/humanoid_recovery_trials.csv). This check requires no simulator or robot checkpoints. [Data provenance](report/humanoid_recovery_data.md) · [Full setup and run commands](report/reproduce.md)
+- **Detector.** Pelvis velocity estimated by leg odometry is compared with its value one gait cycle earlier; the threshold is calibrated per robot on quiet walking.
+- **Intervention.** Six numbers: forward and sideways command gain, gait-clock rate, PD gain scale, hold time and ease-out time. Then control returns to the unchanged policy.
+- **Search.** Thompson sampling with evolutionary copies over those six numbers, scored by a binary outcome (upright five seconds later). The finalist must beat the original policy on 500 fresh pushes (Fisher's exact test) before it is adopted.
+- **Evaluation.** Paired counterfactual evaluation from saved simulator states: every response is replayed from the same state at the same alarm, 600 pushes per robot, with McNemar tests and bootstrap intervals. [Search and evaluation code](robot/self_found.py)
 
-## Follow a push through the code
+## Result
 
-To study the code, follow one push through the [walker](robot/walker.py), [alarm](robot/run.py), and [recovery response](robot/levers.py). Then see how Specimen [learns the response](robot/self_found.py) and [compares alarm rules](robot/sensor_factorial.py).
+![Ten-second fall counts out of 600 pushes per robot. G1: unchanged 275, hand-written 125, practice runs 102, 115 and 92. H1: unchanged 253, hand-written 182, practice runs 102, 120 and 98.](report/humanoid_recovery.png)
+
+| Falls within 10 s of the alarm, of 600 paired pushes | G1 | H1 |
+|---|---:|---:|
+| Original policy | 275 | 253 |
+| Best hand-written response (picked on these pushes) | 125 | 182 |
+| Three independent searches | **102 / 115 / 92** | **102 / 120 / 98** |
+
+[Paired comparisons](report/README.md) · [Experiment log](report/notes.md#stage-i-results-resultsself_foundjson-fresh-seeds-read-once)
+
+## Findings
+
+1. **A searched intervention halves falls on both robots without touching the policy.** All six searches beat the original policy and the best hand-written response. Turning off one knob at a time shows the gait clock and the PD gain scale do most of the work (G1 falls 102 → 225 with either off; H1 97 → 287 with the clock off, 118 with the PD scale off). A linear REINFORCE residual with the same 2,000-push budget did no better (G1 126 / 123 / 156, H1 137 / 150 / 98). [Ablation and baselines](report/claim.md)
+2. **The detector transfers across bodies; the intervention does not.** The same detector worked on the H1 after recalibrating its threshold, but the G1's best intervention raised H1 falls from 190 to 236. Each body needs its own search. [Cross-body test](report/notes.md)
+3. **Negative: under realistic sensing, the velocity detector loses to a plain gyro threshold.** With exact foot forces it beats the gyro (G1 102 vs 128 falls, H1 97 vs 147). With estimated contact and the policy's training sensor noise, a preregistered validation missed its target, and a paired four-condition study found the gyro better (G1 32 vs 71, H1 78 vs 120 of 256). Noise is the cause: it delays the H1 alarm from 60 to 360 ms. [Validation](report/validation.md#results) · [Sensor study](report/sensor-factorial.md)
+
+## Limits
+
+- Simulation only, one pretrained policy per robot, Isaac Gym-trained policies evaluated in MuJoCo.
+- The headline numbers use exact simulated foot contact. With estimated contact and full noise, the frozen response still helps but less (G1 292 → 165, H1 254 → 185 falls of 600).
+- Disturbances are scripted velocity kicks and finite forces; no terrain, no hardware.
+- The intervention lives in a six-number space chosen by hand.
+
+## Exploratory follow-ups
+
+Designed after the main results were seen and scored on cohorts already used, so none of these is confirmatory.
+
+- [Smoothed odometry + gyro fusion](report/fused-monitor.md): recovers most of what noise took from the velocity detector (G1 71 → 37, H1 120 → 84 falls of 256), but the plain gyro is still best (32, 78).
+- [Uplift gate](report/uplift-gate.md): learned when not to intervene. Null: cross-validation chose to always act, and the H1 harm AUROC was 0.35, below chance.
+- [Lateral recovery](report/lateral-recovery.md): a hand-tuned sideways command (not a capture-point controller) against the `quicker` gait at 0.8 m/s. Null: 24 vs 26 falls of 192 (p = 0.77).
+- [Speed transfer](report/speed-transfer.md): the G1 response chosen at 0.4 m/s from a four-action menu already worked at 0.8 m/s (12.5 of 96 falls vs 39 starting fresh); further practice picked the same actions, so this is reuse, not new learning.
+
+## Run one replay
+
+From the repository root with the project's Python environment active ([setup](report/reproduce.md#replay-one-published-pair-on-a-cpu)):
+
+```bash
+python replay.py               # G1; add h1 for the H1 trial
+python replay.py --watch       # open the live 3D MuJoCo viewer
+python -m robot.watch --robot g1 --mishap force --trigger gyro --action self_found_0
+```
+
+Each replay checks the alarm timing and both outcomes against the published trial. `python report/rebuild_recovery_figure.py` rebuilds the figure from the [1,200 bundled test cases](results/humanoid_recovery_trials.csv) and checks it against the saved summary, with no simulator needed. [Full setup and run commands](report/reproduce.md)
+
+| Path | Contents |
+|---|---|
+| [`robot/`](robot/) | Simulator, detector, intervention and search code |
+| [`results/`](results/) | Saved outcomes and trial data |
+| [`report/`](report/) | Write-ups, figures, video and experiment log |
+| [`tests/`](tests/) | Tests |

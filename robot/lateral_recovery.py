@@ -1,6 +1,7 @@
-"""Physics-grounded lateral recovery evaluation on the G1 0.8 m/s speed-transfer holdout cohorts."""
+"""Exploratory: lateral recovery challengers against `quicker` on the G1 0.8 m/s speed-transfer test cohorts."""
 
 import argparse
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ OUT_MD = REPORT / "lateral-recovery.md"
 TARGET_SPEED = 0.8
 FORCE_STRENGTH = 1.25
 
-# Pre-registered candidate set evaluated on disjoint 108 dev seeds before freezing one challenger against `quicker`.
+# Candidates screened on 108 development seeds; the one with fewest falls there is the challenger to `quicker`.
 FIXED_CANDIDATES: dict[str, tuple[Any, ...]] = {
     "carry_on": lever(),
     "quicker": CANDIDATES["quicker"],
@@ -36,34 +37,32 @@ FIXED_CANDIDATES: dict[str, tuple[Any, ...]] = {
 DEV_SEEDS = list(range(400000, 400012)) + list(range(401000, 401032)) + list(range(402000, 402032)) + list(range(403000, 403032))
 
 
-def rollout_capture_ema(walker: Walker, run: Any, felt0: np.ndarray, grav0: np.ndarray, cmd0: np.ndarray) -> bool:
-    """Closed-loop EMA-smoothed lateral capture-point command with eased 0.5 s return."""
+def capture_ema_steps(walker: Walker, run: Any, felt0: np.ndarray, grav0: np.ndarray, cmd0: np.ndarray, horizon: int) -> Iterator[dict[str, Any]]:
+    """The run's next `horizon` rows under `lateral_capture_ema`: for 1 s, half the felt forward velocity and a sideways command of
+    0.8 x the smoothed sideways velocity minus 0.6 x the smoothed sideways gravity reading, with the clock x 2 and torques x 1.5,
+    then eased back over 0.5 s. A hand-tuned heuristic; despite its name it computes no capture point."""
     v_lp = felt0[:2].copy()
     g_lp = float(grav0[1])
     ease_rows = CTRL_HZ // 2
-    for idx in range(HORIZON - run.row):
-        if idx < CTRL_HZ:
-            vx = float(np.clip(0.5 * felt0[0], -1.0, 1.0))
-            vy = float(np.clip(0.8 * v_lp[1] - 0.6 * g_lp, -1.0, 1.0))
-            walker.cmd = np.array([vx, vy, 0.0], dtype=np.float32)
-            walker.tempo, walker.stiffness, walker.crouch = round(2.0 * DECIMATION), 1.5, 0.0
-        elif idx < CTRL_HZ + ease_rows:
-            on = 1.0 - (idx - CTRL_HZ + 1) / ease_rows
+    for idx in range(horizon):
+        if idx < CTRL_HZ + ease_rows:
+            on = 1.0 if idx < CTRL_HZ else 1.0 - (idx - CTRL_HZ + 1) / ease_rows
             vx = float(np.clip(0.5 * felt0[0], -1.0, 1.0))
             vy = float(np.clip(0.8 * v_lp[1] - 0.6 * g_lp, -1.0, 1.0))
             target_cmd = np.array([vx, vy, 0.0], dtype=np.float32)
-            walker.cmd = (cmd0 + on * (target_cmd - cmd0)).astype(np.float32)
-            walker.tempo = round(DECIMATION + on * (2.0 * DECIMATION - DECIMATION))
-            walker.stiffness = 1.0 + on * (1.5 - 1.0)
-            walker.crouch = 0.0
+            walker.cmd = target_cmd if on == 1.0 else (cmd0 + on * (target_cmd - cmd0)).astype(np.float32)
+            walker.tempo, walker.stiffness, walker.crouch = round(DECIMATION + on * DECIMATION), 1.0 + 0.5 * on, 0.0
         else:
             walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
         row = run.step()
         v_lp = 0.25 * row["felt_v"][:2] + 0.75 * v_lp
         g_lp = 0.25 * float(row["gravity"][1]) + 0.75 * g_lp
-        if fallen(row["height"], row["tilt"], walker.fall_height):
-            return True
-    return False
+        yield row
+
+
+def rollout_capture_ema(walker: Walker, run: Any, felt0: np.ndarray, grav0: np.ndarray, cmd0: np.ndarray) -> bool:
+    """Whether the run falls before the episode clock ends under `lateral_capture_ema`."""
+    return any(fallen(row["height"], row["tilt"], walker.fall_height) for row in capture_ema_steps(walker, run, felt0, grav0, cmd0, HORIZON - run.row))
 
 
 def _sector(angle_deg: float) -> str:
@@ -204,9 +203,13 @@ def write_report(result: dict[str, Any]) -> None:
     """Write `report/lateral-recovery.md` from `results/lateral-recovery.json`."""
     ch = result["selected_challenger"]
     lines = [
-        "# Lateral recovery on G1 at 0.8 m/s",
+        "# Lateral recovery on G1 at 0.8 m/s (exploratory)",
         "",
-        f"Screened four challengers against open-loop `quicker` on {result['dev_runs']} disjoint development pushes (`400000`–`403031`), selected `{ch}`, and evaluated paired outcomes on both untouched 96-push cohorts (`410000`–`410095` and `420000`–`420095`, 192 pushes total) plus 64 quiet walks.",
+        f"Screened four challengers against open-loop `quicker` on {result['dev_runs']} development pushes (`400000`–`403031`), selected `{ch}`, and evaluated paired outcomes on two 96-push cohorts (`410000`–`410095` and `420000`–`420095`, 192 pushes total) plus 64 quiet walks.",
+        "These cohorts are not untouched: `410000` was the speed-transfer pilot and `420000` its audit, so `quicker` had already been scored on both. Only the challenger was new to them.",
+        "Despite its name, `lateral_capture_ema` computes no capture point: it is a hand-tuned sideways command from smoothed sideways velocity and roll.",
+        "",
+        f"Result: null. Pooled over 192 pushes, `quicker` {result['pooled_192']['falls']['quicker']} falls vs `{ch}` {result['pooled_192']['falls'][ch]} (McNemar p={result['pooled_192']['challenger_vs_quicker']['mcnemar_p']:.2g}).",
         "",
         "## Development selection (108 pushes)",
         "",
@@ -217,7 +220,7 @@ def write_report(result: dict[str, Any]) -> None:
         lines.append(f"| `{action}` | {falls} | {result['dev_neg_y_falls'][action]} |")
     lines += [
         "",
-        "## Untouched holdout results (192 paired pushes, 1.25 m/s at 0.8 m/s)",
+        "## Test cohorts (192 paired pushes, 1.25 m/s at 0.8 m/s)",
         "",
         f"| Cohort | Runs | Carry on | `quicker` | `{ch}` | `{ch}` vs `quicker` (prevented / caused, p) | `-Y` falls (`quicker` -> `{ch}`) |",
         "|---|---:|---:|---:|---:|---|---|",

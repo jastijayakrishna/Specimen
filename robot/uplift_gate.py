@@ -533,9 +533,13 @@ def run(root: Path, workers: int) -> dict[str, Any]:
 def write_report(result: dict[str, Any]) -> None:
     """Write `report/uplift-gate.md` from `results/uplift-gate.json`."""
     lines = [
-        "# Counterfactual uplift gating around the frozen recovery response",
+        "# Counterfactual uplift gating around the frozen recovery response (exploratory)",
         "",
-        "Each robot trains calibrated L2-logistic counterfactual outcome models $\\hat{P}(\\text{fall}|x, \\text{act})$ and $\\hat{P}(\\text{fall}|x, \\text{carry\\_on})$ (5-fold out-of-fold Platt scaling) on 160 disjoint paired episodes (`380000` / `381000`), benchmarks against a capture-point stability index $\\|v_{xy}\\| + \\sqrt{gh_0}\\|g_{xy}\\|$ and Ridge uplift, and evaluates once on the untouched 256-episode [sensor-factorial](sensor-factorial.md) `both` holdout under the calibrated `gyro` alarm.",
+        "Each robot trains calibrated L2-logistic counterfactual outcome models $\\hat{P}(\\text{fall}|x, \\text{act})$ and $\\hat{P}(\\text{fall}|x, \\text{carry\\_on})$ (5-fold out-of-fold Platt scaling) on 160 paired episodes (`380000` / `381000`), benchmarks against a capture-point-inspired stability index $\\|v_{xy}\\| + \\sqrt{gh_0}\\|g_{xy}\\|$ and Ridge uplift, and evaluates on the 256-episode [sensor-factorial](sensor-factorial.md) `both` episodes under the calibrated `gyro` alarm.",
+        "Those episodes are not untouched: the sensor study and the [fused-monitor](fused-monitor.md) study had already reported on them. The gate's training seeds are disjoint from them.",
+        "",
+        "Result: null. Cross-validation chose to always act on both robots, so no gate improved on plain gyro-triggered recovery, and ranking the episodes the response hurts was weak on G1 and worse than chance on H1 "
+        f"(holdout harm AUROC {', '.join(f'{robot.upper()} ' + ('n/a' if result[robot]['calibration']['harm_auroc_holdout'] is None else format(result[robot]['calibration']['harm_auroc_holdout'], '.2f')) for robot in ('g1', 'h1'))}; 0.5 is chance).",
         "",
         "| Robot | Carry on | Always act (gyro) | Capture-point gate | T-learner ($\\tau=0$) | CV uplift gate | Oracle (carry/gyro) | Oracle (3-option) | Gate acted / 256 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",

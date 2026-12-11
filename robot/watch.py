@@ -18,6 +18,7 @@ import numpy as np
 from robot.checkpoint import read_json
 from robot.decide import LEVERS
 from robot.fused_monitor import FusedWatch
+from robot.lateral_recovery import capture_ema_steps
 from robot.levers import lever, steps
 from robot.paths import RESULTS
 from robot.self_found import KNOBS, response
@@ -42,7 +43,7 @@ def _load_calibration(robot: str, estimated_contact: bool, noise: float) -> dict
     return {
         "velocity": vel,
         "gyro": float(alarms["tilt_rate"]),
-        "imu_kinematics": vel,
+        "imu_kinematics": vel,  # Uncalibrated viewer defaults from here on: run robot.fused_monitor for fitted values.
         "fused": 1.35,
         "v_scale": 1.0,
         "g_scale": 0.5,
@@ -73,7 +74,7 @@ def _settled_brake_steps(
     cmd0: np.ndarray,
     horizon: int,
 ) -> Iterator[dict[str, Any]]:
-    """Yield 50 Hz steps for short 2–4 step recovery with active braking and early tilt/gyro exit."""
+    """Yield 50 Hz steps for a 2–4 step brake that exits early once tilt and gyro settle. A viewer demo, never evaluated."""
     settled = 0
     for idx in range(horizon):
         walker.cmd = np.array([*np.clip(0.5 * felt0[:2], -1.0, 1.0), 0.0], dtype=np.float32) if idx < 25 else np.zeros(3, dtype=np.float32)
@@ -87,41 +88,6 @@ def _settled_brake_steps(
         if settled >= 6 or idx >= 49:
             break
     walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
-
-
-def _capture_ema_steps(
-    walker: Walker,
-    run: Any,
-    felt0: np.ndarray,
-    grav0: np.ndarray,
-    cmd0: np.ndarray,
-    horizon: int,
-) -> Iterator[dict[str, Any]]:
-    """Yield 50 Hz steps running the closed-loop EMA lateral capture controller."""
-    v_lp = felt0[:2].copy()
-    g_lp = float(grav0[1])
-    ease_rows = CTRL_HZ // 2
-    for idx in range(horizon):
-        if idx < CTRL_HZ:
-            vx = float(np.clip(0.5 * felt0[0], -1.0, 1.0))
-            vy = float(np.clip(0.8 * v_lp[1] - 0.6 * g_lp, -1.0, 1.0))
-            walker.cmd = np.array([vx, vy, 0.0], dtype=np.float32)
-            walker.tempo, walker.stiffness, walker.crouch = round(2.0 * DECIMATION), 1.5, 0.0
-        elif idx < CTRL_HZ + ease_rows:
-            on = 1.0 - (idx - CTRL_HZ + 1) / ease_rows
-            vx = float(np.clip(0.5 * felt0[0], -1.0, 1.0))
-            vy = float(np.clip(0.8 * v_lp[1] - 0.6 * g_lp, -1.0, 1.0))
-            target_cmd = np.array([vx, vy, 0.0], dtype=np.float32)
-            walker.cmd = (cmd0 + on * (target_cmd - cmd0)).astype(np.float32)
-            walker.tempo = round(DECIMATION + on * DECIMATION)
-            walker.stiffness = 1.0 + 0.5 * on
-            walker.crouch = 0.0
-        else:
-            walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
-        row = run.step()
-        v_lp = 0.25 * row["felt_v"][:2] + 0.75 * v_lp
-        g_lp = 0.25 * float(row["gravity"][1]) + 0.75 * g_lp
-        yield row
 
 
 def _draw_scene_markers(viewer: Any, walker: Walker, run: Any, status: str, step_idx: int) -> None:
@@ -249,7 +215,7 @@ def watch_episode(
                             if action == "settled_brake":
                                 recovery_iter = _settled_brake_steps(walker, run, row["felt_v"], cmd0, horizon - step_idx - 1)
                             elif action == "lateral_capture_ema":
-                                recovery_iter = _capture_ema_steps(walker, run, row["felt_v"], row["gravity"], cmd0, horizon - step_idx - 1)
+                                recovery_iter = capture_ema_steps(walker, run, row["felt_v"], row["gravity"], cmd0, horizon - step_idx - 1)
                             elif lever_choice is not None:
                                 recovery_iter = steps(run, lever_choice, row["felt_v"], cmd0, horizon - step_idx - 1)
                 if status == "RECOVERING" and walker.tempo > DECIMATION:
@@ -322,7 +288,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--noise", type=float, default=0.0, help="Sensor noise level (0.0 or 1.0)")
     parser.add_argument("--estimated-contact", action="store_true", help="Use torque-estimated foot contacts")
     parser.add_argument("--trigger", choices=TRIGGERS, default="velocity")
-    parser.add_argument("--action", choices=ACTIONS, default="self_found_0")
+    parser.add_argument("--action", choices=ACTIONS, default="self_found_0", help="settled_brake is an unevaluated demo controller")
     parser.add_argument("--playback-speed", type=float, default=1.0, help="1.0=real-time, 0.5=slow motion, 0=as fast as possible")
     parser.add_argument("--pre-speed", type=float, default=5.0, help="Playback multiplier before push onset (default 5.0x)")
     parser.add_argument("--seconds", type=float, default=10.0)

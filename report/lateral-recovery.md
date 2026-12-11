@@ -1,6 +1,10 @@
-# Lateral recovery on G1 at 0.8 m/s
+# Lateral recovery on G1 at 0.8 m/s (exploratory)
 
-Screened four challengers against open-loop `quicker` on 108 disjoint development pushes (`400000`–`403031`), selected `lateral_capture_ema`, and evaluated paired outcomes on both untouched 96-push cohorts (`410000`–`410095` and `420000`–`420095`, 192 pushes total) plus 64 quiet walks.
+Screened four challengers against open-loop `quicker` on 108 development pushes (`400000`–`403031`), selected `lateral_capture_ema`, and evaluated paired outcomes on two 96-push cohorts (`410000`–`410095` and `420000`–`420095`, 192 pushes total) plus 64 quiet walks.
+These cohorts are not untouched: `410000` was the speed-transfer pilot and `420000` its audit, so `quicker` had already been scored on both. Only the challenger was new to them.
+Despite its name, `lateral_capture_ema` computes no capture point: it is a hand-tuned sideways command from smoothed sideways velocity and roll.
+
+Result: null. Pooled over 192 pushes, `quicker` 26 falls vs `lateral_capture_ema` 24 (McNemar p=0.77).
 
 ## Development selection (108 pushes)
 
@@ -13,7 +17,7 @@ Screened four challengers against open-loop `quicker` on 108 disjoint developmen
 | `sideways_full_eased` | 7 | 0 |
 | `lateral_capture_ema` | 6 | 1 |
 
-## Untouched holdout results (192 paired pushes, 1.25 m/s at 0.8 m/s)
+## Test cohorts (192 paired pushes, 1.25 m/s at 0.8 m/s)
 
 | Cohort | Runs | Carry on | `quicker` | `lateral_capture_ema` | `lateral_capture_ema` vs `quicker` (prevented / caused, p) | `-Y` falls (`quicker` -> `lateral_capture_ema`) |
 |---|---:|---:|---:|---:|---|---|

@@ -1,4 +1,7 @@
-"""Fused IMU-kinematics and rotational disturbance monitor evaluated on the sensor-factorial protocol."""
+"""Exploratory: smoothed leg-odometry velocity, alone and fused with the gyro, on the sensor-factorial holdout.
+
+The arm called imu_kinematics in the saved data is the leg-kinematics velocity low-pass filtered and rotated by the gyro's
+yaw rate. The model has no accelerometer. Designed after the sensor study's results were seen, and scored on the same episodes."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -36,7 +39,7 @@ OUT_MD = REPORT / "fused-monitor.md"
 
 
 class FusedWatch(TriggerWatch):
-    """Incremental monitor adding complementary IMU-kinematics velocity and standardized gyro fusion."""
+    """TriggerWatch plus a low-pass filtered leg-odometry velocity score and its max with the gyro score, each scaled by its median quiet peak."""
 
     def __init__(
         self,
@@ -312,12 +315,21 @@ def run(root: Path, workers: int) -> dict[str, Any]:
 
 def write_report(result: dict[str, Any]) -> None:
     """Write `report/fused-monitor.md` directly from `results/fused-monitor.json`."""
+    g1, h1 = (result[robot]["summary"] for robot in ("g1", "h1"))
     lines = [
-        "# Complementary IMU-kinematics and gyro fusion on the 256-episode holdout",
+        "# Smoothed leg odometry and gyro fusion (exploratory)",
         "",
-        "Pre-registered comparison on the exact [sensor-factorial](sensor-factorial.md) `both` condition (estimated foot contact, full training sensor noise, frozen Stage I `self_found_0` response, and 3/60 quiet false-alarm calibration).",
+        "An exploratory follow-up, designed after the [sensor study](sensor-factorial.md) had reported its results and scored on the same 256 episodes of its `both` condition "
+        "(estimated foot contact, full training sensor noise, frozen Stage I `self_found_0` response, 3/60 quiet false-alarm calibration). It was not planned before those episodes were seen.",
         "",
-        "| Robot | Carry on | Gyro | Raw velocity | IMU-kinematics | Fused (IMU + gyro) | Fused vs raw velocity (paired 95% CI, McNemar p) | Fused vs gyro (paired 95% CI, McNemar p) |",
+        "*Smoothed odometry* is the leg-kinematics velocity passed through a first-order low-pass filter (gain 0.35) and rotated by the gyro's yaw rate. The model has no accelerometer. "
+        "*Fused* fires when the larger of that score and the gyro score, each divided by its median peak on the quiet calibration runs, crosses one calibrated threshold.",
+        "",
+        f"Fusion recovers most of what noise took from the raw velocity trigger ({g1['raw_velocity']['falls']} to {g1['fused']['falls']} falls on G1, "
+        f"{h1['raw_velocity']['falls']} to {h1['fused']['falls']} on H1), but the plain gyro trigger still has the fewest falls on both robots "
+        f"({g1['gyro']['falls']} and {h1['gyro']['falls']}). The fused trigger does not improve on gyro.",
+        "",
+        "| Robot | Carry on | Gyro | Raw velocity | Smoothed odometry | Fused (odometry + gyro) | Fused vs raw velocity (paired 95% CI, McNemar p) | Fused vs gyro (paired 95% CI, McNemar p) |",
         "|---|---:|---:|---:|---:|---:|---|---|",
     ]
     for robot in ("g1", "h1"):
@@ -343,12 +355,13 @@ def write_report(result: dict[str, Any]) -> None:
             c = s[arm]
             delay = f"{c['median_delay_ms']:.0f}" if c["median_delay_ms"] is not None else "—"
             cost = f"{c['quiet_tracking_cost_m_s']:.4f}" if c["quiet_tracking_cost_m_s"] is not None else "—"
-            lines.append(f"| {robot.upper()} {arm} | {c['alarms']} / {s['runs']} | {delay} | {c['quiet_alarms']} / {s['quiet_runs']} | {c['quiet_falls_caused']} | {cost} |")
+            label = {"raw_velocity": "raw velocity", "imu_kinematics": "smoothed odometry"}.get(arm, arm)
+            lines.append(f"| {robot.upper()} {label} | {c['alarms']} / {s['runs']} | {delay} | {c['quiet_alarms']} / {s['quiet_runs']} | {c['quiet_falls_caused']} | {cost} |")
     lines += [
         "",
         "## Isolating monitor noise from policy noise (first 64 episodes)",
         "",
-        "| Robot | Raw velocity (clean monitor -> noisy monitor, ms) | IMU-kinematics (noisy, ms) | Fused (noisy, ms) | Gyro (clean -> noisy, ms) |",
+        "| Robot | Raw velocity (clean monitor -> noisy monitor, ms) | Smoothed odometry (noisy, ms) | Fused (noisy, ms) | Gyro (clean -> noisy, ms) |",
         "|---|---|---|---|---|",
     ]
     for robot in ("g1", "h1"):
