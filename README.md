@@ -62,6 +62,7 @@ Designed after the main results were seen and scored on cohorts already used, so
 - [Smoothed odometry + gyro fusion](report/fused-monitor.md): recovers most of what noise took from the velocity detector (G1 71 → 37, H1 120 → 84 falls of 256), but the plain gyro is still best (32, 78).
 - [Uplift gate](report/uplift-gate.md): learned when not to intervene. Null: cross-validation chose to always act, and the H1 harm AUROC was 0.35, below chance.
 - [Lateral recovery](report/lateral-recovery.md): a hand-tuned sideways command (not a capture-point controller) against the `quicker` gait at 0.8 m/s. Null: 24 vs 26 falls of 192 (p = 0.77).
+- [Per-push choice headroom](report/notes.md#stage-l-results-resultsrealistic-searchjson-under-carry_over-fresh-seeds-read-once): with hindsight, picking the best response per push would cut realistic-sensing falls from 23 to 16 (G1) and 81 to 37 (H1) of 256. An upper bound, not a method: the uplift gate above could not find which pushes to treat differently.
 - [Speed transfer](report/speed-transfer.md): the G1 response chosen at 0.4 m/s from a four-action menu already worked at 0.8 m/s (12.5 of 96 falls vs 39 starting fresh); further practice picked the same actions, so this is reuse, not new learning.
 
 ## Run one replay
