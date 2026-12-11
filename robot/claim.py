@@ -2,13 +2,13 @@
 
 Several recordings may run together, up to CLAIM_SLOTS (1 unless set). Each walker is about 1 GB and the policy stays on the CPU: the network is one small step and MuJoCo does not use the GPU. Eight at once exhausted memory. A second copy of the same cell stops immediately.
 
-    .venv/Scripts/python.exe -I robot/claim.py g1 triggers 1.5
-    .venv/Scripts/python.exe -I robot/claim.py g1 knobs 1.5
-    .venv/Scripts/python.exe -I robot/claim.py g1 quiet
-    .venv/Scripts/python.exe -I robot/claim.py g1 residual 0
-    .venv/Scripts/python.exe -I robot/claim.py g1 contact-quiet
-    .venv/Scripts/python.exe -I robot/claim.py g1 contact 1.5
-Then:  .venv/Scripts/python.exe -I robot/claim.py
+    .venv/Scripts/python.exe -m robot.claim g1 triggers 1.5
+    .venv/Scripts/python.exe -m robot.claim g1 knobs 1.5
+    .venv/Scripts/python.exe -m robot.claim g1 quiet
+    .venv/Scripts/python.exe -m robot.claim g1 residual 0
+    .venv/Scripts/python.exe -m robot.claim g1 contact-quiet
+    .venv/Scripts/python.exe -m robot.claim g1 contact 1.5
+Then:  .venv/Scripts/python.exe -m robot.claim
 """
 
 import json
@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from robot import h1
-from robot.checkpoint import append_csv_row, keep, load_npz, read_json
+from robot.checkpoint import append_csv_row, keep, load_npz, read_json, write_json
 from robot.decide import INPUTS, alarm_state, feature_dim
 from robot.learn import compare
 from robot.levers import branch, lever
@@ -286,7 +286,7 @@ def record_contact_quiet(robot: str) -> dict[str, Any]:
     """Fit torque-based contact estimator and record noisy quiet runs for threshold calibration."""
     spec = fit_contact(Walker(robot).model, quiet_log(robot), FIT)
     path, meta = directory(robot) / "contact_quiet.npz", directory(robot) / "contact.json"
-    meta.write_text(json.dumps(spec), encoding="utf-8")
+    write_json(meta, spec)
     if path.exists():
         return spec
     walker = Walker(robot, noise=1.0)

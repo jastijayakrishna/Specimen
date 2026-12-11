@@ -89,8 +89,14 @@ def expected_contacts(log: dict[str, np.ndarray]) -> np.ndarray:
 
 def windowed(x: np.ndarray, rows: int = WINDOW, start: int = START) -> np.ndarray:
     """[run, row]: the mean of the last `rows` rows, and -inf before `start`."""
-    total = np.cumsum(np.pad(x, ((0, 0), (rows, 0))), axis=1)
+    invalid = ~np.isfinite(x)
+    has_invalid = invalid.any()
+    padding = ((0, 0), (rows, 0))
+    total = np.cumsum(np.pad(np.where(invalid, 0, x) if has_invalid else x, padding), axis=1)
     out = (total[:, rows:] - total[:, :-rows]) / rows
+    if has_invalid:
+        missing = np.cumsum(np.pad(invalid, padding), axis=1)
+        out[missing[:, rows:] != missing[:, :-rows]] = np.nan
     out[:, :start] = -np.inf
     return out
 

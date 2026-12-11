@@ -11,7 +11,7 @@ from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.learn import compare
 from robot.locks import one_walker
 from robot.paths import REPORT, RESULTS
-from robot.run import BINS
+from robot.run import BINS, START
 from robot.sensors import TriggerWatch, _past, threshold_matching
 from robot.support.score import PERSIST_ROWS, held_score
 from robot.validation import (
@@ -66,7 +66,7 @@ class FusedWatch(TriggerWatch):
         index = len(self.v_imu)
         raw = np.asarray(row["felt_v"][:2], float)
         gyro = np.asarray(row["gyro"], float)
-        if index == 0:
+        if index == 0 or not np.isfinite(self.v_imu[-1]).all():
             v_est = raw.copy()
         else:
             prev = self.v_imu[-1]
@@ -83,7 +83,12 @@ class FusedWatch(TriggerWatch):
         sc_imu = _past(self.imu_gap, index, PERSIST_ROWS)
         self.imu_score.append(sc_imu)
         sc_tilt = self.tilt[-1]
-        sc_fused = max(sc_imu / self.v_scale, sc_tilt / self.g_scale) if np.isfinite(sc_imu) and np.isfinite(sc_tilt) else -np.inf
+        if index < START:
+            sc_fused = -np.inf
+        elif np.isfinite(sc_imu) and np.isfinite(sc_tilt):
+            sc_fused = max(sc_imu / self.v_scale, sc_tilt / self.g_scale)
+        else:
+            sc_fused = np.nan
         self.fused_score.append(sc_fused)
         for key, scores_list, thresh in (
             ("imu_kinematics", self.imu_score, self.imu_threshold),

@@ -98,3 +98,90 @@ def test_search_resume_reproduces_uninterrupted_recording(monkeypatch: pytest.Mo
     assert resumed == uninterrupted
     paths = [tmp_path / name / f"search-{method}-{first_seed}.json" for name in ("reference", "resumed")]
     assert json.loads(paths[0].read_text(encoding="utf-8")) == json.loads(paths[1].read_text(encoding="utf-8"))
+
+@pytest.mark.parametrize("with_seed", [True, False])
+def test_resume_checks_all_npz_column_lengths(tmp_path, with_seed):
+    from robot.checkpoint import stored_rows
+
+    path = tmp_path / "partial.npz"
+    if with_seed:
+        np.savez(path, seed=[1], signal=[1, 2])
+    else:
+        np.savez(path, cmd=[1], signal=[1, 2])
+    with pytest.raises(ValueError, match="length"):
+        stored_rows(path)
+
+
+def test_quiet_checkpoint_can_resume_without_seed_column(tmp_path):
+    from robot.checkpoint import keep
+
+    path = tmp_path / "quiet.npz"
+    np.savez(tmp_path / "quiet.partial.npz", cmd=[[1, 2]], mishap_row=[-1])
+    visited = []
+
+    def record(i):
+        visited.append(i)
+        return {"cmd": [i + 1, 2], "mishap_row": -1}
+
+    keep(path, 2, record)
+    assert visited == [1]
+    with np.load(path) as data:
+        assert data["cmd"].tolist() == [[1, 2], [2, 2]]
+
+
+def test_oversized_partial_cannot_be_published(tmp_path):
+    from robot.checkpoint import keep
+
+    path = tmp_path / "quiet.npz"
+    np.savez(tmp_path / "quiet.partial.npz", seed=[1, 2])
+    with pytest.raises(ValueError):
+        keep(path, 1, lambda _: {})
+    assert not path.exists()
+
+
+def test_failed_export_preserves_previous_csv(tmp_path):
+    from robot.sensor_factorial import export_trials
+
+    path = tmp_path / "trials.csv"
+    path.write_bytes(b"previous export")
+    with pytest.raises(FileNotFoundError):
+        export_trials(tmp_path, path)
+    assert path.read_bytes() == b"previous export"
+
+
+def test_export_rejects_raw_json_destination(tmp_path):
+    from robot.sensor_factorial import export_trials
+
+    path = tmp_path / "feasibility-g1.json"
+    path.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="CSV"):
+        export_trials(tmp_path, path)
+    assert path.read_bytes() == b"{}"
+
+
+def test_practice_rejects_history_from_different_seed_block(tmp_path):
+    from unittest.mock import Mock
+
+    from robot.practice import practise
+
+    path = tmp_path / "practice.csv"
+    path.write_text("111,1.5,0,-1,0,nan\n")
+    with pytest.raises(ValueError, match="history"):
+        practise(Mock(), path, 222, (1.0, 2.0), np.array([]), {}, runs=1)
+
+
+def test_simultaneous_publications_leave_one_complete_archive(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from robot.checkpoint import load_npz, save_npz_atomic
+
+    path = tmp_path / "shared.npz"
+
+    def publish(i):
+        save_npz_atomic(path, {"seed": np.full(500, i)})
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(publish, range(64)))
+    seeds = load_npz(path)["seed"]
+    assert seeds.shape == (500,) and 0 <= seeds[0] < 64 and np.all(seeds == seeds[0])
+    assert list(tmp_path.iterdir()) == [path]

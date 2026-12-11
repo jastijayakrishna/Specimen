@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from robot import h1
-from robot.checkpoint import Checkpoint, digest, load_npz, read_json, write_json
+from robot.checkpoint import Checkpoint, digest, read_json, write_json
 from robot.learn import compare
 from robot.levers import steps
 from robot.locks import one_walker
@@ -181,6 +181,14 @@ def trial(
 
 def summary(rows: list[dict[str, Any]], quiet: bool = False) -> dict[str, Any]:
     """Aggregate fall counts, miss rates, paired comparisons, and quiet tracking costs."""
+    if not rows or len({row["seed"] for row in rows}) != len(rows):
+        raise ValueError("Trial summary requires a nonempty cohort of distinct seeds")
+    for row in rows:
+        for arm in ARMS:
+            outcome = row[arm]
+            fall = outcome["fall"]
+            if not isinstance(fall, (bool, np.bool_)) or fall != (outcome["fall_row"] is not None):
+                raise ValueError(f"Invalid {arm} fall record for seed {row['seed']}")
     rng = np.random.default_rng(993)
     falls = {arm: np.array([row[arm]["fall"] for row in rows], dtype=bool) for arm in ARMS}
     out: dict[str, Any] = {"runs": len(rows)}
@@ -228,8 +236,8 @@ def contact_fit_log(robot: str) -> dict[str, np.ndarray]:
     source = stage_i_log_path(None, None) if robot == "g1" else h1.DATA / "normal.npz"
     keys = ("foot_force", "torque", "phase")
     if source.is_file():
-        log = load_npz(source)
-        return {key: log[key][:FIT] for key in keys}
+        with np.load(source) as log:
+            return {key: log[key][:FIT].copy() for key in keys}
     walker = Walker(robot)
     rows = [episode(walker, seed) for seed in range(FIT)]
     return {key: np.array([row[key] for row in rows]) for key in keys}

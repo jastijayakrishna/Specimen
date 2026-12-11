@@ -339,3 +339,17 @@ def test_residual_recorder_resumes_to_identical_trials_and_policy(tmp_path: Path
     with np.load(paths[0].with_name("residual_0_test.npz")) as first, np.load(paths[1].with_name("residual_0_test.npz")) as other:
         for field in first.files:
             np.testing.assert_equal(first[field], other[field])
+
+
+@pytest.mark.parametrize("dropout, expected_alarm", [(30, None), (120, 122)])
+def test_gyro_dropout_scores_only_the_affected_windows(dropout, expected_alarm):
+    from robot.run import windowed
+
+    gyro = np.zeros(160)
+    gyro[dropout] = np.nan
+    batch = windowed(gyro[None, :])[0]
+    watch = TriggerWatch(1.0, 1.0, None)
+    for value in gyro:
+        watch.see({"felt_v": np.zeros(3), "gyro": [value, 0.0]})
+    assert batch[-1] == watch.tilt[-1] == 0.0
+    assert first_alarm(batch, 1.0) == watch.rows.get("gyro") == expected_alarm

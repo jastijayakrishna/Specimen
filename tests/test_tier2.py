@@ -71,3 +71,12 @@ def test_sector_maps_world_angles_to_four_90_degree_quadrants() -> None:
     assert _sector(90.0) == "+Y"
     assert _sector(180.0) == "-X"
     assert _sector(270.0) == "-Y"
+
+
+def test_fused_velocity_recovers_after_one_missing_sample():
+    watch = FusedWatch(1.0, 1.0, 1.0, 1.0)
+    for i in range(170):
+        raw = np.array([np.nan if i == 112 else 0.0, 0.0])
+        watch.see({"felt_v": raw, "gyro": np.zeros(3), "foot_force": [20.0, 0.0]})
+    assert watch.rows["fused"] == 114
+    assert watch.imu_score[-1] == watch.fused_score[-1] == 0.0

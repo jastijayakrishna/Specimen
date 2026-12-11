@@ -61,3 +61,13 @@ def test_a_score_that_is_not_a_number_raises_the_alarm_instead_of_silencing_it()
     broken[10:] = np.nan
     assert first_alarm(broken, 1.0) == 12 and held_maxima(broken[None])[0] == np.inf
     assert first_alarm(np.zeros(20), 1.0) is None
+
+
+@pytest.mark.parametrize("estimate", [conformal_threshold, confident_threshold])
+def test_malformed_calibration_cannot_silently_disable_alarms(estimate):
+    with pytest.raises(ValueError, match="alpha"):
+        estimate([1.0], alpha=-0.5)
+    with pytest.raises(ValueError, match="maximum per run"):
+        estimate([1.0, np.nan])
+    with pytest.raises(ValueError, match="confidence"):
+        confident_threshold([1.0], confidence=1.1)

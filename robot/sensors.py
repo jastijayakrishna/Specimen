@@ -1,6 +1,7 @@
 """Streaming disturbance triggers, threshold matching, and torque-based foot contact estimation."""
 
 from collections.abc import Callable
+from math import isnan
 from typing import Any
 
 import numpy as np
@@ -85,7 +86,7 @@ class TriggerWatch:
     def _held(self, scores: list[float], index: int) -> float:
         if index < PERSIST_ROWS - 1:
             return -np.inf
-        return min(scores[index - PERSIST_ROWS + 1:index + 1])
+        return min(np.inf if isnan(value) else value for value in scores[index - PERSIST_ROWS + 1:index + 1])
 
     def see(self, row: dict[str, Any]) -> dict[str, int]:
         """Ingest one step row and return any newly fired triggers mapped to the current step index."""

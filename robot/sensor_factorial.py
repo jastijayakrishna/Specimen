@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 from scipy.stats import binom
 
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, atomic_output, read_json, write_json
 from robot.locks import one_walker
 from robot.paths import RESULTS
 from robot.validation import MODES, RAW, calibrate, runtime_signature, stage_i_response, summary, trial
@@ -169,8 +169,9 @@ def export_trials(root: Path, destination: Path) -> None:
     arms = ("carry_on", "gyro", "velocity")
     columns = ["robot", "sensor_mode", "cohort", "seed", "force_m_s", "onset"]
     columns += [f"{arm}_{key}" for arm in arms for key in ("fall", "fall_row", "alarm", "tracking_cost_m_s")]
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("w", newline="", encoding="utf-8") as output:
+    if destination.suffix.lower() != ".csv":
+        raise ValueError("The trial export destination must be a CSV file")
+    with atomic_output(destination) as temporary, temporary.open("w", newline="", encoding="utf-8") as output:
         writer = csv.DictWriter(output, fieldnames=columns)
         writer.writeheader()
 

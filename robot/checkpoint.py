@@ -3,9 +3,11 @@
 import json
 import os
 import tempfile
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from hashlib import file_digest, sha256
 from pathlib import Path
+from time import sleep
 from typing import Any
 
 import numpy as np
@@ -22,22 +24,8 @@ def write_json(path: Path, result: Any) -> None:
     data = json.dumps(result, indent=2, allow_nan=False) + "\n"
     if path.is_file() and path.read_text(encoding="utf-8") == data:
         return
-    temporary: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            prefix=path.name + ".",
-            suffix=".tmp",
-            delete=False,
-        ) as file:
-            temporary = Path(file.name)
-            file.write(data)
-        temporary.replace(path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+    with atomic_output(path) as temporary:
+        temporary.write_text(data, encoding="utf-8")
 
 
 def load_npz(path: Path) -> dict[str, np.ndarray]:
@@ -46,31 +34,56 @@ def load_npz(path: Path) -> dict[str, np.ndarray]:
         return {key: data[key] for key in data.files}
 
 
-def save_npz_atomic(path: Path, blob: dict[str, Any]) -> None:
-    """Atomically save a dictionary of arrays to an NPZ archive."""
+def _replace(source: Path, destination: Path) -> None:
+    """Retry brief Windows sharing conflicts while keeping an atomic publication boundary."""
+    for attempt in range(6):
+        try:
+            source.replace(destination)
+            return
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33) or attempt == 5:
+                raise
+            sleep(0.01 * 2**attempt)
+
+
+@contextmanager
+def atomic_output(path: Path) -> Iterator[Path]:
+    """Publish a completed output with one rename, using a private sibling per writer."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=path.name + ".", suffix=".tmp", delete=False) as file:
+        temporary = Path(file.name)
     try:
-        with temporary.open("wb") as file:
-            np.savez(file, **blob)
-        temporary.replace(path)
+        yield temporary
+        _replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 
 
+def save_npz_atomic(path: Path, blob: dict[str, Any]) -> None:
+    """Atomically save a dictionary of arrays to an NPZ archive."""
+    with atomic_output(path) as temporary, temporary.open("wb") as file:
+        np.savez(file, **blob)
+
+
 def save_rows(path: Path, states: Sequence[dict[str, Any]]) -> None:
     """Atomically save a list of row dicts to `path` as an NPZ archive and log progress."""
+    if not states or not states[0] or any(state.keys() != states[0].keys() for state in states):
+        raise ValueError(f"Empty or inconsistent checkpoint rows in {path}")
     blob = {key: np.array([state[key] for state in states]) for key in states[0]}
     save_npz_atomic(path, blob)
     print(path, len(states), flush=True)
 
 
 def stored_rows(path: Path) -> list[dict[str, Any]]:
-    """Load rows previously written by `save_rows`, or return empty list if missing/empty."""
-    if not path.exists() or path.stat().st_size == 0:
+    """Load rows previously written by `save_rows`, or return an empty list if missing."""
+    if not path.exists():
         return []
     saved = load_npz(path)
-    count = len(saved["seed"])
+    if not saved or any(column.ndim == 0 for column in saved.values()):
+        raise ValueError(f"Missing row dimension in {path}")
+    count = len(next(iter(saved.values())))
+    if any(len(column) != count for column in saved.values()):
+        raise ValueError(f"Inconsistent column lengths in {path}")
     return [{key: saved[key][i].item() if np.ndim(saved[key][i]) == 0 else saved[key][i] for key in saved} for i in range(count)]
 
 
@@ -80,12 +93,13 @@ def keep(path: Path, count: int, make: Callable[[int], dict[str, Any]]) -> None:
         return
     partial = path.with_name(path.stem + ".partial.npz")
     states = stored_rows(partial)
+    if count <= 0 or len(states) > count:
+        raise ValueError(f"Invalid row count for {path}: requested {count}, checkpoint has {len(states)}")
     for i in range(len(states), count):
         states.append(make(i))
         if i % 25 == 0 or i + 1 == count:
             save_rows(partial, states)
-    save_rows(path, states)
-    partial.unlink(missing_ok=True)
+    _replace(partial, path)
 
 
 def append_csv_row(path: Path, values: Iterable[Any]) -> None:
@@ -106,6 +120,8 @@ def read_csv_rows(path: Path, *, default_width: int, min_commas: int = 1, repair
     lines = payload.splitlines(keepends=True)
     complete = [line for line in lines if line.endswith((b"\n", b"\r")) and line.count(b",") >= min_commas]
     if not complete:
+        if len(lines) > 1:
+            raise ValueError(f"Invalid CSV history in {path}")
         if repair:
             path.write_bytes(b"")
         return empty

@@ -86,8 +86,17 @@ def practise(
     """Practice up to run number `runs`, each run appended to `path` as it ends. A run with no alarm teaches nothing.
 
     Started again, it carries on from the saved runs: a run's lever depends only on its seed and the runs before it."""
+    if not 0 <= runs <= PRACTICE_RUNS:
+        raise ValueError(f"Requested practice runs must be between 0 and {PRACTICE_RUNS}")
     strengths = np.random.default_rng([first_seed, 3]).uniform(*pushes, PRACTICE_RUNS)
     history = saved(path, repair=True)
+    if (
+        history.shape[1] != 6
+        or len(history) > PRACTICE_RUNS
+        or not np.array_equal(history[:, 0], first_seed + np.arange(len(history)))
+        or not np.array_equal(history[:, 1], strengths[:len(history)])
+    ):
+        raise ValueError(f"Unexpected practice history in {path}")
     tried, up = tally(history)
     for i in range(len(history), runs):
         seed = first_seed + i
