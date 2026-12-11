@@ -726,3 +726,54 @@ Written 2026-12-11 and committed before any Stage K seed was run. Stage I's resu
 6. **Success, fixed now.** For a robot: at least two of its three practices adopt, and every adopted response has fewer test falls than carry on with exact McNemar p < 0.05. **The claim the README would make** ("the searched response still beats hand-written ones under realistic sensing") needs, in addition, that every adopted Stage K response has fewer test falls than the hand-written lever with the fewest falls on these runs, picked with hindsight. Each finalist against Stage I's `self_found_0` (does searching under realistic sensing beat carrying the exact-sensing answer over?) is reported and is not part of success. A failure is reported as plainly as a success.
 7. **Known before the run.** In the sensor study, 256 paired runs had 80% power for a difference of about 10 points, not 5; small differences between responses may not be detected. Practice forces end at 1.50 m/s on the H1, the test strength, so the H1 test is at the edge of what it practised on. The best hand-written lever is chosen on the test runs, which favours it.
 8. **Secondary, added 2026-12-12 while the practices were still running and before any Stage K result was read.** The same choices at the sensor study's two other screened force levels, 128 fresh runs each: G1 1.15 and 1.35 m/s (seeds 532,000–532,127 and 532,200–532,327), H1 0.80 and 1.15 m/s (seeds 533,000–533,127 and 533,200–533,327). Each adopted Stage K response is compared with carry on and with the hand-written lever picked on the main test. This asks whether the main test's answer holds across push strengths; it does not change success.
+
+## Stage K results (`results/realistic-search.json`): fresh seeds, read once
+
+Recorded 2026-12-11/12. The gyro alarm fired on 253 of 256 G1 test runs and all 256 H1 runs, a median 200 ms (G1) and 120 ms (H1) after the force began; no run fell without an alarm. On the 40 quiet runs per robot it fired 1 (G1) and 2 (H1) times, and no response caused a fall there.
+
+**Practices.** All six adopted their finalist (Fisher p from 4 × 10⁻¹⁹ to 0.0004). Falls in the 2,000 practice pushes: G1 491, 487, 437; H1 625, 615, 634.
+
+**Test.** Falls before the episode clock ends, out of 256 fresh forced runs, every choice from the same gyro alarm state. p is the exact McNemar test.
+
+| Choice | G1 (1.25 m/s) | H1 (1.5 m/s) |
+|---|---:|---:|
+| carry on | 106 | 189 |
+| best hand-written lever (picked on these runs) | 46 (`quicker`) | 145 (`with_it_quick`) |
+| Stage I responses, searched under exact sensing | 41 / 45 / 27 | 91 / 101 / 88 |
+| **Stage K responses, searched under realistic sensing** | **23 / 29 / 26** | **81 / 111 / 117** |
+| Stage K against the hand-written lever | p 0.00007 / 0.0015 / 0.00004 | p < 10⁻¹⁴ / 0.00008 / 0.0002 |
+| Stage K against Stage I's `self_found_0` | p 0.0014 / 0.029 / 0.0041 (fewer) | p 0.21 (fewer) / 0.0091 / 0.0011 (more) |
+
+**Against what was set as success.** Met on both robots: all six practices adopted, and each adopted response has fewer falls than carry on with p < 10⁻¹³. The stronger condition fixed for the README claim is also met on both: every adopted Stage K response has fewer falls than the best hand-written lever, though that lever was picked on these runs.
+
+**Reading.**
+- The weakest point of Stage I was that it assumed exact foot contact, noiseless sensors and instant kicks. Under the realistic version of all three, with the trigger that won the sensor study, the same search with the same budget still finds a response by itself, proves it on fresh pushes, and beats every hand-written lever: G1 falls 106 → 23–29 against 46, H1 189 → 81–117 against 145.
+- **Searching in the realistic setting helped the G1 and not the H1.** Every G1 Stage K response beat the transferred Stage I response. On the H1 one was level (81 vs 91, p 0.21) and two were worse (111 and 117). The H1's Stage K finalists are milder than its Stage I ones (clock × 1.6–1.9 and torques × 1.0–1.3, against × 1.8–2.4 and × 1.2–1.6), and its practice forces (0.80–1.50 m/s, drawn evenly) were mostly weaker than the 1.5 m/s test, as the protocol warned. One reading is that the search fitted the milder pushes it mostly met. The secondary sweep at 0.80 and 1.15 m/s tests that reading.
+- On the H1 the spread between practices (81 to 117) is larger than the gap between the sensing conditions, so three practices are too few to rank the two searches there.
+
+**Secondary sweep (pre-registered as point 8).** 128 fresh runs at each of the two other screened force levels; falls out of 128.
+
+| Choice | G1 1.15 | G1 1.35 | H1 0.80 | H1 1.15 |
+|---|---:|---:|---:|---:|
+| carry on | 39 | 80 | 12 | 56 |
+| best hand-written of the main test | 12 | 29 | 11 | 35 |
+| Stage I responses | 12 / 13 / 11 | 23 / 31 / 24 | 9 / 9 / 4 | 20 / 23 / 19 |
+| Stage K responses | 12 / 12 / 10 | 30 / 30 / 30 | 4 / 4 / 9 | 21 / 25 / 29 |
+
+- Every Stage K response has fewer falls than carry on at every level, significantly except H1 `realistic_2` at 0.80 m/s, where carry on fell only 12 times (8 prevented / 5 caused, p 0.58).
+- **The G1's margin over the hand-written lever does not hold at the other levels.** At 1.15 and 1.35 m/s each G1 Stage K response is level with `quicker` (p 0.75 to 1). Its main-test lead (23–29 against 46) is specific to that cohort; `quicker`'s 46 falls there is high next to its 12 and 29 at the levels on either side. Pooled over the three levels (512 runs): `quicker` 87, Stage K 65 / 71 / 66.
+- On the H1 the Stage K responses have fewer falls than the hand-written lever at every level (significant at 0.80 m/s for two, at 1.15 m/s for one, at 1.5 m/s for all three).
+- **The reading offered above for the H1 is not supported.** If the H1's Stage K responses had fitted mild pushes, they should beat Stage I's at 0.80 and 1.15 m/s. At 0.80 they are mixed (4 / 4 / 9 against 9 / 9 / 4) and at 1.15 slightly worse (21 / 25 / 29 against 20 / 23 / 19). Stage I's H1 responses are as good as or better than Stage K's at every level.
+
+**What Stage K shows, with the sweep.** Under estimated contact, full training noise, finite forces and a gyro trigger, the search still finds and proves a response on both robots, and every one beats doing nothing at every force level tested. Against the best hand-written lever the search wins clearly on the H1 and only in one of three cohorts on the G1. Searching again in the realistic setting did not reliably improve on the responses found with exact sensing: those carried over. That makes the remaining cost the 437–634 falls each practice spent, and Stage L asks whether carrying a response over and only confirming it is enough.
+
+## Stage L: carry the exact-sensing response over and only confirm it (`realistic_search.py`), fixed before any outcome was seen
+
+Written 2026-12-12 after Stage K and its sweep were read, and committed before any Stage L seed was run. Stage K showed that searching again under realistic sensing did not reliably beat Stage I's responses, which carried over. Each Stage K practice spent 437–634 falls. Stage L asks the cheaper question: if a response found in the easy simulator is only *confirmed* in the realistic setting, is that enough to adopt it, and at what cost in falls?
+
+1. **Responses.** Stage I's three responses per robot, as they are (found with exact contact, no noise, velocity kicks, the velocity alarm).
+2. **Confirmation.** Stage K's setting exactly: estimated contact, full training noise, 200 ms forces drawn evenly from G1 1.15–1.35 m/s and H1 0.80–1.50 m/s, the calibrated gyro alarm, the 10 s episode clock. 500 fresh pushes per response, the response and doing nothing in turn (response first), one try per push, no rewinding. Adopted only if the response has fewer falls than doing nothing with one-sided p < 0.05 (Fisher's exact test on alarmed tries), Stage I's rule.
+3. **Seeds.** G1 response n from 540,000 + 500 n, H1 from 545,000 + 500 n (n = 0, 1, 2). Unused by any stage.
+4. **Reported.** Per response: adopted or not, p, no-fall counts, and every fall among the 500 pushes (the cost). Compared with each Stage K practice's 437–634 falls.
+5. **Success, fixed now.** For a robot: at least two of the three carried-over responses are adopted. The test performance of these responses under realistic sensing is already known from Stage K's test (G1 41 / 45 / 27, H1 91 / 101 / 88 falls of 256); Stage L adds only whether the cheap confirmation reaches adoption and what it costs.
+6. **Known before the run.** About half the confirmation tries are doing nothing, so roughly half the falls spent are falls the response could not prevent. Stage I's own search spent 585–829 falls in the exact simulator; that cost is not counted here because simulator falls are free, but it would count if the search itself ran on hardware.

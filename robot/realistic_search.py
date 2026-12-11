@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import fisher_exact
 
 from robot.checkpoint import Checkpoint, append_csv_row, read_json, write_json
 from robot.learn import compare
@@ -35,6 +36,7 @@ TEST_N, QUIET_N = 256, 40
 PRACTICE_FORCES = {robot: (min(levels), max(levels)) for robot, levels in FEASIBILITY.items()}  # drawn evenly, as Stage I drew pushes
 SWEEP = {robot: tuple(v for v in levels if v != TEST_STRENGTH[robot]) for robot, levels in FEASIBILITY.items()}  # the other screened levels
 SWEEP_SEED, SWEEP_N = {"g1": 532_000, "h1": 533_000}, 128
+CARRY_SEED = {"g1": 540_000, "h1": 545_000}  # Stage L: Stage I response n confirmed from seed + 500 n
 
 
 def realistic_walker(robot: str) -> tuple[Walker, float]:
@@ -118,6 +120,40 @@ def sweep(robot: str, root: Path) -> None:
         progress.collect(str(strength), [(s, strength) for s in range(first, first + SWEEP_N)], lambda case: branches(walker, gyro, levers, case))
 
 
+def carry_over(robot: str, n: int, root: Path) -> None:
+    """Stage L: Stage I's response n confirmed under realistic sensing, alternating with doing nothing; restarted, it carries on.
+
+    Row: seed, force, 0 for the response or 1 for doing nothing, alarm row (-1: none), whether it fell."""
+    walker, gyro = realistic_walker(robot)
+    knobs = read_json(STAGE_I)[robot]["practices"][f"self_found_{n}"]["knobs"]
+    lever = response([knobs[k] for k in KNOBS])
+    first, path = CARRY_SEED[robot] + n * CONFIRM, root / f"carry-{robot}-{n}.csv"
+    forces = np.random.default_rng([first, 3]).uniform(*PRACTICE_FORCES[robot], CONFIRM)
+    for i in range(len(saved(path, repair=True)), CONFIRM):
+        run, snapshot, fall, command = at_alarm(walker, gyro, first + i, float(forces[i]))
+        if i % 2 == 0 and snapshot is not None:
+            fall = recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"]
+        append_csv_row(path, [first + i, forces[i], i % 2, -1 if snapshot is None else snapshot[2], int(fall is not None)])
+
+
+def carried(robot: str, root: Path) -> dict[str, Any]:
+    """Each carried-over response's confirmation: no falls of alarmed tries for it and for doing nothing, Fisher p, adoption, cost."""
+    out = {}
+    for n in range(PRACTICES):
+        rows = saved(root / f"carry-{robot}-{n}.csv")
+        assert len(rows) == CONFIRM, f"{robot} carry-over {n} is not finished"
+        alarmed = rows[rows[:, 3] >= 0]
+        counts = [[int(alarmed[(alarmed[:, 2] == arm), 4].sum()), int((alarmed[:, 2] == arm).sum())] for arm in (0, 1)]
+        p = float(fisher_exact([[fell, tries - fell] for fell, tries in counts], alternative="less").pvalue)  # type: ignore[attr-defined]
+        out[f"self_found_{n}"] = {
+            "no_fall_of_tries": {"response": [counts[0][1] - counts[0][0], counts[0][1]], "do_nothing": [counts[1][1] - counts[1][0], counts[1][1]]},
+            "fisher_p": p,
+            "adopted": p < 0.05,
+            "falls_spent": int(rows[:, 4].sum()),
+        }
+    return out
+
+
 def tables(root: Path) -> dict[str, Any]:
     """The practices' verdicts and the paired test tables, from the saved runs."""
     out: dict[str, Any] = {}
@@ -160,6 +196,8 @@ def tables(root: Path) -> dict[str, Any]:
                     "falls": {name: int(v.sum()) for name, v in f.items()},
                     "against": {ref: {n: compare(f[n], f[ref], rng) for n in adopted} for ref in ("carry_on", best)},
                 }
+        if (root / f"carry-{robot}-{PRACTICES - 1}.csv").exists():
+            out[robot]["carry_over"] = carried(robot, root)
     return out
 
 
@@ -207,6 +245,20 @@ def write_report(result: dict[str, Any]) -> None:
                     h = s["against"][best][name]
                     lines.append(f"  - `{name}`: vs carry on {c['falls_prevented']} / {c['falls_caused']}, p={c['mcnemar_p']:.2g}; vs `{best}` {h['falls_prevented']} / {h['falls_caused']}, p={h['mcnemar_p']:.2g}.")
         lines.append("")
+    if all("carry_over" in r for r in result.values()):
+        lines += [
+            "## Stage L: carry Stage I's response over and only confirm it",
+            "",
+            "500 fresh realistic pushes per response, alternating with doing nothing; Stage I's adoption rule.",
+            "",
+            "| Response | No fall: response / do nothing | Fisher p | Adopted | Falls spent |",
+            "|---|---|---:|---|---:|",
+        ]
+        for robot, r in result.items():
+            for name, c in r["carry_over"].items():
+                a, b = c["no_fall_of_tries"]["response"], c["no_fall_of_tries"]["do_nothing"]
+                lines.append(f"| {robot.upper()} `{name}` | {a[0]}/{a[1]} / {b[0]}/{b[1]} | {c['fisher_p']:.2g} | {'yes' if c['adopted'] else 'no'} | {c['falls_spent']} |")
+        lines.append("")
     lines += ["Reproduce: `python -m robot.realistic_search --run-dir <dir>`.", ""]
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
 
@@ -217,6 +269,8 @@ def run(root: Path, workers: int) -> None:
         for job in [pool.submit(practice, robot, n, root) for robot in TEST_STRENGTH for n in range(PRACTICES)]:
             job.result()
         for job in [pool.submit(part, robot, root) for part in (evaluate, sweep) for robot in TEST_STRENGTH]:
+            job.result()
+        for job in [pool.submit(carry_over, robot, n, root) for robot in TEST_STRENGTH for n in range(PRACTICES)]:
             job.result()
     result = tables(root)
     write_json(OUT_JSON, result)

@@ -10,5 +10,5 @@ def test_seed_blocks_are_disjoint_and_sweep_skips_the_test_strength():
         seeds = [seed for block in blocks for seed in block]
         assert len(seeds) == len(set(seeds))
         assert k.TEST_STRENGTH[robot] not in k.SWEEP[robot] and len(k.SWEEP[robot]) == 2
-    everything = [s for r in k.TEST_STRENGTH for s in (*range(k.PRACTICE_SEED[r], k.PRACTICE_SEED[r] + PRACTICES * (SEARCH + CONFIRM)), *range(k.TEST_SEED[r], k.TEST_SEED[r] + 540), *range(k.SWEEP_SEED[r], k.SWEEP_SEED[r] + 328))]
+    everything = [s for r in k.TEST_STRENGTH for s in (*range(k.PRACTICE_SEED[r], k.PRACTICE_SEED[r] + PRACTICES * (SEARCH + CONFIRM)), *range(k.TEST_SEED[r], k.TEST_SEED[r] + 540), *range(k.SWEEP_SEED[r], k.SWEEP_SEED[r] + 328), *range(k.CARRY_SEED[r], k.CARRY_SEED[r] + PRACTICES * CONFIRM))]
     assert len(everything) == len(set(everything))
