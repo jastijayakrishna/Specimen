@@ -18,7 +18,8 @@ import torch
 from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import HORIZON, MOVE_ROWS, build_episode, quiet_walk, realistic_walker, respond, to_alarm
-from robot.new_moves import BATCH, CHECK, GENERATIONS, LIMIT, POPULATION, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
+from robot.evolve import evolve, spread
+from robot.new_moves import LIMIT, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import setup as stage_p_setup
 from robot.new_moves import state as stage_p
@@ -100,34 +101,15 @@ def finetune(workers: int) -> dict[str, Any]:
     size = sum(p.numel() for p in actor(realistic_walker(ROBOT)[0]))
     progress = Checkpoint(ROOT / "finetune.json", {"sigma": SIGMA, "rate": RATE, "size": size})
     rng = np.random.default_rng([TEST_SEED, 7])
-    history = progress.rows.setdefault("generations", [])
-    delta = np.array(history[-1]["delta"]) if history else np.zeros(size)
-    validation, train_ids = list(range(VALIDATION_N)), np.arange(VALIDATION_N, len(seeds))
+    validation = list(range(VALIDATION_N))
     with ProcessPoolExecutor(workers, initializer=setup, initargs=(seeds,)) as pool:
 
         def scores(deltas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-            parts = [ids[i::workers] for i in range(workers)]
-            done = list(pool.map(episodes, [(deltas, p) for p in parts]))
-            out = np.zeros((len(deltas), len(ids)))
-            for k, part in enumerate(parts):
-                for j, i in enumerate(part):
-                    out[:, ids.index(i)] = np.array(done[k])[:, j]
-            return out
+            return spread(pool, workers, episodes, deltas, ids)
 
-        if not history:
-            progress.rows["original_validation"] = [float(scores([delta], validation)[0].mean())]
-        for g in range(len(history), GENERATIONS):
-            batch = rng.choice(train_ids, BATCH, replace=False).tolist()
-            noise = rng.normal(size=(POPULATION // 2, size))
-            fitness = scores([delta + SIGMA * e for e in noise] + [delta - SIGMA * e for e in noise], batch).mean(1)
-            ranks = np.argsort(np.argsort(fitness)) / (len(fitness) - 1) - 0.5
-            delta = delta + RATE / (POPULATION * SIGMA) * ((ranks[: POPULATION // 2] - ranks[POPULATION // 2 :]) @ noise)
-            row = {"generation": g, "batch_fitness": float(fitness.mean()), "delta": delta.tolist()}
-            if (g + 1) % CHECK == 0:
-                row["validation"] = float(scores([delta], validation)[0].mean())
-            history.append(row)
-            progress.save()
-            print("finetune", g, round(row["batch_fitness"], 3), row.get("validation"), flush=True)
+        if not progress.rows.get("generations"):
+            progress.rows["original_validation"] = [float(scores([np.zeros(size)], validation)[0].mean())]
+        history = evolve(progress, "delta", np.zeros(size), rng, scores, np.arange(VALIDATION_N, len(seeds)), validation, SIGMA, RATE, "finetune")
     original = {"generation": -1, "validation": progress.rows["original_validation"][0], "delta": np.zeros(size).tolist()}
     best = max([original, *(h for h in history if "validation" in h)], key=lambda h: h["validation"])
     return {

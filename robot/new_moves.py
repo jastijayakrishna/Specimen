@@ -17,6 +17,7 @@ import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import HORIZON, Alarm, build_episode, realistic_walker, respond, to_alarm
+from robot.evolve import BATCH, POPULATION, evolve, spread
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
@@ -30,7 +31,7 @@ FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6)}  # practice leans hard: most mil
 PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000}, 800, 200
 TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000}, 512
 LIMIT, HIDDEN = 0.25, 16
-POPULATION, BATCH, SIGMA, RATE, GENERATIONS, CHECK = 48, 60, 0.05, 0.03, 80, 10
+SIGMA, RATE = 0.05, 0.03
 
 
 def size(walker: Walker) -> tuple[int, int]:
@@ -109,40 +110,17 @@ def train(robot: str, workers: int) -> dict[str, Any]:
     progress = Checkpoint(ROOT / f"train-{robot}.json", {"robot": robot, "population": POPULATION, "batch": BATCH, "sigma": SIGMA, "rate": RATE})
     rng = np.random.default_rng([PRACTICE_SEED[robot], 7])
     theta = np.zeros(count(robot))
-    shapes_ = shapes(robot)
-    theta[: int(np.prod(shapes_[0]))] = rng.normal(0, 1 / np.sqrt(shapes_[0][1]), int(np.prod(shapes_[0])))
-    history = progress.rows.setdefault("generations", [])
-    if history:
-        theta = np.array(history[-1]["theta"])
+    first = shapes(robot)[0]
+    theta[: int(np.prod(first))] = rng.normal(0, 1 / np.sqrt(first[1]), int(np.prod(first)))
     with ProcessPoolExecutor(workers, initializer=setup, initargs=(robot, practice_seeds(robot))) as pool:
-        total = pool.submit(len_cases).result()
-        validation, train_ids = list(range(VALIDATION_N)), np.arange(VALIDATION_N, total)
+        validation = list(range(VALIDATION_N))
 
         def scores(thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-            parts = [ids[i::workers] for i in range(workers)]
-            done = list(pool.map(evaluate, [(thetas, p) for p in parts]))
-            out = np.zeros((len(thetas), len(ids)))
-            for k, part in enumerate(parts):
-                for j, i in enumerate(part):
-                    out[:, ids.index(i)] = np.array(done[k])[:, j]
-            return out
+            return spread(pool, workers, evaluate, thetas, ids)
 
-        if not history:
-            base = scores([np.zeros_like(theta)], validation)[0]
-            progress.rows["knob_validation"] = [float(base.mean())]
-        for g in range(len(history), GENERATIONS):
-            batch = rng.choice(train_ids, BATCH, replace=False).tolist()
-            noise = rng.normal(size=(POPULATION // 2, len(theta)))
-            members = [theta + SIGMA * e for e in noise] + [theta - SIGMA * e for e in noise]
-            fitness = scores(members, batch).mean(1)
-            ranks = np.argsort(np.argsort(fitness)) / (len(fitness) - 1) - 0.5
-            theta = theta + RATE / (POPULATION * SIGMA) * ((ranks[: POPULATION // 2] - ranks[POPULATION // 2 :]) @ noise)
-            row = {"generation": g, "batch_fitness": float(fitness.mean()), "theta": theta.tolist()}
-            if (g + 1) % CHECK == 0:
-                row["validation"] = float(scores([theta], validation)[0].mean())
-            history.append(row)
-            progress.save()
-            print(robot, g, round(row["batch_fitness"], 3), row.get("validation"), flush=True)
+        if not progress.rows.get("generations"):
+            progress.rows["knob_validation"] = [float(scores([np.zeros_like(theta)], validation)[0].mean())]
+        history = evolve(progress, "theta", theta, rng, scores, np.arange(VALIDATION_N, pool.submit(len_cases).result()), validation, SIGMA, RATE, robot)
     checked = [h for h in history if "validation" in h]
     best = max(checked, key=lambda h: h["validation"])
     return {
