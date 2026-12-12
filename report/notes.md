@@ -808,3 +808,29 @@ Written 2026-12-12 and committed before any Stage M seed was run. Three explorat
 4. **Success, fixed now.** Against each fixed arm separately, adaptation wins if, over all pushes: it has fewer falls; the exact two-sided McNemar test gives p < 0.025 (Bonferroni for two comparisons); and more sequences have fewer adaptive falls than more, with a two-sided exact sign test over sequences (ties dropped) at p < 0.025. With 12 untied sequences that takes 11 wins. The README may say adaptation beats a fixed gain only for an arm it wins against, and "beats each fixed gain tested" only if it wins against both. If it wins against neither, the README says so.
 5. **Reported, not part of success.** Falls on the sixth trial after each change; falls per phase; early alarms (before force onset) per arm, and each comparison on the pushes where no arm alarmed early; knee angle within 0.035 rad on the sixth trial (the quantity the rule regulates, so not evidence of safety); each fall replayed from its alarm with three alternatives, as in the pilot.
 6. **Known before the run.** Pushes within a sequence share a history and are correlated; the sign test over sequences is the guard against counting them as independent. The pilot suggests no difference from fixed 1.25 once the alarm confound is gone, and an advantage over fixed 1.0 under load (in the payload study the original gains fell 82 times against 17 for learned gains at 6 and 14 kg). In the first phase the adaptive arm and fixed 1.0 have the same gain and threshold, so their outcomes there are identical. The 1.25 gain was picked after the payload study, on its result, which favours that arm. The 0.6881 reference comes from the payload study's unloaded walks. A timing check ran before this commit on throwaway seeds from 900,000 with a shortened schedule; its 13 trials are not part of any result.
+
+## Stage M results (`results/continuous-m.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Alarm calibration on the 60 quiet walks: gain 1.0 threshold 0.754, gain 1.25 threshold 0.967, 3 of 60 over each (the pilot gave both arms 0.769). 12 sequences, 588 paired pushes. No fall came without an alarm except one fixed 1.25 run.
+
+| Falls of 588 | Adaptive | Fixed 1.0 | Fixed 1.25 |
+|---|---:|---:|---:|
+| All pushes | 189 | 240 | 184 |
+| Sixth trial after a change (72) | 23 | 32 | 26 |
+| Alarms before the push | 71 | 4 | 3 |
+
+| Adaptive against | Saved / caused | McNemar p | Sequences won / lost / tied | Sign p | Win |
+|---|---|---:|---|---:|---|
+| Fixed 1.0 | 93 / 42 | 0.00001 | 11 / 0 / 1 | 0.001 | **yes** |
+| Fixed 1.25 | 67 / 72 | 0.73 | 4 / 7 / 1 | 0.55 | **no** |
+
+Falls per phase, adaptive / fixed 1.0 / fixed 1.25: unloaded 19 / 19 / 20; 6 kg 9 / 11 / 3; 14 kg 10 / 59 / 15; load removed 26 / 15 / 19; slippery 55 / 57 / 57; slippery + 14 kg 50 / 71 / 52; normal again 20 / 8 / 18.
+
+**Against what was set as success.** Adaptation wins against fixed 1.0 and does not win against fixed 1.25. The README may say only that one adapted gain beats the original gains; it does not beat the fixed 1.25 gain, and "beats each fixed gain tested" is not supported.
+
+**Reading.**
+- With its own calibrated alarm, the fixed 1.25 arm is level with adaptation (184 vs 189). The pilot's 85 vs 108 came from the shared alarm, as the review suspected. On the pushes where no arm alarmed early the two are still level (163 vs 171).
+- Against the original gains the adaptive arm wins under load (14 kg: 10 vs 59; slippery + 14 kg: 50 vs 71) and loses after the load comes off (26 vs 15, 20 vs 8), when it still carries a raised gain for a few trials.
+- **The adaptive arm now has the early-alarm problem.** 69 of its 71 early alarms came in the two phases after the load is removed, when its gain is still high while it walks unloaded, against a threshold calibrated at 1.0: the mechanism that hurt fixed 1.25 in the pilot. The protocol fixed this threshold as part of the method. An alarm threshold that moves with the gain is an untested fix, not a result.
+- Slippery floor is unchanged by any gain (55–57 falls of 83); the rule reads knee angle and cannot sense friction.
+- Knee angle on the sixth trial was within 0.035 rad on 63 of 72 changes; the rule regulates that quantity, so this is not evidence of safety.

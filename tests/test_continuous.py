@@ -18,6 +18,17 @@ def test_stage_m_seeds_are_fresh_and_disjoint():
     assert set(stage_m).isdisjoint(seeds(PILOT)) and set(stage_m).isdisjoint(CALIBRATION)
 
 
+def test_stage_m_thresholds_and_verdict_rebuild_from_the_archive():
+    from robot.continuous import stage_m
+    from robot.sensors import threshold_matching
+
+    study = read_json(RESULTS / "continuous-m.json")
+    for gain, calibration in study["calibration"].items():
+        assert threshold_matching(calibration["peaks"], 3) == (calibration["gyro"], calibration["hits"])
+        assert [study["plan"]["gyro"][arm] for arm, g in STAGE_M["arms"].items() if str(g) == gain][0] == calibration["gyro"]
+    assert stage_m(study["streams"], study["plan"]["reference"]) == study["summary"]
+
+
 def test_randomized_schedule_has_six_unannounced_changes_and_distinct_seeds():
     seeds = set()
     for i in range(STREAMS):
