@@ -110,6 +110,7 @@ class Walker:
         self.feet = self.model.jnt_bodyid[[self.model.nu // 2, self.model.nu]].tolist()        # the body each leg's last joint moves, left then right
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
+        self.lag = 0                                                    # actuation delay, physics steps: the old targets hold this long
         self.contact_estimate: tuple[tuple[int, ...], np.ndarray] | None = None        # None: the simulator's contact force. Else (actuated-joint indices, |torque| thresholds) for the two feet.
 
     def estimate_contact(self, indices: Any, thresholds: Any) -> None:
@@ -123,6 +124,7 @@ class Walker:
         self.policy.hidden_state.zero_()
         self.policy.cell_state.zero_()
         self.cmd, self.action, self.target, self.clock = cmd, np.zeros(self.model.nu, dtype=np.float32), self.default, 0
+        self.held = self.target
         self.tempo, self.stiffness, self.crouch, self.felt_v = DECIMATION, 1.0, 0.0, np.zeros(3)
         self.rng = np.random.default_rng(0)
 
@@ -134,9 +136,11 @@ class Walker:
         d = self.data
         # MuJoCo updates these array views in place at every physics step.
         joint_pos, joint_vel, ctrl = d.qpos[7:], d.qvel[6:], d.ctrl
-        for _ in range(DECIMATION):
-            ctrl[:] = ((self.target - joint_pos) * self.kp - joint_vel * self.kd) * self.stiffness
+        for i in range(DECIMATION):
+            target = self.held if i < self.lag else self.target
+            ctrl[:] = ((target - joint_pos) * self.kp - joint_vel * self.kd) * self.stiffness
             mujoco.mj_step(self.model, d)  # type: ignore[attr-defined]
+        self.held = self.target
         self.clock += self.tempo
         qpos, qvel = d.qpos.copy(), d.qvel.copy()
         if self.noise:
@@ -147,6 +151,7 @@ class Walker:
         tilt = np.arccos(-obs[5])                                   # the truth, for the fall rule: read before the gravity reading gets its noise
         if self.noise:
             obs[3:6] += np.float32(self.noise * NOISE[3]) * self.rng.uniform(-1, 1, 3).astype(np.float32)
+        self.obs = obs                                              # what the policy read, noise included
         with torch.no_grad():
             self.action = self.policy(torch.from_numpy(obs)[None]).numpy()[0]
         self.target = self.action * self.action_scale + self.default + self.crouch * self.crouch_pose
@@ -195,11 +200,11 @@ class Walker:
         """All that the coming steps depend on: the physics state with the solver's warm start, the controller's memory, last action and clock, the levers, and where the sensor noise stands."""
         physics = np.empty(mujoco.mj_stateSize(self.model, PHYSICS))  # type: ignore[attr-defined]
         mujoco.mj_getState(self.model, self.data, physics, PHYSICS)  # type: ignore[attr-defined]
-        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state
+        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.held, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state
 
     def load(self, saved: tuple[Any, ...]) -> None:
         """Restore a snapshot produced by `save()`."""
-        physics, hidden, cell, self.cmd, self.action, self.target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state = saved
+        physics, hidden, cell, self.cmd, self.action, self.target, self.held, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state = saved
         mujoco.mj_setState(self.model, self.data, physics, PHYSICS)  # type: ignore[attr-defined]
         self.policy.hidden_state.copy_(hidden)
         self.policy.cell_state.copy_(cell)

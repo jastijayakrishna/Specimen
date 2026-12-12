@@ -79,10 +79,11 @@ def test_zero_network_is_the_knob_response():
 def test_stage_r_rebuilds_from_the_archive():
     from robot import limits
 
-    archive = json.loads(gzip.decompress(limits.TRIALS.read_bytes()))
-    assert [r["seed"] for r in archive["rows"]] == list(range(limits.TEST_SEED, limits.TEST_SEED + limits.TEST_N))
+    stage = limits.STAGES["r"]
+    archive = json.loads(gzip.decompress(stage.trials.read_bytes()))
+    assert [r["seed"] for r in archive["rows"]] == list(range(stage.test_seed, stage.test_seed + limits.TEST_N))
     rebuilt = limits.tables(archive["rows"], archive["calibration"])
-    assert json.loads(json.dumps(rebuilt)) == json.loads(limits.OUT.read_text())
+    assert json.loads(json.dumps(rebuilt)) == json.loads(stage.out.read_text())
 
 
 @pytest.mark.slow

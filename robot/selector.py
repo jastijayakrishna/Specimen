@@ -157,6 +157,12 @@ def policy(x: np.ndarray, y: np.ndarray, model: str) -> Any:
     return lambda z: predict(z).argmin(1)
 
 
+def stage_n2_policy() -> Any:
+    """Stage N2's H1 selector, refitted on its saved practice: a function from readings to response indices."""
+    practice = json.loads(gzip.decompress((RESULTS / "selector-n2-trials.json.gz").read_bytes()))["h1"]["practice"]
+    return policy(*arrays(practice, list(menu("h1"))), read_json(RESULTS / "selector-n2.json")["h1"]["practice"]["model"])
+
+
 def cross_validated(x: np.ndarray, y: np.ndarray, model: str, folds: int = 5) -> int:
     """Falls a policy makes on held-out practice pushes, five folds."""
     order = np.random.default_rng(0).permutation(len(x))

@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from robot.run import BINS, START, expected_contacts, scores, surprise
-from robot.walker import CFG, CTRL_HZ, DEFAULT, FALL_HEIGHT, FALL_TILT, H1_FALL_HEIGHT, NOISE, Episode, Walker, config, episode, fallen, observation
+from robot.walker import CFG, CTRL_HZ, DECIMATION, DEFAULT, FALL_HEIGHT, FALL_TILT, H1_FALL_HEIGHT, NOISE, Episode, Walker, config, episode, fallen, observation
 
 
 @pytest.fixture(scope="module")
@@ -193,6 +193,27 @@ def test_restoring_a_saved_state_and_carrying_on_reproduces_the_rest_of_the_orig
         run.load(saved)
         again = [run.step() for _ in range(saved_at, len(original["q"]))]
         assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
+
+
+@pytest.mark.sim
+def test_an_actuation_delay_changes_the_run_and_is_restored_with_the_state(walker: Walker) -> None:
+    undelayed = episode(walker, 3, "push", 2.0)
+    walker.lag = DECIMATION
+    try:
+        delayed = episode(walker, 3, "push", 2.0)
+        run = Episode(walker, 3, "push", 2.0)
+        for _ in range(100):
+            run.step()
+        saved = run.save()
+        walker.target = walker.target + 0.3      # a target the delay would still hold after the restore if it were not saved
+        for _ in range(20):
+            run.step()
+        run.load(saved)
+        again = [run.step()["q"] for _ in range(100, len(delayed["q"]))]
+    finally:
+        walker.lag = 0
+    assert not np.array_equal(delayed["q"][:100], undelayed["q"][:100])
+    assert np.array_equal(again, delayed["q"][100:])
 
 
 @pytest.mark.sim

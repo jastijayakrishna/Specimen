@@ -1,17 +1,19 @@
-"""Stage R: do the H1's learned per-push choice and learned joint moves still help when its motors have the real torque limits?
+"""Stages R and S: do the H1's learned per-push choice and learned joint moves still help when its motors have the real torque
+limits (R), and also a 20 ms actuation delay (S)?
 
-Protocol in report/notes.md. The MuJoCo model clamps no torque; here every leg actuator is clamped to the H1 URDF's effort limit and
+Protocols in report/notes.md. The MuJoCo model clamps no torque; here every leg actuator is clamped to the H1 URDF's effort limit and
 the gyro alarm is recalibrated. Nothing is retrained: the selector is Stage N2's, trained on its practice archive, and the joint
 moves are Stage P's network.
 
-    python -m robot.limits --workers 10
+    python -m robot.limits --stage s --workers 10
 """
 
 import argparse
 import gzip
 import json
 from concurrent.futures import ProcessPoolExecutor
-from typing import Any
+from pathlib import Path
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -22,38 +24,54 @@ from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import alarm, network, recover, unpack
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
-from robot.selector import arrays, case, menu, policy
+from robot.selector import case, menu, stage_n2_policy
 from robot.stats import compare
-from robot.walker import Walker
+from robot.walker import DECIMATION, Walker
 
-ROOT, OUT = DATA / "limits", RESULTS / "limits.json"
-TRIALS = RESULTS / "limits-trials.json.gz"
 EFFORT = np.array([200, 200, 200, 300, 40] * 2, float)  # unitree_rl_gym h1.urdf, N·m
-TEST_SEED, TEST_N, CHUNK = 837_000, 2048, 50
-CALIBRATION = range(839_100, 839_160)
+TEST_N, CHUNK = 2048, 50
 ALPHA = 0.05 / 2
 
 
-def limited() -> Walker:
+class Stage(NamedTuple):
+    name: str
+    lag: int            # actuation delay in physics steps of 2 ms
+    test_seed: int
+    calibration: range
+
+    @property
+    def out(self) -> Path:
+        return RESULTS / f"{self.name}.json"
+
+    @property
+    def trials(self) -> Path:
+        return RESULTS / f"{self.name}-trials.json.gz"
+
+
+STAGES = {"r": Stage("limits", 0, 837_000, range(839_100, 839_160)), "s": Stage("delay", DECIMATION, 870_000, range(872_100, 872_160))}
+
+
+def limited(lag: int = 0) -> Walker:
     walker, _ = realistic_walker("h1")
     walker.model.actuator_forcelimited[:] = 1
     walker.model.actuator_forcerange[:] = np.stack([-EFFORT, EFFORT], 1)
+    walker.lag = lag
     return walker
 
 
-def calibrate() -> dict[str, Any]:
-    """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), with the torque limits."""
-    walker = limited()
-    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in CALIBRATION), strict=True)
+def calibrate(stage: Stage) -> dict[str, Any]:
+    """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), in the stage's setting."""
+    walker = limited(stage.lag)
+    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in stage.calibration), strict=True)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20)
     return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
 
 
-def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
-    start, gyro, theta = task
-    walker, levers = limited(), menu("h1")
+def record(task: tuple[Stage, int, float, list[float]]) -> list[dict[str, Any]]:
+    stage, start, gyro, theta = task
+    walker, levers = limited(stage.lag), menu("h1")
     moves = network(unpack(np.array(theta), "h1"), walker)
-    todo = list(range(TEST_SEED + start, TEST_SEED + min(start + CHUNK, TEST_N)))
+    todo = list(range(stage.test_seed + start, stage.test_seed + min(start + CHUNK, TEST_N)))
 
     def one(seed: int) -> dict[str, Any]:
         row = case(walker, gyro, levers, seed, TEST_STRENGTH["h1"])
@@ -61,14 +79,13 @@ def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
         row["moves"] = None if at is None else {"knob": recover(at, levers["realistic_0"], None)[0], "learned": recover(at, levers["realistic_0"], moves)[0]}
         return row
 
-    progress = Checkpoint(ROOT / f"test-{start}.json", {"gyro": gyro, "seeds": todo})
+    progress = Checkpoint(DATA / stage.name / f"test-{start}.json", {"gyro": gyro, "seeds": todo})
     return progress.collect("rows", todo, one)
 
 
 def tables(rows: list[dict[str, Any]], calibration: dict[str, Any]) -> dict[str, Any]:
     names = list(menu("h1"))
-    practice = json.loads(gzip.decompress((RESULTS / "selector-n2-trials.json.gz").read_bytes()))["h1"]["practice"]
-    choose = policy(*arrays(practice, names), read_json(RESULTS / "selector-n2.json")["h1"]["practice"]["model"])
+    choose = stage_n2_policy()
     fell = {n: np.array([r["falls"][n] is not None for r in rows]) for n in names}
     picks = [names[int(choose(np.array([r["x"]], np.float32))[0])] if r["alarm"] is not None else "realistic_0" for r in rows]
     fell["selector"] = np.array([r["falls"][p] is not None for r, p in zip(rows, picks, strict=True)])
@@ -92,20 +109,22 @@ def tables(rows: list[dict[str, Any]], calibration: dict[str, Any]) -> dict[str,
     }
 
 
-def run(workers: int) -> None:
+def run(stage: Stage, workers: int) -> None:
     theta = read_json(STAGE_P)["h1"]["theta"]
     with ProcessPoolExecutor(workers) as pool:
-        calibration = pool.submit(calibrate).result()
+        calibration = pool.submit(calibrate, stage).result()
         print(calibration, flush=True)
-        chunks = list(pool.map(record, [(start, calibration["gyro"], theta) for start in range(0, TEST_N, CHUNK)]))
+        chunks = list(pool.map(record, [(stage, start, calibration["gyro"], theta) for start in range(0, TEST_N, CHUNK)]))
     rows = [r for chunk in chunks for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "rows": rows}).encode(), mtime=0))
+    stage.trials.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "rows": rows}).encode(), mtime=0))
     result = tables(rows, calibration)
-    write_json(OUT, result)
+    write_json(stage.out, result)
     print(result["falls"], result["moves"]["falls"], result["verdicts"], result["knob_rows_agree"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", choices=STAGES, default="r")
     parser.add_argument("--workers", type=int, default=10)
-    run(parser.parse_args().workers)
+    args = parser.parse_args()
+    run(STAGES[args.stage], args.workers)
