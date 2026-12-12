@@ -13,7 +13,7 @@ ROOT = Path(__file__).parents[1]
 REPORT_DIR = ROOT / "report"
 RESULTS = ROOT / "results"
 
-REPORT = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
+README = (ROOT / "README.md").read_text(encoding="utf-8")
 RECOVERY = json.loads((RESULTS / "self_found.json").read_text(encoding="utf-8"))
 VALIDATION_PILOT = json.loads((RESULTS / "validation-pilot.json").read_text(encoding="utf-8"))
 VALIDATION_FRESH = json.loads((RESULTS / "validation-fresh.json").read_text(encoding="utf-8"))
@@ -26,31 +26,17 @@ UPLIFT_GATE = json.loads((RESULTS / "uplift-gate.json").read_text(encoding="utf-
 LATERAL_RECOVERY = json.loads((RESULTS / "lateral-recovery.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize(("label", "g1", "h1"), [
-    ("Unchanged walking policy", "carry_on", "carry_on"),
-    ("Dummy intervention", "dummy_0", "dummy_0"),
-    ("Best previously evaluated hand-written response on these episodes", "quicker", "with_it_quick"),
-    ("Practice 1", "self_found_0", "self_found_0"),
-    ("Practice 2", "self_found_1", "self_found_1"),
-    ("Practice 3", "self_found_2", "self_found_2"),
-])
-def test_recovery_table_matches_the_ten_second_results(label: str, g1: str, h1: str) -> None:
-    counts = [RECOVERY[robot]["watched_10_s"]["falls"][method] for robot, method in (("g1", g1), ("h1", h1))]
-    assert f"| {label} | {counts[0]} | {counts[1]} |" in REPORT
-
-
-@pytest.mark.parametrize("robot", ["g1", "h1"])
-def test_headline_matches_the_saved_practices_and_test_outcomes(robot: str) -> None:
-    recorded = RECOVERY[robot]
-    watch = recorded["watched_10_s"]
-    count = watch["alarm_states"]
-    assert count == watch["runs"] == 600
-    assert f"Across {count} paired test pushes per robot" in REPORT
-    assert all(practice["adopted"] for practice in recorded["practices"].values())
-    falls = [watch["falls"][name] for name in recorded["practices"]]
-    assert f'{watch["falls"]["carry_on"]} to {min(falls)}–{max(falls)} on Unitree {robot.upper()}' in REPORT
-    rates = [-100 * watch["against_carry_on"][name]["difference_in_fall_rate"] for name in recorded["practices"]]
-    assert f"{min(rates):.1f}–{max(rates):.1f}" in REPORT
+@pytest.mark.parametrize(("robot", "hand"), [("g1", "quicker"), ("h1", "with_it_quick")])
+def test_readme_matches_the_ten_second_results(robot: str, hand: str) -> None:
+    watch = RECOVERY[robot]["watched_10_s"]
+    assert watch["alarm_states"] == watch["runs"] == 600
+    assert all(practice["adopted"] for practice in RECOVERY[robot]["practices"].values())
+    pct = lambda n: f"{100 * n / 600:.1f}%"
+    before = watch["falls"]["carry_on"]
+    falls = sorted(watch["falls"][name] for name in RECOVERY[robot]["practices"])
+    row = (f"| 600 | {pct(before)} ({before}) | {pct(falls[0])[:-1]}–{pct(falls[-1])} ({falls[0]}–{falls[-1]}) | "
+           f"| Met; hand-written best {pct(watch['falls'][hand])}")
+    assert row in README
 
 
 def test_validation_report_matches_saved_pilot_fresh_and_search_results() -> None:

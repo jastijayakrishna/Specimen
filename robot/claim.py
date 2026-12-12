@@ -442,7 +442,7 @@ def write_note(result: Mapping[str, Any]) -> None:
         "",
         "Jaya Krishna J · Independent robotics research · November 2026",
         "",
-        "This note asks three questions about the humanoid result in `report/README.md`. The protocol was written in `report/notes.md` (Stage J) before these seeds were run. The response is each robot's first search, not the search with the fewest falls.",
+        "This note asks three questions about the searched recovery (Result 1 in the main README). The protocol was written in `report/notes.md` (Stage J) before these seeds were run. The response is each robot's first search, not the search with the fewest falls.",
         "",
     ]
     for robot, part in result.items():

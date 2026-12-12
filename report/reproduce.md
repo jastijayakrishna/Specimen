@@ -1,6 +1,10 @@
 # Reproducing Specimen's experiments
 
-[Research overview](../README.md) · [Rebuild the headline figure from saved results](README.md#reproduce-the-main-result)
+[Research overview](../README.md)
+
+## Rebuild the Stage I figure from saved results
+
+`python report/rebuild_recovery_figure.py` recomputes the fall counts from the [1,200 bundled test outcomes](../results/humanoid_recovery_trials.csv), checks them against `results/self_found.json` and redraws [the figure](humanoid_recovery.png). No simulator is needed. [Column definitions](humanoid_recovery_data.md)
 
 ## Replay one published pair on a CPU
 
