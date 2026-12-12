@@ -8,23 +8,20 @@ from typing import Any
 import numpy as np
 
 from robot import h1
-from robot.alarm import held_score, threshold_matching
+from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, digest, read_json, write_json
-from robot.levers import steps
+from robot.core import HORIZON, KNOBS, ForceEpisode, build_episode, quiet_walk, response, steps, tracking_error
 from robot.locks import one_walker
 from robot.paths import DATA, GYM, RESULTS
 from robot.run import FIT
 from robot.run import path as stage_i_log_path
-from robot.self_found import KNOBS, response
 from robot.self_found import OUT as STAGE_I
 from robot.sensors import TriggerWatch, fit_contact, rollout_baseline
 from robot.stats import compare
-from robot.walker import CTRL_HZ, SECONDS, Episode, Walker, config, episode, fallen
+from robot.walker import CTRL_HZ, Episode, Walker, config, episode, fallen
 
 RAW = DATA / "validation"
 RUN_DIR = RAW / "current"
-HORIZON = SECONDS * CTRL_HZ
-FORCE_ROWS = CTRL_HZ // 5
 ARMS = ("carry_on", "gyro", "velocity")
 MODES = (("exact", False, 0), ("contact", True, 0), ("noise", False, 1), ("both", True, 1))
 SEVERITIES = {"g1": (1.5, 2, 2.5), "h1": (1, 1.5, 2)}
@@ -32,49 +29,6 @@ MIN_GAIN, MAX_TRACKING_COST = 5, 0.05
 PILOT_N, FRESH_N, QUIET_N = 12, 60, 40
 SCREEN_STRENGTHS = (0.5, 0.75, 1, 1.25, 1.5, 1.75)
 SCREEN_N = 8
-
-
-class ForceEpisode(Episode):
-    """Apply a 200 ms horizontal pelvis force with the prescribed impulse per kg."""
-
-    def __init__(self, walker: Walker, seed: int, strength: float) -> None:
-        super().__init__(walker, seed, "force", strength)
-        total_mass = walker.model.body_subtreemass[0]
-        self.force = total_mass * strength * CTRL_HZ / FORCE_ROWS * np.array([np.cos(self.angle), np.sin(self.angle)])
-
-    def step(self, *, observe: bool = True) -> dict[str, Any]:
-        """Advance one control step while applying the 200 ms horizontal impulse."""
-        active = 0 <= self.row - self.at < FORCE_ROWS
-        force = self.walker.data.xfrc_applied[1, :2]
-        force[:] = self.force if active else 0
-        try:
-            return super().step(observe=observe)
-        finally:
-            force[:] = 0
-
-
-def build_episode(
-    walker: Walker,
-    seed: int,
-    strength: float | None,
-    use_force: bool,
-    *,
-    forward_speed: float | None = None,
-) -> Episode:
-    """Create a push, force, or quiet Episode, optionally overriding forward walking speed."""
-    if strength is not None and use_force:
-        run: Episode = ForceEpisode(walker, seed, strength)
-    else:
-        run = Episode(walker, seed, "push" if strength is not None else None, strength)
-    if forward_speed is not None:
-        walker.cmd = np.array([forward_speed, 0, 0], dtype=np.float32)
-    return run
-
-
-def tracking_error(walker: Walker, command: np.ndarray) -> float:
-    """Compute instantaneous horizontal body-frame velocity tracking error (m/s)."""
-    base_velocity = walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
-    return float(np.linalg.norm(base_velocity[:2] - command[:2]))
 
 
 def walk_baseline(
@@ -94,8 +48,7 @@ def walk_baseline(
 
 def calibration_scores(walker: Walker, seed: int) -> list[float]:
     """Return per-episode peak held velocity and gyro scores for a quiet calibration seed."""
-    watch, _, _, _ = walk_baseline(Episode(walker, seed), np.inf, np.inf)
-    peaks = [float(held_score(values).max(initial=-np.inf)) for values in (watch.velocity, watch.tilt)]
+    peaks = list(quiet_walk(walker, seed)[:2])
     if not all(np.isfinite(peaks)):
         raise ValueError(f"Quiet calibration seed {seed} did not produce finite alarm scores")
     return peaks

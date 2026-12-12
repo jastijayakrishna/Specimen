@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from robot.levers import steps
+from robot.core import steps
 from robot.sideways import CANDIDATES, LEVERS, rules, sideways
 
 

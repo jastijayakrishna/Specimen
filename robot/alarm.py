@@ -48,7 +48,7 @@ def conformal_threshold(run_maxima: np.ndarray | list[float], alpha: float = 0.0
     return float(np.sort(m)[rank - 1]) if rank <= len(m) else float(np.inf)
 
 
-def threshold_matching(maxima: np.ndarray | list[float], target: int) -> tuple[float, int]:
+def threshold_matching(maxima: np.ndarray | Sequence[float], target: int) -> tuple[float, int]:
     """The threshold exceeded by `target` of the maxima (or the closest count; ties: the smaller count, then the higher threshold), and that count."""
     values = np.asarray(maxima, float)
     if len(values) == 0:

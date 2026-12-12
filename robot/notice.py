@@ -16,14 +16,13 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from robot.alarm import held_score, threshold_matching
+from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, write_json
+from robot.core import build_episode, quiet_walk, realistic_walker, respond, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH, realistic_walker
+from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH
 from robot.selector import MODELS, cross_validated, menu, policy
-from robot.sensors import TriggerWatch
 from robot.stats import compare
-from robot.validation import HORIZON, build_episode, recovery_outcome, walk_baseline
 from robot.walker import CTRL_HZ, Walker, fallen
 
 ROOT = DATA / "notice"
@@ -112,10 +111,10 @@ def calibrated(name: str) -> dict[str, Any]:
     body.correct(name)
     peaks = []
     for seed in CALIBRATION:
-        watch, _, fall, _ = walk_baseline(build_episode(body.walker, seed, None, True), np.inf, np.inf)
-        if fall is not None:
+        _, peak, fell, _ = quiet_walk(body.walker, seed)
+        if fell:
             raise ValueError(f"Calibration walk fell at seed {seed}")
-        peaks.append(float(held_score(watch.tilt).max(initial=-np.inf)))
+        peaks.append(peak)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20)
     return {"gyro": threshold, "hits": hits, "peaks": peaks}
 
@@ -135,17 +134,8 @@ def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float
     for name in CORRECTIONS:
         run.load(at)
         body.correct(name)
-        watch, outcome = TriggerWatch(np.inf, thresholds[name], None), dict.fromkeys(RESPONSES)
-        for i in range(DECIDE, HORIZON):
-            row = run.step()
-            if fallen(row["height"], row["tilt"]):
-                outcome = dict.fromkeys(RESPONSES, i)
-                break
-            if "gyro" in watch.see(row):
-                snapshot = (run.save(), row["felt_v"].copy(), i)
-                outcome = {r: recovery_outcome(run, snapshot, body.levers[r], command, None, [])["fall_row"] for r in RESPONSES}
-                break
-        falls |= {f"{name}+{r}": outcome[r] for r in RESPONSES}
+        alarm, fall = to_alarm(run, thresholds[name], DECIDE)
+        falls |= {f"{name}+{r}": fall if alarm is None else respond(alarm, body.levers[r]) for r in RESPONSES}
     return {"seed": seed, "strength": strength, "truth": truth, "x": x.tolist(), "falls": falls}
 
 

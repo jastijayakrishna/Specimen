@@ -15,17 +15,17 @@ import numpy as np
 from scipy.stats import fisher_exact
 
 from robot.checkpoint import Checkpoint, append_csv_row, read_csv_rows, read_json, write_json
+from robot.core import KNOBS, Alarm, build_episode, lever, realistic_walker, respond, response, to_alarm
 from robot.locks import one_walker
 from robot.paths import DATA, REPORT, RESULTS
 from robot.practice import saved
-from robot.self_found import CONFIRM, KNOBS, PRACTICES, SEARCH, practise, response, verdict
+from robot.self_found import CONFIRM, PRACTICES, SEARCH, practise, verdict
 from robot.self_found import OUT as STAGE_I
 from robot.self_found import ROBOTS as STAGE_I_ROBOTS
-from robot.sensor_factorial import ARCHIVE, FEASIBILITY
-from robot.sensors import TriggerWatch, rollout_baseline
+from robot.sensor_factorial import FEASIBILITY
 from robot.stats import compare
-from robot.validation import HORIZON, build_episode, recovery_outcome, require_run_directory
-from robot.walker import CTRL_HZ, Walker
+from robot.validation import require_run_directory
+from robot.walker import CTRL_HZ, Episode, Walker
 
 ROOT = DATA / "realistic_search"
 OUT_JSON, OUT_MD = RESULTS / "realistic-search.json", REPORT / "realistic-search.md"
@@ -39,20 +39,15 @@ SWEEP_SEED, SWEEP_N = {"g1": 532_000, "h1": 533_000}, 128
 CARRY_SEED = {"g1": 540_000, "h1": 545_000}  # Stage L: Stage I response n confirmed from seed + 500 n
 
 
-def realistic_walker(robot: str) -> tuple[Walker, float]:
-    """A walker with full training noise and estimated contact, and its calibrated gyro threshold."""
-    spec = read_json(ARCHIVE)[robot]["both"]
-    walker = Walker(robot, noise=1)
-    walker.estimate_contact(spec["contact_fit"]["indices"], spec["contact_fit"]["thresholds"])
-    return walker, float(spec["calibration"]["gyro"])
-
-
-def at_alarm(walker: Walker, gyro: float, seed: int, strength: float | None) -> tuple[Any, Any, int | None, np.ndarray]:
-    """Walk the run unchanged to its end: the run, the gyro alarm snapshot (None if it never fired), the fall row and the command."""
+def at_alarm(walker: Walker, gyro: float, seed: int, strength: float | None) -> tuple[Episode, Alarm | None, int | None]:
+    """The run walked to its gyro alarm: the run, the alarm (None if it never fired) and the row of a fall before it."""
     run = build_episode(walker, seed, strength, True)
-    command = walker.cmd.copy()
-    caught, fall, _, _, _ = rollout_baseline(run, TriggerWatch(np.inf, gyro, None), HORIZON, observe_until=1)
-    return run, caught.get("gyro"), fall, command
+    return run, *to_alarm(run, gyro)
+
+
+def unchanged(alarm: Alarm | None, fall: int | None) -> int | None:
+    """The row the run falls at if nothing is done at the alarm."""
+    return fall if alarm is None else respond(alarm, lever())
 
 
 def practice(robot: str, n: int, root: Path) -> None:
@@ -61,11 +56,11 @@ def practice(robot: str, n: int, root: Path) -> None:
     path = root / f"practice-{robot}-{n}.csv"
 
     def outcome(seed: int, strength: float, choice: int, knobs: np.ndarray) -> tuple[int, int, float]:
-        run, snapshot, fall, command = at_alarm(walker, gyro, seed, strength)
-        if snapshot is None:
+        run, alarm, fall = at_alarm(walker, gyro, seed, strength)
+        if alarm is None:
             return -1, run.at, np.nan if fall is None else 0.0
-        fell = recovery_outcome(run, snapshot, response(knobs), command, fall, [])["fall_row"]
-        return snapshot[2], run.at, np.nan if fell is None else (fell - snapshot[2]) / CTRL_HZ
+        fell = respond(alarm, response(knobs))
+        return alarm.row, run.at, np.nan if fell is None else (fell - alarm.row) / CTRL_HZ
 
     for row in practise(outcome, PRACTICE_SEED[robot] + n * (SEARCH + CONFIRM), PRACTICE_FORCES[robot], saved(path, repair=True)):
         append_csv_row(path, row)
@@ -95,9 +90,9 @@ def choices(robot: str, root: Path) -> dict[str, tuple[Any, ...]]:
 def branches(walker: Walker, gyro: float, levers: dict[str, tuple[Any, ...]], case: tuple[int, float | None]) -> dict[str, Any]:
     """One run walked unchanged, then every choice branched from its gyro alarm: each choice's fall row (None: no fall)."""
     seed, strength = case
-    run, snapshot, fall, command = at_alarm(walker, gyro, seed, strength)
-    falls = {name: recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"] for name, lever in levers.items()}
-    return {"seed": seed, "onset": run.at, "alarm": None if snapshot is None else snapshot[2], "falls": {"carry_on": fall} | falls}
+    run, alarm, fall = at_alarm(walker, gyro, seed, strength)
+    falls = {name: fall if alarm is None else respond(alarm, choice) for name, choice in levers.items()}
+    return {"seed": seed, "onset": run.at, "alarm": None if alarm is None else alarm.row, "falls": {"carry_on": unchanged(alarm, fall)} | falls}
 
 
 def evaluate(robot: str, root: Path) -> None:
@@ -126,14 +121,13 @@ def carry_over(robot: str, n: int, root: Path) -> None:
     Row: seed, force, 0 for the response or 1 for doing nothing, alarm row (-1: none), whether it fell."""
     walker, gyro = realistic_walker(robot)
     knobs = read_json(STAGE_I)[robot]["practices"][f"self_found_{n}"]["knobs"]
-    lever = response([knobs[k] for k in KNOBS])
+    chosen = response([knobs[k] for k in KNOBS])
     first, path = CARRY_SEED[robot] + n * CONFIRM, root / f"carry-{robot}-{n}.csv"
     forces = np.random.default_rng([first, 3]).uniform(*PRACTICE_FORCES[robot], CONFIRM)
     for i in range(len(read_csv_rows(path, default_width=5, min_commas=4, repair=True)), CONFIRM):
-        run, snapshot, fall, command = at_alarm(walker, gyro, first + i, float(forces[i]))
-        if i % 2 == 0 and snapshot is not None:
-            fall = recovery_outcome(run, snapshot, lever, command, fall, [])["fall_row"]
-        append_csv_row(path, [first + i, forces[i], i % 2, -1 if snapshot is None else snapshot[2], int(fall is not None)])
+        _, alarm, fall = at_alarm(walker, gyro, first + i, float(forces[i]))
+        fall = respond(alarm, chosen) if i % 2 == 0 and alarm is not None else unchanged(alarm, fall)
+        append_csv_row(path, [first + i, forces[i], i % 2, -1 if alarm is None else alarm.row, int(fall is not None)])
 
 
 def carried(robot: str, root: Path) -> dict[str, Any]:

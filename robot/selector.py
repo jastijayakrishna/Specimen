@@ -19,17 +19,14 @@ import numpy as np
 import torch
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.levers import lever
+from robot.core import KNOBS, build_episode, lever, realistic_walker, respond, response, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import OUT_JSON as STAGE_K
-from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH, realistic_walker
-from robot.self_found import KNOBS, response
+from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH
 from robot.self_found import OUT as STAGE_I
 from robot.self_found import ROBOTS as STAGE_I_ROBOTS
-from robot.sensors import TriggerWatch
 from robot.stats import compare
-from robot.validation import HORIZON, build_episode, recovery_outcome
-from robot.walker import Walker, fallen
+from robot.walker import Walker
 
 ROOT = DATA / "selector"
 FIT_THREADS = 14  # torch's default on the laptop that produced every published fit
@@ -78,20 +75,12 @@ def sense(recent: deque, command: np.ndarray, walker: Walker) -> np.ndarray:
 
 def case(walker: Walker, gyro: float, levers: dict[str, tuple[Any, ...]], seed: int, strength: float) -> dict[str, Any]:
     """One push walked to its gyro alarm, the reading there, then every response branched from that state: each fall row (None: none)."""
-    run = build_episode(walker, seed, strength, True)
-    command = walker.cmd.copy()
-    watch, recent = TriggerWatch(np.inf, gyro, None), deque(maxlen=6)
-    for i in range(HORIZON):
-        row = run.step()
-        recent.append(row)
-        if fallen(row["height"], row["tilt"], walker.fall_height):
-            return {"seed": seed, "strength": strength, "alarm": None, "falls": dict.fromkeys(levers, i)}
-        if "gyro" in watch.see(row):
-            x = sense(recent, command, walker)
-            snapshot = (run.save(), row["felt_v"].copy(), i)
-            falls = {name: recovery_outcome(run, snapshot, choice, command, None, [])["fall_row"] for name, choice in levers.items()}
-            return {"seed": seed, "strength": strength, "alarm": i, "x": x.tolist(), "falls": falls}
-    return {"seed": seed, "strength": strength, "alarm": None, "falls": dict.fromkeys(levers)}
+    recent: deque = deque(maxlen=6)
+    alarm, fall = to_alarm(build_episode(walker, seed, strength, True), gyro, see=recent.append)
+    if alarm is None:
+        return {"seed": seed, "strength": strength, "alarm": None, "falls": dict.fromkeys(levers, fall)}
+    x = sense(recent, alarm.command, walker)
+    return {"seed": seed, "strength": strength, "alarm": alarm.row, "x": x.tolist(), "falls": {name: respond(alarm, choice) for name, choice in levers.items()}}
 
 
 def cases(robot: str, cohort: str) -> list[tuple[int, float]]:

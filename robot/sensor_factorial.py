@@ -11,15 +11,14 @@ import numpy as np
 from scipy.stats import binom
 
 from robot.checkpoint import Checkpoint, atomic_output, read_json, write_json
+from robot.core import SENSOR_STUDY
 from robot.locks import one_walker
-from robot.paths import RESULTS
 from robot.validation import MODES, RAW, calibrate, runtime_signature, stage_i_response, summary, trial
 from robot.walker import Walker
 
 FEASIBILITY = {"g1": (1.15, 1.25, 1.35), "h1": (0.80, 1.15, 1.50)}
 FEAS_N, FACTOR_N, QUIET_N, MIN_N, MAX_N = 16, 64, 40, 96, 256
 MIN_EFFECT = 0.05
-ARCHIVE = RESULTS / "validation-fresh.json"
 ROOT = RAW / "sensor-factorial"
 
 
@@ -72,7 +71,7 @@ def choose_severity(cells: list[dict[str, Any]]) -> dict[str, Any]:
 
 def feasibility(robot: str, root: Path) -> dict[str, Any]:
     """Run the 16-episode feasibility screen across candidate severities for `robot`."""
-    spec = read_json(ARCHIVE)[robot]["both"]
+    spec = read_json(SENSOR_STUDY)[robot]["both"]
     contact, thresholds = spec["contact_fit"], spec["calibration"]
     walker = Walker(robot, noise=1)
     walker.estimate_contact(contact["indices"], contact["thresholds"])
@@ -80,7 +79,7 @@ def feasibility(robot: str, root: Path) -> dict[str, Any]:
     first = 360000 + 1000 * list(FEASIBILITY).index(robot)
     strengths = FEASIBILITY[robot]
     cases = [(first + i * FEAS_N + j, strength) for i, strength in enumerate(strengths) for j in range(FEAS_N)]
-    signature = runtime_signature(robot, Path(__file__), ARCHIVE)
+    signature = runtime_signature(robot, Path(__file__), SENSOR_STUDY)
     progress = Checkpoint(root / f"feasibility-{robot}.json", {"cases": cases, "runtime": signature})
     rows = progress.collect("disturbed", cases, lambda case: trial(walker, case[0], case[1], True, thresholds, recovery))
     cells = [summary([row for row in rows if row["strength"] == strength]) | {"strength": strength} for strength in strengths]
@@ -200,7 +199,7 @@ def export_trials(root: Path, destination: Path) -> None:
 
 def holdout(robot: str, root: Path, plan: dict[str, Any]) -> dict[str, Any]:
     """Run all four crossed sensor-mode holdout cells and quiet checks for `robot`."""
-    spec = read_json(ARCHIVE)[robot]["both"]
+    spec = read_json(SENSOR_STUDY)[robot]["both"]
     start = 370000 + 1000 * list(FEASIBILITY).index(robot)
     recovery = stage_i_response(robot)
     records: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}

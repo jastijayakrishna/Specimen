@@ -15,20 +15,18 @@ from typing import Any
 import numpy as np
 import torch
 
-from robot.alarm import held_score, threshold_matching
+from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.levers import steps
-from robot.new_moves import ACT_S, BATCH, CHECK, GENERATIONS, LIMIT, POPULATION, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
+from robot.core import HORIZON, MOVE_ROWS, build_episode, quiet_walk, realistic_walker, respond, to_alarm
+from robot.new_moves import BATCH, CHECK, GENERATIONS, LIMIT, POPULATION, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import setup as stage_p_setup
 from robot.new_moves import state as stage_p
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH, realistic_walker
+from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
-from robot.sensors import TriggerWatch
 from robot.stats import compare
-from robot.validation import HORIZON, build_episode, walk_baseline
-from robot.walker import CTRL_HZ, Walker, fallen
+from robot.walker import Walker
 
 ROOT, OUT = DATA / "baselines", RESULTS / "baselines.json"
 ROBOT, BASE = "h1", "realistic_0"
@@ -53,19 +51,11 @@ def retrain(walker: Walker, original: list[torch.Tensor], delta: np.ndarray) -> 
 
 
 def whole(walker: Walker, gyro: float, base: tuple[Any, ...], seed: int, strength: float | None) -> tuple[bool, float]:
-    """A full episode with the knob response at the gyro alarm: (fell, share of the clock survived)."""
-    run = build_episode(walker, seed, strength, True)
-    command, watch = walker.cmd.copy(), TriggerWatch(np.inf, gyro, None)
-    for i in range(HORIZON):
-        row = run.step()
-        if fallen(row["height"], row["tilt"], walker.fall_height):
-            return True, (i + 1) / HORIZON
-        if "gyro" in watch.see(row):
-            for k, now in enumerate(steps(run, base, row["felt_v"].copy(), command, HORIZON - i - 1)):
-                if fallen(now["height"], now["tilt"], walker.fall_height):
-                    return True, (i + k + 2) / HORIZON
-            break
-    return False, 1.0
+    """A full episode with the knob response at the gyro alarm: (fell, share of the run survived)."""
+    at, fall = to_alarm(build_episode(walker, seed, strength, True), gyro)
+    if at is not None:
+        fall = respond(at, base)
+    return fall is not None, 1.0 if fall is None else (fall + 1) / HORIZON
 
 
 def feedback(gains: np.ndarray) -> Any:
@@ -150,8 +140,8 @@ def finetune(workers: int) -> dict[str, Any]:
 
 def gain_scores(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
     candidates, ids = task
-    w, base = stage_p["walker"], stage_p["base"]
-    return [[score(*recover(w, stage_p["cases"][i], base, feedback(g))) for i in ids] for g in candidates]
+    base = stage_p["base"]
+    return [[score(*recover(stage_p["cases"][i], base, feedback(g))) for i in ids] for g in candidates]
 
 
 def trace(task: tuple[list[float], list[int]]) -> list[np.ndarray]:
@@ -160,8 +150,8 @@ def trace(task: tuple[list[float], list[int]]) -> list[np.ndarray]:
     w, out = stage_p["walker"], []
     for i in ids:
         moved: list = []
-        recover(w, stage_p["cases"][i], stage_p["base"], network(unpack(np.array(theta), ROBOT), w), moved)
-        steps_ = np.full((int(ACT_S * CTRL_HZ), w.model.nu), np.nan)
+        recover(stage_p["cases"][i], stage_p["base"], network(unpack(np.array(theta), ROBOT), w), moved)
+        steps_ = np.full((MOVE_ROWS, w.model.nu), np.nan)
         steps_[: len(moved)] = moved
         out.append(steps_)
     return out
@@ -199,12 +189,8 @@ def quiet(delta: list[float] | None) -> dict[str, Any]:
     walker, _ = realistic_walker(ROBOT)
     if delta is not None:
         retrain(walker, [p.detach().clone() for p in actor(walker)], np.array(delta))
-    peaks, errors, falls = [], [], 0
-    for seed in QUIET:
-        watch, _, fall, error = walk_baseline(build_episode(walker, seed, None, True), np.inf, np.inf, track=True)
-        falls += fall is not None
-        peaks.append(float(held_score(watch.tilt).max(initial=-np.inf)))
-        errors.append(float(np.mean(error)))
+    _, peaks, fell, errors = zip(*(quiet_walk(walker, seed, track=True) for seed in QUIET), strict=True)
+    falls = sum(fell)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20) if falls == 0 else (None, None)  # a walker that falls quietly cannot be calibrated
     return {"falls": falls, "gyro": threshold, "hits": hits, "tracking_error_m_s": float(np.mean(errors))}
 
@@ -226,8 +212,8 @@ def test_case(task: tuple[int, dict[str, Any]]) -> dict[str, Any]:
     if case is None:
         fell = whole(w, np.inf, worker["base"], seed, strength)[0]
         return row | {"alarm": None} | dict.fromkeys(("knob", *worker["moves"]), fell)
-    row |= {"alarm": case["row"], "knob": recover(w, case, worker["base"], None)[0]}
-    return row | {name: recover(w, case, worker["base"], move)[0] for name, move in worker["moves"].items()}
+    row |= {"alarm": case.row, "knob": recover(case, worker["base"], None)[0]}
+    return row | {name: recover(case, worker["base"], move)[0] for name, move in worker["moves"].items()}
 
 
 def run(workers: int) -> None:

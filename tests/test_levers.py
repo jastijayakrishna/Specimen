@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from robot.branch import alarm_state as stage_a
-from robot.levers import EARLY, LEVERS, alarm_state, branch, steps
+from robot.core import branch, steps
+from robot.levers import EARLY, LEVERS, alarm_state
 from robot.run import calibration
 from robot.walker import CTRL_HZ, Episode, Walker, episode, fallen
 

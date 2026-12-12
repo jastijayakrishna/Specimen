@@ -16,14 +16,12 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.levers import steps
+from robot.core import HORIZON, Alarm, build_episode, realistic_walker, respond, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH, realistic_walker
+from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
-from robot.sensors import TriggerWatch
 from robot.stats import compare
-from robot.validation import HORIZON, build_episode
-from robot.walker import CTRL_HZ, Walker, fallen
+from robot.walker import CTRL_HZ, Walker
 
 ROOT = DATA / "new_moves"
 OUT = RESULTS / "new-moves.json"
@@ -31,7 +29,7 @@ BASE = {"g1": "realistic_0", "h1": "realistic_0"}
 FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6)}  # practice leans hard: most milder pushes end upright anyway
 PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000}, 800, 200
 TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000}, 512
-ACT_S, LIMIT, HIDDEN = 1.5, 0.25, 16
+LIMIT, HIDDEN = 0.25, 16
 POPULATION, BATCH, SIGMA, RATE, GENERATIONS, CHECK = 48, 60, 0.05, 0.03, 80, 10
 
 
@@ -66,37 +64,19 @@ def offset(layers: list[np.ndarray], row: dict[str, Any], walker: Walker, since:
     return LIMIT * np.tanh(w2 @ np.tanh(w1 @ s + b1) + b2)
 
 
-def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> dict[str, Any] | None:
-    """A push walked to its gyro alarm: the saved state, the felt velocity and the command. None without an alarm or after a fall."""
-    run = build_episode(walker, seed, strength, True)
-    command, watch = walker.cmd.copy(), TriggerWatch(np.inf, gyro, None)
-    for i in range(HORIZON):
-        row = run.step()
-        if fallen(row["height"], row["tilt"], walker.fall_height):
-            return None
-        if "gyro" in watch.see(row):
-            return {"run": run, "state": run.save(), "felt": row["felt_v"].copy(), "command": command, "row": i, "seed": seed}
-    return None
+def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> Alarm | None:
+    """A forced push walked to its gyro alarm. None without an alarm or after a fall."""
+    return to_alarm(build_episode(walker, seed, strength, True), gyro)[0]
 
 
 def network(layers: list[np.ndarray], walker: Walker) -> Callable[[dict[str, Any], int], np.ndarray]:
     return lambda row, k: offset(layers, row, walker, k)
 
 
-def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
-    """The knob response from the alarm, with the move's joint offsets for ACT_S: (fell, share of the remaining clock survived)."""
-    run = case["run"]
-    run.load(case["state"])
-    left = HORIZON - run.row
-    for k, row in enumerate(steps(run, base, case["felt"], case["command"], left)):
-        if fallen(row["height"], row["tilt"], walker.fall_height):
-            return True, (k + 1) / left
-        if move is not None and k < ACT_S * CTRL_HZ:
-            delta = move(row, k + 1).astype(np.float32)
-            walker.target = walker.target + delta
-            if moved is not None:
-                moved.append(delta)
-    return False, 1.0
+def recover(case: Alarm, base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
+    """The knob response from the alarm, with the move's joint offsets: (fell, share of the rest of the run survived)."""
+    fall = respond(case, base, move, moved)
+    return fall is not None, 1.0 if fall is None else (fall - case.row) / (HORIZON - case.row - 1)
 
 
 def score(fell: bool, survived: float) -> float:
@@ -116,7 +96,7 @@ def evaluate(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
     """Each parameter vector's scores on the given practice cases."""
     thetas, indices = task
     w, base = state["walker"], state["base"]
-    return [[score(*recover(w, state["cases"][i], base, network(unpack(theta, state["robot"]), w))) for i in indices] for theta in thetas]
+    return [[score(*recover(state["cases"][i], base, network(unpack(theta, state["robot"]), w))) for i in indices] for theta in thetas]
 
 
 def practice_seeds(robot: str) -> list[tuple[int, float]]:
@@ -185,10 +165,10 @@ def test_case(task: tuple[str, int, list[float]]) -> dict[str, Any]:
     case = alarm(state["walker"], state["gyro"], seed, TEST_STRENGTH[robot])
     if case is None:
         return {"seed": seed, "alarm": None}
-    knob = recover(state["walker"], case, state["base"], None)[0]
+    knob = recover(case, state["base"], None)[0]
     moved: list = []
-    learned = recover(state["walker"], case, state["base"], network(unpack(np.array(theta), robot), state["walker"]), moved)[0]
-    return {"seed": seed, "alarm": case["row"], "knob": knob, "learned": learned, "offset_rad": np.mean(np.abs(moved or [np.zeros(state["walker"].model.nu)]), 0).round(4).tolist()}
+    learned = recover(case, state["base"], network(unpack(np.array(theta), robot), state["walker"]), moved)[0]
+    return {"seed": seed, "alarm": case.row, "knob": knob, "learned": learned, "offset_rad": np.mean(np.abs(moved or [np.zeros(state["walker"].model.nu)]), 0).round(4).tolist()}
 
 
 def run(robot: str, workers: int) -> None:

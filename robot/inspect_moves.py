@@ -16,13 +16,12 @@ import mujoco
 import numpy as np
 
 from robot.checkpoint import read_json, write_json
-from robot.levers import steps
-from robot.new_moves import ACT_S, TEST_SEED, alarm, network, unpack
+from robot.core import HORIZON, MOVE_ROWS, build_episode, realistic_walker, steps
 from robot.new_moves import OUT as STAGE_P
+from robot.new_moves import TEST_SEED, alarm, network, unpack
 from robot.paths import RESULTS
-from robot.realistic_search import TEST_STRENGTH, realistic_walker
+from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
-from robot.validation import HORIZON, build_episode
 from robot.walker import CTRL_HZ, Walker, fallen
 
 OUT = RESULTS / "inspect-moves.json"
@@ -44,7 +43,7 @@ def ground(walker: Walker) -> float:
 
 
 def measure(walker: Walker, rows: Any, offsets: Any = None) -> dict[str, Any]:
-    """Peaks over the watched rows, and the body's posture over the first ACT_S."""
+    """Peaks over the watched rows, and the body's posture while the moves act."""
     d, m = walker.data, walker.model
     feet = [m.body(n).id for n in ("left_ankle_link", "right_ankle_link")]
     weight = float(m.body_subtreemass[1] * 9.81)
@@ -54,7 +53,7 @@ def measure(walker: Walker, rows: Any, offsets: Any = None) -> dict[str, Any]:
         if fallen(row["height"], row["tilt"], walker.fall_height):
             fell = k + 1
             break
-        if offsets is not None and k < ACT_S * CTRL_HZ:
+        if offsets is not None and k < MOVE_ROWS:
             delta = offsets(row, k + 1).astype(np.float32)
             walker.target = walker.target + delta
             moved.append(delta)
@@ -63,7 +62,7 @@ def measure(walker: Walker, rows: Any, offsets: Any = None) -> dict[str, Any]:
         last = d.ctrl.copy()
         speed.append(np.abs(d.qvel[6:]) / SPEED)
         force.append(ground(walker) / weight)
-        if k < ACT_S * CTRL_HZ:
+        if k < MOVE_ROWS:
             frame = d.xmat[1].reshape(3, 3)
             height.append(float(d.qpos[2]))
             width.append(float(abs((frame.T @ (d.xpos[feet[0]] - d.xpos[feet[1]]))[1])))
@@ -95,11 +94,11 @@ def push(task: tuple[int, list[float]]) -> dict[str, Any] | None:
         return None
     out: dict[str, Any] = {"seed": seed}
     for arm in ARMS:
-        run = case["run"]
-        run.load(case["state"])
+        run = case.run
+        run.load(case.state)
         lever = options["carry_on" if arm == "carry_on" else "realistic_0"]
         moves = network(unpack(np.array(theta), "h1"), walker) if arm == "learned" else None
-        out[arm] = measure(walker, steps(run, lever, case["felt"], case["command"], min(WATCH, HORIZON - run.row)), moves)
+        out[arm] = measure(walker, steps(run, lever, case.felt, case.command, min(WATCH, HORIZON - run.row)), moves)
     return out
 
 

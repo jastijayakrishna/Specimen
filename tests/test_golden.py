@@ -12,8 +12,9 @@ import numpy as np
 import pytest
 
 from robot import baselines, limits, new_moves, notice, selector, validation
+from robot.core import realistic_walker
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH, branches, realistic_walker
+from robot.realistic_search import TEST_STRENGTH, branches
 
 pytestmark = pytest.mark.slow
 
@@ -117,6 +118,6 @@ def test_stage_r_torque_limits() -> None:
     for row in sample(saved["rows"], lambda r: [f is None for f in r["falls"].values()]):
         got = selector.case(walker, gyro, levers, row["seed"], row["strength"])
         at = new_moves.alarm(walker, gyro, row["seed"], row["strength"])
-        got["moves"] = None if at is None else {k: new_moves.recover(walker, at, levers["realistic_0"], m)[0] for k, m in (("knob", None), ("learned", moves))}
+        got["moves"] = None if at is None else {k: new_moves.recover(at, levers["realistic_0"], m)[0] for k, m in (("knob", None), ("learned", moves))}
         assert json.loads(json.dumps(got)) == row
 

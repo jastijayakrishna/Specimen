@@ -25,8 +25,8 @@ from PIL import Image, ImageDraw, ImageFont
 from robot.alarm import first_alarm
 from robot.branch import LOGGED
 from robot.checkpoint import load_npz, read_json
+from robot.core import steps
 from robot.decide import LEVERS, NAMES
-from robot.levers import steps
 from robot.paths import REPORT, RESULTS
 from robot.practice import PRACTICE_RUNS, ROBOTS, alarm_of
 from robot.run import scores

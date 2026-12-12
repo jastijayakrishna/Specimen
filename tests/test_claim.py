@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from robot import claim, levers
+from robot import claim, core
 from robot.alarm import first_alarm
 from robot.claim import (
     DIM,
@@ -31,9 +31,8 @@ from robot.claim import (
     threshold_matching,
     trigger_work,
 )
-from robot.levers import lever, steps
+from robot.core import KNOBS, lever, steps
 from robot.run import scores
-from robot.self_found import KNOBS
 from robot.walker import DECIMATION, Walker
 
 
@@ -195,7 +194,7 @@ def test_a_blind_alarm_is_fixed_by_the_seed_and_fires_at_the_given_rate() -> Non
 
 
 def test_two_watches_keep_their_own_length_and_leave_the_modules_watch_alone() -> None:
-    before = levers.HORIZON
+    before = core.SHORT_WATCH
     lengths: dict[str, int] = {}
 
     def watch(name: str, horizon: int) -> None:
@@ -216,7 +215,7 @@ def test_two_watches_keep_their_own_length_and_leave_the_modules_watch_alone() -
         thread.start()
     for thread in threads:
         thread.join()
-    assert lengths == {"short": 4, "long": 11} and levers.HORIZON == before
+    assert lengths == {"short": 4, "long": 11} and core.SHORT_WATCH == before
 
 
 @pytest.mark.sim

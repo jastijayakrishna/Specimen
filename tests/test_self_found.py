@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from robot import levers, self_found
-from robot.levers import steps
+from robot import core, self_found
+from robot.core import response, steps
 from robot.practice import saved
 from robot.run import calibration
-from robot.self_found import BOX, CONFIRM, SEARCH, finalist, population, practise, practised, response, verdict
+from robot.self_found import BOX, CONFIRM, SEARCH, finalist, population, practise, practised, verdict
 from robot.walker import Walker
 
 
@@ -29,7 +29,7 @@ def test_stage_i_long_watch_does_not_change_next_run(body: str, tmp_path: Path, 
     monkeypatch.setattr(self_found.h1, "tested", record_horizon)
     self_found.record(body, "test", 1.0, "10")
     self_found.record(body, "test", 1.0)
-    assert horizons == [500, None] and levers.HORIZON == 250
+    assert horizons == [500, None] and core.SHORT_WATCH == 250
 
 
 NOTHING, PEAK = 0.57, np.array([0.5, 0.5, 2.0, 1.5, 1.0, 0.0])       # a made-up robot: its chance of no fall when it does nothing, and its best response

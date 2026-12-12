@@ -7,9 +7,8 @@ import hashlib
 import numpy as np
 
 from robot.checkpoint import read_json
-from robot.levers import branch, lever
+from robot.core import KNOBS, branch, lever, response
 from robot.paths import GYM, RESULTS
-from robot.self_found import KNOBS, response
 from robot.self_found import OUT as STAGE_I
 from robot.sensors import forward
 from robot.walker import CTRL_HZ, Walker

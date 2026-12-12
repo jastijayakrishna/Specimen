@@ -21,8 +21,8 @@ import numpy as np
 
 from robot import h1
 from robot.checkpoint import append_csv_row, keep, load_npz, read_json, write_json
+from robot.core import KNOBS, branch, lever, response
 from robot.decide import INPUTS, alarm_state, feature_dim
-from robot.levers import branch, lever
 from robot.locks import job_lock as _job_lock
 from robot.locks import one_walker as _one_walker
 from robot.paths import DATA as DATA_ROOT
@@ -30,7 +30,7 @@ from robot.paths import REPORT, RESULTS
 from robot.practice import ROBOTS as PRACTICE_ROBOTS
 from robot.residual import DIM, Residual, adopted_mean, fisher_fewer, replay, residual_rows
 from robot.run import CALIBRATE, FIT, calibration
-from robot.self_found import KNOBS, ROBOTS, found, response
+from robot.self_found import ROBOTS, found
 from robot.sensors import (
     TriggerWatch,
     actuated_index,

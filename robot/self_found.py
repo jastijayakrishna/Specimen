@@ -23,9 +23,9 @@ from scipy.stats import fisher_exact
 
 from robot import h1, sideways
 from robot.checkpoint import append_csv_row, load_npz
+from robot.core import KNOBS, response
 from robot.decide import LEVERS as STAGE_D
 from robot.decide import alarm_state, recorded
-from robot.levers import lever, with_it
 from robot.noise import alarm_states, paired, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
@@ -35,7 +35,6 @@ from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker
 
 OUT = RESULTS / "self_found.json"
-KNOBS = ("forward", "sideways", "clock", "torques", "hold_s", "ease_s")
 BOX = np.array([(0, 1.5), (0, 1.5), (1, 2.5), (1, 2), (0.5, 3), (0, 1)]).T         # each knob's lowest and highest value
 SEARCH, CONFIRM = 1500, 500                 # tries of a practice: the search, then the confirmation
 RESPONSES, GENERATION, STEP = 16, 250, 0.1  # responses in play; tries between two changes of them; a changed copy's step, as a share of each knob's range
@@ -46,14 +45,6 @@ ROBOTS: dict[str, tuple[Path, int, dict[str, Any], dict[float, tuple[np.ndarray,
     "g1": (DATA_ROOT / "self_found", 110_000, {name: sideways.LEVERS[name] for name in ("carry_on", "dummy_0", "baseline", "quicker")}, {v: sideways.SETS[f"test_{v}"] for v in STAGE_G["g1"][4]}),
     "h1": (h1.DATA / "self_found", 120_000, {name: STAGE_D[name] for name in ("carry_on", "dummy_0", "with_it_quick")}, {v: (np.full(sideways.RUNS, v), 130_000 + n * sideways.RUNS) for n, v in enumerate(STAGE_G["h1"][4])}),
 }
-
-
-def response(knobs: np.ndarray | list[float]) -> tuple[Any, ...]:
-    """The lever of a point in the box. Do nothing has no knobs (nan): the lever that changes nothing."""
-    if np.isnan(knobs[0]):
-        return lever()
-    forward, side, clock, torques, hold_s, ease_s = map(float, knobs)
-    return lever(with_it(np.array([forward, side])), clock, torques, hold_s=hold_s, ease_s=round(ease_s * CTRL_HZ) / CTRL_HZ)
 
 
 def population(rows: np.ndarray, seed: int, generation: int = GENERATION, search: int = SEARCH) -> tuple[np.ndarray, np.ndarray]:

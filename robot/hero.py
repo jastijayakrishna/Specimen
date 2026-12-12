@@ -12,13 +12,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from robot.checkpoint import read_json
-from robot.levers import steps
-from robot.new_moves import ACT_S, alarm, network, unpack
+from robot.core import HORIZON, MOVE_ROWS, Alarm, realistic_walker, steps
 from robot.new_moves import OUT as STAGE_P
+from robot.new_moves import alarm, network, unpack
 from robot.paths import REPORT
-from robot.realistic_search import TEST_STRENGTH, realistic_walker
+from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
-from robot.validation import HORIZON
 from robot.video import FPS, HEADER, HEIGHT, PAPER, RED, WIDTH, Camera, text
 from robot.walker import CTRL_HZ, fallen
 
@@ -26,18 +25,18 @@ SHOWN_S = 4.0
 ARMS = (("does nothing", "carry_on", False), ("knob response", "realistic_0", False), ("knob + learned joint moves", "realistic_0", True))
 
 
-def frames_of(walker: Any, camera: Camera, case: dict[str, Any], theta: list[float]) -> tuple[list[list[np.ndarray]], list[float | None]]:
+def frames_of(walker: Any, camera: Camera, case: Alarm, theta: list[float]) -> tuple[list[list[np.ndarray]], list[float | None]]:
     options, shown, fell = menu("h1"), [], []
     moves = network(unpack(np.array(theta), "h1"), walker)
     for _, lever, learned in ARMS:
-        run = case["run"]
-        run.load(case["state"])
+        run = case.run
+        run.load(case.state)
         camera.face()
         pictures, fall = [], None
-        for k, row in enumerate(steps(run, options[lever], case["felt"], case["command"], min(int(SHOWN_S * CTRL_HZ), HORIZON - run.row))):
+        for k, row in enumerate(steps(run, options[lever], case.felt, case.command, min(int(SHOWN_S * CTRL_HZ), HORIZON - run.row))):
             if fall is None and fallen(row["height"], row["tilt"], walker.fall_height):
                 fall = (k + 1) / CTRL_HZ
-            if learned and k < ACT_S * CTRL_HZ:
+            if learned and k < MOVE_ROWS:
                 walker.target = walker.target + moves(row, k + 1).astype(np.float32)
             if k % (CTRL_HZ // FPS) == 0:
                 pictures.append(camera.picture())

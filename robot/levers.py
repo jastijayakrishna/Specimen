@@ -12,41 +12,23 @@ Then, for results/levers.json:  .venv/Scripts/python.exe -I robot/levers.py
 
 import json
 import sys
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterator
 from typing import Any
 
 import numpy as np
 
 from robot.alarm import first_alarm
-from robot.branch import FIRST_SEED, HORIZON, LOGGED, RUNS, SETS, STATES, known
+from robot.branch import FIRST_SEED, LOGGED, RUNS, SETS, STATES, known
 from robot.checkpoint import load_npz, save_npz_atomic
+from robot.core import branch, lever, with_it
 from robot.paths import DATA, RESULTS
 from robot.run import calibration, scores
 from robot.stats import compare, share
-from robot.walker import CTRL_HZ, DECIMATION, SECONDS, Episode, Walker, fallen
+from robot.walker import CTRL_HZ, SECONDS, Episode, Walker
 
 DATA_DIR, OUT = DATA / "levers", RESULTS / "levers.json"
 # Preserve legacy module attribute `DATA` expected by external callers if any
 LEVERS_DATA = DATA_DIR
-
-
-def with_it(gain: np.ndarray | float, limit: float = 1.0) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
-    """The command becomes gain x the pelvis velocity (forward, sideways), no turn. Training drew commands from -1 to 1."""
-    return lambda cmd, v: np.array([*np.clip(gain * v[:2], -limit, limit), 0.0], dtype=np.float32)
-
-
-def lever(
-    command: Callable[[np.ndarray, np.ndarray], np.ndarray] = lambda cmd, v: cmd,
-    tempo: float = 1.0,
-    stiffness: float = 1.0,
-    crouch: float = 0.0,
-    hold_s: float = 1.0,
-    ease_s: float = 0.0,
-) -> tuple[Any, ...]:
-    """ease_s: after its hold the lever goes back to normal in a straight line over this long. Without it the lever is let go in one step, and has no sixth part."""
-    return (command, round(tempo * DECIMATION), stiffness, crouch, round(hold_s * CTRL_HZ)) + (
-        (round(ease_s * CTRL_HZ),) if ease_s else ()
-    )
 
 
 LEVERS = {
@@ -76,59 +58,6 @@ def true_velocity(walker: Walker) -> np.ndarray:
     """The pelvis velocity in its own frame (body 1), from the simulator as stage A read it. Only right straight after a step:
     restoring a saved state does not restore the simulator's derived orientation."""
     return walker.data.xmat[1].reshape(3, 3).T @ walker.data.qvel[:3]
-
-
-def steps(
-    run: Any,
-    choice: tuple[Any, ...],
-    v: np.ndarray,
-    cmd: np.ndarray,
-    horizon: int | None = None,
-    *,
-    observe: bool = True,
-) -> Iterator[dict[str, Any]]:
-    """The run's next `horizon` rows with the lever held, then let go. cmd: the run's own command, which returns when the lever is let go.
-
-    horizon: control steps to watch. Omitted, the module's own 5 s. A caller passes its own watch; this does not change HORIZON."""
-    command, tempo, stiffness, crouch, hold, *ease = choice
-    walker, normal = run.walker, (cmd, DECIMATION, 1.0, 0.0)
-    for row in range(HORIZON if horizon is None else horizon):
-        on = 1 if row < hold else max(0, 1 - (row - hold + 1) / ease[0]) if ease else 0          # how much of the lever is on
-        held = (command(cmd, v), tempo, stiffness, crouch) if on else normal
-        if on in (0, 1):
-            walker.cmd, walker.tempo, walker.stiffness, walker.crouch = held
-        else:
-            walker.cmd, walker.tempo, walker.stiffness, walker.crouch = [n + on * (h - n) for h, n in zip(held, normal, strict=True)]
-        yield run.step() if observe else run.step(observe=False)
-
-
-def branch(
-    run: Any,
-    levers: Iterable[tuple[Any, ...]],
-    v: np.ndarray,
-    horizon: int | None = None,
-    *,
-    on_fall: Callable[[int, dict[str, Any]], None] | None = None,
-) -> np.ndarray:
-    """Seconds to the fall under each of the levers from where the run stands, nan without one inside the watch. The run is left where it was.
-
-    v: the pelvis velocity in its own frame that the levers read. horizon: control steps to watch, the module's own 5 s when omitted."""
-    walker = run.walker
-    saved, cmd = run.save(), walker.cmd
-    lever_list = list(levers)
-    fall_s = np.full(len(lever_list), np.nan)
-    try:
-        for i, choice in enumerate(lever_list):
-            run.load(saved)
-            for row, now in enumerate(steps(run, choice, v, cmd, horizon, observe=False)):
-                if fallen(now["height"], now["tilt"], walker.fall_height):
-                    fall_s[i] = (row + 1) / CTRL_HZ
-                    if on_fall is not None:
-                        on_fall(i, now)
-                    break
-    finally:
-        run.load(saved)
-    return fall_s
 
 
 def alarm_state(

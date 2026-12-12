@@ -15,15 +15,15 @@ from typing import Any
 
 import numpy as np
 
-from robot.alarm import held_score, threshold_matching
+from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.core import quiet_walk, realistic_walker
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import alarm, network, recover, unpack
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH, realistic_walker
+from robot.realistic_search import TEST_STRENGTH
 from robot.selector import arrays, case, menu, policy
 from robot.stats import compare
-from robot.validation import build_episode, walk_baseline
 from robot.walker import Walker
 
 ROOT, OUT = DATA / "limits", RESULTS / "limits.json"
@@ -43,13 +43,10 @@ def limited() -> Walker:
 
 def calibrate() -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), with the torque limits."""
-    walker, peaks, falls = limited(), [], 0
-    for seed in CALIBRATION:
-        watch, _, fall, _ = walk_baseline(build_episode(walker, seed, None, True), np.inf, np.inf)
-        falls += fall is not None
-        peaks.append(float(held_score(watch.tilt).max(initial=-np.inf)))
+    walker = limited()
+    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in CALIBRATION), strict=True)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20)
-    return {"gyro": threshold, "hits": hits, "quiet_falls": falls}
+    return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
 
 
 def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
@@ -61,7 +58,7 @@ def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
     def one(seed: int) -> dict[str, Any]:
         row = case(walker, gyro, levers, seed, TEST_STRENGTH["h1"])
         at = alarm(walker, gyro, seed, TEST_STRENGTH["h1"])
-        row["moves"] = None if at is None else {"knob": recover(walker, at, levers["realistic_0"], None)[0], "learned": recover(walker, at, levers["realistic_0"], moves)[0]}
+        row["moves"] = None if at is None else {"knob": recover(at, levers["realistic_0"], None)[0], "learned": recover(at, levers["realistic_0"], moves)[0]}
         return row
 
     progress = Checkpoint(ROOT / f"test-{start}.json", {"gyro": gyro, "seeds": todo})

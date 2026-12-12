@@ -16,14 +16,12 @@ import mujoco.viewer
 import numpy as np
 
 from robot.checkpoint import read_json
+from robot.core import KNOBS, ForceEpisode, build_episode, lever, response, steps
 from robot.decide import LEVERS
-from robot.levers import lever, steps
 from robot.paths import RESULTS
-from robot.self_found import KNOBS, response
 from robot.self_found import OUT as STAGE_I
 from robot.sensors import TriggerWatch
 from robot.sideways import CANDIDATES
-from robot.validation import ForceEpisode, build_episode
 from robot.walker import CTRL_HZ, DECIMATION, SIM_DT, Walker, fallen
 
 DEFAULT_STRENGTH = {"push": 1.5, "force": 1.25, "slip": 0.05, "weak": 0.1}

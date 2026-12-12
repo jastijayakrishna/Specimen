@@ -69,9 +69,9 @@ def test_stage_q_verdicts_rebuild_from_the_rows():
 @pytest.mark.sim
 def test_zero_network_is_the_knob_response():
     new_moves.setup("h1", [(900_800 + i, 1.2) for i in range(4)])
-    walker, base = new_moves.state["walker"], new_moves.state["base"]
+    base = new_moves.state["base"]
     zero = np.zeros(new_moves.count("h1"))
-    knob = [new_moves.score(*new_moves.recover(walker, c, base, None)) for c in new_moves.state["cases"]]
+    knob = [new_moves.score(*new_moves.recover(c, base, None)) for c in new_moves.state["cases"]]
     assert new_moves.evaluate(([zero], list(range(len(knob)))))[0] == knob
 
 

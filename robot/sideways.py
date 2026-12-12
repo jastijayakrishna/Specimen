@@ -15,11 +15,11 @@ import numpy as np
 
 from robot.branch import SETS as STAGE_A
 from robot.checkpoint import load_npz
+from robot.core import lever, with_it
 from robot.decide import DATA as STAGE_D
 from robot.decide import LEVERS as OLD
 from robot.decide import NAMES, proven_lever, recorded
 from robot.learn import outcome
-from robot.levers import lever, with_it
 from robot.noise import alarm_states, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
