@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Specimen: a frozen humanoid walker that learns to recover from its own falls"
+authors:
+  - given-names: "Jaya Krishna"
+    family-names: "J"
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/jastijayakrishna/Specimen"

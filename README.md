@@ -2,6 +2,14 @@
 
 **Jaya Krishna J** · Independent robotics research
 
+[![Research artifact](https://github.com/jastijayakrishna/Specimen/actions/workflows/research-artifact.yml/badge.svg?branch=main)](https://github.com/jastijayakrishna/Specimen/actions/workflows/research-artifact.yml)
+
+**With its walker frozen, a Unitree H1 learned joint moves from its own simulated falls that cut falls from 29% (its best recovery without them) to 14% on 512 fresh pushes, under noisy sensors.** Each test was written down before it ran.
+
+[![One H1 push under realistic sensing, played three ways from the same state at the gyro alarm: doing nothing falls, the knob response falls, the knob response with learned joint moves stays up.](report/h1_moves.gif)](report/h1_moves.gif)
+
+*One H1 push under realistic sensing, replayed three ways from the same state at the alarm. The push is the first test seed on which only the learned moves stay up; of 512 test pushes, the learned moves saved 94 that the knob response lost and lost 14 that it saved.*
+
 ## Abstract
 
 A pretrained walking policy is often a fixed asset: trained elsewhere, at a scale its user cannot repeat, and trusted because it is not touched. This project asks whether a humanoid can keep that policy frozen and learn, only from its own simulated falls, to stop falling when pushed. On the Unitree G1 and H1 walkers in MuJoCo, the robot learns four things: **a recovery** to run when a gyro alarm fires, **which recovery fits each push**, **new joint-level moves** no person designed, and **whether it carries a hidden load**, correcting its joint gains to match. Each was judged by a test written down and committed before it ran, on fresh pushes, with every option replayed from the same saved simulator state. Under noisy sensors and estimated foot contact, the learned moves cut H1 falls from 29% to 14%, the result held with torques clamped to the H1's rated limits, and retraining the walker itself with the same budget did no better while degrading its normal walking. Two first tests failed, and so did a faster push detector, which lost to a plain gyro threshold once sensors were noisy; all are reported.
@@ -66,10 +74,6 @@ flowchart LR
 | Notice a hidden load, slippery floor or weak motor, and correct for it | G1, realistic | 2,400 | 49.3% (1,183), best single | 46.3% (1,110) | 146 / 73 | Met after an underpowered first test; it learned to sense the load only |
 
 "Before" is the comparison each test was set against; "saved / caused" counts pushes where only one of the two fell.
-
-[![One H1 push under realistic sensing, played three ways from the same state at the gyro alarm: doing nothing falls, the knob response falls, the knob response with learned joint moves stays up.](report/h1_moves.gif)](report/h1_moves.gif)
-
-*One H1 push under realistic sensing, replayed three ways from the same state at the alarm. The push is the first test seed on which only the learned moves stay up; of 512 test pushes, the learned moves saved 94 that the knob response lost and lost 14 that it saved.*
 
 1. **A searched recovery halves falls on both robots, by stepping faster and stiffening.** The adopted recoveries run the gait clock 1.6–2.5× faster, partly walk with the push, and stiffen the joints by up to 1.9× for 1.5–3 s before easing back: like a capture-point step, they put a foot under the centre of mass sooner. Turning off one knob at a time shows the clock and the stiffness do most of the work (G1 falls 102 → 225 with either off; H1 97 → 287 without the clock, 118 without the stiffness). The hand-written baselines are single guesses held for 1 s: on the G1 a gait clock ×2, stiffness ×1.5 and half the felt velocity as command; on the H1 a clock ×1.5 with the felt velocity as command. A linear REINFORCE residual with the same 2,000 binary outcomes did no better (G1 126 / 123 / 156, H1 137 / 150 / 98 of 600), but REINFORCE is high-variance with a binary reward, so this is a weak baseline. [Ablation and baselines](report/claim.md)
 2. **The alarm transfers across bodies; the recovery does not.** The same alarm worked on the H1 after recalibrating its threshold, but the G1's best recovery raised H1 falls from 190 to 236. Each body needs its own search. [Cross-body test](report/notes.md#stage-f-results-resultsh1json-fresh-seeds-read-once)

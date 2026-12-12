@@ -1,6 +1,7 @@
 [project]
 name = "specimen"
 version = "0.1.0"
+license = "MIT"
 description = "Push recovery around frozen humanoid walking policies"
 requires-python = ">=3.11"
 dependencies = [
