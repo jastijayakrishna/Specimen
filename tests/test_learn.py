@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from robot.learn import choices, compare, hand_rule, margin_for
+from robot.learn import choices, hand_rule, margin_for
+from robot.stats import compare
 
 
 def test_the_learned_rule_intervenes_only_when_a_correction_beats_carry_on_by_more_than_the_margin() -> None:

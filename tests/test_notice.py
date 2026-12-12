@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 
 from robot import baselines, new_moves, notice
-from robot.learn import compare
 from robot.paths import RESULTS
 from robot.selector import cases as stage_n
+from robot.stats import compare
 
 
 def test_seed_blocks_are_fresh_and_disjoint():

@@ -25,13 +25,13 @@ from robot import h1, sideways
 from robot.checkpoint import append_csv_row, load_npz
 from robot.decide import LEVERS as STAGE_D
 from robot.decide import alarm_state, recorded
-from robot.learn import compare
 from robot.levers import lever, with_it
 from robot.noise import alarm_states, paired, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
 from robot.practice import ROBOTS as STAGE_G
 from robot.practice import alarm_of, pick, saved, tally
+from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker
 
 OUT = RESULTS / "self_found.json"

@@ -16,13 +16,13 @@ from typing import Any
 import mujoco
 import numpy as np
 
+from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import Checkpoint, write_json
-from robot.learn import compare
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH, realistic_walker
 from robot.selector import MODELS, cross_validated, menu, policy
-from robot.sensors import TriggerWatch, threshold_matching
-from robot.support.score import held_score
+from robot.sensors import TriggerWatch
+from robot.stats import compare
 from robot.validation import HORIZON, build_episode, recovery_outcome, walk_baseline
 from robot.walker import CTRL_HZ, Walker, fallen
 

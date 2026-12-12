@@ -18,12 +18,13 @@ from robot.checkpoint import load_npz
 from robot.decide import DATA as STAGE_D
 from robot.decide import LEVERS as OLD
 from robot.decide import NAMES, proven_lever, recorded
-from robot.learn import compare, outcome
+from robot.learn import outcome
 from robot.levers import lever, with_it
 from robot.noise import alarm_states, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import calibration, quartiles
+from robot.run import calibration
+from robot.stats import compare, quartiles
 from robot.walker import CTRL_HZ, Walker
 
 DATA, OUT = DATA_ROOT / "sideways", RESULTS / "sideways.json"

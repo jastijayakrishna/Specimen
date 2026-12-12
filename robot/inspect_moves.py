@@ -93,7 +93,7 @@ def push(task: tuple[int, list[float]]) -> dict[str, Any] | None:
     case = alarm(walker, gyro, seed, TEST_STRENGTH["h1"])
     if case is None:
         return None
-    out = {"seed": seed}
+    out: dict[str, Any] = {"seed": seed}
     for arm in ARMS:
         run = case["run"]
         run.load(case["state"])

@@ -16,15 +16,15 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import held_maxima
 from robot.branch import SETS
 from robot.checkpoint import load_npz, save_npz_atomic
 from robot.decide import LEVERS as STAGE_D
 from robot.decide import alarm_state
-from robot.learn import compare
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import CALIBRATE, FIT, calibration, quartiles, share
-from robot.support.score import held_maxima
+from robot.run import CALIBRATE, FIT, calibration
+from robot.stats import compare, quartiles, share
 from robot.walker import CTRL_HZ, FALL_HEIGHT, Walker, episode, fallen
 
 DATA, OUT = DATA_ROOT / "noise", RESULTS / "noise.json"

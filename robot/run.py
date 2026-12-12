@@ -14,12 +14,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.stats import binomtest
 
+from robot.alarm import conformal_threshold, first_alarm, held_maxima
 from robot.checkpoint import load_npz, save_npz_atomic
 from robot.paths import DATA, RESULTS
-from robot.support.calibrate import conformal_threshold
-from robot.support.score import first_alarm, held_maxima
+from robot.stats import quartiles, share
 from robot.walker import CONTACT_N, CTRL_HZ, MISHAP_S, PERIOD, Walker, config, episode, fallen
 
 RUNS, OUT = DATA / "runs", RESULTS / "alarms.json"
@@ -116,17 +115,6 @@ def scores(log: dict[str, np.ndarray], expected: np.ndarray) -> dict[str, np.nda
         "tilt_rate": windowed(np.linalg.norm(log["gyro"][..., :2], axis=-1)),
         "tilt": windowed(log["tilt"]),
     }
-
-
-def share(hits: Any) -> dict[str, Any]:
-    """With the exact (Clopper-Pearson) 95% interval."""
-    k, n = int(np.sum(hits)), len(hits)
-    return {"count": k, "of": n, "ci95": np.round(binomtest(k, n).proportion_ci(), 3).tolist() if n else None}
-
-
-def quartiles(seconds: np.ndarray) -> list[float] | None:
-    """Return [min, q25, median, q75, max] rounded to 0.01 s, or None if empty."""
-    return np.quantile(seconds, [0, 0.25, 0.5, 0.75, 1]).round(2).tolist() if len(seconds) else None
 
 
 def calibration(normal: dict[str, np.ndarray] | None = None) -> tuple[np.ndarray, dict[str, float], dict[str, np.ndarray], dict[str, np.ndarray]]:

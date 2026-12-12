@@ -15,7 +15,6 @@ import numpy as np
 from scipy.stats import fisher_exact
 
 from robot.checkpoint import Checkpoint, append_csv_row, read_csv_rows, read_json, write_json
-from robot.learn import compare
 from robot.locks import one_walker
 from robot.paths import DATA, REPORT, RESULTS
 from robot.practice import saved
@@ -24,6 +23,7 @@ from robot.self_found import OUT as STAGE_I
 from robot.self_found import ROBOTS as STAGE_I_ROBOTS
 from robot.sensor_factorial import ARCHIVE, FEASIBILITY
 from robot.sensors import TriggerWatch, rollout_baseline
+from robot.stats import compare
 from robot.validation import HORIZON, build_episode, recovery_outcome, require_run_directory
 from robot.walker import CTRL_HZ, Walker
 

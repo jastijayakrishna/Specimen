@@ -17,12 +17,12 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import first_alarm
 from robot.branch import FIRST_SEED, HORIZON, LOGGED, RUNS, SETS, STATES, known
 from robot.checkpoint import load_npz, save_npz_atomic
-from robot.learn import compare
 from robot.paths import DATA, RESULTS
-from robot.run import calibration, scores, share
-from robot.support.score import first_alarm
+from robot.run import calibration, scores
+from robot.stats import compare, share
 from robot.walker import CTRL_HZ, DECIMATION, SECONDS, Episode, Walker, fallen
 
 DATA_DIR, OUT = DATA / "levers", RESULTS / "levers.json"

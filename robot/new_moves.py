@@ -16,12 +16,12 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.learn import compare
 from robot.levers import steps
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH, realistic_walker
 from robot.selector import menu
 from robot.sensors import TriggerWatch
+from robot.stats import compare
 from robot.validation import HORIZON, build_episode
 from robot.walker import CTRL_HZ, Walker, fallen
 

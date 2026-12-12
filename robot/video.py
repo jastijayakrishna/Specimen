@@ -22,6 +22,7 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from robot.alarm import first_alarm
 from robot.branch import LOGGED
 from robot.checkpoint import load_npz, read_json
 from robot.decide import LEVERS, NAMES
@@ -29,7 +30,6 @@ from robot.levers import steps
 from robot.paths import REPORT, RESULTS
 from robot.practice import PRACTICE_RUNS, ROBOTS, alarm_of
 from robot.run import scores
-from robot.support.score import first_alarm
 from robot.walker import CTRL_HZ, Episode, Walker, fallen
 
 FPS, BEFORE_S, SHOWN_S, LATE_S = 25, 0.5, 4.0, 3.5        # frames a second; shown before the push and after the alarm; the latest fall that is still shown

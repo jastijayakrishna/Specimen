@@ -8,8 +8,8 @@ from typing import Any
 import numpy as np
 
 from robot import h1
+from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import Checkpoint, digest, read_json, write_json
-from robot.learn import compare
 from robot.levers import steps
 from robot.locks import one_walker
 from robot.paths import DATA, GYM, RESULTS
@@ -17,8 +17,8 @@ from robot.run import FIT
 from robot.run import path as stage_i_log_path
 from robot.self_found import KNOBS, response
 from robot.self_found import OUT as STAGE_I
-from robot.sensors import TriggerWatch, fit_contact, rollout_baseline, threshold_matching
-from robot.support.score import held_score
+from robot.sensors import TriggerWatch, fit_contact, rollout_baseline
+from robot.stats import compare
 from robot.walker import CTRL_HZ, SECONDS, Episode, Walker, config, episode, fallen
 
 RAW = DATA / "validation"

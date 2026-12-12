@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from robot.support.calibrate import confident_threshold, conformal_threshold
-from robot.support.score import bootstrap_ci, first_alarm, held_maxima, held_score, proportion_ci, score_table
+from robot.alarm import conformal_threshold, first_alarm, held_maxima, held_score
+from robot.stats import bootstrap_ci
 
 
 def test_conformal_threshold_is_39th_of_40_at_five_percent():
@@ -25,35 +25,15 @@ def test_bootstrap_interval_contains_the_mean():
     assert lo < 0.75 < hi
 
 
-def test_confident_threshold_is_the_99th_of_100_for_five_percent_with_95_percent_confidence():
-    # The share of new runs above the r-th smallest of n maxima follows Beta(n + 1 - r, r).
-    # 99th of 100: P(share <= 5%) = 96.3%.  98th of 100: 88.2%, not enough.
-    maxima = np.random.default_rng(0).permutation(np.arange(1.0, 101.0))
-    assert confident_threshold(maxima, alpha=0.05, confidence=0.95) == 99.0
-
-
-def test_confident_threshold_needs_59_runs_for_five_percent_with_95_percent_confidence():
-    assert confident_threshold(np.arange(58.0), alpha=0.05, confidence=0.95) == np.inf
-    assert confident_threshold(np.arange(59.0), alpha=0.05, confidence=0.95) == 58.0     # the largest of the 59
-
-
-def test_confident_threshold_is_never_below_the_plain_conformal_one():
-    maxima = np.random.default_rng(1).normal(size=400)
-    assert confident_threshold(maxima, 0.05, 0.95) >= conformal_threshold(maxima, 0.05)
-
-
 def test_table_of_runs_gives_the_same_held_maximum_as_each_run_alone():
     rng = np.random.default_rng(0)
     runs = [rng.normal(size=n) for n in (3, 7, 50, 4, 2)]
     alone = [held_score(r).max() for r in runs]
-    assert np.array_equal(held_maxima(score_table(runs)), alone)
+    table = np.full((len(runs), 50), -np.inf)
+    for i, r in enumerate(runs):
+        table[i, :len(r)] = r
+    assert np.array_equal(held_maxima(table), alone)
     assert alone[-1] == -np.inf                     # too short for any score to last three rows
-
-
-def test_the_interval_of_a_rate_is_exact_and_never_of_zero_width():
-    assert proportion_ci(np.ones(10)) == pytest.approx((0.6915, 1.0), abs=1e-4)
-    assert proportion_ci(np.zeros(49)) == pytest.approx((0.0, 0.0725), abs=1e-4)
-    assert proportion_ci(np.array([1, 0, 1, 1])) == pytest.approx((0.1941, 0.9937), abs=1e-4)
 
 
 def test_a_score_that_is_not_a_number_raises_the_alarm_instead_of_silencing_it():
@@ -63,11 +43,8 @@ def test_a_score_that_is_not_a_number_raises_the_alarm_instead_of_silencing_it()
     assert first_alarm(np.zeros(20), 1.0) is None
 
 
-@pytest.mark.parametrize("estimate", [conformal_threshold, confident_threshold])
-def test_malformed_calibration_cannot_silently_disable_alarms(estimate):
+def test_malformed_calibration_cannot_silently_disable_alarms():
     with pytest.raises(ValueError, match="alpha"):
-        estimate([1.0], alpha=-0.5)
+        conformal_threshold([1.0], alpha=-0.5)
     with pytest.raises(ValueError, match="maximum per run"):
-        estimate([1.0, np.nan])
-    with pytest.raises(ValueError, match="confidence"):
-        confident_threshold([1.0], confidence=1.1)
+        conformal_threshold([1.0, np.nan])

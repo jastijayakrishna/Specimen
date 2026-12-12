@@ -22,7 +22,6 @@ import numpy as np
 from robot import h1
 from robot.checkpoint import append_csv_row, keep, load_npz, read_json, write_json
 from robot.decide import INPUTS, alarm_state, feature_dim
-from robot.learn import compare
 from robot.levers import branch, lever
 from robot.locks import job_lock as _job_lock
 from robot.locks import one_walker as _one_walker
@@ -43,6 +42,7 @@ from robot.sensors import (
     matched,
     threshold_matching,
 )
+from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker, episode
 
 __all__ = [

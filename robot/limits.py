@@ -15,15 +15,14 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.learn import compare
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import alarm, network, recover, unpack
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH, realistic_walker
 from robot.selector import arrays, case, menu, policy
-from robot.sensors import threshold_matching
-from robot.support.score import held_score
+from robot.stats import compare
 from robot.validation import build_episode, walk_baseline
 from robot.walker import Walker
 

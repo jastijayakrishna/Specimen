@@ -6,8 +6,8 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import PERSIST_ROWS, first_alarm, held_maxima, threshold_matching
 from robot.run import BINS, START, WINDOW
-from robot.support.score import PERSIST_ROWS, held_maxima
 from robot.walker import CONTACT_N, CTRL_HZ, SECONDS, Episode, Walker, fallen
 
 JOINT_KINDS = ("knee", "ankle_pitch", "ankle_roll")
@@ -19,25 +19,8 @@ JOINT_NAMES = {
 }
 
 
-def threshold_matching(maxima: np.ndarray | list[float], target: int) -> tuple[float, int]:
-    """Select a threshold exceeding `target` maxima (or closest count; tie-break smaller count, higher threshold)."""
-    values = np.asarray(maxima, float)
-    if len(values) == 0:
-        return float(np.inf), 0
-    candidates = np.unique(values)
-
-    def count(threshold: float) -> int:
-        return int(np.sum(values > threshold))
-
-    options = [float(candidates.min() - 1.0), *[float(v) for v in candidates], float(candidates.max() + 1.0)]
-    chosen = min(options, key=lambda threshold: (abs(count(threshold) - target), count(threshold), -threshold))
-    return chosen, count(chosen)
-
-
 def matched(score: dict[str, np.ndarray], velocity_threshold: float, fit: int = 50, calibrate: int = 150) -> dict[str, Any]:
     """Fit gyro threshold and blind-alarm schedule on quiet runs held out from velocity threshold calibration."""
-    from robot.support.score import first_alarm
-
     fresh = slice(fit + calibrate, None)
     velocity, gyro = held_maxima(score["velocity"][fresh]), held_maxima(score["tilt_rate"][fresh])
     target = int(np.sum(velocity > velocity_threshold))

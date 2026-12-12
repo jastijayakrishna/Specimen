@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from robot import claim, levers
+from robot.alarm import first_alarm
 from robot.claim import (
     DIM,
     OFF,
@@ -33,7 +34,6 @@ from robot.claim import (
 from robot.levers import lever, steps
 from robot.run import scores
 from robot.self_found import KNOBS
-from robot.support.score import first_alarm
 from robot.walker import DECIMATION, Walker
 
 

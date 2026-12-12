@@ -15,8 +15,8 @@ from typing import Any
 import numpy as np
 import torch
 
+from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.learn import compare
 from robot.levers import steps
 from robot.new_moves import ACT_S, BATCH, CHECK, GENERATIONS, LIMIT, POPULATION, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
 from robot.new_moves import OUT as STAGE_P
@@ -25,8 +25,8 @@ from robot.new_moves import state as stage_p
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH, realistic_walker
 from robot.selector import menu
-from robot.sensors import TriggerWatch, threshold_matching
-from robot.support.score import held_score
+from robot.sensors import TriggerWatch
+from robot.stats import compare
 from robot.validation import HORIZON, build_episode, walk_baseline
 from robot.walker import CTRL_HZ, Walker, fallen
 

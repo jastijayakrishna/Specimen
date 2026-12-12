@@ -21,7 +21,8 @@ from robot.decide import alarm_state
 from robot.noise import LEVERS, QUIET_RUNS, alarm_on_quiet_runs, alarm_states, logs, paired, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import calibration, share, walk
+from robot.run import calibration, walk
+from robot.stats import share
 from robot.walker import H1_FALL_HEIGHT, Walker, fallen
 
 DATA, OUT = DATA_ROOT / "h1", RESULTS / "h1.json"

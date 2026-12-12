@@ -16,16 +16,17 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import first_alarm
 from robot.branch import LOGGED, SETS, known
 from robot.checkpoint import load_npz, save_npz_atomic
-from robot.learn import MARGINS, choices, compare, outcome
+from robot.ensemble import Ensemble
+from robot.learn import MARGINS, choices, outcome
 from robot.levers import LEVERS as STAGE_C
 from robot.levers import branch, lever, with_it
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import BINS, calibration, quartiles, scores
-from robot.support.ensemble import Ensemble
-from robot.support.score import first_alarm
+from robot.run import BINS, calibration, scores
+from robot.stats import compare, quartiles
 from robot.walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
 DATA, OUT = DATA_ROOT / "decide", RESULTS / "decided.json"

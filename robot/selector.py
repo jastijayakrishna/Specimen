@@ -19,7 +19,6 @@ import numpy as np
 import torch
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.learn import compare
 from robot.levers import lever
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import OUT_JSON as STAGE_K
@@ -28,6 +27,7 @@ from robot.self_found import KNOBS, response
 from robot.self_found import OUT as STAGE_I
 from robot.self_found import ROBOTS as STAGE_I_ROBOTS
 from robot.sensors import TriggerWatch
+from robot.stats import compare
 from robot.validation import HORIZON, build_episode, recovery_outcome
 from robot.walker import Walker, fallen
 
@@ -98,7 +98,8 @@ def cases(robot: str, cohort: str) -> list[tuple[int, float]]:
     first, n, force = COHORTS[cohort]
     if not isinstance(force[robot], tuple):
         return [(s, force[robot]) for s in range(first[robot], first[robot] + n)]
-    forces = np.random.default_rng([first[robot], 3]).uniform(*force[robot], n)
+    low, high = force[robot]
+    forces = np.random.default_rng([first[robot], 3]).uniform(low, high, n)
     return [(first[robot] + i, float(f)) for i, f in enumerate(forces)]
 
 

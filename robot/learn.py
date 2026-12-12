@@ -14,13 +14,11 @@ import time
 from typing import Any
 
 import numpy as np
-from scipy.stats import binomtest
 
 from robot.branch import CORRECTIONS, record, test_sets
+from robot.ensemble import Ensemble
 from robot.paths import RESULTS
-from robot.run import share
-from robot.support.ensemble import Ensemble
-from robot.support.score import bootstrap_ci
+from robot.stats import compare, share
 
 OUT = RESULTS / "learned.json"
 PRACTICE_RUNS, PRACTICE_SEED, PUSH_M_S = 400, 5000, (1.0, 3.0)
@@ -49,18 +47,6 @@ def hand_rule(tilt: np.ndarray, fell: np.ndarray) -> tuple[int, float]:
     correction = 1 + int(fell[:, 1:].sum(axis=0).argmin())
     falls = {t: np.where(tilt > t, fell[:, correction], fell[:, 0]).sum() for t in np.sort(tilt)[::-1]}
     return correction, float(min(falls, key=lambda key: falls[key]))
-
-
-def compare(ours: np.ndarray, theirs: np.ndarray, rng: np.random.Generator) -> dict[str, Any]:
-    """Falls under our rule against falls under theirs on the same states: the paired difference, its bootstrap interval, and the exact McNemar test."""
-    prevented, caused = int(np.sum(theirs & ~ours)), int(np.sum(ours & ~theirs))
-    return {
-        "difference_in_fall_rate": float(np.mean(ours) - np.mean(theirs)),
-        "ci95": list(bootstrap_ci(ours.astype(float) - theirs, rng)),
-        "falls_prevented": prevented,
-        "falls_caused": caused,
-        "mcnemar_p": float(binomtest(caused, caused + prevented).pvalue) if caused + prevented else 1.0,
-    }
 
 
 if __name__ == "__main__":

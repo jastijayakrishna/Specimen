@@ -13,10 +13,11 @@ from typing import Any
 
 import numpy as np
 
+from robot.alarm import first_alarm
 from robot.checkpoint import load_npz, save_npz_atomic
 from robot.paths import DATA, RESULTS
-from robot.run import calibration, clock, scores, share
-from robot.support.score import first_alarm
+from robot.run import calibration, clock, scores
+from robot.stats import share
 from robot.walker import CONTACT_N, CTRL_HZ, SECONDS, Episode, Walker, config, fallen
 
 STATES, OUT = DATA / "branches", RESULTS / "branching.json"
