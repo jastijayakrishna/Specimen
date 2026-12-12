@@ -122,14 +122,19 @@ From the repository root with the project's Python environment active ([setup](r
 ```bash
 python replay.py               # G1; add h1 for the H1 trial
 python replay.py --watch       # open the live 3D MuJoCo viewer
-python -m pytest               # fast tests; add -m slow to rebuild every result from its saved trials
+python -m pytest               # fast tests
+python -m pytest -m ""         # everything (about 10 min): also rebuilds every result from its saved trials and re-simulates a sample of each archive
 ```
 
 Each replay checks the alarm timing and both outcomes against the published trial. [Full setup and run commands](report/reproduce.md)
 
 | Path | Contents |
 |---|---|
-| [`robot/`](robot/) | Simulator, alarm, recoveries, learners and experiments |
+| [`robot/walker.py`](robot/walker.py) | The frozen Unitree walker in MuJoCo: sensing, noise, mishaps, the fall rule, exact save and restore |
+| [`robot/core.py`](robot/core.py) | What every stage shares: responses, pushes and forces, the walk to the gyro alarm, a response from it, quiet walks |
+| [`robot/alarm.py`](robot/alarm.py), [`robot/sensors.py`](robot/sensors.py) | Alarm persistence and thresholds; streaming alarms and foot contact from joint torque |
+| [`robot/stats.py`](robot/stats.py), [`robot/evolve.py`](robot/evolve.py) | Paired comparison (exact McNemar, bootstrap); evolution strategies that resume exactly |
+| `robot/<stage>.py` | One file per stage, its protocol fixed beforehand in [`report/notes.md`](report/notes.md) |
 | [`results/`](results/) | Saved outcomes and trial data |
 | [`report/`](report/) | Experiment log, write-ups, figures and video |
 | [`tests/`](tests/) | Tests |
