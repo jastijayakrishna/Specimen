@@ -9,6 +9,7 @@ strategies on practice pushes, scored only by whether and how long the robot sta
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from collections.abc import Callable
 from functools import cache
 from typing import Any
 
@@ -78,19 +79,23 @@ def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> dict[str, 
     return None
 
 
-def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], layers: list[np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
-    """The knob response from the alarm, with the network's offsets for ACT_S: (fell, share of the remaining clock survived)."""
+def network(layers: list[np.ndarray], walker: Walker) -> Callable[[dict[str, Any], int], np.ndarray]:
+    return lambda row, k: offset(layers, row, walker, k)
+
+
+def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
+    """The knob response from the alarm, with the move's joint offsets for ACT_S: (fell, share of the remaining clock survived)."""
     run = case["run"]
     run.load(case["state"])
     left = HORIZON - run.row
     for k, row in enumerate(steps(run, base, case["felt"], case["command"], left)):
         if fallen(row["height"], row["tilt"], walker.fall_height):
             return True, (k + 1) / left
-        if layers is not None and k < ACT_S * CTRL_HZ:
-            delta = offset(layers, row, walker, k + 1).astype(np.float32)
+        if move is not None and k < ACT_S * CTRL_HZ:
+            delta = move(row, k + 1).astype(np.float32)
             walker.target = walker.target + delta
             if moved is not None:
-                moved.append(np.abs(delta))
+                moved.append(delta)
     return False, 1.0
 
 
@@ -111,7 +116,7 @@ def evaluate(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
     """Each parameter vector's scores on the given practice cases."""
     thetas, indices = task
     w, base = state["walker"], state["base"]
-    return [[score(*recover(w, state["cases"][i], base, unpack(theta, state["robot"]))) for i in indices] for theta in thetas]
+    return [[score(*recover(w, state["cases"][i], base, network(unpack(theta, state["robot"]), w))) for i in indices] for theta in thetas]
 
 
 def practice_seeds(robot: str) -> list[tuple[int, float]]:
@@ -182,8 +187,8 @@ def test_case(task: tuple[str, int, list[float]]) -> dict[str, Any]:
         return {"seed": seed, "alarm": None}
     knob = recover(state["walker"], case, state["base"], None)[0]
     moved: list = []
-    learned = recover(state["walker"], case, state["base"], unpack(np.array(theta), robot), moved)[0]
-    return {"seed": seed, "alarm": case["row"], "knob": knob, "learned": learned, "offset_rad": np.mean(moved or [np.zeros(state["walker"].model.nu)], 0).round(4).tolist()}
+    learned = recover(state["walker"], case, state["base"], network(unpack(np.array(theta), robot), state["walker"]), moved)[0]
+    return {"seed": seed, "alarm": case["row"], "knob": knob, "learned": learned, "offset_rad": np.mean(np.abs(moved or [np.zeros(state["walker"].model.nu)]), 0).round(4).tolist()}
 
 
 def run(robot: str, workers: int) -> None:

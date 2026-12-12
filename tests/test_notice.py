@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-from robot import new_moves, notice
+from robot import baselines, new_moves, notice
 from robot.learn import compare
 from robot.paths import RESULTS
 from robot.selector import cases as stage_n
@@ -20,6 +20,7 @@ def test_seed_blocks_are_fresh_and_disjoint():
         blocks.append(set(range(new_moves.TEST_SEED[robot], new_moves.TEST_SEED[robot] + new_moves.TEST_N)))
         blocks += [{s for s, _ in stage_n(robot, c)} for c in ("practice", "test")]
     blocks += [{s for s, _ in stage_n("h1", c)} for c in ("practice2", "test2")]
+    blocks += [set(range(baselines.TEST_SEED, baselines.TEST_SEED + baselines.TEST_N)), set(baselines.QUIET)]
     seen: set[int] = set()
     for block in blocks:
         assert seen.isdisjoint(block)
