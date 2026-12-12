@@ -997,3 +997,16 @@ Written 2026-12-12 after the hardware check above, and committed before any Stag
 ## When the per-push choice causes falls (exploratory, from `results/selector-n2-trials.json.gz`)
 
 Read 2026-12-12 from Stage N2's saved test trials, with the Stage N2 model refitted on its practice. Of the 92 pushes where the chosen recovery fell and `realistic_0` did not, 65 fell while the chosen recovery was held or easing back and 27 after it had let go (median 1.47 s after the alarm). Of the 219 the choice prevented, `realistic_0` itself fell after letting go on only 9 (median 0.88 s). Caused falls came from `self_found_1` (31), `self_found_2` (30), `realistic_1` (14), `self_found_0` (11) and `realistic_2` (6). Falls after hand-back are over-represented among caused falls (29% against 4%). One untested explanation: during a recovery the LSTM walker's inputs (command, gait clock) are overridden, so its memory may be out of step when control returns.
+
+## Stage R results (`results/limits.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Under the URDF torque limits the recalibrated gyro threshold was 0.434 (0.446 without limits), with 0 falls in the 60 quiet walks. All 2,048 test pushes alarmed. The knob response's falls agree between the two code paths on every push.
+
+| Falls of 2,048 fresh H1 pushes (1.5 m/s), torques clamped to the URDF limits | |
+|---|---:|
+| Do nothing | 1,485 (72.5%) |
+| Best single response `realistic_0` | 622 (30.4%) |
+| **Learned per-push choice** (Stage N2's model, not retrained) | **515 (25.1%)**; 197 prevented / 90 caused, p 2 × 10⁻¹⁰ |
+| **Knob response + learned joint moves** (Stage P's network, not retrained) | **285 (13.9%)**; 392 prevented / 55 caused, p 9 × 10⁻⁶⁴ |
+
+**Against what was set as success.** Both met at α = 0.025. Fall rates are close to those without limits (best single 31.5%, choice 25.3%, knob 29.3%, moves 13.7%): in this simulator the recoveries do not depend on torque beyond the H1's ratings. Velocity limits were not enforced.

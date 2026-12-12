@@ -58,3 +58,13 @@ def test_zero_network_is_the_knob_response():
     zero = np.zeros(new_moves.count("h1"))
     knob = [new_moves.score(*new_moves.recover(walker, c, base, None)) for c in new_moves.state["cases"]]
     assert new_moves.evaluate(([zero], list(range(len(knob)))))[0] == knob
+
+
+@pytest.mark.slow
+def test_stage_r_rebuilds_from_the_archive():
+    from robot import limits
+
+    archive = json.loads(gzip.decompress(limits.TRIALS.read_bytes()))
+    assert [r["seed"] for r in archive["rows"]] == list(range(limits.TEST_SEED, limits.TEST_SEED + limits.TEST_N))
+    rebuilt = limits.tables(archive["rows"], archive["calibration"])
+    assert json.loads(json.dumps(rebuilt)) == json.loads(limits.OUT.read_text())

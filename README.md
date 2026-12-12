@@ -14,6 +14,7 @@ All runs are in MuJoCo on a laptop CPU, with the Unitree G1 and H1 LSTM walkers 
 | | H1, same | 256 | 73.8% (189) | 31.6–45.7% (81–117) | | Met; hand-written best 56.6% |
 | Which recovery fits each push | H1, realistic | 2,048 | 31.5% (645), best single | 25.3% (518) | 219 / 92 | Met after a failed first test (needed 4× the practice) |
 | New joint-level moves | H1, realistic | 512 | 29.3% (150), best recovery | 13.7% (70) | 94 / 14 | Met |
+| Both, with torques clamped to the H1's rated limits (not retrained) | H1, realistic | 2,048 | 30.4% (622) | choice 25.1% (515); moves 13.9% (285) | 197 / 90; 392 / 55 | Met |
 | Notice a hidden load, slippery floor or weak motor, and correct for it | G1, realistic | 600 | 46.8% (281), best single | 44.5% (267) | 47 / 33 | Not met (p 0.15); larger test running |
 
 "Before" is the comparison each test was set against; "saved / caused" counts pushes where only one of the two fell. Every comparison replays both options from the same saved simulator state at the same alarm, and is judged by an exact McNemar or Fisher test.
@@ -72,6 +73,7 @@ None of the parts is new. What this project adds is putting them together on one
 
 ## Limits, and what I would do on a real robot
 
+- **Motor limits.** The MuJoCo model clamps no torque, and after a hard push every option asks for about twice the H1's rated torque. With torques clamped to the URDF limits, the choice and the joint moves still held on 2,048 fresh pushes ([Stage R](report/notes.md#stage-r-results-resultslimitsjson-fresh-seeds-read-once)). Joint speeds exceed the URDF velocity limits about 2× even in quiet walking, and are not enforced.
 - **Simulation only, sim-to-sim.** Isaac Gym-trained policies run in MuJoCo; the realistic setting adds only estimated contact, the policies' training noise and finite forces. On hardware, the first step is cheap and safe: calibrate the gyro alarm on quiet walks, which needs no falls. Then carry the recoveries learned in simulation over and only confirm them on the robot in a harness. In simulation that cost about 150 falls per response, against 437–634 to search afresh ([Stage L](report/notes.md#stage-l-results-resultsrealistic-searchjson-under-carry_over-fresh-seeds-read-once)).
 - **Practice cost.** The joint moves used 230,400 simulated recoveries. They reached 60% of their validation gain after 28,800 and 94% after 115,200; no real robot practises that much. The plan is to learn in simulation with randomised dynamics, then measure how few hardware trials keep the gain.
 - **Scripted disturbances, one walker per robot.** Pushes are 200 ms forces or velocity kicks on flat ground. Next: measured pushes from an instrumented stick, terrain, and a second walker.
