@@ -7,6 +7,8 @@ learns each response's chance of a fall from the alarm reading; on fresh pushes 
 """
 
 import argparse
+import gzip
+import json
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
@@ -28,7 +30,7 @@ from robot.validation import HORIZON, build_episode, recovery_outcome
 from robot.walker import Walker, fallen
 
 ROOT = DATA / "selector"
-OUT = RESULTS / "selector.json"
+OUT, TRIALS = RESULTS / "selector.json", RESULTS / "selector-trials.json.gz"
 PRACTICE_SEED, TEST_SEED = {"g1": 800_000, "h1": 803_000}, {"g1": 806_000, "h1": 807_000}
 PRACTICE_N, TEST_N, CHUNK = 2000, 512, 50
 MODELS = {"linear": (0, 1e-3), "net": (64, 1e-3), "net_strong_decay": (64, 1e-2)}
@@ -197,6 +199,7 @@ def run(workers: int) -> None:
     rows: dict[str, dict[str, list[dict[str, Any]]]] = {robot: {"practice": [], "test": []} for robot in PRACTICE_SEED}
     for (robot, cohort, _), chunk in zip(tasks, chunks, strict=True):
         rows[robot][cohort] += chunk
+    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
     result = tables(rows)
     write_json(OUT, result)
     print({robot: {k: r["test"][k] for k in ("falls", "hindsight_falls")} | {"success": r["success"]} for robot, r in result.items()})

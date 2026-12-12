@@ -78,7 +78,7 @@ def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> dict[str, 
     return None
 
 
-def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], layers: list[np.ndarray] | None) -> tuple[bool, float]:
+def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], layers: list[np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
     """The knob response from the alarm, with the network's offsets for ACT_S: (fell, share of the remaining clock survived)."""
     run = case["run"]
     run.load(case["state"])
@@ -87,7 +87,10 @@ def recover(walker: Walker, case: dict[str, Any], base: tuple[Any, ...], layers:
         if fallen(row["height"], row["tilt"], walker.fall_height):
             return True, (k + 1) / left
         if layers is not None and k < ACT_S * CTRL_HZ:
-            walker.target = walker.target + offset(layers, row, walker, k + 1).astype(np.float32)
+            delta = offset(layers, row, walker, k + 1).astype(np.float32)
+            walker.target = walker.target + delta
+            if moved is not None:
+                moved.append(np.abs(delta))
     return False, 1.0
 
 
@@ -178,16 +181,18 @@ def test_case(task: tuple[str, int, list[float]]) -> dict[str, Any]:
     if case is None:
         return {"seed": seed, "alarm": None}
     knob = recover(state["walker"], case, state["base"], None)[0]
-    learned = recover(state["walker"], case, state["base"], unpack(np.array(theta), robot))[0]
-    return {"seed": seed, "alarm": case["row"], "knob": knob, "learned": learned}
+    moved: list = []
+    learned = recover(state["walker"], case, state["base"], unpack(np.array(theta), robot), moved)[0]
+    return {"seed": seed, "alarm": case["row"], "knob": knob, "learned": learned, "offset_rad": np.mean(moved or [np.zeros(state["walker"].model.nu)], 0).round(4).tolist()}
 
 
 def run(robot: str, workers: int) -> None:
     trained = train(robot, workers)
     seeds = range(TEST_SEED[robot], TEST_SEED[robot] + TEST_N)
     progress = Checkpoint(ROOT / f"test-{robot}.json", {"robot": robot, "theta": trained["theta"]})
+    done = len(progress.rows.get("rows", []))
     with ProcessPoolExecutor(workers) as pool:
-        results = iter(pool.map(test_case, [(robot, s, trained["theta"]) for s in seeds]))
+        results = iter(pool.map(test_case, [(robot, s, trained["theta"]) for s in seeds[done:]]))
         rows = progress.collect("rows", list(seeds), lambda _: next(results))
     alarmed = [r for r in rows if r["alarm"] is not None]
     learned, knob = np.array([r["learned"] for r in alarmed]), np.array([r["knob"] for r in alarmed])
@@ -200,6 +205,7 @@ def run(robot: str, workers: int) -> None:
             "alarmed": len(alarmed),
             "falls": {"knob": int(knob.sum()), "learned": int(learned.sum())},
             "learned_vs_knob": compare(learned, knob, np.random.default_rng(0)),
+            "rows": rows,
         },
     }
     s = result[robot]["test"]["learned_vs_knob"]

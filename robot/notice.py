@@ -8,6 +8,8 @@ runs in simulation: from the 1.5 s state every correction is tried to the alarm,
 """
 
 import argparse
+import gzip
+import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
@@ -25,7 +27,7 @@ from robot.validation import HORIZON, build_episode, recovery_outcome, walk_base
 from robot.walker import CTRL_HZ, Walker, fallen
 
 ROOT = DATA / "notice"
-OUT = RESULTS / "notice.json"
+OUT, TRIALS = RESULTS / "notice.json", RESULTS / "notice-trials.json.gz"
 LEFT_KNEE, RIGHT_KNEE = 3, 9
 LOADS, FLOORS, WEAK = (0, 12), (1.0, 0.35), (None, LEFT_KNEE, RIGHT_KNEE)
 WEAK_GAIN = 0.6
@@ -225,7 +227,7 @@ def run(workers: int) -> None:
     practice = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == "practice" for r in chunk]
     test = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == "test" for r in chunk]
     result = tables(practice, test, calibration)
-    write_json(ROOT / "rows.json", {"calibration": calibration, "practice": practice, "test": test})
+    TRIALS.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "practice": practice, "test": test}).encode(), mtime=0))
     write_json(OUT, result)
     print(result["test"]["falls"], result["success"])
 
