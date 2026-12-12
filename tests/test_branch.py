@@ -5,7 +5,7 @@ import pytest
 
 from robot.alarm import first_alarm
 from robot.branch import CORRECTIONS, LOGGED, alarm_state, matrix
-from robot.run import calibration, scores
+from robot.run import scores, stage2_alarm
 from robot.walker import CTRL_HZ, Walker, episode, fallen
 
 
@@ -23,7 +23,7 @@ def test_each_correction_gives_the_command_written_in_the_notes() -> None:
 @pytest.mark.sim
 @pytest.mark.parametrize("seed, falls", [(0, True), (1, False)])
 def test_the_carry_on_branch_of_an_alarm_state_ends_as_the_original_run_does(seed: int, falls: bool) -> None:
-    walker, (expected, threshold, _, _) = Walker(), calibration()
+    walker, (expected, threshold) = Walker(), stage2_alarm()
     original = episode(walker, seed, "push", 2.0)
     log = {k: original[k][None] for k in LOGGED}
     alarm = first_alarm(scores(log, expected)["mismatch"][0], threshold["mismatch"])

@@ -16,7 +16,7 @@ import numpy as np
 from robot.alarm import first_alarm
 from robot.checkpoint import load_npz, save_npz_atomic
 from robot.paths import DATA, RESULTS
-from robot.run import calibration, clock, scores
+from robot.run import clock, scores, stage2_alarm
 from robot.stats import share
 from robot.walker import CONTACT_N, CTRL_HZ, SECONDS, Episode, Walker, config, fallen
 
@@ -104,7 +104,7 @@ def record(name: str, mishap: str | None, strengths: np.ndarray | list[float], s
     """The alarm states of one run per strength, with seeds counting up from `seed`: recorded once, then read from data/humanoid/branches/<name>.npz."""
     target = STATES / f"{name}.npz"
     if not target.exists():
-        walker, (expected, threshold, _, _) = Walker(), calibration()
+        walker, (expected, threshold) = Walker(), stage2_alarm()
         states = [alarm_state(walker, seed + i, mishap, float(strength), expected, threshold) for i, strength in enumerate(strengths)]
         kept = [s for s in states if s]
         save_npz_atomic(target, {"runs": len(strengths), **{k: np.array([s[k] for s in kept]) for k in kept[0]}})

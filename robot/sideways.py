@@ -23,7 +23,7 @@ from robot.learn import outcome
 from robot.noise import alarm_states, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import calibration
+from robot.run import stage2_alarm
 from robot.stats import compare, quartiles
 from robot.walker import CTRL_HZ, Walker
 
@@ -71,7 +71,7 @@ def diagnosis() -> dict[str, Any]:
 
 def record(name: str) -> None:
     """Record one Stage H practice or test set."""
-    walker, (expected, threshold, _, _) = Walker(), calibration()
+    walker, (expected, threshold) = Walker(), stage2_alarm()
     recorded(walker, DATA / f"{name}.npz", "push", *SETS[name], expected, threshold, LEVERS)
 
 

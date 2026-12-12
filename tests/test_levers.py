@@ -6,7 +6,7 @@ import pytest
 from robot.branch import alarm_state as stage_a
 from robot.core import branch, steps
 from robot.levers import EARLY, LEVERS, alarm_state
-from robot.run import calibration
+from robot.run import stage2_alarm
 from robot.walker import CTRL_HZ, Episode, Walker, episode, fallen
 
 
@@ -77,7 +77,7 @@ def test_a_branch_holds_its_lever_then_lets_go_and_leaves_the_run_where_it_was()
 
 @pytest.mark.sim
 def test_an_alarm_on_the_row_of_an_early_start_gives_stage_a_s_outcomes() -> None:
-    walker, (expected, threshold, _, _) = Walker(), calibration()
+    walker, (expected, threshold) = Walker(), stage2_alarm()
     new = alarm_state(walker, 2289, "slip", 0.05, expected, threshold)         # the alarm comes 0.1 s after the floor turns slippery
     old = stage_a(walker, 2289, "slip", 0.05, expected, threshold)
     assert new is not None and old is not None

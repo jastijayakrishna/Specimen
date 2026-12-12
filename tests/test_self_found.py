@@ -9,7 +9,7 @@ import pytest
 from robot import core, self_found
 from robot.core import response, steps
 from robot.practice import saved
-from robot.run import calibration
+from robot.run import stage2_alarm
 from robot.self_found import BOX, CONFIRM, SEARCH, finalist, population, practise, practised, verdict
 from robot.walker import Walker
 
@@ -136,7 +136,7 @@ def test_a_practice_stopped_and_started_again_is_the_practice_run_in_one_go(tmp_
     for tries in (100, 250, 251, 900, 1499, 1500, 1501, 1777, 2000):
         stopped = practice(hill, 5, tries, stopped)
     assert np.array_equal(stopped, one_go, equal_nan=True)
-    walker, (expected, threshold, _, _) = Walker(), calibration()          # and on the simulator, through the saved file
+    walker, (expected, threshold) = Walker(), stage2_alarm()          # and on the simulator, through the saved file
     for name, stops in (("one_go.csv", (3,)), ("stopped.csv", (1, 3))):
         for tries in stops:
             practised(walker, tmp_path / name, 95_000, (1.0, 3.0), expected, threshold, tries)

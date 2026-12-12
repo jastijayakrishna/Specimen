@@ -125,6 +125,12 @@ def calibration(normal: dict[str, np.ndarray] | None = None) -> tuple[np.ndarray
     return expected, {k: conformal_threshold(held_maxima(s[FIT:FIT + CALIBRATE]), ALPHA) for k, s in score.items()}, log, score
 
 
+def stage2_alarm() -> tuple[np.ndarray, dict[str, float]]:
+    """The G1's expected contacts and alarm thresholds as Stage 2 published them: calibration() without the 65 MB recording."""
+    saved = json.loads(OUT.read_text(encoding="utf-8"))
+    return np.array(saved["expected_contacts"]), saved["threshold"]
+
+
 def tables() -> dict[str, Any]:
     """Compute Stage 2/3 alarm summary tables from recorded runs."""
     expected, threshold, normal, score = calibration()
@@ -134,6 +140,7 @@ def tables() -> dict[str, Any]:
             "right": expected[:, [2, 3]].sum(axis=1).round(2).tolist(),
         },
         "threshold": threshold,
+        "expected_contacts": expected.tolist(),
         "mishap_free_runs_that_fell": int(fallen(normal["height"], normal["tilt"]).any(axis=1).sum()),
         "false_alarms_fresh_mishap_free": {k: share(held_maxima(s[FIT + CALIBRATE:]) > threshold[k]) for k, s in score.items()},
         "falls": {},

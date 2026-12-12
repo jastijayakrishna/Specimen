@@ -22,7 +22,7 @@ from robot.branch import FIRST_SEED, LOGGED, RUNS, SETS, STATES, known
 from robot.checkpoint import load_npz, save_npz_atomic
 from robot.core import branch, lever, with_it
 from robot.paths import DATA, RESULTS
-from robot.run import calibration, scores
+from robot.run import scores, stage2_alarm
 from robot.stats import compare, share
 from robot.walker import CTRL_HZ, SECONDS, Episode, Walker
 
@@ -108,7 +108,7 @@ def cells(mishaps: tuple[str, ...] = tuple(SETS)) -> Iterator[tuple[str, float, 
 
 def record(mishap: str, *only: str) -> None:
     """Record Stage C alarm states and early branches for `mishap`."""
-    walker, (expected, threshold, _, _) = Walker(), calibration()
+    walker, (expected, threshold) = Walker(), stage2_alarm()
     for _, strength, seed in cells((mishap,)):
         target = DATA_DIR / f"{mishap}_{strength}.npz"
         if not target.exists() and (not only or str(strength) in only):

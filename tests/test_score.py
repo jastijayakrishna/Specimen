@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from robot.alarm import conformal_threshold, first_alarm, held_maxima, held_score
+from robot.run import calibration, path, stage2_alarm
 from robot.stats import bootstrap_ci
 
 
@@ -48,3 +49,11 @@ def test_malformed_calibration_cannot_silently_disable_alarms():
         conformal_threshold([1.0], alpha=-0.5)
     with pytest.raises(ValueError, match="maximum per run"):
         conformal_threshold([1.0, np.nan])
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not path(None, None).exists(), reason="needs Stage 2's recording")
+def test_the_published_stage_2_alarm_is_the_one_rebuilt_from_its_recording() -> None:
+    expected, threshold, _, _ = calibration()
+    saved_expected, saved_threshold = stage2_alarm()
+    assert np.array_equal(saved_expected, expected) and saved_threshold == threshold

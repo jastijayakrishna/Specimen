@@ -22,7 +22,7 @@ from robot.decide import LEVERS, NAMES, REAL, alarm_state
 from robot.noise import alarm_states, paired, run_stage
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import calibration
+from robot.run import calibration, stage2_alarm
 from robot.walker import Walker
 
 OUT = RESULTS / "practice.json"
@@ -110,7 +110,7 @@ def practise(
 
 def alarm_of(robot: str) -> tuple[np.ndarray, dict[str, float]]:
     """The robot's expected contacts and alarm thresholds, from its own mishap-free runs."""
-    return calibration(h1.quiet(None) if robot == "h1" else None)[:2]
+    return calibration(h1.quiet(None))[:2] if robot == "h1" else stage2_alarm()
 
 
 def record(robot: str, part: str) -> None:

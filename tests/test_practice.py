@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from robot.practice import ARMS, pick, practise, proven, saved, tally
-from robot.run import calibration
+from robot.run import stage2_alarm
 from robot.walker import Walker
 
 
@@ -67,7 +67,7 @@ def test_levers_no_better_than_carry_on_are_proven_in_at_most_about_5_percent_of
 
 @pytest.mark.sim
 def test_a_practice_stopped_and_started_again_is_the_practice_run_in_one_go(tmp_path: Path) -> None:
-    walker, (expected, threshold, _, _) = Walker(), calibration()
+    walker, (expected, threshold) = Walker(), stage2_alarm()
     for name, stops in (("one_go.csv", (5,)), ("stopped.csv", (2, 3, 5))):
         for runs in stops:
             practise(walker, tmp_path / name, 90_000, (1.0, 3.0), expected, threshold, 5, runs)

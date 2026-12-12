@@ -25,7 +25,7 @@ from robot.learn import MARGINS, choices, outcome
 from robot.levers import LEVERS as STAGE_C
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import RESULTS
-from robot.run import BINS, calibration, scores
+from robot.run import BINS, scores, stage2_alarm
 from robot.stats import compare, quartiles
 from robot.walker import CTRL_HZ, SECONDS, Episode, Walker, fallen
 
@@ -132,7 +132,7 @@ def recorded(
 
 def record(*names: str) -> None:
     """Record the named Stage D datasets."""
-    walker, (expected, threshold, _, _), every = Walker(), calibration(), sets()
+    walker, (expected, threshold), every = Walker(), stage2_alarm(), sets()
     for name in names:
         mishap, strengths, seed = every[name]
         recorded(walker, DATA / f"{name}.npz", mishap, strengths, seed, expected, threshold)
