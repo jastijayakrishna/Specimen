@@ -51,6 +51,21 @@ def test_stage_p_verdict_rebuilds_from_the_rows():
     assert compare(learned, knob, np.random.default_rng(0)) == test["learned_vs_knob"]
 
 
+def test_stage_q_verdicts_rebuild_from_the_rows():
+    from robot import baselines
+
+    saved = json.loads(baselines.OUT.read_text())
+    rows = saved["test"]["rows"]
+    assert [r["seed"] for r in rows] == list(range(baselines.TEST_SEED, baselines.TEST_SEED + baselines.TEST_N))
+    fell = {k: np.array([r[k] for r in rows]) for k in saved["test"]["falls"]}
+    assert {k: int(v.sum()) for k, v in fell.items()} == saved["test"]["falls"]
+    rng = np.random.default_rng(0)
+    assert {k: compare(fell["learned"], fell[k], rng) for k in saved["test"]["learned_vs"]} == saved["test"]["learned_vs"]
+    for k, v in saved["verdicts"].items():
+        c = saved["test"]["learned_vs"][k]
+        assert v["learned_better"] == (c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < baselines.ALPHA)
+
+
 @pytest.mark.sim
 def test_zero_network_is_the_knob_response():
     new_moves.setup("h1", [(900_800 + i, 1.2) for i in range(4)])

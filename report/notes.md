@@ -1029,3 +1029,23 @@ Recorded 2026-12-12. Practice: 5,986 of 6,000 episodes reached the reading. Cros
 **What it noticed.** Without a load it chose `all_1.25` on 1,150 of 1,151 episodes; with 12 kg, `all_1.5` on 1,244 of 1,249. The whole gain comes from the unloaded episodes, where the single action (`all_1.5`, best for loads) is too stiff: 73 fewer falls there (583 against 510), and exactly level under load (600 against 600). It did not change its correction for the slippery floor or a weak knee; being told those did not help either. What it learned is one hidden variable, the load, read from its own walking.
 
 **Stage P on the G1 (secondary): not run.** Stage P's protocol made the G1 run optional ("if time allows"). On 2026-12-12 it was dropped before any G1 seed was run, to keep the project to its main results; no G1 outcome exists.
+
+## Stage Q results (`results/baselines.json`): fresh seeds, read once
+
+Recorded 2026-12-12. All 512 test pushes alarmed. Evolution strategies on the walker's actor layers reached its best validation score at generation 49 (1.476, against 1.214 for the untouched walker), so the retrained walker was used. Both walkers stayed up on all 60 quiet walks; retraining doubled the velocity tracking error (0.18 → 0.40 m/s) and the gyro threshold its quiet walks give (0.437 → 0.893).
+
+| Falls of 512 fresh H1 pushes (1.5 m/s), realistic sensing | |
+|---|---:|
+| Knob response alone | 146 |
+| Knob + learned moves (Stage P network) | **82** |
+| Knob + the learned moves replayed open-loop | 139 |
+| Knob + tuned hip-and-ankle feedback | 169 |
+| Retrained walker, knob response at its own alarm | 82 |
+
+| Learned moves against | Saved / caused | Exact McNemar p | Verdict (α = 0.0167) |
+|---|---:|---:|---|
+| Retrained walker | 65 / 65 | 1.0 | Neither better |
+| Open-loop replay | 71 / 14 | 2.4 × 10⁻¹⁰ | Learned better: the moves react to the push |
+| Tuned feedback | 99 / 12 | 3.4 × 10⁻¹⁸ | Learned better |
+
+**Reading.** The add-on tied retraining the walker with the same algorithm and budget (82 vs 82), so the README may not say it beats retraining. The tie came with different costs: the add-on leaves quiet walking untouched by construction, while the retrained walker's quiet-walk velocity tracking error more than doubled. The two fell on mostly different pushes (65 each way, 17 shared). The moves react to the push: replayed as a fixed trajectory they kept little of their gain (139 vs 146 for the knob alone). The tuned feedback rival is weak: its gains were picked by random search on 300 practice states, and on the test it fell more often than the knob response alone (169 vs 146). The win over it says a six-gain linear hip-and-ankle law tuned this way does not help, not that no classical controller would.
