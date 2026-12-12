@@ -1027,3 +1027,5 @@ Recorded 2026-12-12. Practice: 5,986 of 6,000 episodes reached the reading. Cros
 **Against what was set as success.** Met: 73 fewer falls (6%) than the best single action, p 9 × 10⁻⁷. The secondary also holds: no more falls than the policy told the hidden condition (1,110 against 1,115).
 
 **What it noticed.** Without a load it chose `all_1.25` on 1,150 of 1,151 episodes; with 12 kg, `all_1.5` on 1,244 of 1,249. The whole gain comes from the unloaded episodes, where the single action (`all_1.5`, best for loads) is too stiff: 73 fewer falls there (583 against 510), and exactly level under load (600 against 600). It did not change its correction for the slippery floor or a weak knee; being told those did not help either. What it learned is one hidden variable, the load, read from its own walking.
+
+**Stage P on the G1 (secondary): not run.** Stage P's protocol made the G1 run optional ("if time allows"). On 2026-12-12 it was dropped before any G1 seed was run, to keep the project to its main results; no G1 outcome exists.
