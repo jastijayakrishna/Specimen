@@ -1,10 +1,16 @@
-# Specimen
+# Specimen: a frozen humanoid walker that learns to recover from its own falls
 
 **Jaya Krishna J** · Independent robotics research
 
-**Question.** Can a humanoid keep its frozen pretrained locomotion policy and learn, from simulated pushes alone, a short intervention that prevents falls? And which parts of that recovery carry over to a different body?
+A pretrained walking policy is often a fixed asset, trained elsewhere at a scale its user cannot repeat. Can a humanoid keep that policy frozen and learn, only from its own simulated falls, to stop falling when pushed? Here the robot learns three things, each judged by a test written down and committed before it ran:
 
-The Unitree G1 and H1 policies (LSTM walkers from `unitree_rl_gym`) were trained in Isaac Gym; every experiment here runs them in MuJoCo on CPU, so each result is sim-to-sim. No human demonstrations or recovery datasets are used.
+1. **A recovery.** At a push alarm it briefly changes its command, gait clock and joint stiffness, a response found by trial and error. Falls roughly halve on both robots (G1 275 → 92–115, H1 253 → 98–120 of 600 pushes).
+2. **Which recovery fits each push.** A network reads the sensors at the alarm and picks one of eight recoveries: 518 falls of 2,048 fresh H1 pushes against 645 for the best single one.
+3. **New joint-level moves.** A small network adds its own offset to every leg joint for 1.5 s: 70 falls of 512 fresh H1 pushes against 150 for the best recovery alone.
+
+Failures are reported. When a test failed, its cause was diagnosed on practice data only and a fix pre-registered on fresh seeds: per-push choice passed only with four times the practice. Noticing a hidden change (a load, a slippery floor, a weak motor) and choosing a correction has not passed yet ([Finding 7](#findings)).
+
+Everything runs in MuJoCo on a laptop CPU, with the Unitree G1 and H1 LSTM walkers from `unitree_rl_gym`, which were trained in Isaac Gym, so every result is sim-to-sim. No demonstrations or recovery datasets are used.
 
 [![The same simulated push, shown twice. The Unitree G1 falls with its original walking policy and stays upright with a temporary recovery response.](report/push_pair.gif)](report/push_pairs.mp4)
 
@@ -22,11 +28,14 @@ flowchart LR
     I -- after hold + ease --> P
     T[Thompson sampling<br>1,500 practice pushes] --> I
     T --> C[Held-out confirmation<br>500 fresh pushes, Fisher's exact test]
+    N[Learned choice<br>per push] --> I
+    J[Learned joint offsets<br>for 1.5 s] --> S
 ```
 
 - **Detector.** Pelvis velocity estimated by leg odometry is compared with its value one gait cycle earlier; the threshold is calibrated per robot on quiet walking.
 - **Intervention.** Six numbers: forward and sideways command gain, gait-clock rate, PD gain scale, hold time and ease-out time. Then control returns to the unchanged policy.
 - **Search.** Thompson sampling with evolutionary copies over those six numbers, scored by a binary outcome (upright five seconds later). The finalist must beat the original policy on 500 fresh pushes (Fisher's exact test) before it is adopted.
+- **Choice and new moves.** A network trained on practice outcomes predicts which recovery each push needs ([`selector.py`](robot/selector.py)); another, trained by evolution strategies, adds up to ±0.25 rad to each leg joint's target after the alarm ([`new_moves.py`](robot/new_moves.py)).
 - **Evaluation.** Paired counterfactual evaluation from saved simulator states: every response is replayed from the same state at the same alarm, 600 pushes per robot, with McNemar tests and bootstrap intervals. [Search and evaluation code](robot/self_found.py)
 
 ## Result
@@ -51,12 +60,29 @@ flowchart LR
 6. **With enough practice, the robot learns which response to use for each push.** A network reads the alarm-time sensors and picks one of eight responses. Trained on 2,000 practice pushes it was not significantly better than the best single response (H1, 139 vs 151 of 512, p 0.20). The pre-registered rerun with 8,000 practice pushes cut falls on 2,048 fresh pushes from 645 to 518 (219 prevented, 92 caused, p 4 × 10⁻¹³), using six of the eight responses. Hindsight would allow 242. [Stage N2](report/notes.md#stage-n2-results-resultsselector-n2json-fresh-seeds-read-once)
 7. **Not yet shown: noticing a hidden change.** On the G1 with a hidden load, slippery floor or weak knee, a choice of gain correction and response made from 1 s of walking had 267 falls against 281 (p 0.15). It changed its correction with the load, and did as well as a policy told the hidden condition (273). The effect matched its practice estimate (5%) and the test was too small; a larger pre-registered rerun is in the [experiment log](report/notes.md#stage-o-results-resultsnoticejson-fresh-seeds-read-once).
 
-## Limits
+## Why keep the walker frozen
 
-- Simulation only, one pretrained policy per robot, Isaac Gym-trained policies evaluated in MuJoCo. The "realistic" setting adds only what could be modelled: estimated contact, the policies' training noise and finite forces.
-- The figure above uses exact simulated foot contact. Finding 4 is the realistic-sensing counterpart.
-- Disturbances are scripted velocity kicks and finite forces; no terrain, no hardware.
-- Findings 1–4 search a six-number space chosen by hand and apply one fixed response whatever the push. The joint-level moves (Finding 5) were trained on the H1 only, with about 230,000 simulated recoveries. Learning costs hundreds of falls; even a confirmation costs about 150.
+- **It is the asset one is given.** Only the exported policy exists here; its training environment, reward and scale belong to Isaac Gym. A lab running a vendor's or a certified controller is in the same position.
+- **Normal walking is untouched by construction.** The add-on acts only after an alarm; retraining changes every step of every walk.
+- **It carries across bodies in part.** The detector transferred from the G1 to the H1 (Finding 2).
+
+## Prior work
+
+None of the parts is new. What this project adds is putting them together on one frozen walker under pre-registered, paired tests, and reporting what failed.
+
+- Push recovery by stepping (capture point, Pratt et al., 2006) and learned whole-body recovery (Yang et al., 2018).
+- Learned corrections on top of a fixed controller: residual policy learning (Silver et al., 2018; Johannink et al., 2019).
+- Fall prediction (Kalyanakrishnan and Goswami, 2011).
+- Walkers made robust by training with pushes and randomised dynamics (Rudin et al., 2022, the source of these policies), and adapting to hidden changes from recent sensing (rapid motor adaptation, Kumar et al., 2021).
+- Evolution strategies (Salimans et al., 2017).
+
+## Limits, and what I would do on a real robot
+
+- **Simulation only, sim-to-sim.** Isaac Gym-trained policies run in MuJoCo; the realistic setting adds only estimated contact, the policies' training noise and finite forces. On hardware, the first step is cheap and safe: calibrate the gyro alarm on quiet walks, which needs no falls. Then carry the recoveries learned in simulation over and only confirm them on the robot in a harness. In simulation that cost about 150 falls per response, against 437–634 to search afresh ([Stage L](report/notes.md#stage-l-results-resultsrealistic-searchjson-under-carry_over-fresh-seeds-read-once)).
+- **Practice cost.** The joint moves used 230,400 simulated recoveries. They reached 60% of their validation gain after 28,800 and 94% after 115,200; no real robot practises that much. The plan is to learn in simulation with randomised dynamics, then measure how few hardware trials keep the gain.
+- **Scripted disturbances, one walker per robot.** Pushes are 200 ms forces or velocity kicks on flat ground. Next: measured pushes from an instrumented stick, terrain, and a second walker.
+- **Noticing hidden changes is limited by the available corrections.** Even a policy told the condition gained little. Next: joint moves that read the walk before the push.
+- Findings 1–4 search a six-number space chosen by hand. The figure above uses exact simulated foot contact; Finding 4 is its realistic-sensing counterpart.
 
 ## Exploratory follow-ups
 
