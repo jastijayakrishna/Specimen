@@ -1010,3 +1010,20 @@ Recorded 2026-12-12. Under the URDF torque limits the recalibrated gyro threshol
 | **Knob response + learned joint moves** (Stage P's network, not retrained) | **285 (13.9%)**; 392 prevented / 55 caused, p 9 × 10⁻⁶⁴ |
 
 **Against what was set as success.** Both met at α = 0.025. Fall rates are close to those without limits (best single 31.5%, choice 25.3%, knob 29.3%, moves 13.7%): in this simulator the recoveries do not depend on torque beyond the H1's ratings. Velocity limits were not enforced.
+
+## Stage O2 results (`results/notice-o2.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Practice: 5,986 of 6,000 episodes reached the reading. Cross-validation on practice: single 2,879, linear 2,798, network 2,769, network with stronger decay 2,728 (chosen). Best single action on practice: `all_1.5+realistic_0`.
+
+| Falls of 2,400 fresh G1 episodes (1.25 m/s) | |
+|---|---:|
+| No correction, do nothing | 1,993 (83.0%) |
+| Best single action (chosen on practice) | 1,183 (49.3%) |
+| Told the hidden condition | 1,115 (46.5%) |
+| **Learned from its own 1 s of walking** | **1,110 (46.3%)** |
+| Learned against best single: prevented / caused, McNemar p | 146 / 73, p 9 × 10⁻⁷ |
+| Learned against told | 32 / 27, p 0.60 |
+
+**Against what was set as success.** Met: 73 fewer falls (6%) than the best single action, p 9 × 10⁻⁷. The secondary also holds: no more falls than the policy told the hidden condition (1,110 against 1,115).
+
+**What it noticed.** Without a load it chose `all_1.25` on 1,150 of 1,151 episodes; with 12 kg, `all_1.5` on 1,244 of 1,249. The whole gain comes from the unloaded episodes, where the single action (`all_1.5`, best for loads) is too stiff: 73 fewer falls there (583 against 510), and exactly level under load (600 against 600). It did not change its correction for the slippery floor or a weak knee; being told those did not help either. What it learned is one hidden variable, the load, read from its own walking.

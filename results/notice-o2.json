@@ -1,0 +1,206 @@
+{
+  "calibration": {
+    "none": {
+      "gyro": 0.7618569162206166,
+      "hits": 3
+    },
+    "all_1.25": {
+      "gyro": 0.9839669467701377,
+      "hits": 3
+    },
+    "all_1.5": {
+      "gyro": 1.3602321274691878,
+      "hits": 3
+    },
+    "left_knee": {
+      "gyro": 0.7491332867176342,
+      "hits": 3
+    },
+    "right_knee": {
+      "gyro": 0.7748599310887613,
+      "hits": 3
+    }
+  },
+  "practice": {
+    "episodes": 6000,
+    "read": 5986,
+    "best_single": "all_1.5+realistic_0",
+    "cross_validated_falls": {
+      "single": 2879,
+      "linear": 2798,
+      "net": 2769,
+      "net_strong_decay": 2728
+    },
+    "model": "net_strong_decay",
+    "told": {
+      "load 0, floor 0.35, weak left": "all_1.25+realistic_0",
+      "load 0, floor 0.35, weak none": "all_1.25+realistic_0",
+      "load 0, floor 0.35, weak right": "all_1.25+realistic_0",
+      "load 0, floor 1.0, weak left": "all_1.25+realistic_0",
+      "load 0, floor 1.0, weak none": "none+realistic_0",
+      "load 0, floor 1.0, weak right": "all_1.25+realistic_0",
+      "load 12, floor 0.35, weak left": "all_1.5+realistic_0",
+      "load 12, floor 0.35, weak none": "all_1.5+carry_on",
+      "load 12, floor 0.35, weak right": "all_1.5+quicker",
+      "load 12, floor 1.0, weak left": "all_1.5+quicker",
+      "load 12, floor 1.0, weak none": "all_1.5+realistic_0",
+      "load 12, floor 1.0, weak right": "all_1.5+realistic_0"
+    }
+  },
+  "test": {
+    "episodes": 2400,
+    "falls": {
+      "none+carry_on": 1993,
+      "none+quicker": 1693,
+      "none+realistic_0": 1641,
+      "all_1.25+carry_on": 1576,
+      "all_1.25+quicker": 1366,
+      "all_1.25+realistic_0": 1284,
+      "all_1.5+carry_on": 1266,
+      "all_1.5+quicker": 1193,
+      "all_1.5+realistic_0": 1183,
+      "left_knee+carry_on": 1942,
+      "left_knee+quicker": 1602,
+      "left_knee+realistic_0": 1553,
+      "right_knee+carry_on": 1914,
+      "right_knee+quicker": 1592,
+      "right_knee+realistic_0": 1560,
+      "learned": 1110,
+      "told": 1115
+    },
+    "learned_vs_best_single": {
+      "difference_in_fall_rate": -0.030416666666666647,
+      "ci95": [
+        -0.041677083333333316,
+        -0.017916666666666668
+      ],
+      "falls_prevented": 146,
+      "falls_caused": 73,
+      "mcnemar_p": 9.153413046577884e-07
+    },
+    "learned_vs_told": {
+      "difference_in_fall_rate": -0.002083333333333326,
+      "ci95": [
+        -0.008333333333333333,
+        0.004166666666666667
+      ],
+      "falls_prevented": 32,
+      "falls_caused": 27,
+      "mcnemar_p": 0.6029232012571504
+    },
+    "by_condition": {
+      "load 0, floor 0.35, weak left": {
+        "episodes": 208,
+        "best_single": 151,
+        "learned": 140,
+        "told": 140,
+        "learned_picks": {
+          "all_1.25+realistic_0": 208
+        }
+      },
+      "load 0, floor 0.35, weak none": {
+        "episodes": 186,
+        "best_single": 136,
+        "learned": 127,
+        "told": 127,
+        "learned_picks": {
+          "all_1.25+realistic_0": 186
+        }
+      },
+      "load 0, floor 0.35, weak right": {
+        "episodes": 208,
+        "best_single": 158,
+        "learned": 147,
+        "told": 147,
+        "learned_picks": {
+          "all_1.25+realistic_0": 208
+        }
+      },
+      "load 0, floor 1.0, weak left": {
+        "episodes": 189,
+        "best_single": 49,
+        "learned": 31,
+        "told": 32,
+        "learned_picks": {
+          "all_1.25+realistic_0": 188,
+          "left_knee+realistic_0": 1
+        }
+      },
+      "load 0, floor 1.0, weak none": {
+        "episodes": 176,
+        "best_single": 47,
+        "learned": 38,
+        "told": 36,
+        "learned_picks": {
+          "all_1.25+realistic_0": 176
+        }
+      },
+      "load 0, floor 1.0, weak right": {
+        "episodes": 184,
+        "best_single": 42,
+        "learned": 27,
+        "told": 27,
+        "learned_picks": {
+          "all_1.25+realistic_0": 184
+        }
+      },
+      "load 12, floor 0.35, weak left": {
+        "episodes": 210,
+        "best_single": 140,
+        "learned": 140,
+        "told": 140,
+        "learned_picks": {
+          "all_1.5+realistic_0": 210
+        }
+      },
+      "load 12, floor 0.35, weak none": {
+        "episodes": 204,
+        "best_single": 123,
+        "learned": 123,
+        "told": 130,
+        "learned_picks": {
+          "all_1.25+realistic_0": 5,
+          "all_1.5+realistic_0": 199
+        }
+      },
+      "load 12, floor 0.35, weak right": {
+        "episodes": 224,
+        "best_single": 155,
+        "learned": 155,
+        "told": 152,
+        "learned_picks": {
+          "all_1.5+realistic_0": 224
+        }
+      },
+      "load 12, floor 1.0, weak left": {
+        "episodes": 202,
+        "best_single": 76,
+        "learned": 76,
+        "told": 78,
+        "learned_picks": {
+          "all_1.5+realistic_0": 202
+        }
+      },
+      "load 12, floor 1.0, weak none": {
+        "episodes": 203,
+        "best_single": 37,
+        "learned": 37,
+        "told": 37,
+        "learned_picks": {
+          "all_1.5+realistic_0": 203
+        }
+      },
+      "load 12, floor 1.0, weak right": {
+        "episodes": 206,
+        "best_single": 69,
+        "learned": 69,
+        "told": 69,
+        "learned_picks": {
+          "all_1.5+quicker": 3,
+          "all_1.5+realistic_0": 203
+        }
+      }
+    }
+  },
+  "success": true
+}

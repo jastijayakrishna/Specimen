@@ -68,3 +68,11 @@ def test_stage_r_rebuilds_from_the_archive():
     assert [r["seed"] for r in archive["rows"]] == list(range(limits.TEST_SEED, limits.TEST_SEED + limits.TEST_N))
     rebuilt = limits.tables(archive["rows"], archive["calibration"])
     assert json.loads(json.dumps(rebuilt)) == json.loads(limits.OUT.read_text())
+
+
+@pytest.mark.slow
+def test_stage_o2_rebuilds_from_the_archive():
+    archive = json.loads(gzip.decompress((RESULTS / "notice-o2-trials.json.gz").read_bytes()))
+    assert [r["seed"] for r in archive["test"]] == [s for s, _ in notice.cases("test2")]
+    rebuilt = notice.tables(archive["practice"], archive["test"], archive["calibration"])
+    assert json.loads(json.dumps(rebuilt)) == json.loads((RESULTS / "notice-o2.json").read_text())
