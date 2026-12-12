@@ -939,3 +939,18 @@ Written 2026-12-12 after Stage O was read, and committed before any Stage O2 see
 2. **Practice:** Stage O's 3,000 episodes plus 3,000 new ones (seeds 830,000–832,999, forces drawn evenly over 1.15–1.35 m/s), 6,000 in all.
 3. **Test:** 2,400 fresh episodes at 1.25 m/s, seeds 833,000–835,399. Stage O's 600 test episodes are not reused.
 4. **Known before the run.** Sized from Stage O's test discordance (80 in 600, 47 against 33): about 87% power if that effect is real. A null would close this menu for noticing; the menu, not the reading, looks like the limit (told is only 8 falls better than single).
+
+## Stage N2 results (`results/selector-n2.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Practice: 7,985 of 8,000 H1 pushes alarmed. Cross-validation on practice (falls of the held-out pushes): single 1,369, linear 1,312, network 1,124 (chosen), network with stronger decay 1,200. Best single response on practice: `realistic_0`, as in Stage N. Learning curve (cross-validated falls, network against single): 1,000 pushes 168 / 183, 2,000 304 / 346, 4,000 556 / 686.
+
+| Falls of 2,048 fresh H1 pushes (1.5 m/s) | |
+|---|---:|
+| Do nothing | 1,492 |
+| Best single response `realistic_0` (chosen on practice) | 645 |
+| **Learned per-push choice** | **518** |
+| Per-push choice with hindsight (bound) | 242 |
+| Learned against best single: prevented / caused, McNemar p | 219 / 92, p 4 × 10⁻¹³ |
+| Fall-rate difference (95% bootstrap interval) | −6.2 points (−7.9 to −4.6) |
+
+**Against what was set as success.** Met: 127 fewer falls (20%) than the best single response, p 4 × 10⁻¹³. It also beats every other response on the menu. It used six of the eight: `realistic_0` on 845 pushes, `self_found_1` 487, `self_found_2` 344, `realistic_1` 184, `self_found_0` 124, `realistic_2` 64. Stage N's failure was a data limit: the cut grew from 8% at 2,000 practice pushes to 20% at 8,000. Rerunning Stage N from its checkpoints reproduced `results/selector.json` exactly and saved its trials.

@@ -1,8 +1,14 @@
-"""Stage N seeds are fresh and the learned policy falls back to the best single response when readings carry no signal."""
+"""Stage N seeds are fresh, the learned policy falls back to the best single response when readings carry no signal, and the
+Stage N and N2 verdicts rebuild from their archives."""
+
+import gzip
+import json
 
 import numpy as np
+import pytest
 
-from robot.selector import PRACTICE_N, TEST_N, cases, cross_validated
+from robot.paths import RESULTS
+from robot.selector import PRACTICE_N, STAGES, TEST_N, cases, cross_validated, tables
 
 
 def test_stage_n_seed_blocks_are_disjoint():
@@ -19,3 +25,15 @@ def test_single_beats_a_network_on_noise():
     rng = np.random.default_rng(1)
     x, y = rng.normal(size=(200, 10)).astype(np.float32), (rng.random((200, 4)) < np.array([0.2, 0.4, 0.4, 0.4])).astype(np.float32)
     assert cross_validated(x, y, "single") < cross_validated(x, y, "net")
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("stage", STAGES)
+def test_stage_rebuilds_from_the_archive(stage):
+    robots, practice, test = STAGES[stage]
+    suffix = "" if stage == "n" else f"-{stage}"
+    rows = json.loads(gzip.decompress((RESULTS / f"selector{suffix}-trials.json.gz").read_bytes()))
+    for robot in robots:
+        assert [(r["seed"], r["strength"]) for r in rows[robot]["practice"]] == [c for p in practice for c in cases(robot, p)]
+        assert [r["seed"] for r in rows[robot]["test"]] == [s for s, _ in cases(robot, test)]
+    assert json.loads(json.dumps(tables(rows))) == json.loads((RESULTS / f"selector{suffix}.json").read_text())

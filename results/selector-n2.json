@@ -1,0 +1,165 @@
+{
+  "h1": {
+    "practice": {
+      "pushes": 8000,
+      "alarmed": 7985,
+      "falls": {
+        "carry_on": 3367,
+        "with_it_quick": 2476,
+        "self_found_0": 1519,
+        "self_found_1": 1760,
+        "self_found_2": 1473,
+        "realistic_0": 1369,
+        "realistic_1": 1692,
+        "realistic_2": 1820
+      },
+      "best_single": "realistic_0",
+      "cross_validated_falls": {
+        "single": 1369,
+        "linear": 1312,
+        "net": 1124,
+        "net_strong_decay": 1200
+      },
+      "model": "net",
+      "learning_curve": {
+        "250": {
+          "single": 63,
+          "net": 61
+        },
+        "500": {
+          "single": 90,
+          "net": 92
+        },
+        "1000": {
+          "single": 183,
+          "net": 168
+        },
+        "2000": {
+          "single": 346,
+          "net": 304
+        },
+        "4000": {
+          "single": 686,
+          "net": 556
+        }
+      }
+    },
+    "test": {
+      "pushes": 2048,
+      "alarmed": 2048,
+      "falls": {
+        "carry_on": 1492,
+        "with_it_quick": 1197,
+        "self_found_0": 718,
+        "self_found_1": 761,
+        "self_found_2": 675,
+        "realistic_0": 645,
+        "realistic_1": 826,
+        "realistic_2": 888,
+        "selector": 518
+      },
+      "hindsight_falls": 242,
+      "picks": {
+        "self_found_0": 124,
+        "self_found_1": 487,
+        "self_found_2": 344,
+        "realistic_0": 845,
+        "realistic_1": 184,
+        "realistic_2": 64
+      },
+      "selector_vs_best_single": {
+        "difference_in_fall_rate": -0.06201171875,
+        "ci95": [
+          -0.07861328125,
+          -0.04588623046875007
+        ],
+        "falls_prevented": 219,
+        "falls_caused": 92,
+        "mcnemar_p": 4.266739650476649e-13
+      },
+      "selector_vs_each": {
+        "carry_on": {
+          "difference_in_fall_rate": -0.4755859375,
+          "ci95": [
+            -0.5,
+            -0.4521484375
+          ],
+          "falls_prevented": 1019,
+          "falls_caused": 45,
+          "mcnemar_p": 5.615728333258484e-241
+        },
+        "with_it_quick": {
+          "difference_in_fall_rate": -0.33154296875,
+          "ci95": [
+            -0.3544921875,
+            -0.30859375
+          ],
+          "falls_prevented": 747,
+          "falls_caused": 68,
+          "mcnemar_p": 2.0811350133131835e-145
+        },
+        "self_found_0": {
+          "difference_in_fall_rate": -0.09765625,
+          "ci95": [
+            -0.1171875,
+            -0.07713623046875007
+          ],
+          "falls_prevented": 322,
+          "falls_caused": 122,
+          "mcnemar_p": 7.041734488552822e-22
+        },
+        "self_found_1": {
+          "difference_in_fall_rate": -0.11865234375,
+          "ci95": [
+            -0.13916015625,
+            -0.09912109375
+          ],
+          "falls_prevented": 368,
+          "falls_caused": 125,
+          "mcnemar_p": 8.224471491856032e-29
+        },
+        "self_found_2": {
+          "difference_in_fall_rate": -0.07666015625,
+          "ci95": [
+            -0.09716796875,
+            -0.05615234375
+          ],
+          "falls_prevented": 309,
+          "falls_caused": 152,
+          "mcnemar_p": 2.1901025287750368e-13
+        },
+        "realistic_0": {
+          "difference_in_fall_rate": -0.06201171875,
+          "ci95": [
+            -0.07958984375,
+            -0.0458984375
+          ],
+          "falls_prevented": 219,
+          "falls_caused": 92,
+          "mcnemar_p": 4.266739650476649e-13
+        },
+        "realistic_1": {
+          "difference_in_fall_rate": -0.150390625,
+          "ci95": [
+            -0.17138671875,
+            -0.12889404296875007
+          ],
+          "falls_prevented": 419,
+          "falls_caused": 111,
+          "mcnemar_p": 4.409757377132385e-43
+        },
+        "realistic_2": {
+          "difference_in_fall_rate": -0.1806640625,
+          "ci95": [
+            -0.20361328125,
+            -0.158203125
+          ],
+          "falls_prevented": 482,
+          "falls_caused": 112,
+          "mcnemar_p": 1.2964225931043796e-55
+        }
+      }
+    },
+    "success": true
+  }
+}
