@@ -965,3 +965,31 @@ Written 2026-12-12 after Stage P was read, and committed before any Stage Q seed
 4. **Test.** 512 fresh H1 pushes at 1.5 m/s, seeds 836,000–836,511. Per push: the original walker to its alarm, then from the same state the knob response alone, with Stage P's network, with the open-loop replay and with the tuned feedback; separately, the retrained walker's full episode with the knob response at its own alarm. A fall is any fall before the 10 s clock ends. A push without an alarm on the original walker counts for those four arms by whether the unchanged walk fell.
 5. **Verdicts, fixed now.** Three comparisons with Stage P's network, each exact two-sided McNemar, Bonferroni α = 0.05/3. Against the retrained walker: the README may say the add-on beats retraining the walker with the same algorithm and budget only if the network has fewer falls with p < 0.0167; if the retrained walker has fewer with p < 0.0167, the README says so. Against the open-loop replay: "the moves react to the push" only if the network has fewer falls with p < 0.0167; otherwise "mostly a fixed move after the alarm". Against the feedback: "beats a tuned hip-and-ankle feedback" only if fewer falls with p < 0.0167.
 6. **Known before the run.** The retraining rival is evolution strategies on 2,410 numbers, not PPO retraining with push randomisation at the original training scale; a loss to it would be strong evidence, a win weaker. Quiet walking is reported because a retrained walker changes all walking, while the add-on acts only after an alarm. A smoke run on throwaway seeds 900,900–900,957 checked the code; its outcomes are not part of any result.
+
+## Hardware check of the H1 recoveries (`inspect_moves.py`, `results/inspect-moves.json`): exploratory
+
+Run 2026-12-12 on the first 128 of Stage P's test pushes (already read, so descriptive only) and 20 quiet walks (seeds 836,700–836,719). Over the 3 s after the alarm, against the H1 URDF's effort limits (hips 200, knees 300, ankles 40 N·m) and velocity limits (23, 14, 9 rad/s). Torques are sampled per control step. Medians (90th percentile):
+
+| | Quiet walking | Do nothing | Knob response | Knob + learned moves |
+|---|---:|---:|---:|---:|
+| Peak torque / limit | 1.01 (1.10) | 2.23 (2.95) | 2.27 (3.04) | 2.24 (3.06) |
+| Share of steps over a limit | 0.1% (1%) | 44% (63%) | 42% (61%) | 37% (53%) |
+| Peak torque change per step / limit | 0.51 (0.60) | 1.07 (1.91) | 1.14 (1.58) | 1.27 (1.75) |
+| Peak joint speed / limit | 2.18 (2.31) | 1.99 (3.69) | 1.79 (2.41) | 1.87 (2.49) |
+| Peak ground force / body weight | 1.91 (2.21) | 2.61 (4.21) | 3.14 (4.19) | 3.12 (4.08) |
+| Pelvis height over the first 1.5 s (m) | 1.01 | 0.95 | 1.01 | 0.95 |
+| Stance width over the first 1.5 s (m) | 0.37 | 0.27 | 0.28 | 0.42 |
+| Touchdowns in the first 1.5 s | 5 | 5 | 6.5 | 7 |
+
+- **What the robot does.** The knob response steps faster (gait clock × 1.7) partly in the direction it was pushed, a capture-point-like strategy: get a foot under the centre of mass sooner. The learned moves add a crouch and a wider stance: both knees bend 0.10–0.13 rad more on average and both hips roll outward (left +0.05, right −0.14 rad), lowering the centre of mass by about 5 cm and widening the support by about 14 cm.
+- **Hardware.** The MuJoCo model clamps no torque. After a hard push, every arm, doing nothing included, asks for about twice the H1's torque limits on 37–44% of steps; quiet walking stays at the limit. The learned moves are over a limit less often than the knob response alone, but change torque about 11% faster. Joint speeds exceed the URDF limits about 2× even in quiet walking, so this walker is not hardware-faithful in speed either; only relative comparisons mean anything here. Stage R tests whether the results survive real torque limits.
+
+## Stage R: do the H1 results survive the real torque limits? (`limits.py`), fixed before any outcome was seen
+
+Written 2026-12-12 after the hardware check above, and committed before any Stage R seed was run.
+
+1. **Setting.** Stage K's realistic H1 setting, with every leg actuator clamped by MuJoCo to the URDF effort limit. The gyro alarm is recalibrated by the sensor study's rule on 60 quiet walks under the limits (seeds 839,100–839,159).
+2. **Nothing is retrained.** The per-push choice is Stage N2's model, refitted on its saved practice exactly as in Stage N2 (practice without limits). The joint moves are Stage P's network.
+3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 837,000–839,047. On each, from the same alarm state, all eight responses (the selector's pick is one of them), and the knob response `realistic_0` with and without Stage P's network.
+4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** Per-push choice holds under the limits if the selector has fewer falls than `realistic_0` (Stage N2's best single response), exact two-sided McNemar p < 0.025. Joint moves hold if the network has fewer falls than the knob response alone, p < 0.025. Otherwise the README says the result was not shown under real torque limits.
+5. **Known before the run.** Clamping removes torque the recoveries relied on; every arm may fall more. The selector and network learned without limits, so a loss here points to retraining under limits, not to a broken idea. Velocity limits are not enforced. A smoke run on throwaway seeds 900,960–900,962 checked the code.
