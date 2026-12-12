@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw
 
 from robot.checkpoint import read_json
 from robot.levers import steps
-from robot.new_moves import ACT_S, OUT as STAGE_P, TEST_SEED, alarm, network, unpack
+from robot.new_moves import ACT_S, alarm, network, unpack
+from robot.new_moves import OUT as STAGE_P
 from robot.paths import REPORT
 from robot.realistic_search import TEST_STRENGTH, realistic_walker
 from robot.selector import menu

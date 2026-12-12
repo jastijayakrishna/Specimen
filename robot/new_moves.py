@@ -8,8 +8,8 @@ strategies on practice pushes, scored only by whether and how long the robot sta
 """
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 from typing import Any
 

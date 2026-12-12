@@ -26,12 +26,15 @@ UPLIFT_GATE = json.loads((RESULTS / "uplift-gate.json").read_text(encoding="utf-
 LATERAL_RECOVERY = json.loads((RESULTS / "lateral-recovery.json").read_text(encoding="utf-8"))
 
 
+def pct(n: int) -> str:
+    return f"{100 * n / 600:.1f}%"
+
+
 @pytest.mark.parametrize(("robot", "hand"), [("g1", "quicker"), ("h1", "with_it_quick")])
 def test_readme_matches_the_ten_second_results(robot: str, hand: str) -> None:
     watch = RECOVERY[robot]["watched_10_s"]
     assert watch["alarm_states"] == watch["runs"] == 600
     assert all(practice["adopted"] for practice in RECOVERY[robot]["practices"].values())
-    pct = lambda n: f"{100 * n / 600:.1f}%"
     before = watch["falls"]["carry_on"]
     falls = sorted(watch["falls"][name] for name in RECOVERY[robot]["practices"])
     row = (f"| 600 | {pct(before)} ({before}) | {pct(falls[0])[:-1]}–{pct(falls[-1])} ({falls[0]}–{falls[-1]}) | "

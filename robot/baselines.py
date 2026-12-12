@@ -61,8 +61,8 @@ def whole(walker: Walker, gyro: float, base: tuple[Any, ...], seed: int, strengt
         if fallen(row["height"], row["tilt"], walker.fall_height):
             return True, (i + 1) / HORIZON
         if "gyro" in watch.see(row):
-            for k, row in enumerate(steps(run, base, row["felt_v"].copy(), command, HORIZON - i - 1)):
-                if fallen(row["height"], row["tilt"], walker.fall_height):
+            for k, now in enumerate(steps(run, base, row["felt_v"].copy(), command, HORIZON - i - 1)):
+                if fallen(now["height"], now["tilt"], walker.fall_height):
                     return True, (i + k + 2) / HORIZON
             break
     return False, 1.0
