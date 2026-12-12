@@ -896,3 +896,46 @@ Written 2026-12-12 after Stage N was read, and committed before any Stage N2 see
 2. **Practice:** Stage N's 2,000 H1 practice pushes plus 6,000 new ones (seeds 850,000–855,999, forces drawn evenly over 0.80–1.50 m/s), 8,000 in all. The learning curve is reported to 8,000.
 3. **Test:** 2,048 fresh H1 pushes at 1.5 m/s, seeds 856,000–858,047. Stage N's 512 test pushes are not reused.
 4. **Known before the run.** If the true cut is Stage N's 8%, the test has roughly 80% power at this size; if it is smaller, a null is likely. A null here would close per-push choice from the alarm reading for this menu; it would not rule out richer readings.
+
+## Stage O results (`results/notice.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Practice: 2,991 of 3,000 episodes reached the 1.5 s reading. Each correction's alarm threshold was set by the sensor study's rule (3 of 60 quiet walks over it). Cross-validation on practice (falls of the held-out episodes): single 1,438, linear 1,380, network 1,380, network with stronger decay 1,371 (chosen). Best single action on practice: `all_1.5+realistic_0`.
+
+| Falls of 600 fresh episodes (G1, 1.25 m/s) | |
+|---|---:|
+| No correction, do nothing | 481 |
+| Best single action (chosen on practice) | 281 |
+| Told the hidden condition (best action per condition on practice) | 273 |
+| **Learned from its own 1 s of walking** | **267** |
+| Learned against best single: prevented / caused, McNemar p | 47 / 33, p 0.15 |
+| Learned against told | 23 / 17, p 0.43 |
+
+**Against what was set as success.** Not met: 14 fewer falls (5%) than the best single action, p = 0.15. The secondary condition holds (no more falls than the policy told the condition: 267 against 273), but it may be quoted only with the primary.
+
+**What it learned to notice.** The picks follow the load: without a load it chose `all_1.25` on 317 of 318 episodes, with 12 kg `all_1.5` on 274 of 282. It did not change its correction for the slippery floor or a weak knee, and being told about those did not help either: the knee-only corrections never beat raising all gains, and the slippery floor defeats every action about equally.
+
+**Diagnosis, on practice data only.** The cross-validated cut on practice was 4.7% (1,438 → 1,371), the same size as on the test. As in Stage N, the effect is small and the test too small to show it. The menu caps it: knowing the condition is worth only 8 falls in 600 here.
+
+## Stage P results (`results/new-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Training: the knob response alone scored 1.175 on the 200 validation states; the mean network scored 1.288 after 10 generations and 1.364 after 80 (the best, kept). It was still rising.
+
+| Falls of 512 fresh H1 pushes (1.5 m/s), from the same alarm state | |
+|---|---:|
+| Knob response `realistic_0` alone | 150 |
+| **Knob response + learned joint moves** | **70** |
+| Prevented / caused, McNemar p | 94 / 14, p 1 × 10⁻¹⁵ |
+| Fall-rate difference (95% bootstrap interval) | −15.6 points (−19.5 to −11.9) |
+
+**Against what was set as success.** Met: falls more than halved, p 1 × 10⁻¹⁵. The knob response's 150 matches its 151 on Stage N's separate 512 test pushes. Every push alarmed.
+
+**Which joints it moves.** Mean absolute offset over the 1.5 s, radians: right hip roll 0.158, left knee 0.145, left hip roll 0.117, left ankle 0.115, right knee 0.109; hip yaw, hip pitch and the right ankle 0.07–0.09. Largest single mean 0.235 (the limit is 0.25). Whether the moves depend on the state, or are mostly a fixed posture change, was not analysed.
+
+## Stage O2: the same noticing learner with more practice and a test large enough to see it (`notice.py --stage o2`), fixed before any outcome was seen
+
+Written 2026-12-12 after Stage O was read, and committed before any Stage O2 seed was run.
+
+1. **Unchanged from Stage O:** the G1, hidden changes, reading, 15 actions, per-correction alarms (same quiet seeds), the candidate policies, the cross-validation that chooses among them, and the success rule (fewer test falls than the best single action chosen on practice, exact two-sided McNemar p < 0.05). The told policy is again reported as the secondary.
+2. **Practice:** Stage O's 3,000 episodes plus 3,000 new ones (seeds 830,000–832,999, forces drawn evenly over 1.15–1.35 m/s), 6,000 in all.
+3. **Test:** 2,400 fresh episodes at 1.25 m/s, seeds 833,000–835,399. Stage O's 600 test episodes are not reused.
+4. **Known before the run.** Sized from Stage O's test discordance (80 in 600, 47 against 33): about 87% power if that effect is real. A null would close this menu for noticing; the menu, not the reading, looks like the limit (told is only 8 falls better than single).

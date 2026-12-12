@@ -27,7 +27,6 @@ from robot.validation import HORIZON, build_episode, recovery_outcome, walk_base
 from robot.walker import CTRL_HZ, Walker, fallen
 
 ROOT = DATA / "notice"
-OUT, TRIALS = RESULTS / "notice.json", RESULTS / "notice-trials.json.gz"
 LEFT_KNEE, RIGHT_KNEE = 3, 9
 LOADS, FLOORS, WEAK = (0, 12), (1.0, 0.35), (None, LEFT_KNEE, RIGHT_KNEE)
 WEAK_GAIN = 0.6
@@ -35,8 +34,8 @@ CORRECTIONS = {"none": {}, "all_1.25": {"all": 1.25}, "all_1.5": {"all": 1.5}, "
 RESPONSES = ("carry_on", "quicker", "realistic_0")
 ACTIONS = [f"{c}+{r}" for c in CORRECTIONS for r in RESPONSES]
 DECIDE = int(1.5 * CTRL_HZ)
-PRACTICE_SEED, PRACTICE_N = 820_000, 3000
-TEST_SEED, TEST_N = 825_000, 600
+COHORTS = {"practice": (820_000, 3000), "test": (825_000, 600), "practice2": (830_000, 3000), "test2": (833_000, 2400)}
+STAGES = {"o": (("practice",), "test", ""), "o2": (("practice", "practice2"), "test2", "-o2")}
 CALIBRATION, CHUNK = range(826_000, 826_060), 50
 
 
@@ -151,10 +150,11 @@ def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float
 
 
 def cases(cohort: str) -> list[tuple[int, float]]:
-    if cohort == "test":
-        return [(s, TEST_STRENGTH["g1"]) for s in range(TEST_SEED, TEST_SEED + TEST_N)]
-    forces = np.random.default_rng([PRACTICE_SEED, 3]).uniform(*PRACTICE_FORCES["g1"], PRACTICE_N)
-    return [(PRACTICE_SEED + i, float(f)) for i, f in enumerate(forces)]
+    seed, n = COHORTS[cohort]
+    if cohort.startswith("test"):
+        return [(s, TEST_STRENGTH["g1"]) for s in range(seed, seed + n)]
+    forces = np.random.default_rng([seed, 3]).uniform(*PRACTICE_FORCES["g1"], n)
+    return [(seed + i, float(f)) for i, f in enumerate(forces)]
 
 
 def record(task: tuple[str, int, dict[str, float]]) -> list[dict[str, Any]]:
@@ -217,22 +217,26 @@ def tables(practice: list[dict[str, Any]], test: list[dict[str, Any]], calibrati
     return result
 
 
-def run(workers: int) -> None:
+def run(stage: str, workers: int) -> None:
+    practise, testing, suffix = STAGES[stage]
     with ProcessPoolExecutor(workers) as pool:
         calibration = dict(zip(CORRECTIONS, pool.map(calibrated, CORRECTIONS), strict=True))
         thresholds = {k: v["gyro"] for k, v in calibration.items()}
         print(thresholds, flush=True)
-        tasks = [(cohort, start, thresholds) for cohort, n in (("practice", PRACTICE_N), ("test", TEST_N)) for start in range(0, n, CHUNK)]
+        tasks = [(cohort, start, thresholds) for cohort in (*practise, testing) for start in range(0, COHORTS[cohort][1], CHUNK)]
         chunks = list(pool.map(record, tasks))
-    practice = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == "practice" for r in chunk]
-    test = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == "test" for r in chunk]
+    practice = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort != testing for r in chunk]
+    test = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == testing for r in chunk]
     result = tables(practice, test, calibration)
-    TRIALS.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "practice": practice, "test": test}).encode(), mtime=0))
-    write_json(OUT, result)
+    trials = RESULTS / f"notice{suffix}-trials.json.gz"
+    trials.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "practice": practice, "test": test}).encode(), mtime=0))
+    write_json(RESULTS / f"notice{suffix}.json", result)
     print(result["test"]["falls"], result["success"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", choices=STAGES, default="o")
     parser.add_argument("--workers", type=int, default=10)
-    run(parser.parse_args().workers)
+    args = parser.parse_args()
+    run(args.stage, args.workers)

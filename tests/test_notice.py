@@ -1,14 +1,20 @@
-"""Stage O and P seeds are fresh and disjoint; hidden changes cover every condition; a zero network leaves the knob response alone."""
+"""Stage O and P seeds are fresh and disjoint; hidden changes cover every condition; a zero network leaves the knob response alone;
+the Stage O and P verdicts rebuild from their archives."""
+
+import gzip
+import json
 
 import numpy as np
 import pytest
 
 from robot import new_moves, notice
+from robot.learn import compare
+from robot.paths import RESULTS
 from robot.selector import cases as stage_n
 
 
 def test_seed_blocks_are_fresh_and_disjoint():
-    blocks = [{s for s, _ in notice.cases(c)} for c in ("practice", "test")] + [set(notice.CALIBRATION)]
+    blocks = [{s for s, _ in notice.cases(c)} for c in notice.COHORTS] + [set(notice.CALIBRATION)]
     for robot in ("g1", "h1"):
         blocks.append({s for s, _ in new_moves.practice_seeds(robot)})
         blocks.append(set(range(new_moves.TEST_SEED[robot], new_moves.TEST_SEED[robot] + new_moves.TEST_N)))
@@ -24,6 +30,24 @@ def test_seed_blocks_are_fresh_and_disjoint():
 def test_hidden_changes_cover_all_twelve_conditions():
     truths = [notice.truth_of(s) for s, _ in notice.cases("practice")]
     assert len({notice.label(t) for t in truths}) == 12
+
+
+@pytest.mark.slow
+def test_stage_o_rebuilds_from_the_archive():
+    archive = json.loads(gzip.decompress((RESULTS / "notice-trials.json.gz").read_bytes()))
+    assert [(r["seed"], r["strength"]) for r in archive["practice"]] == notice.cases("practice")
+    assert [r["seed"] for r in archive["test"]] == [s for s, _ in notice.cases("test")]
+    rebuilt = notice.tables(archive["practice"], archive["test"], archive["calibration"])
+    assert json.loads(json.dumps(rebuilt)) == json.loads((RESULTS / "notice.json").read_text())
+
+
+def test_stage_p_verdict_rebuilds_from_the_rows():
+    test = json.loads((RESULTS / "new-moves.json").read_text())["h1"]["test"]
+    rows = test["rows"]
+    assert [r["seed"] for r in rows] == list(range(new_moves.TEST_SEED["h1"], new_moves.TEST_SEED["h1"] + new_moves.TEST_N))
+    knob, learned = (np.array([r[k] for r in rows]) for k in ("knob", "learned"))
+    assert {"knob": int(knob.sum()), "learned": int(learned.sum())} == test["falls"]
+    assert compare(learned, knob, np.random.default_rng(0)) == test["learned_vs_knob"]
 
 
 @pytest.mark.sim
