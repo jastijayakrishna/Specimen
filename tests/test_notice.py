@@ -13,11 +13,12 @@ def test_seed_blocks_are_fresh_and_disjoint():
         blocks.append({s for s, _ in new_moves.practice_seeds(robot)})
         blocks.append(set(range(new_moves.TEST_SEED[robot], new_moves.TEST_SEED[robot] + new_moves.TEST_N)))
         blocks += [{s for s, _ in stage_n(robot, c)} for c in ("practice", "test")]
+    blocks += [{s for s, _ in stage_n("h1", c)} for c in ("practice2", "test2")]
     seen: set[int] = set()
     for block in blocks:
         assert seen.isdisjoint(block)
         seen |= block
-    assert seen <= set(range(800_000, 850_000))
+    assert seen <= set(range(800_000, 860_000))
 
 
 def test_hidden_changes_cover_all_twelve_conditions():

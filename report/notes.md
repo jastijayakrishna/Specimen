@@ -871,3 +871,28 @@ Written 2026-12-12 with Stage O, before any Stage N, O or P result was read, and
 3. **Test.** 512 fresh H1 pushes at 1.5 m/s, seeds 847,000–847,511. On each, the knob response alone and the knob response with the network run from the same alarm state.
 4. **Success, fixed now.** Fewer test falls with the network than without, exact two-sided McNemar p < 0.05. The README may then say the robot learned moves outside the knob space that beat its best knob response. Which joints the network moves, and how far, is reported.
 5. **Known before the run.** Stage J's linear REINFORCE residual with Stage I's 2,000-push budget did no better than the knobs; this uses about 230,000 simulated recoveries. The G1 (seeds from 840,000 and 846,000, forces 1.15–1.45 m/s) is run the same way afterwards if time allows, as a secondary. A timing check on throwaway seeds 900,800–900,807 ran before this commit; its outcomes are not part of any result.
+
+## Stage N results (`results/selector.json`): fresh seeds, read once
+
+Recorded 2026-12-12. Practice: 1,986 (G1) and 1,997 (H1) of 2,000 pushes alarmed. Cross-validation on practice (falls of the held-out pushes): G1 single 265, linear 288, network 234, network with stronger decay 232 (chosen); H1 single 345, linear 332, network 302 (chosen), stronger decay 303. Best single response on practice: G1 `realistic_2`, H1 `realistic_0`.
+
+| Falls of 512 fresh pushes | G1 (1.25 m/s) | H1 (1.5 m/s) |
+|---|---:|---:|
+| Do nothing | 223 | 373 |
+| Best single response (chosen on practice) | 61 | 151 |
+| **Learned per-push choice** | **60** | **139** |
+| Per-push choice with hindsight (bound) | 36 | 57 |
+| Learned against best single: prevented / caused, McNemar p | 14 / 13, p 1.0 | 43 / 31, p 0.20 |
+
+**Against what was set as success.** Not met on either robot. On the H1 the learned choice had 12 fewer falls (8%), in the expected direction, but p = 0.20. On the G1 it tied.
+
+**Diagnosis, on practice data only (no test outcome used).** Was practice too mild for the 1.5 m/s test? On H1 practice pushes of 1.35 m/s and above (437), the cross-validated network fell 105 times against 120 for the single response, a 12% cut, close to the 8% seen on the test; trained on the harder pushes alone it did worse (118), having less data. So the effect is not lost to the force mismatch; it is small and the test was too small to see it. The learning curve was still falling at 2,000 pushes (H1 at 1,000: network 168 against single 183). The G1 has little to gain (hindsight 36 against 61, and its responses are already close).
+
+## Stage N2: the same per-push learner with more practice and a test large enough to see it (`selector.py --stage n2`), fixed before any outcome was seen
+
+Written 2026-12-12 after Stage N was read, and committed before any Stage N2 seed was run.
+
+1. **Unchanged from Stage N:** the H1, the setting, the menu, the reading, the candidate policies, the cross-validation that chooses among them, and the success rule (fewer test falls than the best single response chosen on practice, exact two-sided McNemar p < 0.05).
+2. **Practice:** Stage N's 2,000 H1 practice pushes plus 6,000 new ones (seeds 850,000–855,999, forces drawn evenly over 0.80–1.50 m/s), 8,000 in all. The learning curve is reported to 8,000.
+3. **Test:** 2,048 fresh H1 pushes at 1.5 m/s, seeds 856,000–858,047. Stage N's 512 test pushes are not reused.
+4. **Known before the run.** If the true cut is Stage N's 8%, the test has roughly 80% power at this size; if it is smaller, a null is likely. A null here would close per-push choice from the alarm reading for this menu; it would not rule out richer readings.

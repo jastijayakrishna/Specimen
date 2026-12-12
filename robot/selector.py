@@ -30,11 +30,18 @@ from robot.validation import HORIZON, build_episode, recovery_outcome
 from robot.walker import Walker, fallen
 
 ROOT = DATA / "selector"
-OUT, TRIALS = RESULTS / "selector.json", RESULTS / "selector-trials.json.gz"
 PRACTICE_SEED, TEST_SEED = {"g1": 800_000, "h1": 803_000}, {"g1": 806_000, "h1": 807_000}
 PRACTICE_N, TEST_N, CHUNK = 2000, 512, 50
+# Stage N2 (H1): the same method with 6,000 more practice pushes and a 2,048-push test. Each cohort: first seeds, size, forces.
+COHORTS: dict[str, tuple[dict[str, int], int, dict[str, Any]]] = {
+    "practice": (PRACTICE_SEED, PRACTICE_N, PRACTICE_FORCES),
+    "test": (TEST_SEED, TEST_N, TEST_STRENGTH),
+    "practice2": ({"h1": 850_000}, 6000, PRACTICE_FORCES),
+    "test2": ({"h1": 856_000}, 2048, TEST_STRENGTH),
+}
+STAGES = {"n": (("g1", "h1"), ("practice",), "test"), "n2": (("h1",), ("practice", "practice2"), "test2")}
 MODELS = {"linear": (0, 1e-3), "net": (64, 1e-3), "net_strong_decay": (64, 1e-2)}
-CURVE = (250, 500, 1000, 2000)
+CURVE = (250, 500, 1000, 2000, 4000, 8000)
 
 
 def menu(robot: str) -> dict[str, tuple[Any, ...]]:
@@ -85,10 +92,11 @@ def case(walker: Walker, gyro: float, levers: dict[str, tuple[Any, ...]], seed: 
 
 
 def cases(robot: str, cohort: str) -> list[tuple[int, float]]:
-    if cohort == "test":
-        return [(s, TEST_STRENGTH[robot]) for s in range(TEST_SEED[robot], TEST_SEED[robot] + TEST_N)]
-    forces = np.random.default_rng([PRACTICE_SEED[robot], 3]).uniform(*PRACTICE_FORCES[robot], PRACTICE_N)
-    return [(PRACTICE_SEED[robot] + i, float(f)) for i, f in enumerate(forces)]
+    first, n, force = COHORTS[cohort]
+    if not isinstance(force[robot], tuple):
+        return [(s, force[robot]) for s in range(first[robot], first[robot] + n)]
+    forces = np.random.default_rng([first[robot], 3]).uniform(*force[robot], n)
+    return [(first[robot] + i, float(f)) for i, f in enumerate(forces)]
 
 
 def record(task: tuple[str, str, int]) -> list[dict[str, Any]]:
@@ -192,20 +200,24 @@ def tables(rows: dict[str, dict[str, list[dict[str, Any]]]]) -> dict[str, Any]:
     return out
 
 
-def run(workers: int) -> None:
-    tasks = [(robot, cohort, start) for cohort in ("practice", "test") for robot in PRACTICE_SEED for start in range(0, PRACTICE_N if cohort == "practice" else TEST_N, CHUNK)]
+def run(stage: str, workers: int) -> None:
+    robots, practice, test = STAGES[stage]
+    tasks = [(robot, cohort, start) for cohort in (*practice, test) for robot in robots for start in range(0, COHORTS[cohort][1], CHUNK)]
     with ProcessPoolExecutor(workers) as pool:
         chunks = list(pool.map(record, tasks))
-    rows: dict[str, dict[str, list[dict[str, Any]]]] = {robot: {"practice": [], "test": []} for robot in PRACTICE_SEED}
+    rows: dict[str, dict[str, list[dict[str, Any]]]] = {robot: {"practice": [], "test": []} for robot in robots}
     for (robot, cohort, _), chunk in zip(tasks, chunks, strict=True):
-        rows[robot][cohort] += chunk
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+        rows[robot]["test" if cohort == test else "practice"] += chunk
+    suffix = "" if stage == "n" else f"-{stage}"
+    (RESULTS / f"selector{suffix}-trials.json.gz").write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
     result = tables(rows)
-    write_json(OUT, result)
+    write_json(RESULTS / f"selector{suffix}.json", result)
     print({robot: {k: r["test"][k] for k in ("falls", "hindsight_falls")} | {"success": r["success"]} for robot, r in result.items()})
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", choices=tuple(STAGES), default="n")
     parser.add_argument("--workers", type=int, default=10)
-    run(parser.parse_args().workers)
+    args = parser.parse_args()
+    run(args.stage, args.workers)
