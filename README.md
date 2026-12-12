@@ -57,12 +57,15 @@ flowchart LR
 
 ## Exploratory follow-ups
 
-Designed after the main results were seen and scored on cohorts already used, so none of these is confirmatory.
+Designed after the main results were seen, and either scored on cohorts already used or not pre-registered in the experiment log, so none of these is confirmatory.
 
 - [Smoothed odometry + gyro fusion](report/fused-monitor.md): recovers most of what noise took from the velocity detector (G1 71 → 37, H1 120 → 84 falls of 256), but the plain gyro is still best (32, 78).
 - [Uplift gate](report/uplift-gate.md): learned when not to intervene. Null: cross-validation chose to always act, and the H1 harm AUROC was 0.35, below chance.
 - [Lateral recovery](report/lateral-recovery.md): a hand-tuned sideways command (not a capture-point controller) against the `quicker` gait at 0.8 m/s. Null: 24 vs 26 falls of 192 (p = 0.77).
 - [Per-push choice headroom](report/notes.md#stage-l-results-resultsrealistic-searchjson-under-carry_over-fresh-seeds-read-once): with hindsight, picking the best response per push would cut realistic-sensing falls from 23 to 16 (G1) and 81 to 37 (H1) of 256. An upper bound, not a method: the uplift gate above could not find which pushes to treat differently.
+- [Frame adaptation](report/adaptation.md): with velocity readings in a rotated frame, the G1 inferred the correction from one straight walk. Mean falls per 48 pushes went 17.5 → 12 (180° error) and 13.5 → 7 (90°); only the 90° case met its comparison rule.
+- [Unknown payload](report/payload.md): adjusting joint gains from knee angles on five walks, without seeing the mass, cut falls at 6 and 14 kg from 82 to 17 of 208, but a fixed 25% gain increase did as well.
+- [Unannounced changes](report/continuous.md): a joint gain carried across load and floor changes fell on 85 of 298 pushes against 108 for a fixed 1.25 gain. Two confounds: the shared alarm, calibrated at the original gain, fired before the push on 144 fixed-gain runs (on pushes where no alarm fired early: 45 vs 47), and no fixed 1.0 arm was run. Under load the two were level (32 vs 33). A pre-registered rerun that fixes both is Stage M in the [experiment log](report/notes.md).
 - [Speed transfer](report/speed-transfer.md): the G1 response chosen at 0.4 m/s from a four-action menu already worked at 0.8 m/s (12.5 of 96 falls vs 39 starting fresh); further practice picked the same actions, so this is reuse, not new learning.
 
 ## Run one replay

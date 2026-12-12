@@ -1,0 +1,172 @@
+[
+  {
+    "seed": 652005,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 652030,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 652035,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 652059,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 652060,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": false,
+      "cap": false,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 652067,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": false,
+      "cap": false,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 652068,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 652073,
+    "kg": 6,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 653003,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": false,
+      "cap": true,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 653014,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 653016,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": false,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 653018,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 653055,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": false,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 653067,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  },
+  {
+    "seed": 653069,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": false,
+      "cap": false,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 653073,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": false
+    }
+  },
+  {
+    "seed": 653082,
+    "kg": 14,
+    "falls": {
+      "learned": true,
+      "carry_on": true,
+      "cap": true,
+      "stiff": true
+    }
+  }
+]
