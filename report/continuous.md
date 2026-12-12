@@ -49,6 +49,8 @@ Neither method fell during uninterrupted walking. The learner was within toleran
 
 ## Reproduction
 
+This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
+
 Use the [local simulator setup](reproduce.md) and run from the repository root.
 
 ```sh

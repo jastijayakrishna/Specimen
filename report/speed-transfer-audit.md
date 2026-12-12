@@ -72,6 +72,8 @@ The full reruns overlapped with other local work. Total trial CPU was 11.0% lowe
 
 ## Reproduction
 
+This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
+
 From the checkout root, run the simulator with the pinned G1 assets. The audit checks each archived field other than runtime, rejects mismatched replay outcomes and exports a row per originally observed fall.
 
 ```powershell

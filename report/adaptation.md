@@ -47,6 +47,8 @@ This is self-supervised calibration. The known straight-ahead command provides t
 
 ## Reproduction
 
+This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
+
 Run from the checkout root with the [simulator assets installed](reproduce.md).
 
 ```sh

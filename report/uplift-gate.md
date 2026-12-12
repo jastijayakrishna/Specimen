@@ -26,4 +26,4 @@ Calibrated 4-action outcome models (`carry_on`, `quick`, `stiff`, `quicker`) tra
 | Pilot holdout (`410000`) | 96 (43) | 41 | 12 | 12 | 12 | 12 | 6 |
 | Audit holdout (`420000`) | 96 (46) | 43 | 14 | 14 | 14 | 14 | 10 |
 
-Reproduce: `python -m robot.uplift_gate`.
+Reproduce: `git checkout archive-v1`, then `python -m robot.uplift_gate`. The simulation code is kept at that tag, not on `main`.

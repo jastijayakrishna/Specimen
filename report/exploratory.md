@@ -1,6 +1,6 @@
 # Exploratory follow-ups
 
-Designed after the main results were seen, and either scored on cohorts already used or not pre-registered in the experiment log, so none of these is confirmatory.
+Designed after the main results were seen, and either scored on cohorts already used or not pre-registered in the experiment log, so none of these is confirmatory. Their results and write-ups stay here; except for the per-push headroom and the hardware check, their simulation code is kept at git tag `archive-v1` to keep `main` small.
 
 - [Smoothed odometry + gyro fusion](fused-monitor.md): recovers most of what noise took from the velocity detector (G1 71 → 37, H1 120 → 84 falls of 256), but the plain gyro is still best (32, 78).
 - [Uplift gate](uplift-gate.md): learned when not to intervene. Null: cross-validation chose to always act, and the H1 harm AUROC was 0.35, below chance.

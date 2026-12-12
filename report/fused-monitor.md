@@ -31,4 +31,4 @@ Fusion recovers most of what noise took from the raw velocity trigger (71 to 37 
 | G1 | 80 -> 380 | 300 | 200 | 180 -> 200 |
 | H1 | 80 -> 380 | 240 | 140 | 100 -> 120 |
 
-Reproduce: `python -m robot.fused_monitor`.
+Reproduce: `git checkout archive-v1`, then `python -m robot.fused_monitor`. The simulation code is kept at that tag, not on `main`.

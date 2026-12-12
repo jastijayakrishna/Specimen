@@ -2,7 +2,7 @@
 
 Run from the checkout root:
     uv run --no-sync python -m robot.watch
-    uv run --no-sync python -m robot.watch --robot g1 --mishap force --speed 0.8 --trigger fused --action lateral_capture_ema
+    uv run --no-sync python -m robot.watch --robot h1 --mishap force --noise 1 --estimated-contact --trigger gyro
     uv run --no-sync python -m robot.watch --mishap quiet    # manual Ctrl+Right-Click+Drag sandbox
 """
 
@@ -17,8 +17,6 @@ import numpy as np
 
 from robot.checkpoint import read_json
 from robot.decide import LEVERS
-from robot.fused_monitor import FusedWatch
-from robot.lateral_recovery import capture_ema_steps
 from robot.levers import lever, steps
 from robot.paths import RESULTS
 from robot.self_found import KNOBS, response
@@ -30,27 +28,21 @@ from robot.walker import CTRL_HZ, DECIMATION, SIM_DT, Walker, fallen
 
 DEFAULT_STRENGTH = {"push": 1.5, "force": 1.25, "slip": 0.05, "weak": 0.1}
 DEFAULT_SEED = {"g1": 90000, "h1": 130000}
-ACTIONS = ("self_found_0", "settled_brake", "quicker", "stiff", "quick", "lateral_capture_ema", "carry_on")
-TRIGGERS = ("velocity", "gyro", "fused", "imu_kinematics", "none")
+ACTIONS = ("self_found_0", "quicker", "stiff", "quick", "carry_on")
+TRIGGERS = ("velocity", "gyro", "none")
 MISHAPS = ("push", "force", "slip", "weak", "quiet")
 
 
-def _load_calibration(robot: str, estimated_contact: bool, noise: float) -> dict[str, Any]:
-    if (estimated_contact or noise > 0.0) and (RESULTS / "fused-monitor.json").exists():
-        return read_json(RESULTS / "fused-monitor.json")[robot]["calibration"]
+def _load_calibration(robot: str, estimated_contact: bool, noise: float) -> dict[str, float]:
+    """Velocity and gyro thresholds: the realistic-sensing calibration with noise or estimated contact, else the exact-sensing one."""
+    if estimated_contact or noise > 0.0:
+        return read_json(RESULTS / "validation-fresh.json")[robot]["both"]["calibration"]
     alarms = read_json(RESULTS / "alarms.json")["threshold"]
     vel = float(read_json(RESULTS / "h1.json")["threshold_m_per_s"]) if robot == "h1" else float(alarms["velocity"])
-    return {
-        "velocity": vel,
-        "gyro": float(alarms["tilt_rate"]),
-        "imu_kinematics": vel,  # Uncalibrated viewer defaults from here on: run robot.fused_monitor for fitted values.
-        "fused": 1.35,
-        "v_scale": 1.0,
-        "g_scale": 0.5,
-    }
+    return {"velocity": vel, "gyro": float(alarms["tilt_rate"])}
 
 
-def _resolve_action(robot: str, name: str) -> tuple[Any, ...] | None:
+def _resolve_action(robot: str, name: str) -> tuple[Any, ...]:
     if name == "carry_on":
         return lever()
     if name == "self_found_0":
@@ -62,32 +54,7 @@ def _resolve_action(robot: str, name: str) -> tuple[Any, ...] | None:
         return LEVERS["with_it_half_stiff"]
     if name == "quick":
         return LEVERS["with_it_quick"]
-    if name in ("lateral_capture_ema", "settled_brake"):
-        return None
     raise ValueError(f"Unknown action: {name}")
-
-
-def _settled_brake_steps(
-    walker: Walker,
-    run: Any,
-    felt0: np.ndarray,
-    cmd0: np.ndarray,
-    horizon: int,
-) -> Iterator[dict[str, Any]]:
-    """Yield 50 Hz steps for a 2–4 step brake that exits early once tilt and gyro settle. A viewer demo, never evaluated."""
-    settled = 0
-    for idx in range(horizon):
-        walker.cmd = np.array([*np.clip(0.5 * felt0[:2], -1.0, 1.0), 0.0], dtype=np.float32) if idx < 25 else np.zeros(3, dtype=np.float32)
-        walker.tempo, walker.stiffness, walker.crouch = round(2.0 * DECIMATION), 1.5, 0.0
-        row = run.step()
-        yield row
-        if idx >= 15 and row["tilt"] < np.radians(6.5) and np.linalg.norm(row["gyro"][:2]) < 0.55:
-            settled += 1
-        else:
-            settled = 0
-        if settled >= 6 or idx >= 49:
-            break
-    walker.cmd, walker.tempo, walker.stiffness, walker.crouch = cmd0, DECIMATION, 1.0, 0.0
 
 
 def _draw_scene_markers(viewer: Any, walker: Walker, run: Any, status: str, step_idx: int) -> None:
@@ -172,12 +139,7 @@ def watch_episode(
             ep = build_episode(walker, ep_seed, eff_strength, False, forward_speed=speed)
             if mishap in ("slip", "weak"):
                 ep.mishap = mishap
-        w: TriggerWatch = (
-            FusedWatch(cal["velocity"], cal["gyro"], cal["imu_kinematics"], cal["fused"], v_scale=cal["v_scale"], g_scale=cal["g_scale"])
-            if trigger in ("fused", "imu_kinematics")
-            else TriggerWatch(cal["velocity"], cal["gyro"], None)
-        )
-        return ep, w
+        return ep, TriggerWatch(cal["velocity"], cal["gyro"], None)
 
     def step_loop(viewer: Any | None) -> dict[str, Any]:
         while True:
@@ -212,12 +174,7 @@ def watch_episode(
                             prev_phase = float(row["phase"])
                             status = "RECOVERING"
                             print(f"[{robot.upper()} seed={ep_seed}] trigger '{trigger}' fired at step {step_idx} ({step_idx * SIM_DT * DECIMATION:.2f}s) -> {action}", flush=True)
-                            if action == "settled_brake":
-                                recovery_iter = _settled_brake_steps(walker, run, row["felt_v"], cmd0, horizon - step_idx - 1)
-                            elif action == "lateral_capture_ema":
-                                recovery_iter = capture_ema_steps(walker, run, row["felt_v"], row["gravity"], cmd0, horizon - step_idx - 1)
-                            elif lever_choice is not None:
-                                recovery_iter = steps(run, lever_choice, row["felt_v"], cmd0, horizon - step_idx - 1)
+                            recovery_iter = steps(run, lever_choice, row["felt_v"], cmd0, horizon - step_idx - 1)
                 if status == "RECOVERING" and walker.tempo > DECIMATION:
                     if float(row["phase"]) < prev_phase:
                         rec_cycles += 1
@@ -288,7 +245,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--noise", type=float, default=0.0, help="Sensor noise level (0.0 or 1.0)")
     parser.add_argument("--estimated-contact", action="store_true", help="Use torque-estimated foot contacts")
     parser.add_argument("--trigger", choices=TRIGGERS, default="velocity")
-    parser.add_argument("--action", choices=ACTIONS, default="self_found_0", help="settled_brake is an unevaluated demo controller")
+    parser.add_argument("--action", choices=ACTIONS, default="self_found_0")
     parser.add_argument("--playback-speed", type=float, default=1.0, help="1.0=real-time, 0.5=slow motion, 0=as fast as possible")
     parser.add_argument("--pre-speed", type=float, default=5.0, help="Playback multiplier before push onset (default 5.0x)")
     parser.add_argument("--seconds", type=float, default=10.0)

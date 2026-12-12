@@ -27,4 +27,4 @@ Result: null. Pooled over 192 pushes, `quicker` 26 falls vs `lateral_capture_ema
 
 Quiet walks: 0 alarms and 0 falls caused across 64 episodes.
 
-Reproduce: `python -m robot.lateral_recovery`.
+Reproduce: `git checkout archive-v1`, then `python -m robot.lateral_recovery`. The simulation code is kept at that tag, not on `main`.

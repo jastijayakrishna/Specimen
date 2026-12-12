@@ -21,7 +21,7 @@ Commands from the repository root:
 ```bash
 python -I robot/validation.py pilot
 python -I robot/validation.py fresh
-python -I robot/compare_search.py
+python -I robot/compare_search.py   # at git tag archive-v1
 ```
 
 The archived results below stay in `results/`. New runs save checkpoints, frozen plans, trial rows, and complete summaries in `data/humanoid/validation/current/`. Restart the same command to continue. Checkpoints are written after every eight episodes, so a process kill may require rerunning up to one batch. Use a new `--run-dir` if an input or the simulation code changes. Search requires both complete validation cohorts. To use the archived validation inputs for a new search, pass `--validation results/validation-fresh.json`. New search runs also report the finalist's held-out fall count as a diagnostic. The confirmed policy or carry-on fallback remains the primary result.
