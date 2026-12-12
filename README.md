@@ -2,63 +2,57 @@
 
 **Jaya Krishna J** · Independent robotics research
 
-A pretrained walking policy is often a fixed asset, trained elsewhere at a scale its user cannot repeat. Can a humanoid keep that policy frozen and learn, only from its own simulated falls, to stop falling when pushed? Here the robot learns three things, each judged by a test written down and committed before it ran:
+A pretrained walking policy is often a fixed asset: trained elsewhere, at a scale its user cannot repeat, and trusted because it is not touched. Can a humanoid keep that policy frozen and learn, only from its own simulated falls, to stop falling when pushed? The robot learns three things here, each judged by a test written down and committed before it ran: **a recovery** to use at a push alarm, **which recovery fits each push**, and **new joint-level moves** no person designed. Where a test failed, the failure is reported, its cause diagnosed on practice data only, and a fix tested on fresh pushes.
 
-1. **A recovery.** At a push alarm it briefly changes its command, gait clock and joint stiffness, a response found by trial and error. Falls roughly halve on both robots (G1 275 → 92–115, H1 253 → 98–120 of 600 pushes).
-2. **Which recovery fits each push.** A network reads the sensors at the alarm and picks one of eight recoveries: 518 falls of 2,048 fresh H1 pushes against 645 for the best single one.
-3. **New joint-level moves.** A small network adds its own offset to every leg joint for 1.5 s: 70 falls of 512 fresh H1 pushes against 150 for the best recovery alone.
+All runs are in MuJoCo on a laptop CPU, with the Unitree G1 and H1 LSTM walkers from `unitree_rl_gym` (trained in Isaac Gym, so every result is sim-to-sim). No demonstrations or recovery datasets are used.
 
-Failures are reported. When a test failed, its cause was diagnosed on practice data only and a fix pre-registered on fresh seeds: per-push choice passed only with four times the practice. Noticing a hidden change (a load, a slippery floor, a weak motor) and choosing a correction has not passed yet ([Finding 7](#findings)).
+| What the robot learned | Robot, setting | Fresh test pushes | Falls before | Falls after | Saved / caused | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| A recovery (6 numbers, trial and error) | G1, exact contact | 600 | 45.8% (275) | 15.3–19.2% (92–115) | | Met; hand-written best 20.8% |
+| | H1, exact contact | 600 | 42.2% (253) | 16.3–20.0% (98–120) | | Met; hand-written best 30.3% |
+| The same, realistic sensing | G1, estimated contact, noise, gyro alarm | 256 | 41.4% (106) | 9.0–11.3% (23–29) | | Met; hand-written best 18.0%, tied at other forces |
+| | H1, same | 256 | 73.8% (189) | 31.6–45.7% (81–117) | | Met; hand-written best 56.6% |
+| Which recovery fits each push | H1, realistic | 2,048 | 31.5% (645), best single | 25.3% (518) | 219 / 92 | Met after a failed first test (needed 4× the practice) |
+| New joint-level moves | H1, realistic | 512 | 29.3% (150), best recovery | 13.7% (70) | 94 / 14 | Met |
+| Notice a hidden load, slippery floor or weak motor, and correct for it | G1, realistic | 600 | 46.8% (281), best single | 44.5% (267) | 47 / 33 | Not met (p 0.15); larger test running |
 
-Everything runs in MuJoCo on a laptop CPU, with the Unitree G1 and H1 LSTM walkers from `unitree_rl_gym`, which were trained in Isaac Gym, so every result is sim-to-sim. No demonstrations or recovery datasets are used.
+"Before" is the comparison each test was set against; "saved / caused" counts pushes where only one of the two fell. Every comparison replays both options from the same saved simulator state at the same alarm, and is judged by an exact McNemar or Fisher test.
 
-[![The same simulated push, shown twice. The Unitree G1 falls with its original walking policy and stays upright with a temporary recovery response.](report/push_pair.gif)](report/push_pairs.mp4)
+[![One H1 push under realistic sensing, played three ways from the same state at the gyro alarm: doing nothing falls, the knob response falls, the knob response with learned joint moves stays up.](report/h1_moves.gif)](report/h1_moves.gif)
 
-*Same G1 push and same saved state at the alarm. Left: the original policy. Right: a temporary intervention. The [full video](report/push_pairs.mp4) also shows cases where intervening caused a fall.*
+*One H1 push under realistic sensing, replayed three ways from the same state at the alarm. The push is the first test seed on which only the learned moves stay up; of 512 test pushes, the learned moves saved 94 that the knob response lost and lost 14 that it saved. [Older video of the G1 with exact contact](report/push_pairs.mp4), including cases where acting caused a fall.*
 
-## Method
+## How it works
 
 ```mermaid
 flowchart LR
-    P[Frozen pretrained<br>locomotion policy] --> S[MuJoCo G1 / H1]
-    S --> E[Leg-odometry velocity estimate<br>encoders + gyro + foot contact]
-    E --> D{Change detector<br>vs one gait cycle earlier}
-    D -- alarm --> I[Temporary intervention<br>command gains, gait clock,<br>PD gain scale, hold, ease]
-    I --> S
-    I -- after hold + ease --> P
-    T[Thompson sampling<br>1,500 practice pushes] --> I
-    T --> C[Held-out confirmation<br>500 fresh pushes, Fisher's exact test]
-    N[Learned choice<br>per push] --> I
-    J[Learned joint offsets<br>for 1.5 s] --> S
+    S[Sensors: joint encoders, IMU,<br>estimated foot contact] --> W[Frozen LSTM walker]
+    W -- joint targets --> SUM((+))
+    SUM --> PD[PD control<br>gains × stiffness] --> R[Robot in MuJoCo]
+    R --> S
+    S --> A{Gyro alarm}
+    A -- alarm --> C[Learned choice of<br>one of 8 recoveries]
+    C --> K[Recovery for 1.5–3 s, then eased off:<br>walk with the felt push, faster gait clock,<br>stiffer joints]
+    K -- command, gait clock --> W
+    K -- stiffness --> PD
+    A -- alarm --> J[Learned joint offsets<br>±0.25 rad for 1.5 s]
+    J --> SUM
 ```
 
-- **Detector.** Pelvis velocity estimated by leg odometry is compared with its value one gait cycle earlier; the threshold is calibrated per robot on quiet walking.
-- **Intervention.** Six numbers: forward and sideways command gain, gait-clock rate, PD gain scale, hold time and ease-out time. Then control returns to the unchanged policy.
-- **Search.** Thompson sampling with evolutionary copies over those six numbers, scored by a binary outcome (upright five seconds later). The finalist must beat the original policy on 500 fresh pushes (Fisher's exact test) before it is adopted.
-- **Choice and new moves.** A network trained on practice outcomes predicts which recovery each push needs ([`selector.py`](robot/selector.py)); another, trained by evolution strategies, adds up to ±0.25 rad to each leg joint's target after the alarm ([`new_moves.py`](robot/new_moves.py)).
-- **Evaluation.** Paired counterfactual evaluation from saved simulator states: every response is replayed from the same state at the same alarm, 600 pushes per robot, with McNemar tests and bootstrap intervals. [Search and evaluation code](robot/self_found.py)
-
-## Result
-
-![Ten-second fall counts out of 600 pushes per robot. G1: unchanged 275, hand-written 125, practice runs 102, 115 and 92. H1: unchanged 253, hand-written 182, practice runs 102, 120 and 98.](report/humanoid_recovery.png)
-
-| Falls within 10 s of the alarm, of 600 paired pushes | G1 | H1 |
-|---|---:|---:|
-| Original policy | 275 | 253 |
-| Best hand-written response (picked on these pushes) | 125 | 182 |
-| Three independent searches | **102 / 115 / 92** | **102 / 120 / 98** |
-
-[Paired comparisons](report/README.md) · [Experiment log](report/notes.md#stage-i-results-resultsself_foundjson-fresh-seeds-read-once)
+- **Alarm.** A gyro threshold, calibrated per robot so that 3 of 60 quiet walks cross it. (A leg-odometry detector was better with exact contact and lost under sensor noise; Finding 3.)
+- **Recovery.** Six numbers: how much of the felt push velocity becomes the walking command (forward, sideways), the gait clock's pace, a stiffness factor on the PD gains, how long to hold, how long to ease back. Found by Thompson sampling over practice pushes; adopted only if it beats doing nothing on 500 further pushes (Fisher's exact test). [Code](robot/self_found.py)
+- **Choice and new moves.** A network trained on every recovery's practice outcome predicts which one each push needs ([`selector.py`](robot/selector.py)). Another, trained by evolution strategies, adds offsets to each leg joint's target after the alarm ([`new_moves.py`](robot/new_moves.py)).
+- **Evaluation.** Fresh seeds for every test, all options replayed from the same saved state, pre-registered success rules in the [experiment log](report/notes.md).
 
 ## Findings
 
-1. **A searched intervention halves falls on both robots without touching the policy.** All six searches beat the original policy and the best hand-written response. Turning off one knob at a time shows the gait clock and the PD gain scale do most of the work (G1 falls 102 → 225 with either off; H1 97 → 287 with the clock off, 118 with the PD scale off). A linear REINFORCE residual with the same 2,000-push budget did no better (G1 126 / 123 / 156, H1 137 / 150 / 98). [Ablation and baselines](report/claim.md)
-2. **The detector transfers across bodies; the intervention does not.** The same detector worked on the H1 after recalibrating its threshold, but the G1's best intervention raised H1 falls from 190 to 236. Each body needs its own search. [Cross-body test](report/notes.md)
-3. **Negative: under realistic sensing, the velocity detector loses to a plain gyro threshold.** With exact foot forces it beats the gyro (G1 102 vs 128 falls, H1 97 vs 147). With estimated contact and the policy's training sensor noise, a preregistered validation missed its target, and a paired four-condition study found the gyro better (G1 32 vs 71, H1 78 vs 120 of 256). Noise is the cause: it delays the H1 alarm from 60 to 360 ms. [Validation](report/validation.md#results) · [Sensor study](report/sensor-factorial.md)
-4. **With the gyro trigger, the search still works under realistic sensing, and it can stay in the easy simulator.** Rerun unchanged with estimated contact, full training noise, 200 ms forces and the gyro alarm (pre-registered), all six searches adopted a response, and on 256 fresh pushes each cut falls from 106 to 23–29 (G1) and from 189 to 81–117 (H1), below the best hand-written response (46, 145). A pre-registered sweep at two other force levels qualifies this: on the G1 the searched responses only tie the hand-written one there; on the H1 they stay ahead. Searching again in the realistic setting did not reliably beat the responses found with exact sensing, and those, merely confirmed on 500 realistic pushes, were all adopted at 135–179 falls each, against 437–634 for a new search. [Stage K and L results](report/realistic-search.md) · [Protocol and reading](report/notes.md#stage-k-results-resultsrealistic-searchjson-fresh-seeds-read-once)
-5. **The robot learned joint-level moves outside the six knobs, and they halve its remaining falls.** A small network that adds up to ±0.25 rad to each H1 leg joint's target for 1.5 s after the alarm, trained by evolution strategies on 800 practice pushes from the best knob response, cut falls on 512 fresh pushes from 150 to 70 (94 prevented, 14 caused, McNemar p 1 × 10⁻¹⁵; pre-registered). Hip roll and the knees move most. [Stage P](report/notes.md#stage-p-results-resultsnew-movesjson-fresh-seeds-read-once)
-6. **With enough practice, the robot learns which response to use for each push.** A network reads the alarm-time sensors and picks one of eight responses. Trained on 2,000 practice pushes it was not significantly better than the best single response (H1, 139 vs 151 of 512, p 0.20). The pre-registered rerun with 8,000 practice pushes cut falls on 2,048 fresh pushes from 645 to 518 (219 prevented, 92 caused, p 4 × 10⁻¹³), using six of the eight responses. Hindsight would allow 242. [Stage N2](report/notes.md#stage-n2-results-resultsselector-n2json-fresh-seeds-read-once)
-7. **Not yet shown: noticing a hidden change.** On the G1 with a hidden load, slippery floor or weak knee, a choice of gain correction and response made from 1 s of walking had 267 falls against 281 (p 0.15). It changed its correction with the load, and did as well as a policy told the hidden condition (273). The effect matched its practice estimate (5%) and the test was too small; a larger pre-registered rerun is in the [experiment log](report/notes.md#stage-o-results-resultsnoticejson-fresh-seeds-read-once).
+1. **A searched recovery halves falls on both robots without touching the walker, by stepping faster and stiffening.** The adopted recoveries run the gait clock 1.6–2.5× faster, partly walk with the push, and stiffen the joints by up to 1.9× for 1.5–3 s before easing back: like a capture-point step, they put a foot under the centre of mass sooner. Turning off one knob at a time shows the clock and the stiffness do most of the work (G1 falls 102 → 225 with either off; H1 97 → 287 without the clock, 118 without the stiffness). The hand-written baselines are single guesses held for 1 s: on the G1 a gait clock ×2, stiffness ×1.5 and half the felt velocity as command; on the H1 a clock ×1.5 with the felt velocity as command. A linear REINFORCE residual with the same 2,000 binary outcomes did no better (G1 126 / 123 / 156, H1 137 / 150 / 98 of 600), but REINFORCE is high-variance with a binary reward, so this is a weak baseline. [Ablation and baselines](report/claim.md)
+2. **The detector transfers across bodies; the recovery does not.** The same detector worked on the H1 after recalibrating its threshold, but the G1's best recovery raised H1 falls from 190 to 236. Each body needs its own search. [Cross-body test](report/notes.md)
+3. **Negative: under realistic sensing, the velocity detector loses to a plain gyro threshold.** With exact foot forces it beats the gyro (G1 102 vs 128 falls, H1 97 vs 147). With estimated contact and the policy's training noise, a pre-registered validation missed its target, and a paired four-condition study found the gyro better (G1 32 vs 71, H1 78 vs 120 of 256). Noise delays the H1 velocity alarm from 60 to 360 ms. [Validation](report/validation.md#results) · [Sensor study](report/sensor-factorial.md)
+4. **With the gyro alarm, the search still works under realistic sensing, and it can stay in the easy simulator.** All six searches adopted a recovery, and each had fewer test falls than the hand-written one at the test force. At two other forces the G1's searched recoveries only tie its hand-written one; the H1's stay ahead. Recoveries found with exact sensing and merely confirmed under realistic sensing were all adopted, at 135–179 falls each against 437–634 for a new search. [Results](report/realistic-search.md) · [Protocol](report/notes.md#stage-k-results-resultsrealistic-searchjson-fresh-seeds-read-once)
+5. **Learned joint-level moves halve the H1's remaining falls, by crouching and widening its stance.** A 16-unit network reads joint angles and speeds, IMU and felt velocity and adds up to ±0.25 rad to each leg joint's target for 1.5 s after the alarm, on top of the best recovery. Evolution strategies trained it from 800 practice push scenarios: 80 generations × 48 candidates × 60 pushes, **230,400 simulated recoveries**. On 512 fresh pushes, falls went from 150 to 70 (p 1 × 10⁻¹⁵). Its moves bend both knees about 0.1 rad and roll both hips outward, which lowers the pelvis about 5 cm and widens the stance about 14 cm over the 1.5 s, a lower centre of mass over a wider base. [Results](report/notes.md#stage-p-results-resultsnew-movesjson-fresh-seeds-read-once) · [Hardware check](report/notes.md#hardware-check-of-the-h1-recoveries-inspect_movespy-resultsinspect-movesjson-exploratory)
+6. **With enough practice, the robot learns which recovery fits each push, but it also causes falls.** Trained on 2,000 practice pushes, the choice was not significantly better than the best single recovery (139 vs 151 of 512, p 0.20); the same learner on 8,000 cut falls on 2,048 fresh pushes from 645 to 518 (p 4 × 10⁻¹³), using six of the eight recoveries. It also fell on 92 pushes the single recovery survived. 65 of those falls came while its chosen recovery was running and 27 after control returned to the walker, while only 9 of the 219 falls it prevented had come after the single recovery's hand-back. Hand-back is over-represented: the walker's LSTM memory, formed while its command and gait clock were overridden, may be out of step when control returns. That is untested. [Results](report/notes.md#stage-n2-results-resultsselector-n2json-fresh-seeds-read-once)
+7. **Not yet shown: noticing a hidden change.** With a hidden load, slippery floor or weak knee on the G1, a choice of gain correction and recovery made from 1 s of walking cut falls only from 281 to 267 of 600 (p 0.15). It did learn to sense the load, raising its gains more when loaded on 274 of 282 loaded walks, and did as well as a policy told the hidden condition (273). None of its corrections helps on a slippery floor or with a weak knee. [Results](report/notes.md#stage-o-results-resultsnoticejson-fresh-seeds-read-once)
 
 ## Why keep the walker frozen
 
@@ -86,16 +80,7 @@ None of the parts is new. What this project adds is putting them together on one
 
 ## Exploratory follow-ups
 
-Designed after the main results were seen, and either scored on cohorts already used or not pre-registered in the experiment log, so none of these is confirmatory.
-
-- [Smoothed odometry + gyro fusion](report/fused-monitor.md): recovers most of what noise took from the velocity detector (G1 71 → 37, H1 120 → 84 falls of 256), but the plain gyro is still best (32, 78).
-- [Uplift gate](report/uplift-gate.md): learned when not to intervene. Null: cross-validation chose to always act, and the H1 harm AUROC was 0.35, below chance.
-- [Lateral recovery](report/lateral-recovery.md): a hand-tuned sideways command (not a capture-point controller) against the `quicker` gait at 0.8 m/s. Null: 24 vs 26 falls of 192 (p = 0.77).
-- [Per-push choice headroom](report/notes.md#stage-l-results-resultsrealistic-searchjson-under-carry_over-fresh-seeds-read-once): with hindsight, picking the best response per push would cut realistic-sensing falls from 23 to 16 (G1) and 81 to 37 (H1) of 256. An upper bound, not a method: the uplift gate above could not find which pushes to treat differently.
-- [Frame adaptation](report/adaptation.md): with velocity readings in a rotated frame, the G1 inferred the correction from one straight walk. Mean falls per 48 pushes went 17.5 → 12 (180° error) and 13.5 → 7 (90°); only the 90° case met its comparison rule.
-- [Unknown payload](report/payload.md): adjusting joint gains from knee angles on five walks, without seeing the mass, cut falls at 6 and 14 kg from 82 to 17 of 208, but a fixed 25% gain increase did as well.
-- [Unannounced changes](report/continuous.md): a joint gain carried across load and floor changes fell on 85 of 298 pushes against 108 for a fixed 1.25 gain. Two confounds: the shared alarm, calibrated at the original gain, fired before the push on 144 fixed-gain runs (on pushes where no alarm fired early: 45 vs 47), and no fixed 1.0 arm was run. Under load the two were level (32 vs 33). The pre-registered rerun that fixes both ([Stage M](report/notes.md#stage-m-results-resultscontinuous-mjson-fresh-seeds-read-once), 588 fresh pushes) found the adapted gain beats the original gains (189 vs 240 falls, 11 of 12 sequences) but not a fixed 1.25 gain with its own alarm (189 vs 184). Its alarm, calibrated at 1.0, now fires early when it still carries a raised gain after a load comes off.
-- [Speed transfer](report/speed-transfer.md): the G1 response chosen at 0.4 m/s from a four-action menu already worked at 0.8 m/s (12.5 of 96 falls vs 39 starting fresh); further practice picked the same actions, so this is reuse, not new learning.
+Nine side studies were designed after the main results or scored on pushes already used, so none is confirmatory: sensor fusion, a gate for when not to act, sideways recovery, hindsight headroom, frame and payload adaptation, unannounced changes, speed transfer and a hardware check. Most are nulls or partial; [all of them, with their numbers](report/exploratory.md).
 
 ## Run one replay
 
