@@ -10,7 +10,9 @@ import argparse
 import gzip
 import json
 from collections import deque
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from typing import Any
 
 import numpy as np
@@ -30,6 +32,7 @@ from robot.validation import HORIZON, build_episode, recovery_outcome
 from robot.walker import Walker, fallen
 
 ROOT = DATA / "selector"
+FIT_THREADS = 14  # torch's default on the laptop that produced every published fit
 PRACTICE_SEED, TEST_SEED = {"g1": 800_000, "h1": 803_000}, {"g1": 806_000, "h1": 807_000}
 PRACTICE_N, TEST_N, CHUNK = 2000, 512, 50
 # Stage N2 (H1): the same method with 6,000 more practice pushes and a 2,048-push test. Each cohort: first seeds, size, forces.
@@ -109,8 +112,24 @@ def record(task: tuple[str, str, int]) -> list[dict[str, Any]]:
     return progress.collect("rows", todo, lambda c: case(walker, gyro, levers, *c))
 
 
+@contextmanager
+def fit_threads() -> Iterator[None]:
+    """Torch's thread count changes its float sums, so fits and predictions always run at the count every published result used."""
+    before = torch.get_num_threads()
+    torch.set_num_threads(FIT_THREADS)
+    try:
+        yield
+    finally:
+        torch.set_num_threads(before)
+
+
 def fit(x: np.ndarray, y: np.ndarray, hidden: int, decay: float, seed: int) -> Any:
     """A network from the reading to each response's chance of a fall, trained on every response's outcome. Returns a predictor."""
+    with fit_threads():
+        return _fit(x, y, hidden, decay, seed)
+
+
+def _fit(x: np.ndarray, y: np.ndarray, hidden: int, decay: float, seed: int) -> Any:
     torch.manual_seed(seed)
     mean, scale = x.mean(0), x.std(0) + 1e-6
     layers = [torch.nn.Linear(x.shape[1], y.shape[1])] if not hidden else [torch.nn.Linear(x.shape[1], hidden), torch.nn.ReLU(), torch.nn.Linear(hidden, y.shape[1])]
@@ -123,7 +142,7 @@ def fit(x: np.ndarray, y: np.ndarray, hidden: int, decay: float, seed: int) -> A
         optimizer.step()
 
     def predict(z: np.ndarray) -> np.ndarray:
-        with torch.no_grad():
+        with torch.no_grad(), fit_threads():
             return torch.sigmoid(net(torch.tensor((z - mean) / scale, dtype=torch.float32))).numpy()
 
     return predict
