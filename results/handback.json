@@ -1,0 +1,47 @@
+{
+  "pushes": 2048,
+  "alarmed": 2048,
+  "picks": {
+    "realistic_0": 867,
+    "self_found_1": 480,
+    "self_found_2": 314,
+    "realistic_1": 173,
+    "self_found_0": 151,
+    "realistic_2": 63
+  },
+  "falls": {
+    "deployed": 527,
+    "memory": 524,
+    "memory_and_clock": 610
+  },
+  "falls_after_handback": {
+    "deployed": 82,
+    "memory": 79,
+    "memory_and_clock": 165
+  },
+  "arms_agree_before_handback": true,
+  "memory_vs_deployed": {
+    "difference_in_fall_rate": -0.00146484375,
+    "ci95": [
+      -0.005859375,
+      0.00244140625
+    ],
+    "falls_prevented": 11,
+    "falls_caused": 8,
+    "mcnemar_p": 0.6476058959960938
+  },
+  "memory_and_clock_vs_deployed": {
+    "difference_in_fall_rate": 0.04052734375,
+    "ci95": [
+      0.0302734375,
+      0.0517578125
+    ],
+    "falls_prevented": 22,
+    "falls_caused": 105,
+    "mcnemar_p": 3.66344640232477e-14
+  },
+  "verdicts": {
+    "memory": false,
+    "memory_and_clock": false
+  }
+}

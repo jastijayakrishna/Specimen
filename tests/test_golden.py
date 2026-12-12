@@ -3,16 +3,18 @@
 The archive, not the code, is the authority: when the code is restructured, these trials must still come out the same.
 Each sample is the first two pushes of a cohort and the first push on which the choices disagree."""
 
+import copy
 import csv
 import gzip
 import json
+from collections import deque
 from typing import Any
 
 import numpy as np
 import pytest
 
-from robot import baselines, limits, new_moves, notice, selector, validation
-from robot.core import realistic_walker
+from robot import baselines, handback, limits, new_moves, notice, selector, validation
+from robot.core import build_episode, realistic_walker, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH, branches
 
@@ -109,11 +111,13 @@ def test_stage_q_quiet_walking_and_every_rival() -> None:
         assert baselines.test_case((row["seed"], plan)) == row
 
 
-def test_stage_r_torque_limits() -> None:
-    saved = archive("limits-trials.json.gz")
+@pytest.mark.parametrize("key", ["r", "s"])
+def test_stages_r_and_s_torque_limits_and_delay(key: str) -> None:
+    stage = limits.STAGES[key]
+    saved = archive(stage.trials.name)
     gyro = saved["calibration"]["gyro"]
     theta = json.loads(new_moves.OUT.read_text())["h1"]["theta"]
-    walker, levers = limits.limited(), selector.menu("h1")
+    walker, levers = limits.limited(stage.lag), selector.menu("h1")
     moves = new_moves.network(new_moves.unpack(np.array(theta), "h1"), walker)
     for row in sample(saved["rows"], lambda r: [f is None for f in r["falls"].values()]):
         got = selector.case(walker, gyro, levers, row["seed"], row["strength"])
@@ -121,3 +125,14 @@ def test_stage_r_torque_limits() -> None:
         got["moves"] = None if at is None else {k: new_moves.recover(at, levers["realistic_0"], m)[0] for k, m in (("knob", None), ("learned", moves))}
         assert json.loads(json.dumps(got)) == row
 
+
+
+def test_stage_t_hand_back() -> None:
+    walker, gyro = realistic_walker("h1")
+    levers, shadow, names, choose = selector.menu("h1"), copy.deepcopy(walker.policy), list(selector.menu("h1")), selector.stage_n2_policy()
+    for row in sample(archive("handback-trials.json.gz")["rows"], lambda r: list(r["falls"].values())):
+        recent: deque = deque(maxlen=6)
+        alarm, _ = to_alarm(build_episode(walker, row["seed"], TEST_STRENGTH["h1"], True), gyro, see=recent.append)
+        assert alarm is not None and alarm.row == row["alarm"]
+        assert names[int(choose(selector.sense(recent, alarm.command, walker)[None])[0])] == row["pick"]
+        assert {arm: handback.outcome(alarm, levers[row["pick"]], arm, shadow) for arm in handback.ARMS} == row["falls"]

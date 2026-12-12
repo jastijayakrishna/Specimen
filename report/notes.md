@@ -1071,3 +1071,28 @@ Written 2026-12-12 to test the explanation offered for the per-push choice's cau
 3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 874,000–876,047.
 4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** The explanation is supported, and the arm is a fix, if that arm has fewer falls than *deployed*, exact two-sided McNemar p < 0.025. If neither arm does, the README says the explanation was tested and not supported.
 5. **Known before the run.** Only falls after hand-back can differ; the arms agree before it by construction, and this is checked. On Stage N2's test (already read) the deployed choice fell 518 times, 80 of them after hand-back, so about 80 falls are at stake. *Memory and clock* also moves the gait phase the walker sees at hand-back, which may hurt on its own. A smoke run on throwaway seeds 900,990–900,995 checked the code; a unit test checks that with nothing overridden (`carry_on`) all three arms are identical bit for bit.
+
+## Stage S results (`results/delay.json`): fresh seeds, read once
+
+Recorded 2026-12-13. With the torque limits and the 20 ms delay the recalibrated gyro threshold was 0.744 (0.434 with the limits alone), with 0 falls in the 60 quiet walks. 2,047 of the 2,048 test pushes alarmed. The knob response's falls agree between the two code paths on every push.
+
+| Falls of 2,048 fresh H1 pushes (1.5 m/s), torque limits and a 20 ms actuation delay | |
+|---|---:|
+| Do nothing | 1,626 (79.4%) |
+| Best single response `realistic_0` | 1,156 (56.4%) |
+| Learned per-push choice (Stage N2's model, not retrained) | 1,288 (62.9%); 62 prevented / 194 caused, p 5 × 10⁻¹⁷ |
+| Knob response + learned joint moves (Stage P's network, not retrained), on the 2,047 alarmed pushes | 1,289 against 1,156 for the knob response alone; 244 prevented / 377 caused, p 1 × 10⁻⁷ |
+
+**Against what was set as success.** Neither met: under the delay both learned parts caused significantly more falls than they prevented. The hand-written knob response still helps (1,626 → 1,156). Every arm falls far more than in Stage R (best single 56% against 30%); part of that is the later alarm, since the delay raised the quiet-walk gyro threshold from 0.434 to 0.744, and this run does not separate the later alarm from the delay itself. The choice and the moves were learned without delay; learning them with it is untested.
+
+## Stage T results (`results/handback.json`): fresh seeds, read once
+
+Recorded 2026-12-13. All 2,048 test pushes alarmed, and on every one the three arms agree up to hand-back.
+
+| Falls of 2,048 fresh H1 pushes, Stage N2's choice | All falls | After hand-back | Against deployed |
+|---|---:|---:|---|
+| Deployed | 527 | 82 | |
+| Memory re-synced at hand-back | 524 | 79 | 11 prevented / 8 caused, p 0.65 |
+| Memory and gait clock re-synced | 610 | 165 | 22 prevented / 105 caused, p 4 × 10⁻¹⁴ |
+
+**Against what was set as success.** Neither arm met. The explanation is not supported: giving the walker, at hand-back, the memory it would have formed reading its own command changed 19 of 2,048 outcomes, both ways. Re-syncing the gait clock too doubled the falls after hand-back, so the clock the walker reads must stay matched to where its legs are. Why recoveries fall after hand-back remains open; the body's state at hand-back is untested.

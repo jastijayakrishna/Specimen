@@ -76,10 +76,11 @@ def test_zero_network_is_the_knob_response():
 
 
 @pytest.mark.slow
-def test_stage_r_rebuilds_from_the_archive():
+@pytest.mark.parametrize("key", ["r", "s"])
+def test_stages_r_and_s_rebuild_from_their_archives(key: str) -> None:
     from robot import limits
 
-    stage = limits.STAGES["r"]
+    stage = limits.STAGES[key]
     archive = json.loads(gzip.decompress(stage.trials.read_bytes()))
     assert [r["seed"] for r in archive["rows"]] == list(range(stage.test_seed, stage.test_seed + limits.TEST_N))
     rebuilt = limits.tables(archive["rows"], archive["calibration"])
