@@ -1296,3 +1296,18 @@ Written 2026-12-13, and committed before any Stage SF seed was run. Stage O2 fou
 3. **Test.** 1,024 fresh pushes at 1.25 m/s on the same floor, seeds 922,000–923,023; from each alarm state, the knob response alone and with the learned moves.
 4. **Success, fixed now.** Fewer test falls with the moves, exact two-sided McNemar p < 0.05.
 5. **Known before the run.** About a third of slippery-floor falls came before the gyro alarm in Stage O2; the moves cannot reach those. A smoke run on throwaway seeds 900,975–900,976 checked that a network with no output gives the knob response (about 0.9 s per push). Practice settings may now be given as a function that makes the walker; existing settings give unchanged practice scores (checked).
+
+## Stage Y results (`results/mixed-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-13. Training kept generation 59 (validation 1.240 against 1.060 for the knob response alone). All 4,096 test pushes alarmed.
+
+| Falls of 2,048 fresh H1 pushes, torque limits | With the 20 ms delay | Without delay |
+|---|---:|---:|
+| Knob response alone | 1,185 | 681 |
+| + Stage P's moves (practised without delay) | 1,306 | **320** |
+| + Stage U's moves (practised with it) | **913** | 465 |
+| + **Stage Y's moves (practised in both, in turn)** | 977 | 359 |
+| Stage Y against the knob response | 380 / 172, p 5 × 10⁻¹⁹ | 426 / 104, p 3 × 10⁻⁴⁷ |
+| Stage Y against the specialist (U with delay, P without) | 211 / 275, p 0.004 | 115 / 154, p 0.02 |
+
+**Against what was set as success.** Met in both settings. One network works with and without the delay. It comes close to the network practised only in that setting but falls slightly more (977 against 913 with the delay, 359 against 320 without), on half the practice in each.
