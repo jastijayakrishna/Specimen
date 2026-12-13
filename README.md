@@ -75,6 +75,7 @@ flowchart LR
 | Both, torques clamped to the H1's rated limits (not retrained) | H1, realistic | 2,048 | 30.4% (622) | choice 25.1% (515); moves 13.9% (285) | 197 / 90; 392 / 55 | Met |
 | Both, torque limits and a 20 ms actuation delay (not retrained) | H1, realistic | 2,048 | 56.4% (1,156) | choice 62.9% (1,288); moves 63.0% (1,289) | 62 / 194; 244 / 377 | **Not met: both caused more falls than they prevented** |
 | The moves learned again with the delay | H1, realistic, torque limits and 20 ms delay | 2,048 | 58.1% (1,189), knob response | 43.6% (892) | 422 / 125 | Met. [Stage U](report/notes.md#stage-u-results-resultsdelay-movesjson-fresh-seeds-read-once) |
+| The choice learned again with the delay, gated | H1, realistic, torque limits and 20 ms delay | 2,048 | 57.7% (1,181), best single | 57.7% (1,181) | 0 / 0 | Not met: a tie. The harm is gone (194 caused before, none now), but the menu offers nothing better under the delay. [Stage X](report/notes.md#stage-x-results-resultsdelay-choicejson-fresh-seeds-read-once) |
 | Arm moves: the arms freed and swung to keep balance | G1, realistic | 1,024 | 10.2% (104), knob response | 6.8% (69) | 58 / 23 | Met. [Stage W](report/notes.md#stage-w-results-resultsarm-movesjson-fresh-seeds-read-once) |
 | Notice a hidden load, slippery floor or weak motor, and correct for it | G1, realistic | 2,400 | 49.3% (1,183), best single | 46.3% (1,110) | 146 / 73 | Met after an underpowered first test; it learned to sense the load only |
 
