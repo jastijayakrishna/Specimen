@@ -73,6 +73,7 @@ flowchart LR
 | New joint-level moves | H1, realistic | 512 | 29.3% (150), best recovery | 13.7% (70) | 94 / 14 | Met |
 | The same moves against retraining the walker itself | H1, realistic | 512 | 16.0% (82), retrained walker | 16.0% (82) | 65 / 65 | Tie; retraining doubled quiet-walk tracking error |
 | Both, torques clamped to the H1's rated limits (not retrained) | H1, realistic | 2,048 | 30.4% (622) | choice 25.1% (515); moves 13.9% (285) | 197 / 90; 392 / 55 | Met |
+| Both, also with each motor's torque-speed limit (not retrained) | H1, realistic | 2,048 | 29.3% (600) | choice 25.4% (520); moves 16.7% (342) | 166 / 86; 329 / 71 | Met. [Stage SL](report/notes.md#stage-sl-results-resultsspeedjson-fresh-seeds-read-once) |
 | Both, torque limits and a 20 ms actuation delay (not retrained) | H1, realistic | 2,048 | 56.4% (1,156) | choice 62.9% (1,288); moves 63.0% (1,289) | 62 / 194; 244 / 377 | **Not met: both caused more falls than they prevented** |
 | The moves learned again with the delay | H1, realistic, torque limits and 20 ms delay | 2,048 | 58.1% (1,189), knob response | 43.6% (892) | 422 / 125 | Met. [Stage U](report/notes.md#stage-u-results-resultsdelay-movesjson-fresh-seeds-read-once) |
 | The choice learned again with the delay, gated | H1, realistic, torque limits and 20 ms delay | 2,048 | 57.7% (1,181), best single | 57.7% (1,181) | 0 / 0 | Not met: a tie. The harm is gone (194 caused before, none now), but the menu offers nothing better under the delay. [Stage X](report/notes.md#stage-x-results-resultsdelay-choicejson-fresh-seeds-read-once) |
@@ -99,7 +100,7 @@ flowchart LR
 | Sensor noise | Noise at the walkers' training level on every reading | Results hold; it broke the faster velocity alarm (below) |
 | Which alarm survives real sensing | Paired four-condition study: exact or estimated contact × noise or none, velocity alarm vs gyro | **Negative.** With exact forces the velocity alarm beat the gyro (G1 102 vs 128 falls, H1 97 vs 147); with noise and estimated contact the gyro won (G1 32 vs 71, H1 78 vs 120 of 256). Noise delayed the H1 velocity alarm from 60 to 360 ms. [Study](report/sensor-factorial.md) |
 | Motor torque limits | Torques clamped to the H1's URDF limits, nothing retrained | Choice and moves both still met their rules on 2,048 fresh pushes. Unclamped, every option asks for about 2× the rated torque after a hard push. [Stage R](report/notes.md#stage-r-results-resultslimitsjson-fresh-seeds-read-once) |
-| Joint speed limits | Measured, not enforced | The walker itself exceeds the H1's rated joint speeds about 2×, even in quiet walking. Not fixed |
+| Joint speed limits | Each leg motor on its torque-speed line up to the URDF speed limit, on top of the torque limits; nothing retrained | Choice and moves both still met their rules on 2,048 fresh pushes (best single 600 falls; choice 520; moves 342). Unlimited, the walker asks for about 2× the rated speeds; limited, it still walks (0 of 60 quiet falls). [Stage SL](report/notes.md#stage-sl-results-resultsspeedjson-fresh-seeds-read-once) |
 | Hidden changes: load, slippery floor, weak motor | Hidden per episode | Load noticed and corrected; floor and weak knee not (Result 6) |
 | A different body | Alarm and recovery moved from G1 to H1 | Alarm transfers after recalibration; recovery does not (Result 2) |
 | Practice cost | Counted | Joint moves: 230,400 simulated recoveries; 60% of the gain after 28,800. Confirming a carried-over recovery: about 150 falls |
@@ -123,7 +124,7 @@ None of the parts is new. What this project adds is putting them together on one
 - **Practice cost.** No real robot practises 230,400 times. The plan is to learn in simulation with randomised dynamics, then measure how few hardware trials keep the gain.
 - **Delay.** Moves learned without delay hurt under a 20 ms actuation delay; learned with it they help under it, and less without it than the moves learned without delay. One network for both, practising across delays, is untested.
 - **Arms.** G1 only, at one push force where the knob response already falls on only 10% of pushes; the arm network reads no arm sensors, and arms together with leg moves are untested.
-- **Untested real-world effects.** Sensor delay, joint speed limits, terrain and measured (not scripted) pushes.
+- **Untested real-world effects.** Sensor delay, terrain and measured (not scripted) pushes.
 - **One walker per robot.** A walker trained by someone else would show the method does not depend on these two.
 - **Noticing is limited by the available corrections.** Even a policy told the condition gained little on the slippery floor or the weak knee.
 - **Hand-chosen spaces.** The recovery searches a six-number space chosen by hand; the joint moves are bounded to ±0.25 rad for 1.5 s.

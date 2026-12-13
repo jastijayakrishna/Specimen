@@ -111,13 +111,13 @@ def test_stage_q_quiet_walking_and_every_rival() -> None:
         assert baselines.test_case((row["seed"], plan)) == row
 
 
-@pytest.mark.parametrize("key", ["r", "s"])
-def test_stages_r_and_s_torque_limits_and_delay(key: str) -> None:
+@pytest.mark.parametrize("key", ["r", "s", "sl"])
+def test_stages_r_s_and_sl_torque_and_speed_limits_and_delay(key: str) -> None:
     stage = limits.STAGES[key]
     saved = archive(stage.trials.name)
     gyro = saved["calibration"]["gyro"]
     theta = json.loads(new_moves.OUT.read_text())["h1"]["theta"]
-    walker, levers = core.limited(stage.lag), selector.menu("h1")
+    walker, levers = core.limited(stage.lag, stage.speed), selector.menu("h1")
     moves = new_moves.network(new_moves.unpack(np.array(theta), "h1"), walker)
     for row in sample(saved["rows"], lambda r: [f is None for f in r["falls"].values()]):
         got = selector.case(walker, gyro, levers, row["seed"], row["strength"])

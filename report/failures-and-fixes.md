@@ -47,6 +47,7 @@ For each fix, one fresh test push is played from the same saved state at the ala
 
 | Looked like | What it is |
 |---|---|
+| The walker runs its joints about 2× faster than the H1's motors are rated for | With each motor's torque-speed limit enforced, it still walks (0 of 60 quiet falls) and both learned parts still meet their rules on 2,048 fresh pushes: choice 600 → 520, moves 600 → 342 ([Stage SL](notes.md#stage-sl-results-resultsspeedjson-fresh-seeds-read-once)). |
 | Learned moves cause falls (for example 125 of 2,048 in Stage U) | Mostly chaos. Re-running the same controller with only the sensor-noise stream changed flips about 1 push in 6: 142 of 800 throwaway pushes, 81 one way and 61 the other. The moves caused 43 there and prevented 162. The net gain is the measure. |
 
 ## Diagnosed, not yet fixed

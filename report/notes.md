@@ -1272,3 +1272,17 @@ Written 2026-12-13, and committed before any Stage SL seed was run.
 3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 917,000–919,047; all eight responses, and `realistic_0` with and without Stage P's network.
 4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** As Stage R: the selector has fewer falls than `realistic_0`, and the network has fewer falls than the knob response alone, each exact two-sided McNemar p < 0.025.
 5. **Known before the run.** The exploratory check above (throwaway seeds) found no quiet falls and the same gains; a check before this commit reproduced its gyro threshold exactly (0.466) with the limit built into the walker. The walker's default is unchanged (golden master and fast tests).
+
+## Stage SL results (`results/speed.json`): fresh seeds, read once
+
+Recorded 2026-12-13. With the torque-speed lines the recalibrated gyro threshold was 0.441 (Stage R: 0.434), with 0 falls in the 60 quiet walks. All 2,048 test pushes alarmed. The knob response's falls agree between the two code paths on every push.
+
+| Falls of 2,048 fresh H1 pushes (1.5 m/s), torque limits and torque-speed lines | |
+|---|---:|
+| Do nothing | 1,322 (64.6%) |
+| Best single response `realistic_0` | 600 (29.3%) |
+| **Learned per-push choice** (Stage N2's model, not retrained) | **520 (25.4%)**; 166 prevented / 86 caused, p 5 × 10⁻⁷ |
+| **Knob response + learned joint moves** (Stage P's network, not retrained) | **342 (16.7%)**; 329 prevented / 71 caused, p 9 × 10⁻⁴¹ |
+
+**Against what was set as success.** Both met at α = 0.025. The walker walks within its motors' speed limits, and both learned parts keep most of their gain (Stage R, torque limits alone: choice 25.1%, moves 13.9%). The moves lose a little: 16.7% against 13.9%.
+

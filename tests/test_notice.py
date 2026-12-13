@@ -76,8 +76,8 @@ def test_zero_network_is_the_knob_response():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("key", ["r", "s"])
-def test_stages_r_and_s_rebuild_from_their_archives(key: str) -> None:
+@pytest.mark.parametrize("key", ["r", "s", "sl"])
+def test_stages_r_s_and_sl_rebuild_from_their_archives(key: str) -> None:
     from robot import limits
 
     stage = limits.STAGES[key]
