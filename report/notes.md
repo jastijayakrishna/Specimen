@@ -1201,6 +1201,8 @@ Written 2026-12-13, and committed before any Stage Z seed was run.
 4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** The second recovery helps the gated choice if it has fewer falls with it, exact two-sided McNemar p < 0.025; and helps `realistic_0` alone by the same rule.
 5. **Known before the run.** It can only change falls after hand-back; in the exploratory run these were 29 of 195 falls. A test checks that without a second recovery the code gives the first recovery's fall row exactly.
 
+- **Most of the falls the learned moves cause are chaos, not harm.** On 800 throwaway pushes in Stage S's setting (seeds 909,500–910,299), running the knob response again with only the sensor-noise stream changed flipped 142 outcomes (81 one way, 61 the other); Stage U's moves flipped 132 (61 / 71). Against the knob response on the same noise, the moves prevented 162 and caused 43, fewer than noise alone flips one way. Pushes near the edge of a fall are decided by noise, so a caused count this size is mostly chance, and the net gain is the measure. The per-push choice's caused falls were different: the gate removed half of them on the same noise (Stage V).
+
 ## Stage O3: the noticing learner given a remedy for a weak knee (`knee.py`), fixed before any outcome was seen
 
 Written 2026-12-13, and committed before any Stage O3 seed was run.

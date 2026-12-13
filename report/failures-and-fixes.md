@@ -42,6 +42,12 @@ For each fix, one fresh test push is played from the same saved state at the ala
 
 ![G1: with its arms held still it falls; with the learned arm moves it stays up](arms.gif)
 
+## Not a failure after all
+
+| Looked like | What it is |
+|---|---|
+| Learned moves cause falls (for example 125 of 2,048 in Stage U) | Mostly chaos. Re-running the same controller with only the sensor-noise stream changed flips about 1 push in 6 near the edge of a fall: 81 one way and 61 the other, on 800 throwaway pushes. The moves caused 43 there and prevented 162. The net gain is the measure. |
+
 ## Diagnosed, not yet fixed
 
 | Failure | Cause found so far |
@@ -57,4 +63,5 @@ For each fix, one fresh test push is played from the same saved state at the ala
 - **Watch the robot after a recovery lets go.** That moment is not safe by default.
 - **Size each test from the effect a pilot showed.** Two first tests failed only for being too small.
 - **Check every alarm under realistic noise before relying on it.**
+- **Report the noise-only flip rate next to any count of caused falls.**
 - **Keep failures in the record:** each failed test above is still reported with its numbers.
