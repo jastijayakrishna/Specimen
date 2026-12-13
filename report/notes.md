@@ -1134,3 +1134,17 @@ Written 2026-12-13, and committed before any Stage W seed was run. People who ar
 4. **Test.** 1,024 fresh G1 pushes at 1.25 m/s, seeds 886,000–887,023; on each, from the same alarm state, the knob response with the arms at rest and with the learned arm moves.
 5. **Success, fixed now.** Fewer test falls with the arm moves, exact two-sided McNemar p < 0.05. The README may then say the robot learned to use its arms to stay up. Which arm joints move, and how far, is reported.
 6. **Known before the run.** G1 only; the H1 is not done. The network reads no arm sensors. The walker never saw moving arms in training. Timing on throwaway seeds 900,930–900,935: about 0.4 s per practice recovery; a test on throwaway seeds 900,960–900,962 checks that a network with a zero output layer gives the knob response exactly.
+
+## Stage U results (`results/delay-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-13. Training kept generation 69 (validation 1.031 against 0.757 for the knob response alone). Every one of the 4,096 test pushes alarmed.
+
+| Falls of 2,048 fresh H1 pushes, torque limits | With the 20 ms delay | Without delay |
+|---|---:|---:|
+| Knob response alone | 1,189 (58.1%) | 623 (30.4%) |
+| + Stage P's moves (learned without delay) | 1,292 (63.1%) | 325 (15.9%) |
+| **+ Stage U's moves (learned with the delay)** | **892 (43.6%)** | 469 (22.9%) |
+| Stage U against the knob response | 422 prevented / 125 caused, p 1 × 10⁻³⁸ | 298 / 144, p 2 × 10⁻¹³ |
+| Stage U against Stage P | 533 / 133, p 1 × 10⁻⁵⁷ | 99 / 243, p 4 × 10⁻¹⁵ (Stage P better) |
+
+**Against what was set as success.** Met. Learned with the delay, the moves cut falls under it by a quarter, where the moves learned without it made things worse. Each network is best in the setting it practised in: without delay Stage U still helps but Stage P helps more. One network for both is untested; practising across delays from 0 to 20 ms is the obvious next step.
