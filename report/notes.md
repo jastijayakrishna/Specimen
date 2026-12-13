@@ -1262,3 +1262,13 @@ Recorded 2026-12-13. The replay reproduced every one of Stage O2's 6,000 practic
 | Prevented / caused, McNemar p | 115 / 78, p 0.009 |
 
 **Against what was set as success.** Met. The gain is where the diagnosis put it: loaded episodes with a weak knee went from 436 to 394 falls (normal floor 153 → 135, slippery 283 → 259); loaded episodes without one from 178 to 183; unloaded episodes did not change (507 and 507). The robot now notices a weak knee under load from its own walking and makes up its gain. The slippery floor still has no remedy.
+
+## Stage SL: do the H1 results survive its joint speed limits? (`limits.py --stage sl`), fixed before any outcome was seen
+
+Written 2026-12-13, and committed before any Stage SL seed was run.
+
+1. **Setting.** Stage R's (realistic H1, every leg actuator clamped to its URDF torque limit), and each leg motor on its torque-speed line: full torque at rest, falling in a straight line to no driving torque at its URDF speed limit (23, 23, 23, 14 and 9 rad/s from hip to ankle); braking torque stays at the torque limit. The gyro alarm is recalibrated by the sensor study's rule on 60 quiet walks, seeds 919,100–919,159.
+2. **Nothing is retrained.** Stage N2's selector, refitted on its saved practice, and Stage P's network, as in Stage R.
+3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 917,000–919,047; all eight responses, and `realistic_0` with and without Stage P's network.
+4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** As Stage R: the selector has fewer falls than `realistic_0`, and the network has fewer falls than the knob response alone, each exact two-sided McNemar p < 0.025.
+5. **Known before the run.** The exploratory check above (throwaway seeds) found no quiet falls and the same gains; a check before this commit reproduced its gyro threshold exactly (0.466) with the limit built into the walker. The walker's default is unchanged (golden master and fast tests).

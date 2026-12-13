@@ -1,5 +1,5 @@
-"""Stages R and S: do the H1's learned per-push choice and learned joint moves still help when its motors have the real torque
-limits (R), and also a 20 ms actuation delay (S)?
+"""Stages R, S and SL: do the H1's learned per-push choice and learned joint moves still help when its motors have the real torque
+limits (R), also a 20 ms actuation delay (S), or the torque limits with each motor on its torque-speed line (SL)?
 
 Protocols in report/notes.md. The MuJoCo model clamps no torque; here every leg actuator is clamped to the H1 URDF's effort limit and
 the gyro alarm is recalibrated. Nothing is retrained: the selector is Stage N2's, trained on its practice archive, and the joint
@@ -37,6 +37,7 @@ class Stage(NamedTuple):
     lag: int            # actuation delay in physics steps of 2 ms
     test_seed: int
     calibration: range
+    speed: bool = False  # each motor on its torque-speed line too
 
     @property
     def out(self) -> Path:
@@ -47,12 +48,16 @@ class Stage(NamedTuple):
         return RESULTS / f"{self.name}-trials.json.gz"
 
 
-STAGES = {"r": Stage("limits", 0, 837_000, range(839_100, 839_160)), "s": Stage("delay", DECIMATION, 870_000, range(872_100, 872_160))}
+STAGES = {
+    "r": Stage("limits", 0, 837_000, range(839_100, 839_160)),
+    "s": Stage("delay", DECIMATION, 870_000, range(872_100, 872_160)),
+    "sl": Stage("speed", 0, 917_000, range(919_100, 919_160), speed=True),
+}
 
 
 def calibrate(stage: Stage) -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), in the stage's setting."""
-    walker = limited(stage.lag)
+    walker = limited(stage.lag, stage.speed)
     _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in stage.calibration), strict=True)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20)
     return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
@@ -60,7 +65,7 @@ def calibrate(stage: Stage) -> dict[str, Any]:
 
 def record(task: tuple[Stage, int, float, list[float]]) -> list[dict[str, Any]]:
     stage, start, gyro, theta = task
-    walker, levers = limited(stage.lag), menu("h1")
+    walker, levers = limited(stage.lag, stage.speed), menu("h1")
     moves = network(unpack(np.array(theta), "h1"), walker)
     todo = list(range(stage.test_seed + start, stage.test_seed + min(start + CHUNK, TEST_N)))
 
