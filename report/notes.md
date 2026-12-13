@@ -1203,6 +1203,8 @@ Written 2026-12-13, and committed before any Stage Z seed was run.
 
 - **Most of the falls the learned moves cause are chaos, not harm.** On 800 throwaway pushes in Stage S's setting (seeds 909,500–910,299), running the knob response again with only the sensor-noise stream changed flipped 142 outcomes (81 one way, 61 the other); Stage U's moves flipped 132 (61 / 71). Against the knob response on the same noise, the moves prevented 162 and caused 43, fewer than noise alone flips one way. Pushes near the edge of a fall are decided by noise, so a caused count this size is mostly chance, and the net gain is the measure. The per-push choice's caused falls were different: the gate removed half of them on the same noise (Stage V).
 
+- **The joint speed limits do not break the walker or the recoveries.** With each H1 leg motor limited by its torque-speed line (full torque at rest, no driving torque at its URDF speed: 23, 23, 23, 14 and 9 rad/s from hip to ankle) on top of the torque limits, 60 quiet walks (seeds 916,500–916,559) gave no falls and the same tracking error (0.191 m/s) as with torque limits alone. On 300 throwaway pushes (seeds 916,600–916,899), with each setting's own gyro threshold: do nothing 217 and 189, `realistic_0` 87 and 88, with Stage P's moves 43 and 46. The walker's own joint speeds above the ratings (Hardware check) are speeds the physics now refuses, and it walks anyway.
+
 ## Stage O3: the noticing learner given a remedy for a weak knee (`knee.py`), fixed before any outcome was seen
 
 Written 2026-12-13, and committed before any Stage O3 seed was run.
