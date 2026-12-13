@@ -1200,3 +1200,14 @@ Written 2026-12-13, and committed before any Stage Z seed was run.
 3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 911,000–913,047; from each alarm state, the gated choice and `realistic_0`, each with and without the second recovery.
 4. **Verdicts, fixed now, Bonferroni α = 0.05/2.** The second recovery helps the gated choice if it has fewer falls with it, exact two-sided McNemar p < 0.025; and helps `realistic_0` alone by the same rule.
 5. **Known before the run.** It can only change falls after hand-back; in the exploratory run these were 29 of 195 falls. A test checks that without a second recovery the code gives the first recovery's fall row exactly.
+
+## Stage O3: the noticing learner given a remedy for a weak knee (`knee.py`), fixed before any outcome was seen
+
+Written 2026-12-13, and committed before any Stage O3 seed was run.
+
+1. **Setting.** Stage O2's: the G1 with a hidden 12 kg load or not, slippery floor or not, weak knee motor (gain 0.6) or not; the same reading after 1.5 s of walking and the same three responses.
+2. **The new remedy.** Two corrections join Stage O2's five: every joint gain ×1.5 with the left knee's (or the right knee's) ×2.4, making up the weak motor on top of the load's correction. Each gets its own gyro threshold by Stage O's rule on the same quiet seeds (826,000–826,059). 21 actions in all.
+3. **Practice.** Stage O2's 6,000 practice episodes, replayed: only the two new corrections are simulated, and the replay must reproduce each episode's Stage O2 reading exactly or the run stops. Both learners, Stage O2's 15 actions and the 21, are chosen and fitted by Stage O's method on this practice.
+4. **Test.** 2,400 fresh episodes at 1.25 m/s, seeds 914,000–916,399, every action simulated.
+5. **Success, fixed now.** The 21-action learner has fewer test falls than the 15-action learner, exact two-sided McNemar p < 0.05. Falls by hidden condition are reported.
+6. **Known before the run.** Only about a sixth of episodes (loaded with a weak knee) can gain; on 300 throwaway such pushes the remedy cut falls from 65 to 56. The slippery floor stays without a remedy here. A replay check on three practice episodes ran before this commit.

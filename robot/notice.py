@@ -58,9 +58,9 @@ class Body:
         if truth["weak"] is not None:
             w.model.actuator_gainprm[truth["weak"], 0] = WEAK_GAIN
 
-    def correct(self, name: str) -> None:
+    def correct(self, name: str, corrections: dict[str, dict[Any, float]] = CORRECTIONS) -> None:
         factor = np.ones(len(self.kp), np.float32)
-        for joint, value in CORRECTIONS[name].items():
+        for joint, value in corrections[name].items():
             if joint == "all":
                 factor[:] = value
             else:
@@ -104,11 +104,11 @@ def step(run: Any) -> dict[str, Any]:
     return row | {"target": target, "ctrl": w.data.ctrl.copy()}
 
 
-def calibrated(name: str) -> dict[str, Any]:
+def calibrated(name: str, corrections: dict[str, dict[Any, float]] = CORRECTIONS) -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold) with this correction, no hidden change."""
     body = Body()
     body.hide({"load": 0, "floor": 1.0, "weak": None})
-    body.correct(name)
+    body.correct(name, corrections)
     peaks = []
     for seed in CALIBRATION:
         _, peak, fell, _ = quiet_walk(body.walker, seed)
@@ -119,7 +119,7 @@ def calibrated(name: str) -> dict[str, Any]:
     return {"gyro": threshold, "hits": hits, "peaks": peaks}
 
 
-def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float) -> dict[str, Any]:
+def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float, corrections: dict[str, dict[Any, float]] = CORRECTIONS) -> dict[str, Any]:
     """Every correction from the 1.5 s state, and every response from each correction's alarm: each action's fall row."""
     w, truth = body.walker, truth_of(seed)
     body.hide(truth)
@@ -129,11 +129,11 @@ def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float
     for i in range(DECIDE):
         rows.append(step(run))
         if fallen(rows[-1]["height"], rows[-1]["tilt"]):
-            return {"seed": seed, "strength": strength, "truth": truth, "x": None, "falls": dict.fromkeys(ACTIONS, i)}
+            return {"seed": seed, "strength": strength, "truth": truth, "x": None, "falls": {f"{c}+{r}": i for c in corrections for r in RESPONSES}}
     x, at, falls = reading(rows[CTRL_HZ // 2 :], command, w), run.save(), {}
-    for name in CORRECTIONS:
+    for name in corrections:
         run.load(at)
-        body.correct(name)
+        body.correct(name, corrections)
         alarm, fall = to_alarm(run, thresholds[name], DECIDE)
         falls |= {f"{name}+{r}": fall if alarm is None else respond(alarm, body.levers[r]) for r in RESPONSES}
     return {"seed": seed, "strength": strength, "truth": truth, "x": x.tolist(), "falls": falls}
