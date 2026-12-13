@@ -1250,3 +1250,15 @@ Written 2026-12-13, and committed before any Stage Y seed was run. Stage U's mov
 2. **Tests.** 2,048 fresh pushes at 1.5 m/s in each setting: with the delay, seeds 905,000–907,047; without, seeds 907,100–909,147. On each, from the same alarm state: the knob response alone, with Stage P's moves, with Stage U's, and with Stage Y's.
 3. **Success, fixed now, Bonferroni α = 0.05/2.** Stage Y has fewer falls than the knob response alone in both settings, exact two-sided McNemar p < 0.025 in each. Reported, not part of success: Stage Y against Stage U with the delay and against Stage P without it.
 4. **Known before the run.** Half the practice in each setting means half as much as Stages P and U had in theirs. A check before this commit confirmed that practice in one setting is unchanged by the code that lets practice alternate.
+
+## Stage O3 results (`results/knee.json`): fresh seeds, read once
+
+Recorded 2026-12-13. The replay reproduced every one of Stage O2's 6,000 practice readings exactly. New thresholds: 1.378 (left knee made up) and 1.358 (right), 3 of 60 quiet walks each. Cross-validated practice falls: 15 actions 2,728, 21 actions 2,618 (both chose the network with stronger decay).
+
+| Falls of 2,400 fresh G1 episodes (1.25 m/s) | |
+|---|---:|
+| Noticing learner, Stage O2's 15 actions | 1,121 (46.7%) |
+| **Noticing learner with the weak-knee remedy, 21 actions** | **1,084 (45.2%)** |
+| Prevented / caused, McNemar p | 115 / 78, p 0.009 |
+
+**Against what was set as success.** Met. The gain is where the diagnosis put it: loaded episodes with a weak knee went from 436 to 394 falls (normal floor 153 → 135, slippery 283 → 259); loaded episodes without one from 178 to 183; unloaded episodes did not change (507 and 507). The robot now notices a weak knee under load from its own walking and makes up its gain. The slippery floor still has no remedy.
