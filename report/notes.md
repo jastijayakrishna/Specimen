@@ -1160,3 +1160,16 @@ Recorded 2026-12-13. Margin 0.05, chosen on practice before the run. All 2,048 t
 | **Per-push choice, gated** | **509 (24.9%)** | **41** | 139 | 582 |
 
 **Against what was set as success.** Both met. Fewer caused falls: 41 against 81, on 40 pushes the ungated choice fell where the gated one did not and none the other way (p 2 × 10⁻¹²). Still helps: 509 falls against `realistic_0`'s 607 (139 prevented / 41 caused, p 1 × 10⁻¹³). Gated against ungated total falls: 509 against 504, p 0.66. The gate halves the falls the choice causes, at no measurable cost in falls overall.
+
+## Stage W results (`results/arm-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-13. With the arms freed the recalibrated gyro threshold was 0.743, with 0 falls in the 60 quiet walks. Training kept generation 39 (validation 1.365 against 1.205 for the knob response alone). 1,021 of the 1,024 test pushes alarmed.
+
+| Falls of 1,024 fresh G1 pushes (1.25 m/s), arms freed, on the 1,021 alarmed | |
+|---|---:|
+| Knob response `realistic_0`, arms at rest | 104 (10.2%) |
+| **+ learned arm moves** | **69 (6.8%)** |
+| Arm moves against the knob response | 58 prevented / 23 caused, p 1 × 10⁻⁴; difference −3.4 points (95% CI −5.1 to −1.6) |
+
+**Against what was set as success.** Met: the robot learned to use its arms to stay up. **What the arms do**, as the protocol asks (median over the first 128 test pushes, 127 alarmed, during the 1.5 s of moves): both arms swing out to the sides. Shoulder roll moves most, about 1.1–1.2 rad at its peak (mean target 0.75 rad outward on the left, 0.90 on the right); shoulder pitch, shoulder yaw and elbow each peak at 0.5–0.9 rad. The moves also cause falls (23 of 1,021), and the knob response alone falls little at this force, so the absolute gain is 35 falls. G1 only.
+
