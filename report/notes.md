@@ -1297,6 +1297,18 @@ Written 2026-12-13, and committed before any Stage SF seed was run. Stage O2 fou
 4. **Success, fixed now.** Fewer test falls with the moves, exact two-sided McNemar p < 0.05.
 5. **Known before the run.** About a third of slippery-floor falls came before the gyro alarm in Stage O2; the moves cannot reach those. A smoke run on throwaway seeds 900,975–900,976 checked that a network with no output gives the knob response (about 0.9 s per push). Practice settings may now be given as a function that makes the walker; existing settings give unchanged practice scores (checked).
 
+## Stage SF results (`results/slip-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-13. The gyro threshold on the slippery floor was 0.711, with 0 falls in the 60 quiet walks. Training kept generation 69 (validation 0.646 against 0.417 for the knob response alone). 1,019 of the 1,024 test pushes alarmed; the other 5 have no recovery to compare and are left out.
+
+| Falls of 1,019 alarmed G1 pushes (1.25 m/s), floor friction 0.35 | |
+|---|---:|
+| Knob response alone (`realistic_0`) | 640 (62.8%) |
+| **Knob response + joint moves learned on the slippery floor** | **467 (45.8%)** |
+| Prevented / caused, McNemar p | 222 / 49, p 2 × 10⁻²⁷ |
+
+**Against what was set as success.** Met. The slippery floor, which no six-knob recovery helped on, now has a remedy: joint moves practised on it cut falls by 17.0 points (95% interval 14.0 to 20.0). The moves were trained for this floor only; they are not yet part of the noticing learner, so the robot does not choose them by itself.
+
 ## Stage Y results (`results/mixed-moves.json`): fresh seeds, read once
 
 Recorded 2026-12-13. Training kept generation 59 (validation 1.240 against 1.060 for the knob response alone). All 4,096 test pushes alarmed.
