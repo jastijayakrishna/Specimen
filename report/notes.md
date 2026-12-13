@@ -1096,3 +1096,13 @@ Recorded 2026-12-13. All 2,048 test pushes alarmed, and on every one the three a
 | Memory and gait clock re-synced | 610 | 165 | 22 prevented / 105 caused, p 4 × 10⁻¹⁴ |
 
 **Against what was set as success.** Neither arm met. The explanation is not supported: giving the walker, at hand-back, the memory it would have formed reading its own command changed 19 of 2,048 outcomes, both ways. Re-syncing the gait clock too doubled the falls after hand-back, so the clock the walker reads must stay matched to where its legs are. Why recoveries fall after hand-back remains open; the body's state at hand-back is untested.
+
+## Stage U: the joint moves learned again, practising with the delay (`delay_moves.py`), fixed before any outcome was seen
+
+Written 2026-12-13 after the Stage S results, and committed before any Stage U seed was run. In Stage S, Stage P's moves, learned without delay or torque limits, caused more falls than they prevented once both were added. Stage U changes one thing: where the moves practise.
+
+1. **Training.** Stage P's recipe unchanged (network, knob response `realistic_0` underneath, evolution strategies with population 48, step 0.05, rate 0.03, 80 generations of 60 states from 600, 200 validation states, the best-validated mean kept, same score), started from scratch, on 800 fresh practice pushes, seeds 876,100–876,899, forces 1.0–1.6 m/s. Practice runs in Stage S's setting: torque limits, the 20 ms actuation delay, and Stage S's gyro threshold (0.744).
+2. **Primary test.** 2,048 fresh pushes at 1.5 m/s in Stage S's setting, seeds 878,000–880,047. On each, from the same alarm state: the knob response alone, with Stage P's network, and with Stage U's.
+3. **Success, fixed now.** Stage U's network has fewer falls than the knob response alone, exact two-sided McNemar p < 0.05. The README may then say the moves, learned with the delay, help under it.
+4. **Secondary, reported with their p-values, not part of success.** Stage U against Stage P under the delay, on the same pushes. And on 2,048 more fresh pushes in Stage R's setting (torque limits, no delay, Stage R's threshold 0.434), seeds 880,100–882,147: Stage U against the knob response and against Stage P, to show whether moves learned with delay still help without it.
+5. **Known before the run.** Only a 20 ms delay is trained and tested; other delays, sensor delay and training across a range of delays are untested. The later alarm from the higher threshold stays part of the setting. A timing check on throwaway seeds 900,900–900,907 ran before this commit (about 0.23 s per practice recovery); its outcomes are not part of any result.

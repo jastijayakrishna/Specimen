@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 
 from robot.checkpoint import read_json, write_json
-from robot.core import HORIZON, MOVE_ROWS, build_episode, realistic_walker, steps
+from robot.core import EFFORT, HORIZON, MOVE_ROWS, build_episode, realistic_walker, steps
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import TEST_SEED, alarm, network, unpack
 from robot.paths import RESULTS
@@ -25,7 +25,6 @@ from robot.selector import menu
 from robot.walker import CTRL_HZ, Walker, fallen
 
 OUT = RESULTS / "inspect-moves.json"
-EFFORT = np.array([200, 200, 200, 300, 40] * 2, float)  # unitree_rl_gym h1.urdf, N·m
 SPEED = np.array([23, 23, 23, 14, 9] * 2, float)  # rad/s
 PUSHES, QUIET = 128, range(836_700, 836_720)
 WATCH = 3 * CTRL_HZ

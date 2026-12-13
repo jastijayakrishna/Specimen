@@ -19,16 +19,15 @@ import numpy as np
 
 from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import quiet_walk, realistic_walker
+from robot.core import limited, quiet_walk
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import alarm, network, recover, unpack
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
 from robot.selector import case, menu, stage_n2_policy
 from robot.stats import compare
-from robot.walker import DECIMATION, Walker
+from robot.walker import DECIMATION
 
-EFFORT = np.array([200, 200, 200, 300, 40] * 2, float)  # unitree_rl_gym h1.urdf, N·m
 TEST_N, CHUNK = 2048, 50
 ALPHA = 0.05 / 2
 
@@ -49,14 +48,6 @@ class Stage(NamedTuple):
 
 
 STAGES = {"r": Stage("limits", 0, 837_000, range(839_100, 839_160)), "s": Stage("delay", DECIMATION, 870_000, range(872_100, 872_160))}
-
-
-def limited(lag: int = 0) -> Walker:
-    walker, _ = realistic_walker("h1")
-    walker.model.actuator_forcelimited[:] = 1
-    walker.model.actuator_forcerange[:] = np.stack([-EFFORT, EFFORT], 1)
-    walker.lag = lag
-    return walker
 
 
 def calibrate(stage: Stage) -> dict[str, Any]:

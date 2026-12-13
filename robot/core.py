@@ -23,6 +23,7 @@ FORCE_ROWS = CTRL_HZ // 5           # a force acts for 0.2 s
 MOVE_ROWS = int(1.5 * CTRL_HZ)      # learned joint moves act for 1.5 s after the alarm
 KNOBS = ("forward", "sideways", "clock", "torques", "hold_s", "ease_s")
 SENSOR_STUDY = RESULTS / "validation-fresh.json"        # per robot: the contact fit and the gyro threshold the sensor study froze
+EFFORT = np.array([200, 200, 200, 300, 40] * 2, float)  # the H1's leg torque limits in unitree_rl_gym's h1.urdf, N·m
 
 
 def with_it(gain: np.ndarray | float, limit: float = 1.0) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
@@ -146,6 +147,15 @@ def realistic_walker(robot: str) -> tuple[Walker, float]:
     walker = Walker(robot, noise=1)
     walker.estimate_contact(spec["contact_fit"]["indices"], spec["contact_fit"]["thresholds"])
     return walker, float(spec["calibration"]["gyro"])
+
+
+def limited(lag: int = 0) -> Walker:
+    """The realistic H1 with every leg actuator clamped to its URDF torque limit and joint targets `lag` physics steps late."""
+    walker, _ = realistic_walker("h1")
+    walker.model.actuator_forcelimited[:] = 1
+    walker.model.actuator_forcerange[:] = np.stack([-EFFORT, EFFORT], 1)
+    walker.lag = lag
+    return walker
 
 
 @dataclass

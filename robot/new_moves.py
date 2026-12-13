@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, Alarm, build_episode, realistic_walker, respond, to_alarm
+from robot.core import HORIZON, Alarm, build_episode, limited, realistic_walker, respond, to_alarm
 from robot.evolve import BATCH, POPULATION, evolve, spread
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
@@ -87,8 +87,9 @@ def score(fell: bool, survived: float) -> float:
 state: dict[str, Any] = {}
 
 
-def setup(robot: str, seeds: list[tuple[int, float]]) -> None:
-    walker, gyro = realistic_walker(robot)
+def setup(robot: str, seeds: list[tuple[int, float]], setting: tuple[int, float] | None = None) -> None:
+    """A worker's practice alarm states. setting: (delay, gyro threshold) for the torque-limited H1, None for the realistic walker."""
+    walker, gyro = realistic_walker(robot) if setting is None else (limited(setting[0]), setting[1])
     cases = [alarm(walker, gyro, s, f) for s, f in seeds]
     state.update(robot=robot, walker=walker, base=menu(robot)[BASE[robot]], cases=[c for c in cases if c is not None])
 
@@ -100,19 +101,23 @@ def evaluate(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
     return [[score(*recover(state["cases"][i], base, network(unpack(theta, state["robot"]), w))) for i in indices] for theta in thetas]
 
 
-def practice_seeds(robot: str) -> list[tuple[int, float]]:
-    forces = np.random.default_rng([PRACTICE_SEED[robot], 3]).uniform(*FORCES[robot], PRACTICE_N)
-    return [(PRACTICE_SEED[robot] + i, float(f)) for i, f in enumerate(forces)]
+def practice_seeds(robot: str, start: int | None = None) -> list[tuple[int, float]]:
+    start = PRACTICE_SEED[robot] if start is None else start
+    forces = np.random.default_rng([start, 3]).uniform(*FORCES[robot], PRACTICE_N)
+    return [(start + i, float(f)) for i, f in enumerate(forces)]
 
 
-def train(robot: str, workers: int) -> dict[str, Any]:
-    """Antithetic evolution strategies with rank-shaped scores; the mean is kept when it scores best on the validation cases."""
-    progress = Checkpoint(ROOT / f"train-{robot}.json", {"robot": robot, "population": POPULATION, "batch": BATCH, "sigma": SIGMA, "rate": RATE})
-    rng = np.random.default_rng([PRACTICE_SEED[robot], 7])
+def train(robot: str, workers: int, start: int | None = None, setting: tuple[int, float] | None = None) -> dict[str, Any]:
+    """Antithetic evolution strategies with rank-shaped scores; the mean is kept when it scores best on the validation cases.
+
+    start: the first practice seed (Stage P's by default); setting: as in setup."""
+    start = PRACTICE_SEED[robot] if start is None else start
+    progress = Checkpoint(ROOT / f"train-{robot}{'' if start == PRACTICE_SEED[robot] else f'-{start}'}.json", {"robot": robot, "population": POPULATION, "batch": BATCH, "sigma": SIGMA, "rate": RATE})
+    rng = np.random.default_rng([start, 7])
     theta = np.zeros(count(robot))
     first = shapes(robot)[0]
     theta[: int(np.prod(first))] = rng.normal(0, 1 / np.sqrt(first[1]), int(np.prod(first)))
-    with ProcessPoolExecutor(workers, initializer=setup, initargs=(robot, practice_seeds(robot))) as pool:
+    with ProcessPoolExecutor(workers, initializer=setup, initargs=(robot, practice_seeds(robot, start), setting)) as pool:
         validation = list(range(VALIDATION_N))
 
         def scores(thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:

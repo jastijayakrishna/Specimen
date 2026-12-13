@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import baselines, handback, limits, new_moves, notice, selector, validation
+from robot import baselines, core, handback, limits, new_moves, notice, selector, validation
 from robot.core import build_episode, realistic_walker, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH, branches
@@ -117,7 +117,7 @@ def test_stages_r_and_s_torque_limits_and_delay(key: str) -> None:
     saved = archive(stage.trials.name)
     gyro = saved["calibration"]["gyro"]
     theta = json.loads(new_moves.OUT.read_text())["h1"]["theta"]
-    walker, levers = limits.limited(stage.lag), selector.menu("h1")
+    walker, levers = core.limited(stage.lag), selector.menu("h1")
     moves = new_moves.network(new_moves.unpack(np.array(theta), "h1"), walker)
     for row in sample(saved["rows"], lambda r: [f is None for f in r["falls"].values()]):
         got = selector.case(walker, gyro, levers, row["seed"], row["strength"])
