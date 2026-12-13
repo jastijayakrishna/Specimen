@@ -1211,3 +1211,14 @@ Written 2026-12-13, and committed before any Stage O3 seed was run.
 4. **Test.** 2,400 fresh episodes at 1.25 m/s, seeds 914,000–916,399, every action simulated.
 5. **Success, fixed now.** The 21-action learner has fewer test falls than the 15-action learner, exact two-sided McNemar p < 0.05. Falls by hidden condition are reported.
 6. **Known before the run.** Only about a sixth of episodes (loaded with a weak knee) can gain; on 300 throwaway such pushes the remedy cut falls from 65 to 56. The slippery floor stays without a remedy here. A replay check on three practice episodes ran before this commit.
+
+## Stage Z results (`results/second-recovery.json`): fresh seeds, read once
+
+Recorded 2026-12-13. The lean level from 60 quiet walks was 0.134 (3 of 60 passed it). All 2,048 test pushes alarmed.
+
+| Falls of 2,048 fresh H1 pushes (1.5 m/s) | Without | With the second recovery | Prevented / caused, p |
+|---|---:|---:|---|
+| Stage V's gated choice | 506 (24.7%) | **475 (23.2%)** | 33 / 2, p 4 × 10⁻⁸ |
+| `realistic_0` alone | 616 (30.1%) | 600 (29.3%) | 19 / 3, p 9 × 10⁻⁴ |
+
+**Against what was set as success.** Both met. Watching its own lean after a recovery lets go, and recovering once more when it passes the quiet-walk level, removed most of the falls that came after hand-back, at almost no cost.
