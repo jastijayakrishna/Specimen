@@ -6,6 +6,7 @@ The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by robot/ru
 """
 
 import warnings
+import xml.etree.ElementTree as ET
 from functools import lru_cache
 from typing import Any
 
@@ -34,6 +35,8 @@ SLIP_S = 2                      # how long the floor stays slippery
 CMD_LOW, CMD_HIGH = (0, -0.3, -0.5), (1, 0.3, 0.5)
 PHYSICS = mujoco.mjtState.mjSTATE_INTEGRATION  # type: ignore[attr-defined]
 CROUCH = np.tile(np.array([-0.2, 0, 0, 0.4, -0.2, 0], dtype=np.float32), 2)        # rad, per leg: hip pitch, hip roll, hip yaw, knee, ankle pitch, ankle roll
+ARM_JOINTS = ("shoulder", "elbow", "wrist")
+ARM_KP, ARM_KD = 40.0, 2.0      # PD gains that hold the freed G1 arms
 
 
 @lru_cache(maxsize=4)
@@ -89,25 +92,85 @@ def fallen(height: np.ndarray | float, tilt: np.ndarray | float, fall_height: fl
     return (height < fall_height) | (tilt > FALL_TILT)
 
 
+def body_inertia(m: Any, d: Any, bodies: list[int]) -> tuple[float, np.ndarray, np.ndarray]:
+    """Mass, centre of mass and inertia about it, in the world frame, of a set of bodies."""
+    mass = sum(m.body_mass[b] for b in bodies)
+    com = sum(m.body_mass[b] * d.xipos[b] for b in bodies) / mass
+    total = np.zeros((3, 3))
+    for b in bodies:
+        rot, r = d.ximat[b].reshape(3, 3), d.xipos[b] - com
+        total += rot @ np.diag(m.body_inertia[b]) @ rot.T + m.body_mass[b] * (r @ r * np.eye(3) - np.outer(r, r))
+    return float(mass), np.asarray(com), total
+
+
+def g1_with_free_arms() -> Any:
+    """The 12-joint G1 the walker was trained on, its welded arms freed: shoulder pitch, roll and yaw and elbow per arm, from Unitree's
+    23-joint model (wrist and hand fixed). The pelvis keeps the rest of its mass and inertia, so at rest the body is the trained one."""
+    folder = GYM / "resources/robots/g1_description"
+    robot, donor = ET.parse(folder / "g1_12dof.xml").getroot(), ET.parse(folder / "g1_23dof_rev_1_0.xml").getroot()
+    pelvis, torso, motors = robot.find(".//body[@name='pelvis']"), donor.find(".//body[@name='torso_link']"), robot.find("actuator")
+    assert pelvis is not None and torso is not None and motors is not None
+    for g in list(pelvis.findall("geom")):
+        if any(k in g.get("mesh", "") for k in ARM_JOINTS) or g.get("type") == "cylinder":        # the arms' welded shapes
+            pelvis.remove(g)
+    for side in ("left", "right"):
+        arm = donor.find(f".//body[@name='{side}_shoulder_pitch_link']")
+        assert arm is not None
+        arm.set("pos", " ".join(map(str, np.array(torso.get("pos", "").split(), float) + np.array(arm.get("pos", "").split(), float))))
+        for link in arm.iter("body"):
+            for joint in [j for j in link.findall("joint") if "wrist" in j.get("name", "")]:
+                link.remove(joint)
+        pelvis.append(arm)
+        for joint in arm.iter("joint"):
+            ET.SubElement(motors, "motor", name=joint.get("name", ""), joint=joint.get("name", ""))
+    scene = ET.parse(folder / "scene.xml").getroot()
+    for tag in ("asset", "worldbody"):
+        into, extra = robot.find(tag), scene.find(tag)
+        assert into is not None and extra is not None
+        into.extend(list(extra))
+    spec = mujoco.MjSpec.from_string(ET.tostring(robot, encoding="unicode"))  # type: ignore[attr-defined]
+    spec.meshdir = str(folder / "meshes")
+    freed, welded = spec.compile(), mujoco.MjModel.from_xml_path(str(folder / "scene.xml"))  # type: ignore[attr-defined]
+    fd, wd = mujoco.MjData(freed), mujoco.MjData(welded)  # type: ignore[attr-defined]
+    mujoco.mj_forward(freed, fd)  # type: ignore[attr-defined]
+    mujoco.mj_forward(welded, wd)  # type: ignore[attr-defined]
+    arms = [b for b in range(freed.nbody) if any(k in freed.body(b).name for k in ARM_JOINTS)]
+    (pm, pc, pi), (am, ac, ai) = body_inertia(welded, wd, [1]), body_inertia(freed, fd, arms)
+    rest_m, rest_c = pm - am, (pm * pc - am * ac) / (pm - am)
+
+    def shift(r: np.ndarray) -> np.ndarray:
+        return r @ r * np.eye(3) - np.outer(r, r)
+
+    moments, axes = np.linalg.eigh(pi + pm * shift(pc - rest_c) - ai - am * shift(ac - rest_c))
+    axes[:, 2] *= np.sign(np.linalg.det(axes))
+    quat = np.zeros(4)
+    mujoco.mju_mat2Quat(quat, axes.flatten())  # type: ignore[attr-defined]
+    body = spec.body("pelvis")
+    body.mass, body.ipos, body.inertia, body.iquat, body.explicitinertial = rest_m, rest_c - fd.xpos[1], moments, quat, True
+    return spec.compile()
+
+
 class Walker:
     """Headless MuJoCo humanoid runner wrapping Unitree's frozen TorchScript policy."""
 
-    def __init__(self, robot: str = "g1", noise: float = 0.0) -> None:
-        """robot: "g1" or "h1". noise: how much of NOISE is in every reading, of the policy and of whoever watches the log; 0 is perfect sensors."""
+    def __init__(self, robot: str = "g1", noise: float = 0.0, *, arms: bool = False) -> None:
+        """robot: "g1" or "h1". noise: how much of NOISE is in every reading, of the policy and of whoever watches the log; 0 is perfect sensors.
+        arms (G1 only): its arms freed and held by PD toward arm_target, which the walker never sets."""
         torch.set_num_threads(1)
         cfg, self.noise = config(robot), noise
         self.action_scale = float(cfg["action_scale"])
         self.kp, self.kd, self.default = (np.array(cfg[k], dtype=np.float32) for k in ("kps", "kds", "default_angles"))
         # The crouch is the G1's. On the H1, where no stage uses it, it is no change.
         self.fall_height, self.crouch_pose = (FALL_HEIGHT, CROUCH) if robot == "g1" else (H1_FALL_HEIGHT, 0 * self.default)
-        self.model = mujoco.MjModel.from_xml_path(cfg["xml_path"].format(LEGGED_GYM_ROOT_DIR=GYM))  # type: ignore[attr-defined]
+        self.model = g1_with_free_arms() if arms else mujoco.MjModel.from_xml_path(cfg["xml_path"].format(LEGGED_GYM_ROOT_DIR=GYM))  # type: ignore[attr-defined]
+        self.legs = len(self.default)                                   # the walker's joints come first; any after them are arms
         self.model.opt.timestep = SIM_DT
         self.data, self.scratch = mujoco.MjData(self.model), mujoco.MjData(self.model)  # type: ignore[attr-defined]
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=FutureWarning, message=r".*torch\.jit\.load.*")
             self.policy = torch.jit.load(cfg["policy_path"].format(LEGGED_GYM_ROOT_DIR=GYM), map_location="cpu")
         self.floor = self.model.geom("floor").id
-        self.feet = self.model.jnt_bodyid[[self.model.nu // 2, self.model.nu]].tolist()        # the body each leg's last joint moves, left then right
+        self.feet = self.model.jnt_bodyid[[self.legs // 2, self.legs]].tolist()        # the body each leg's last joint moves, left then right
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
         self.lag = 0                                                    # actuation delay, physics steps: the old targets hold this long
@@ -123,8 +186,8 @@ class Walker:
         self.model.jnt_actfrcrange[:] = self.torque_limit
         self.policy.hidden_state.zero_()
         self.policy.cell_state.zero_()
-        self.cmd, self.action, self.target, self.clock = cmd, np.zeros(self.model.nu, dtype=np.float32), self.default, 0
-        self.held = self.target
+        self.cmd, self.action, self.target, self.clock = cmd, np.zeros(self.legs, dtype=np.float32), self.default, 0
+        self.held, self.arm_target = self.target, np.zeros(self.model.nu - self.legs)
         self.tempo, self.stiffness, self.crouch, self.felt_v = DECIMATION, 1.0, 0.0, np.zeros(3)
         self.rng = np.random.default_rng(0)
 
@@ -135,17 +198,20 @@ class Walker:
         steps; 10 is the trained 0.8 s cycle); stiffness, a factor on the PD torques; crouch, how much of the crouch pose is added to the joint targets."""
         d = self.data
         # MuJoCo updates these array views in place at every physics step.
-        joint_pos, joint_vel, ctrl = d.qpos[7:], d.qvel[6:], d.ctrl
+        n = self.legs
+        joint_pos, joint_vel, ctrl = d.qpos[7 : 7 + n], d.qvel[6 : 6 + n], d.ctrl[:n]
+        arm_pos, arm_vel, arm_ctrl = d.qpos[7 + n :], d.qvel[6 + n :], d.ctrl[n:]
         for i in range(DECIMATION):
             target = self.held if i < self.lag else self.target
             ctrl[:] = ((target - joint_pos) * self.kp - joint_vel * self.kd) * self.stiffness
+            arm_ctrl[:] = (self.arm_target - arm_pos) * ARM_KP - arm_vel * ARM_KD
             mujoco.mj_step(self.model, d)  # type: ignore[attr-defined]
         self.held = self.target
         self.clock += self.tempo
-        qpos, qvel = d.qpos.copy(), d.qvel.copy()
+        qpos, qvel = d.qpos[: 7 + n].copy(), d.qvel[: 6 + n].copy()
         if self.noise:
-            qpos[7:] += self.noise * NOISE[0] * self.rng.uniform(-1, 1, self.model.nu)
-            qvel[6:] += self.noise * NOISE[1] * self.rng.uniform(-1, 1, self.model.nu)
+            qpos[7:] += self.noise * NOISE[0] * self.rng.uniform(-1, 1, n)
+            qvel[6:] += self.noise * NOISE[1] * self.rng.uniform(-1, 1, n)
             qvel[3:6] += self.noise * NOISE[2] * self.rng.uniform(-1, 1, 3)
         obs = observation(qpos, qvel, self.cmd, self.action, self.clock * SIM_DT, self.default)
         tilt = np.arccos(-obs[5])                                   # the truth, for the fall rule: read before the gravity reading gets its noise
@@ -158,7 +224,7 @@ class Walker:
         if not observe:
             return {"height": d.qpos[2], "tilt": tilt}
         row = {"phase": self.clock * SIM_DT % PERIOD / PERIOD, "foot_force": self.foot_forces(), "q": qpos[7:], "qd": qvel[6:],
-               "torque": d.qfrc_actuator[6:].copy(), "gyro": qvel[3:6], "gravity": obs[3:6], "height": d.qpos[2], "tilt": tilt}
+               "torque": d.qfrc_actuator[6 : 6 + n].copy(), "gyro": qvel[3:6], "gravity": obs[3:6], "height": d.qpos[2], "tilt": tilt}
         felt = self.felt_velocity(row["q"], row["qd"], row["gyro"], row["foot_force"])
         self.felt_v = self.felt_v if felt is None else felt         # in the air: the last velocity felt
         return row | {"felt_v": self.felt_v}
@@ -188,7 +254,7 @@ class Walker:
         if foot_force.max() < CONTACT_N:
             return None
         s, v, jac = self.scratch, np.zeros(3), np.zeros((3, self.model.nv))
-        s.qpos[7:], s.qvel[3:6], s.qvel[6:] = q, gyro, qd             # the scratch pelvis is upright and still: its frame is the world's
+        s.qpos[7 : 7 + self.legs], s.qvel[3:6], s.qvel[6 : 6 + self.legs] = q, gyro, qd             # the scratch pelvis is upright and still: its frame is the world's
         mujoco.mj_kinematics(self.model, s)  # type: ignore[attr-defined]
         mujoco.mj_comPos(self.model, s)  # type: ignore[attr-defined]
         for foot, f in zip(self.feet, foot_force, strict=True):
@@ -200,14 +266,15 @@ class Walker:
         """All that the coming steps depend on: the physics state with the solver's warm start, the controller's memory, last action and clock, the levers, and where the sensor noise stands."""
         physics = np.empty(mujoco.mj_stateSize(self.model, PHYSICS))  # type: ignore[attr-defined]
         mujoco.mj_getState(self.model, self.data, physics, PHYSICS)  # type: ignore[attr-defined]
-        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.held, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state
+        return physics, self.policy.hidden_state.clone(), self.policy.cell_state.clone(), self.cmd, self.action, self.target, self.held, self.arm_target.copy(), self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state
 
     def load(self, saved: tuple[Any, ...]) -> None:
         """Restore a snapshot produced by `save()`."""
-        physics, hidden, cell, self.cmd, self.action, self.target, self.held, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state = saved
+        physics, hidden, cell, self.cmd, self.action, self.target, self.held, arm_target, self.clock, self.tempo, self.stiffness, self.crouch, self.felt_v, self.rng.bit_generator.state = saved
         mujoco.mj_setState(self.model, self.data, physics, PHYSICS)  # type: ignore[attr-defined]
         self.policy.hidden_state.copy_(hidden)
         self.policy.cell_state.copy_(cell)
+        self.arm_target = arm_target.copy()
 
     def push(self, dv: float, angle: float) -> None:
         """An impulse on the pelvis: its velocity changes by dv (m/s) in the horizontal direction angle (rad, world frame)."""
@@ -225,7 +292,7 @@ class Episode:
         walker.reset(rng.uniform(CMD_LOW, CMD_HIGH).astype(np.float32))
         walker.rng = np.random.default_rng([seed, 1])               # the run's sensor noise: its own stream, so the seed's other draws stay as they were
         self.walker, self.mishap, self.strength, self.row = walker, mishap, strength, 0
-        self.at, self.angle, self.joint = int(rng.uniform(*MISHAP_S) * CTRL_HZ), rng.uniform(0, 2 * np.pi), 1 + rng.integers(walker.model.nu)
+        self.at, self.angle, self.joint = int(rng.uniform(*MISHAP_S) * CTRL_HZ), rng.uniform(0, 2 * np.pi), 1 + rng.integers(walker.legs)
 
     def step(self, *, observe: bool = True) -> dict[str, Any]:
         """Advance one control step while applying any active mishap."""

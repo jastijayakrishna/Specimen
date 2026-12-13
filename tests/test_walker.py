@@ -5,7 +5,24 @@ import numpy as np
 import pytest
 
 from robot.run import BINS, START, expected_contacts, scores, surprise
-from robot.walker import CFG, CTRL_HZ, DECIMATION, DEFAULT, FALL_HEIGHT, FALL_TILT, H1_FALL_HEIGHT, NOISE, Episode, Walker, config, episode, fallen, observation
+from robot.walker import (
+    ARM_JOINTS,
+    CFG,
+    CTRL_HZ,
+    DECIMATION,
+    DEFAULT,
+    FALL_HEIGHT,
+    FALL_TILT,
+    H1_FALL_HEIGHT,
+    NOISE,
+    Episode,
+    Walker,
+    body_inertia,
+    config,
+    episode,
+    fallen,
+    observation,
+)
 
 
 @pytest.fixture(scope="module")
@@ -214,6 +231,31 @@ def test_an_actuation_delay_changes_the_run_and_is_restored_with_the_state(walke
         walker.lag = 0
     assert not np.array_equal(delayed["q"][:100], undelayed["q"][:100])
     assert np.array_equal(again, delayed["q"][100:])
+
+
+def test_the_freed_arms_leave_the_g1_body_the_walker_was_trained_on() -> None:
+    freed, welded = Walker("g1", arms=True), Walker("g1")
+    fd, wd = mujoco.MjData(freed.model), mujoco.MjData(welded.model)  # type: ignore[attr-defined]
+    mujoco.mj_forward(freed.model, fd)  # type: ignore[attr-defined]
+    mujoco.mj_forward(welded.model, wd)  # type: ignore[attr-defined]
+    arms = [b for b in range(freed.model.nbody) if any(k in freed.model.body(b).name for k in ARM_JOINTS)]
+    (m1, c1, i1), (m2, c2, i2) = body_inertia(freed.model, fd, [1, *arms]), body_inertia(welded.model, wd, [1])
+    assert freed.model.nu - freed.legs == 8 and len(arms) == 10
+    assert abs(m1 - m2) < 1e-9 and np.abs(c1 - c2).max() < 1e-9 and np.abs(i1 - i2).max() < 1e-9
+
+
+@pytest.mark.sim
+def test_a_freed_arm_walker_restores_its_arm_targets_exactly() -> None:
+    walker = Walker("g1", arms=True)
+    run = Episode(walker, 3, "push", 1.0)
+    for _ in range(150):
+        run.step()
+    walker.arm_target[:] = 0.5
+    saved = run.save()
+    first = [run.step()["q"] for _ in range(50)]
+    walker.arm_target[:] = -0.5
+    run.load(saved)
+    assert np.array_equal([run.step()["q"] for _ in range(50)], first)
 
 
 @pytest.mark.sim
