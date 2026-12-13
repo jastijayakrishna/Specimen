@@ -87,11 +87,15 @@ def score(fell: bool, survived: float) -> float:
 state: dict[str, Any] = {}
 
 
-def setup(robot: str, seeds: list[tuple[int, float]], setting: tuple[int, float] | None = None) -> None:
-    """A worker's practice alarm states. setting: (delay, gyro threshold) for the torque-limited H1, None for the realistic walker."""
-    walker, gyro = realistic_walker(robot) if setting is None else (limited(setting[0]), setting[1])
-    cases = [alarm(walker, gyro, s, f) for s, f in seeds]
-    state.update(robot=robot, walker=walker, base=menu(robot)[BASE[robot]], cases=[c for c in cases if c is not None])
+Setting = tuple[int, float] | list[tuple[int, float]] | None
+
+
+def setup(robot: str, seeds: list[tuple[int, float]], setting: Setting = None) -> None:
+    """A worker's practice alarm states. setting: (delay, gyro threshold) for the torque-limited H1, None for the realistic walker,
+    or a list of such settings that the practice pushes take in turn."""
+    made = [realistic_walker(robot) if s is None else (limited(s[0]), s[1]) for s in (setting if isinstance(setting, list) else [setting])]
+    cases = [alarm(*made[i % len(made)], s, f) for i, (s, f) in enumerate(seeds)]
+    state.update(robot=robot, walker=made[0][0], base=menu(robot)[BASE[robot]], cases=[c for c in cases if c is not None])
 
 
 def evaluate(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
@@ -107,7 +111,7 @@ def practice_seeds(robot: str, start: int | None = None) -> list[tuple[int, floa
     return [(start + i, float(f)) for i, f in enumerate(forces)]
 
 
-def train(robot: str, workers: int, start: int | None = None, setting: tuple[int, float] | None = None) -> dict[str, Any]:
+def train(robot: str, workers: int, start: int | None = None, setting: Setting = None) -> dict[str, Any]:
     """Antithetic evolution strategies with rank-shaped scores; the mean is kept when it scores best on the validation cases.
 
     start: the first practice seed (Stage P's by default); setting: as in setup."""

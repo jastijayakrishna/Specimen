@@ -1222,3 +1222,27 @@ Recorded 2026-12-13. The lean level from 60 quiet walks was 0.134 (3 of 60 passe
 | `realistic_0` alone | 616 (30.1%) | 600 (29.3%) | 19 / 3, p 9 × 10⁻⁴ |
 
 **Against what was set as success.** Both met. Watching its own lean after a recovery lets go, and recovering once more when it passes the quiet-walk level, removed most of the falls that came after hand-back, at almost no cost.
+
+## Stage X results (`results/delay-choice.json`): fresh seeds, read once
+
+Recorded 2026-12-13. Practice: 7,677 of 8,000 pushes alarmed. Cross-validated falls on practice: linear 2,796, network 2,762 (chosen), network with stronger decay 2,762; `realistic_0` alone 2,762. Margin chosen on practice: 0.11. All 2,048 test pushes alarmed.
+
+| Falls of 2,048 fresh H1 pushes, torque limits and 20 ms delay | Falls | Against `realistic_0` |
+|---|---:|---|
+| `realistic_0` | 1,181 (57.7%) | |
+| Choice learned with the delay, ungated | 1,179 | 11 prevented / 9 caused, p 0.82 |
+| **Choice learned with the delay, gated** | **1,181** | 0 / 0 (switched on 4 pushes) |
+| Hindsight (best response per push) | 846 | |
+
+**Against what was set as success.** Not met: the gated choice tied `realistic_0`. What it did fix is the harm. Stage N2's choice, learned without the delay, caused 194 falls under it; learned with it, the choice causes 9 ungated and none gated.
+
+**Why there was no gain.** Under the delay every other response on the menu falls far more than `realistic_0` (practice: 3,781–5,337 falls against 2,762), because all of them were found without the delay. Cross-validated, the learned choice matched `realistic_0` exactly, so it had nothing better to choose. The hindsight figure (846) comes from pushes on a knife-edge, where outcomes cannot be predicted from the alarm reading. As with the moves in Stage U, the remedy is to search for the responses themselves under the delay; that is untested.
+
+## Stage Y: one network of moves for both settings (`mixed_moves.py`), fixed before any outcome was seen
+
+Written 2026-12-13, and committed before any Stage Y seed was run. Stage U's moves, practised with the delay, help under it but less than Stage P's without it (469 against 325 falls); each network is best only where it practised.
+
+1. **Training.** Stage P's recipe unchanged (as in Stage U), from scratch, on 800 fresh practice pushes, seeds 904,000–904,799, forces 1.0–1.6 m/s, taking the two settings in turn: even pushes in Stage R's (torque limits, no delay, threshold 0.434), odd pushes in Stage S's (torque limits, 20 ms delay, threshold 0.744). The validation pushes are mixed the same way.
+2. **Tests.** 2,048 fresh pushes at 1.5 m/s in each setting: with the delay, seeds 905,000–907,047; without, seeds 907,100–909,147. On each, from the same alarm state: the knob response alone, with Stage P's moves, with Stage U's, and with Stage Y's.
+3. **Success, fixed now, Bonferroni α = 0.05/2.** Stage Y has fewer falls than the knob response alone in both settings, exact two-sided McNemar p < 0.025 in each. Reported, not part of success: Stage Y against Stage U with the delay and against Stage P without it.
+4. **Known before the run.** Half the practice in each setting means half as much as Stages P and U had in theirs. A check before this commit confirmed that practice in one setting is unchanged by the code that lets practice alternate.
