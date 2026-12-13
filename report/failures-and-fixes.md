@@ -46,7 +46,7 @@ For each fix, one fresh test push is played from the same saved state at the ala
 
 | Looked like | What it is |
 |---|---|
-| Learned moves cause falls (for example 125 of 2,048 in Stage U) | Mostly chaos. Re-running the same controller with only the sensor-noise stream changed flips about 1 push in 6 near the edge of a fall: 81 one way and 61 the other, on 800 throwaway pushes. The moves caused 43 there and prevented 162. The net gain is the measure. |
+| Learned moves cause falls (for example 125 of 2,048 in Stage U) | Mostly chaos. Re-running the same controller with only the sensor-noise stream changed flips about 1 push in 6: 142 of 800 throwaway pushes, 81 one way and 61 the other. The moves caused 43 there and prevented 162. The net gain is the measure. |
 
 ## Diagnosed, not yet fixed
 
