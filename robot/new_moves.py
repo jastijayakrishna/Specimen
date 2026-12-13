@@ -87,14 +87,22 @@ def score(fell: bool, survived: float) -> float:
 state: dict[str, Any] = {}
 
 
-Setting = tuple[int, float] | list[tuple[int, float]] | None
+Setting = tuple[int, float] | list[tuple[int, float]] | Callable[[], tuple[Walker, float]] | None
+
+
+def made_by(robot: str, setting: tuple[int, float] | Callable[[], tuple[Walker, float]] | None) -> tuple[Walker, float]:
+    if setting is None:
+        return realistic_walker(robot)
+    if callable(setting):
+        return setting()
+    return limited(setting[0]), setting[1]
 
 
 def setup(robot: str, seeds: list[tuple[int, float]], setting: Setting = None) -> None:
     """A worker's practice alarm states. setting: (delay, gyro threshold) for the torque-limited H1, None for the realistic walker,
-    or a list of such settings that the practice pushes take in turn."""
-    made = [realistic_walker(robot) if s is None else (limited(s[0]), s[1]) for s in (setting if isinstance(setting, list) else [setting])]
-    cases = [alarm(*made[i % len(made)], s, f) for i, (s, f) in enumerate(seeds)]
+    a function that makes (walker, gyro threshold), or a list of settings that the practice pushes take in turn."""
+    made = [made_by(robot, s) for s in (setting if isinstance(setting, list) else [setting])]
+    cases = [alarm(made[i % len(made)][0], made[i % len(made)][1], s, f) for i, (s, f) in enumerate(seeds)]
     state.update(robot=robot, walker=made[0][0], base=menu(robot)[BASE[robot]], cases=[c for c in cases if c is not None])
 
 

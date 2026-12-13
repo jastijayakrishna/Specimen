@@ -1286,3 +1286,13 @@ Recorded 2026-12-13. With the torque-speed lines the recalibrated gyro threshold
 
 **Against what was set as success.** Both met at α = 0.025. The walker walks within its motors' speed limits, and both learned parts keep most of their gain (Stage R, torque limits alone: choice 25.1%, moves 13.9%). The moves lose a little: 16.7% against 13.9%.
 
+
+## Stage SF: joint moves for a slippery floor (`slip_moves.py`), fixed before any outcome was seen
+
+Written 2026-12-13, and committed before any Stage SF seed was run. Stage O2 found the slippery floor unhandled, and the diagnosis above found no six-knob recovery that helps on it.
+
+1. **Setting.** The realistic G1 (training noise, estimated contact) on a floor of friction 0.35 throughout, Stage O2's slippery floor; no load, no weak knee, normal gains. The gyro alarm is calibrated by the sensor study's rule on 60 quiet walks on that floor, seeds 921,100–921,159.
+2. **Training.** Stage P's recipe unchanged for the G1 (network on the leg joints' targets within ±0.25 rad for 1.5 s after the alarm, on top of `realistic_0`; evolution strategies, population 48, step 0.05, rate 0.03, 80 generations of 60 states from 600, 200 validation states, the best-validated mean kept), on 800 fresh practice pushes, seeds 920,000–920,799, forces 1.15–1.45 m/s.
+3. **Test.** 1,024 fresh pushes at 1.25 m/s on the same floor, seeds 922,000–923,023; from each alarm state, the knob response alone and with the learned moves.
+4. **Success, fixed now.** Fewer test falls with the moves, exact two-sided McNemar p < 0.05.
+5. **Known before the run.** About a third of slippery-floor falls came before the gyro alarm in Stage O2; the moves cannot reach those. A smoke run on throwaway seeds 900,975–900,976 checked that a network with no output gives the knob response (about 0.9 s per push). Practice settings may now be given as a function that makes the walker; existing settings give unchanged practice scores (checked).
