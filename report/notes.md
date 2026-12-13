@@ -1173,3 +1173,17 @@ Recorded 2026-12-13. With the arms freed the recalibrated gyro threshold was 0.7
 
 **Against what was set as success.** Met: the robot learned to use its arms to stay up. **What the arms do**, as the protocol asks (median over the first 128 test pushes, 127 alarmed, during the 1.5 s of moves): both arms swing out to the sides. Shoulder roll moves most, about 1.1–1.2 rad at its peak (mean target 0.75 rad outward on the left, 0.90 on the right); shoulder pitch, shoulder yaw and elbow each peak at 0.5–0.9 rad. The moves also cause falls (23 of 1,021), and the knob response alone falls little at this force, so the absolute gain is 35 falls. G1 only.
 
+
+## Exploratory diagnoses after Stage W (2026-12-13; throwaway or already-read seeds, not results)
+
+- **Under the delay the per-push choice failed because it was learned without it, and it needs more practice to learn with it.** Refitted on Stage S's own (already read) pushes by five-fold cross-validation, a choice learned under the delay still fell more than `realistic_0` (1,189 against 1,156 ungated; 1,161–1,175 gated at margins 0.02–0.1), though picking the best response per push in hindsight would fall only 812 times. On 547 held-out Stage S pushes its falls went 341, 348, 331, 318 as practice grew from 250 to 1,500, against `realistic_0`'s 311: still falling. Stage N2 needed 8,000 practice pushes; Stage X learns from 8,000 with the delay.
+
+## Stage X: the per-push choice learned with the delay (`delay_choice.py`), fixed before any outcome was seen
+
+Written 2026-12-13, and committed before any Stage X seed was run.
+
+1. **Setting.** Stage S's: the realistic H1, torque limits, the 20 ms actuation delay and Stage S's gyro threshold (0.744); the same eight responses.
+2. **Practice.** 8,000 fresh pushes, seeds 888,000–895,999, forces drawn evenly from the H1's practice range as in Stage N; every response tried from each alarm state. The model (linear, net or net with strong decay) is chosen by five-fold cross-validated falls on practice as in Stage N, then Stage V's gate margin by Stage V's rule on practice alone.
+3. **Test.** 2,048 fresh pushes at 1.5 m/s, seeds 896,000–898,047; every response from each alarm state.
+4. **Success, fixed now.** The gated choice has fewer falls than `realistic_0`, exact two-sided McNemar p < 0.05. Reported, not part of success: the ungated choice against `realistic_0`, and the falls with hindsight.
+5. **Known before the run.** The exploratory check above suggests the gain, if any, will be small. The choice is tested without Stage U's moves; combining them is untested. A timing check on throwaway seeds 901,600–901,602 (about 0.8 s per push) is not part of any result.
