@@ -1,0 +1,185 @@
+{
+  "margin": {
+    "margin": 0.05,
+    "cross_validated": {
+      "0.0": {
+        "falls": 1124,
+        "caused": 204
+      },
+      "0.01": {
+        "falls": 1114,
+        "caused": 166
+      },
+      "0.02": {
+        "falls": 1115,
+        "caused": 147
+      },
+      "0.03": {
+        "falls": 1127,
+        "caused": 131
+      },
+      "0.04": {
+        "falls": 1122,
+        "caused": 107
+      },
+      "0.05": {
+        "falls": 1126,
+        "caused": 89
+      },
+      "0.06": {
+        "falls": 1138,
+        "caused": 80
+      },
+      "0.07": {
+        "falls": 1142,
+        "caused": 74
+      },
+      "0.08": {
+        "falls": 1154,
+        "caused": 69
+      },
+      "0.09": {
+        "falls": 1159,
+        "caused": 62
+      },
+      "0.1": {
+        "falls": 1168,
+        "caused": 53
+      },
+      "0.11": {
+        "falls": 1175,
+        "caused": 43
+      },
+      "0.12": {
+        "falls": 1182,
+        "caused": 39
+      },
+      "0.13": {
+        "falls": 1189,
+        "caused": 31
+      },
+      "0.14": {
+        "falls": 1201,
+        "caused": 28
+      },
+      "0.15": {
+        "falls": 1208,
+        "caused": 24
+      },
+      "0.16": {
+        "falls": 1210,
+        "caused": 19
+      },
+      "0.17": {
+        "falls": 1228,
+        "caused": 18
+      },
+      "0.18": {
+        "falls": 1235,
+        "caused": 16
+      },
+      "0.19": {
+        "falls": 1253,
+        "caused": 15
+      },
+      "0.2": {
+        "falls": 1263,
+        "caused": 12
+      },
+      "0.21": {
+        "falls": 1270,
+        "caused": 9
+      },
+      "0.22": {
+        "falls": 1278,
+        "caused": 9
+      },
+      "0.23": {
+        "falls": 1283,
+        "caused": 9
+      },
+      "0.24": {
+        "falls": 1292,
+        "caused": 8
+      },
+      "0.25": {
+        "falls": 1301,
+        "caused": 6
+      },
+      "0.26": {
+        "falls": 1312,
+        "caused": 4
+      },
+      "0.27": {
+        "falls": 1315,
+        "caused": 3
+      },
+      "0.28": {
+        "falls": 1320,
+        "caused": 2
+      },
+      "0.29": {
+        "falls": 1328,
+        "caused": 1
+      },
+      "0.3": {
+        "falls": 1334,
+        "caused": 1
+      }
+    }
+  },
+  "pushes": 2048,
+  "alarmed": 2048,
+  "falls_before_alarm": 0,
+  "falls": {
+    "realistic_0": 607,
+    "ungated": 504,
+    "gated": 509
+  },
+  "caused": {
+    "ungated": 81,
+    "gated": 41
+  },
+  "prevented": {
+    "ungated": 184,
+    "gated": 139
+  },
+  "switched": {
+    "ungated": 1161,
+    "gated": 582
+  },
+  "gated_vs_ungated_caused": {
+    "difference_in_fall_rate": -0.01953125,
+    "ci95": [
+      -0.025390625,
+      -0.01416015625
+    ],
+    "falls_prevented": 40,
+    "falls_caused": 0,
+    "mcnemar_p": 1.8189894035458565e-12
+  },
+  "gated_vs_default": {
+    "difference_in_fall_rate": -0.0478515625,
+    "ci95": [
+      -0.06103515625,
+      -0.03515625
+    ],
+    "falls_prevented": 139,
+    "falls_caused": 41,
+    "mcnemar_p": 1.1466990092675543e-13
+  },
+  "gated_vs_ungated": {
+    "difference_in_fall_rate": 0.00244140625,
+    "ci95": [
+      -0.00634765625,
+      0.0107421875
+    ],
+    "falls_prevented": 40,
+    "falls_caused": 45,
+    "mcnemar_p": 0.6646454904132133
+  },
+  "verdicts": {
+    "fewer_caused": true,
+    "still_helps": true
+  }
+}

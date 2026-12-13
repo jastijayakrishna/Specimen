@@ -1,6 +1,11 @@
-import numpy as np
+import gzip
+import json
 
-from robot.gate import DEFAULT, gated
+import numpy as np
+import pytest
+
+from robot.checkpoint import read_json
+from robot.gate import DEFAULT, OUT, TEST_N, TEST_SEED, TRIALS, gated, tables
 from robot.selector import menu
 
 
@@ -14,3 +19,11 @@ def test_the_gate_switches_only_when_the_best_beats_the_default_by_more_than_the
     assert gated(p, 0.0).tolist() == [1, 2, default]
     assert gated(p, 0.05).tolist() == [default, 2, default]
     assert gated(p, 0.30).tolist() == [default] * 3
+
+
+@pytest.mark.slow
+def test_stage_v_rebuilds_from_its_archive() -> None:
+    rows = json.loads(gzip.decompress(TRIALS.read_bytes()))["rows"]
+    assert [r["seed"] for r in rows] == list(range(TEST_SEED, TEST_SEED + TEST_N))
+    saved = read_json(OUT)
+    assert json.loads(json.dumps(tables(rows, saved["margin"]))) == saved

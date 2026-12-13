@@ -1148,3 +1148,15 @@ Recorded 2026-12-13. Training kept generation 69 (validation 1.031 against 0.757
 | Stage U against Stage P | 533 / 133, p 1 × 10⁻⁵⁷ | 99 / 243, p 4 × 10⁻¹⁵ (Stage P better) |
 
 **Against what was set as success.** Met. Learned with the delay, the moves cut falls under it by a quarter, where the moves learned without it made things worse. Each network is best in the setting it practised in: without delay Stage U still helps but Stage P helps more. One network for both is untested; practising across delays from 0 to 20 ms is the obvious next step.
+
+## Stage V results (`results/gate.json`): fresh seeds, read once
+
+Recorded 2026-12-13. Margin 0.05, chosen on practice before the run. All 2,048 test pushes alarmed.
+
+| Falls of 2,048 fresh H1 pushes | Falls | Caused (fell where `realistic_0` stayed up) | Prevented | Switched from `realistic_0` |
+|---|---:|---:|---:|---:|
+| `realistic_0` | 607 (29.6%) | | | |
+| Per-push choice, ungated (Stage N2) | 504 (24.6%) | 81 | 184 | 1,161 |
+| **Per-push choice, gated** | **509 (24.9%)** | **41** | 139 | 582 |
+
+**Against what was set as success.** Both met. Fewer caused falls: 41 against 81, on 40 pushes the ungated choice fell where the gated one did not and none the other way (p 2 × 10⁻¹²). Still helps: 509 falls against `realistic_0`'s 607 (139 prevented / 41 caused, p 1 × 10⁻¹³). Gated against ungated total falls: 509 against 504, p 0.66. The gate halves the falls the choice causes, at no measurable cost in falls overall.
