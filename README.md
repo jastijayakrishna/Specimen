@@ -57,7 +57,7 @@ flowchart LR
 - **Pre-registered.** Seeds, sample size, comparison and success rule were committed to the [experiment log](report/notes.md) before each run. Results are read once.
 - **Fresh pushes.** Test seeds never overlap practice or earlier tests; a test checks this.
 - **Paired.** Every option is replayed from the same saved simulator state at the same alarm, so differences come from the response, not the push. Judged by exact McNemar or Fisher tests, Bonferroni-corrected when a stage makes several comparisons.
-- **Failures stay in.** When a test missed its rule, the cause was diagnosed on practice data only and the fix tested on new fresh pushes.
+- **Failures stay in.** When a test missed its rule, the cause was diagnosed on practice data only and the fix tested on new fresh pushes. [Each failure, its cause, its fix and a clip of it](report/failures-and-fixes.md).
 
 ## 5. Results
 
