@@ -1369,3 +1369,13 @@ Recorded 2026-12-16. Contact from the two ankle-roll torques had a balanced accu
 **Against what was set as success.** Met. Stage K's search, unchanged, halved the falls of a walker trained by another team with another toolchain (Brax PPO in MJX, a memoryless MLP): 31.0 points fewer for `t1_0` (95% interval 27.0 to 34.7). All three recoveries turn the stiffness up (1.7 to 2.0 times) and hold it 1 to 2.6 s.
 
 **What the screen showed.** The T1 fell at far weaker pushes than its training (instant kicks up to 1.0 m/s) suggests. Throwaway probes (seeds 3,000–3,039) found why: the force acts on the root body, which on the T1 is its trunk, not a pelvis. An instant 1.0 m/s kick felled 6 of 40, the 200 ms force of strength 1.0 felled 37 of 40, and sensor noise made no difference (5 and 38 of 40 with it). This is the protocol as fixed, not a change to it, but the T1's strengths are not comparable with the G1's and H1's.
+
+## Stage T1b: Stage P's learned joint moves on the Booster T1 (`new_moves.py t1`), fixed before any outcome was seen
+
+Written 2026-12-16 after Stage T1 was read, and committed before any Stage T1b seed was run. Stage T1 showed the six-knob search carries to a walker from another team. The paper's main result is the learned joint moves (Stage P), so far only on `unitree_rl_gym` walkers. Stage T1b runs Stage P's recipe, unchanged, on the T1.
+
+1. **Unchanged from Stage P.** A 16-unit network reads the T1's noisy sensors for 1.5 s after the gyro alarm and adds offsets of at most ±0.25 rad to every joint target (all 23 of the T1's: it has no separate leg list, and its walker sets every joint). It starts at zero and is trained by Stage P's evolution strategies, budget and validation rule: 800 practice pushes (600 to train, 200 to validate), the mean kept when it scores best on validation.
+2. **T1 settings.** Realistic sensing, contact estimate and gyro threshold from Stage T1 (`results/t1.json`). The base is the six-knob recovery `t1_0`, the one with the fewest Stage T1 test falls (194 of 600). Practice pushes are drawn evenly from 0.6 to 1.0 (Stage T1's practice range), seeds 1,040,000–1,040,799.
+3. **Test.** 512 fresh pushes at Stage T1's test strength (0.8), seeds 1,050,000–1,050,511. From each alarm state: the knob response alone and the knob response with the learned moves.
+4. **Success, fixed now** (Stage P's rule). Fewer falls with the moves than with the knob response alone, exact two-sided McNemar p < 0.05. Otherwise the README says the moves did not carry to the T1, and the cause is diagnosed on practice data only.
+5. **Known before the run.** A smoke check on throwaway seed 1,049,000 ran the zero network (1,335 numbers) and found the knob response unchanged by it. No T1b seed was run.

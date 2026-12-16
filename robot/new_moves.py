@@ -16,9 +16,10 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, Alarm, build_episode, limited, realistic_walker, respond, to_alarm
+from robot.core import HORIZON, KNOBS, Alarm, build_episode, limited, realistic_walker, respond, response, to_alarm
 from robot.evolve import BATCH, POPULATION, evolve, spread
 from robot.paths import DATA, RESULTS
+from robot.playground import SPECS, out, realistic
 from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
@@ -26,10 +27,10 @@ from robot.walker import CTRL_HZ, Walker
 
 ROOT = DATA / "new_moves"
 OUT = RESULTS / "new-moves.json"
-BASE = {"g1": "realistic_0", "h1": "realistic_0"}
-FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6)}  # practice leans hard: most milder pushes end upright anyway
-PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000}, 800, 200
-TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000}, 512
+BASE = {"g1": "realistic_0", "h1": "realistic_0", "t1": "t1_0"}
+FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6), "t1": (0.6, 1.0)}  # practice leans hard: most milder pushes end upright anyway
+PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000, "t1": 1_040_000}, 800, 200
+TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000, "t1": 1_050_000}, 512
 LIMIT, HIDDEN = 0.25, 16
 SIGMA, RATE = 0.05, 0.03
 
@@ -40,7 +41,7 @@ def size(walker: Walker) -> tuple[int, int]:
 
 @cache
 def shapes(robot: str) -> list[tuple[int, ...]]:
-    inputs, outputs = size(realistic_walker(robot)[0])
+    inputs, outputs = size(made_by(robot, None)[0])
     return [(HIDDEN, inputs), (HIDDEN,), (outputs, HIDDEN), (outputs,)]
 
 
@@ -92,10 +93,22 @@ Setting = tuple[int, float] | list[tuple[int, float]] | Callable[[], tuple[Walke
 
 def made_by(robot: str, setting: tuple[int, float] | Callable[[], tuple[Walker, float]] | None) -> tuple[Walker, float]:
     if setting is None:
-        return realistic_walker(robot)
+        return realistic(robot) if robot in SPECS else realistic_walker(robot)
     if callable(setting):
         return setting()
     return limited(setting[0]), setting[1]
+
+
+def knob_response(robot: str) -> tuple[Any, ...]:
+    """The knob response the moves are added to: a Playground walker's from its Stage T practice, else from the menu."""
+    if robot in SPECS:
+        knobs = read_json(out(robot))["practices"][BASE[robot]]["knobs"]
+        return response([knobs[k] for k in KNOBS])
+    return menu(robot)[BASE[robot]]
+
+
+def strength(robot: str) -> float:
+    return read_json(out(robot))["screen"]["test_strength"] if robot in SPECS else TEST_STRENGTH[robot]
 
 
 def setup(robot: str, seeds: list[tuple[int, float]], setting: Setting = None) -> None:
@@ -103,7 +116,7 @@ def setup(robot: str, seeds: list[tuple[int, float]], setting: Setting = None) -
     a function that makes (walker, gyro threshold), or a list of settings that the practice pushes take in turn."""
     made = [made_by(robot, s) for s in (setting if isinstance(setting, list) else [setting])]
     cases = [alarm(made[i % len(made)][0], made[i % len(made)][1], s, f) for i, (s, f) in enumerate(seeds)]
-    state.update(robot=robot, walker=made[0][0], base=menu(robot)[BASE[robot]], cases=[c for c in cases if c is not None])
+    state.update(robot=robot, walker=made[0][0], base=knob_response(robot), cases=[c for c in cases if c is not None])
 
 
 def evaluate(task: tuple[list[np.ndarray], list[int]]) -> list[list[float]]:
@@ -155,9 +168,9 @@ def len_cases() -> int:
 def test_case(task: tuple[str, int, list[float]]) -> dict[str, Any]:
     robot, seed, theta = task
     if state.get("robot") != robot:
-        walker, gyro = realistic_walker(robot)
-        state.update(robot=robot, walker=walker, gyro=gyro, base=menu(robot)[BASE[robot]])
-    case = alarm(state["walker"], state["gyro"], seed, TEST_STRENGTH[robot])
+        walker, gyro = made_by(robot, None)
+        state.update(robot=robot, walker=walker, gyro=gyro, base=knob_response(robot))
+    case = alarm(state["walker"], state["gyro"], seed, strength(robot))
     if case is None:
         return {"seed": seed, "alarm": None}
     knob = recover(case, state["base"], None)[0]
@@ -196,7 +209,7 @@ def run(robot: str, workers: int) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("robot", choices=("g1", "h1"))
+    parser.add_argument("robot", choices=("g1", "h1", "t1"))
     parser.add_argument("--workers", type=int, default=10)
     args = parser.parse_args()
     run(args.robot, args.workers)
