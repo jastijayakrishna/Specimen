@@ -1505,6 +1505,31 @@ Written 2026-12-16 after Stages T1b and T3b were read, and committed before any 
 4. **Success, fixed now**, for each walker separately (Stage P's rule). Fewer falls with the moves than with the knob response alone, exact two-sided McNemar p < 0.05. A walker that fails is reported as such, and the cause is diagnosed on practice data only.
 5. **Known before the run.** A smoke check ran the zero network (1,629 numbers on the G1, 796 on the BH) on throwaway seeds 1,149,000 and 1,349,000 and found the knob response unchanged by it. No Stage T4 seed was run.
 
+## Stage T4 results (`results/new-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-17. Met on both walkers. Training kept generation 49 on the G1 (validation 1.126 against the knob response's 0.997) and generation 59 on the BH (1.231 against 0.985).
+
+| Falls of 512 fresh pushes | Playground G1 (1.6) | Berkeley Humanoid (1.0) |
+|---|---:|---:|
+| Knob response (`pg_g1_2`, `bh2_1`) | 156 | 171 |
+| + learned moves | **122**, 35 / 1, p 1 × 10⁻⁹ | **88**, 92 / 9, p 2 × 10⁻¹⁸ |
+
+439 of the G1's and 507 of the BH's pushes alarmed. Drops of 7.7 points (95% interval 5.2 to 10.3) and 16.4 (12.6 to 20.1). With Stage T1b, Stage P's recipe, unchanged, cut falls on all three walkers from another team and toolchain.
+
+## Stage Q2 follow-up (exploratory, not pre-registered): is PPO really better than the add-on?
+
+Recorded 2026-12-17. Run after Stage Q2 was read, to find why PPO won; it does not change Stage Q2's verdict. The same three arms as Stage Q2 (knob response on the shipped walker, + Stage P's moves, the PPO-retrained walker), on three sets of 400 pushes:
+
+| 400 pushes | Knob | + moves | PPO-retrained | moves-only / PPO-only falls |
+|---|---:|---:|---:|---|
+| Stage P's own practice pushes (both learned from them), 1.0–1.6 | 87 | **30** | 43 | 22 / 35 |
+| Fresh, drawn as practice, seeds 1,080,000–1,080,399 | 93 | **45** | 51 | 29 / 35, p 0.53 |
+| Fresh, 1.5 m/s as in Stage Q2, seeds 1,090,000–1,090,399 | 109 | **58** | 63 | 36 / 41, p 0.65 |
+
+1. **The moves overfit their practice somewhat.** Their falls rise by half from practice to fresh pushes drawn the same way (30 → 45), PPO's by a fifth (43 → 51). Stage P's evolution strategies replay the same 800 alarm states, sensor noise included, at every generation, while PPO's sampled actions make every practice episode different.
+2. **But overfitting does not explain Stage Q2.** On both fresh sets the add-on fell slightly less than PPO, neither difference near significance. Pooled over all fresh 1.5 m/s pushes (Stage Q2 and this set, 1,424), the add-on fell 227 times and PPO 203. The honest reading: the two are about equal on push falls, PPO perhaps slightly ahead, and Stage Q2's p = 0.050 is the edge of a small difference.
+3. **Not the cause:** the moves' 1.5 s limit (25 of the moves' 30 practice falls come inside it) and the alarm time (the same in pushes either one alone saves).
+
 ## Stage Q3: the learned moves on top of the PPO-retrained walker (`ppo_moves.py`), fixed before any outcome was seen
 
 Written 2026-12-17 after Stage Q2 was read, and committed before any Stage Q3 seed was run. Stage Q2 found PPO retraining of the H1 at least as good as the add-on on push falls (140 vs 169 of 1,024). If the add-on still helps on top of the retrained walker, the two combine: retrain if you can, then add the moves.
