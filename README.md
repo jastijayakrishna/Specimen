@@ -77,6 +77,7 @@ Words used below: the *knob response* is the best searched recovery (`realistic_
 | | H1, exact contact | 600 | 42.2% (253) | 16.3–20.0% (98–120) | | Met; hand-written best 30.3% |
 | The same, realistic sensing | G1 | 256 | 41.4% (106) | 9.0–11.3% (23–29) | | Met; hand-written best 18.0%, tied at other forces |
 | | H1 | 256 | 73.8% (189) | 31.6–45.7% (81–117) | | Met; hand-written best 56.6% |
+| The same search on a walker from another team and toolchain | Booster T1 (MuJoCo Playground, Brax PPO, MLP), realistic | 600 | 63.3% (380), do nothing | 32.3–36.7% (194–220) | 190 / 4 (best) | Met: all three searches adopted a recovery. [Stage T1](report/notes.md#stage-t1-results-resultst1json-fresh-seeds-read-once) |
 | **2. Which recovery fits each push** | | | | | | |
 | Which recovery fits each push | H1, realistic | 2,048 | 31.5% (645), best single | 25.3% (518) | 219 / 92 | Met after a failed first test (needed 4× the practice) |
 | The same choice, switching only on clear evidence | H1, realistic | 2,048 | 29.6% (607), best single | 24.9% (509) | 139 / 41 | Met: caused falls halved (81 → 41) at no cost in total falls (504 ungated). [Stage V](report/notes.md#stage-v-results-resultsgatejson-fresh-seeds-read-once) |
@@ -147,7 +148,7 @@ The ingredients are well known: capture-point stepping, residual policies, Thomp
 - **Delay.** Moves learned without delay hurt under a 20 ms actuation delay; learned with it they help under it. One network practised in both settings helps in both, slightly less than each specialist. Delays other than 0 and 20 ms are untested.
 - **Arms.** G1 only, at one push force where the knob response already falls on only 10% of pushes; the arm network reads no arm sensors, and arms together with leg moves are untested.
 - **Untested real-world effects.** Sensor delay, terrain and measured (not scripted) pushes.
-- **One walker per robot.** A walker trained by someone else would show the method does not depend on these two.
+- **Walkers from other teams.** The six-knob search carried to the Booster T1 from MuJoCo Playground, trained with other tools (Stage T1); the learned moves have not been tried on it. Playground's G1 and Berkeley Humanoid walkers are next (Stages T2, T3).
 - **Noticing is limited by the available corrections.** Even a policy told the condition gained little on the slippery floor. Joint moves practised on that floor help there, but they are not yet on the noticing learner's menu.
 - **Hand-chosen spaces.** The recovery searches a six-number space chosen by hand; the joint moves are bounded to ±0.25 rad for 1.5 s.
 

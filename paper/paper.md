@@ -106,7 +106,11 @@ The moves survive torque and torque-speed limits untouched. A 20 ms delay betwee
 
 The G1 walker was trained with its arms fixed to the torso. We freed the arms (shoulders and elbows), adjusting the body so that, held still, they leave falls unchanged (36 vs 37 of 100 pushes). The same recipe, aimed at the 8 arm joints, learned to swing both arms out sideways. It cut falls from 104 to 69 of 1,021 fresh pushes (58 saved / 23 caused, p = 1 × 10⁻⁴). On a slippery floor (friction 0.35), where none of 48 six-number recoveries beat chance, leg moves practised on that floor cut falls from 640 to 467 of 1,019 (222 / 49, p = 2 × 10⁻²⁷).
 
-### 5.4 Other results
+### 5.4 A walker from another team and toolchain
+
+To test whether the recipe depends on `unitree_rl_gym`, we ran its first stage on the Booster T1 joystick policy from MuJoCo Playground [Zakka et al. 2025]: a different robot, trained by a different team with Brax PPO in MJX, and a memoryless MLP rather than an LSTM. We ran it as its own sim2sim script does (a test reproduces that walk to within 1 µm) with its own training noise. Alarm calibration, the screen that sets the push strength, and three six-number searches were all unchanged. All three searches adopted a recovery. On 600 fresh pushes, falls went from 380 without help to 194 with the best recovery (190 saved / 4 caused, p = 5 × 10⁻⁵¹); the other two recoveries gave 220 and 195. The T1 falls at much weaker pushes than the Unitree walkers, because the push acts on its root body, which is its trunk, so push strengths are not comparable across robots. The learned joint moves have not yet been run on the T1.
+
+### 5.5 Other results
 
 The repository reports further pre-registered stages; we summarise them briefly. A network ensemble that picks one of eight recoveries per push, switching away from the default only when its predicted fall chance is lower by more than 0.05, plus a second recovery when the robot still leans after hand-back, brings H1 falls from 30.1% (best single recovery) to 23.2% of 2,048. Two first tests failed for lack of data (the per-push choice with 2,000 practice pushes; a learner that notices a hidden load from 1 s of walking, tested on 600 episodes). Both were met with more practice and larger tests.
 
@@ -115,7 +119,7 @@ The repository reports further pre-registered stages; we summarise them briefly.
 - **Simulation only.** The walkers were trained in Isaac Gym and tested in MuJoCo; no result is on hardware. The first hardware step needs no falls: calibrate the gyro alarm on quiet walks. A recovery found in simulation and only *confirmed* under realistic sensing was adopted at 135–179 practice falls, against 437–634 for a new search.
 - **Practice cost.** 230,400 simulated recoveries is far beyond what hardware allows. How few real trials keep the gain is untested.
 - **The retraining rival.** It used evolution strategies with the add-on's budget. Continued PPO training with push randomisation in the original framework, with a matched budget, is the stronger rival and is future work.
-- **Two walkers, one training codebase.** Both come from `unitree_rl_gym`. Walkers trained with other tools, such as the MuJoCo Playground policies [Zakka et al. 2025], would show whether the recipe transfers. The searched recovery itself does not transfer between bodies (moving the G1's recovery to the H1 raised falls from 190 to 236), so each body needs its own search.
+- **Few walkers.** The main results are on two walkers from `unitree_rl_gym`. On a third, trained with other tools (Section 5.4), only the six-number search has been tested. The searched recovery itself does not transfer between bodies (moving the G1's recovery to the H1 raised falls from 190 to 236), so each body needs its own search.
 - **Hand-chosen spaces.** The recovery searches six hand-chosen numbers. The moves are bounded to ±0.25 rad for 1.5 s.
 - **Untested.** Sensor delay, delays other than 0 and 20 ms, terrain, and measured rather than scripted pushes.
 
