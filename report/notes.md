@@ -1457,6 +1457,27 @@ Written 2026-12-16, and committed before any Stage DV seed was run. A pilot for 
 4. **Verdict, fixed now.** For each robot and monitor: the levels that are dangerous but not visible. If such a window exists for the joint monitor, the hypothesis holds in its strongest form (dangerous damage hidden even from joint-level data); if only for the owner or behaviour monitors, ordinary walking hides it but joint data reveal it; if no window exists for any monitor, the hypothesis fails here, and the larger diagnosis study is not run on it.
 5. **Known before the run.** The knee torque probe above, and a smoke check on throwaway seeds 0–11 and 100–111. It first compared damaged and healthy walks on the same seeds; that pairing detected a 0.8 knee from 12 walks (p 0.002), which no real robot could, since it never walks the same walk twice, so the comparison was changed to the unpaired one above before this entry was committed. Unpaired, 12 healthy walks showed nothing against 12 reference walks, and a 0.8 knee pointed to the left knee joint (p 0.14). No Stage DV seed was run.
 
+## Stage DV results (`results/hidden-damage.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Screen: G1 6, 27, 42 of 64 at 1.0, 1.25, 1.5; H1 19, 35, 44; both tested at 1.25. Healthy push falls of 512: G1 217 alone (59 with the knob response), H1 276 (107). The healthy false-alarm check passed: no monitor flagged the healthy level on either robot.
+
+| Left knee | G1 push falls, alone (knob) | G1 seen by owner / behaviour / joint | H1 push falls, alone (knob) | H1 seen by owner / behaviour / joint |
+|---|---:|---|---:|---|
+| Healthy | 217 (59) | – / – / – | 276 (107) | – / – / – |
+| Strength 0.8 | 230 (55) | – / – / yes | 253 (89) | – / yes / yes |
+| Strength 0.6 | **283** (62) | – / yes / yes | **504** (488) | yes / yes / yes |
+| Strength 0.5 | **349** (158) | – / yes / yes | **512** (512) | yes / yes / yes |
+| Strength 0.4 | **486** (423) | yes / yes / yes | **512** | yes |
+| Strength 0.3, 0.2 | **512** (512) | yes / yes / yes | **512** | yes |
+| Friction 0.25 | 227 (58) | – / – / – | 284 (114) | – / yes / – |
+| Friction 0.5 | 231 (57) | – / – / yes | 291 (127) | – / yes / yes |
+| Friction 1 | 232 (62) | – / – / yes | **326** (165) | – / yes / yes |
+| Friction 2 | **283** (80) | – / yes / yes | **369** (232) | – / yes / yes |
+
+Bold: dangerous (more unaided falls than healthy, exact McNemar p < 0.005). "Yes": differs from the 60 healthy reference walks at p < 0.005; with fewer than 10 upright walks a level counts as visible.
+
+**Verdict, by the rule fixed in advance: ordinary walking hides dangerous damage, the robot's own data reveal it.** Five levels are dangerous yet never felled the robot in 60 quiet walks, so an owner watching it walk would not know: the G1 knee at 0.6 and 0.5 strength and at friction 2, and the H1 knee at friction 1 and 2. G1 at 0.6 raises push falls by 30% (217 to 283), H1 at friction 2 by 34% (276 to 369). No dangerous level was hidden from the behaviour or joint monitors: velocity tracking and the target-to-angle gaps flagged all of them, and flagged several harmless levels too, before they became dangerous. Of the 11 levels the joint monitor flagged from upright walks, its most changed joint was the left knee in 9 (G1 strength 0.6 and 0.4 pointed elsewhere). The hypothesis in its strongest form, damage hidden even from joint data, fails here. With 60 walks of 10 s, detection is easy; the open questions are how few walks are enough, whether the kind of damage (weakness or friction) can be told apart, and whether the recovery can be adapted to it. The knob response hides some of the danger on its own: G1 at 0.6 strength falls 62 times with it, against 59 healthy.
+
 ## Stage T4: Stage P's learned joint moves on the Playground G1 and the Berkeley Humanoid (`new_moves.py pg_g1`, `new_moves.py bh2`), fixed before any outcome was seen
 
 Written 2026-12-16 after Stages T1b and T3b were read, and committed before any Stage T4 seed was run. Stage T1b showed the learned moves carry to one walker from another team. Stage T4 runs Stage T1b's recipe, unchanged, on the other two.
