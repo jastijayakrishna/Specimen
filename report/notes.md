@@ -1421,6 +1421,21 @@ Written 2026-12-16, and committed before any Stage O4 seed was run. Stage O3 lef
 
 Written 2026-12-16 after Stage T3 was read, and committed before any Stage T3b seed was run. Stage T3's screen stepped by 0.4, so its test strength (1.2) felled 86.5% of unaided pushes, far from the intended half; at such a push most falls may be past saving. Stage T3b repeats Stage T3 exactly, except that the screen covers 0.8, 0.9, 1.0, 1.1 and 1.2 (between Stage T3's 11 and 52 falls of 64) and every seed is fresh: from 1,300,000, laid out as Stage T3's. Contact fit and gyro calibration are redone on its own seeds. Success is Stage T3's rule. Future walkers are screened in steps of 0.1 around the half-fall point.
 
+## Stage T3b results (`results/bh2.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Met. Contact from the ankle-pitch torques (balanced accuracy 0.817); gyro threshold 0.600, crossed by 3 of 60 quiet walks. Screen, falls of 64 at 0.8, 0.9, 1.0, 1.1, 1.2: 9, 26, 32, 44, 50, so the test strength is 1.0. All three practices adopted a recovery (Fisher p 9 × 10⁻⁵, 9 × 10⁻⁶, 5 × 10⁻⁵). 593 of 600 test pushes alarmed.
+
+| Falls of 600 fresh 1.0 pushes | Berkeley Humanoid |
+|---|---:|
+| Do nothing | 347 (57.8%) |
+| Recovery 0 | 202, 157 / 12, p 2 × 10⁻³³ |
+| Recovery 1 | **192 (32.0%)**, 164 / 9, p 5 × 10⁻³⁸ |
+| Recovery 2 | 196, 165 / 14, p 7 × 10⁻³⁴ |
+
+(prevented / caused, exact McNemar p; α = 0.05/3)
+
+Stage T3's small gain (86.5% to 71.7%) came from the too-hard push, as diagnosed: at a push near the half-fall point the same search cuts falls by 26 points, in line with the T1 (31) and the Playground G1 (20).
+
 ## Stage DV: hidden damage, danger against visibility (`hidden_damage.py`), fixed before any outcome was seen
 
 Written 2026-12-16, and committed before any Stage DV seed was run. A pilot for the question of whether a robot can tell what changed in its body. Stage O3 hid a knee at 60% strength: the noticing learner could not see it in walking, but without a load it barely raised push falls either. A change that is invisible and harmless does not matter. Stage DV asks whether there is damage that is **dangerous but invisible**: push falls rise while ordinary walking still looks normal.

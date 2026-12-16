@@ -1,0 +1,175 @@
+{
+  "calibration": {
+    "contact": {
+      "kind": "ankle_pitch",
+      "indices": [
+        4,
+        10
+      ],
+      "thresholds": [
+        4.416245822553808,
+        3.0143649025499712
+      ],
+      "balanced_accuracy": 0.8170148443953118
+    },
+    "velocity": 1.5698813625970456,
+    "gyro": 0.5999091247148426,
+    "velocity_hits": 3,
+    "gyro_hits": 3,
+    "runs": 60,
+    "first_seed": 1300100
+  },
+  "screen": {
+    "falls_of_64": {
+      "0.8": 9,
+      "0.9": 26,
+      "1.0": 32,
+      "1.1": 44,
+      "1.2": 50
+    },
+    "test_strength": 1.0
+  },
+  "practices": {
+    "bh2_0": {
+      "knobs": {
+        "forward": 0.4864565501979338,
+        "sideways": 1.5,
+        "clock": 2.450208762079553,
+        "torques": 1.6271064054084217,
+        "hold_s": 1.9417673835360452,
+        "ease_s": 0.3154605750350429
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          105,
+          147
+        ],
+        "do_nothing": [
+          138,
+          298
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          165,
+          248
+        ],
+        "do_nothing": [
+          123,
+          248
+        ]
+      },
+      "fisher_p": 9.20754791800895e-05,
+      "adopted": true
+    },
+    "bh2_1": {
+      "knobs": {
+        "forward": 0.850849341891938,
+        "sideways": 0.4287572553957791,
+        "clock": 2.0588701670092844,
+        "torques": 1.7615508854774404,
+        "hold_s": 2.699307132269382,
+        "ease_s": 1.0
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          57,
+          76
+        ],
+        "do_nothing": [
+          122,
+          299
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          165,
+          247
+        ],
+        "do_nothing": [
+          118,
+          249
+        ]
+      },
+      "fisher_p": 8.926549258676528e-06,
+      "adopted": true
+    },
+    "bh2_2": {
+      "knobs": {
+        "forward": 0.0,
+        "sideways": 0.4425441906866232,
+        "clock": 1.0940969256170077,
+        "torques": 1.8091177522375457,
+        "hold_s": 1.9623148612583996,
+        "ease_s": 0.39196187432421936
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          52,
+          72
+        ],
+        "do_nothing": [
+          127,
+          299
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          161,
+          250
+        ],
+        "do_nothing": [
+          116,
+          248
+        ]
+      },
+      "fisher_p": 5.2734524147203444e-05,
+      "adopted": true
+    }
+  },
+  "test": {
+    "pushes": 600,
+    "strength": 1.0,
+    "alarmed": 593,
+    "falls": {
+      "do_nothing": 347,
+      "bh2_0": 202,
+      "bh2_1": 192,
+      "bh2_2": 196
+    },
+    "against_do_nothing": {
+      "bh2_0": {
+        "difference_in_fall_rate": -0.2416666666666667,
+        "ci95": [
+          -0.2783333333333333,
+          -0.20333333333333334
+        ],
+        "falls_prevented": 157,
+        "falls_caused": 12,
+        "mcnemar_p": 2.1964532601679834e-33
+      },
+      "bh2_1": {
+        "difference_in_fall_rate": -0.25833333333333336,
+        "ci95": [
+          -0.295,
+          -0.22
+        ],
+        "falls_prevented": 164,
+        "falls_caused": 9,
+        "mcnemar_p": 5.467581280326024e-38
+      },
+      "bh2_2": {
+        "difference_in_fall_rate": -0.2516666666666667,
+        "ci95": [
+          -0.29,
+          -0.21166666666666667
+        ],
+        "falls_prevented": 165,
+        "falls_caused": 14,
+        "mcnemar_p": 6.723947431032307e-34
+      }
+    },
+    "alpha": 0.016666666666666666,
+    "success": true
+  }
+}
