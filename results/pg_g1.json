@@ -1,0 +1,177 @@
+{
+  "calibration": {
+    "contact": {
+      "kind": "knee",
+      "indices": [
+        3,
+        9
+      ],
+      "thresholds": [
+        10.503231455320691,
+        11.553635851088096
+      ],
+      "balanced_accuracy": 0.8179203998458067
+    },
+    "velocity": 3.1381250926575106,
+    "gyro": 1.5817585066144564,
+    "velocity_hits": 3,
+    "gyro_hits": 3,
+    "runs": 60,
+    "first_seed": 1100100
+  },
+  "screen": {
+    "falls_of_64": {
+      "0.8": 3,
+      "1.2": 22,
+      "1.6": 33,
+      "2.0": 51,
+      "2.4": 60,
+      "2.8": 63,
+      "3.2": 64
+    },
+    "test_strength": 1.6
+  },
+  "practices": {
+    "pg_g1_0": {
+      "knobs": {
+        "forward": 1.452420342994532,
+        "sideways": 0.30865128765707583,
+        "clock": 2.3340020489408917,
+        "torques": 1.930793887091094,
+        "hold_s": 3.0,
+        "ease_s": 0.46705821897393646
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          64,
+          85
+        ],
+        "do_nothing": [
+          130,
+          250
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          133,
+          210
+        ],
+        "do_nothing": [
+          92,
+          215
+        ]
+      },
+      "fisher_p": 1.5999807444244577e-05,
+      "adopted": true
+    },
+    "pg_g1_1": {
+      "knobs": {
+        "forward": 0.6664441216412986,
+        "sideways": 0.8630709241121848,
+        "clock": 1.7191388497644542,
+        "torques": 1.3714487940744213,
+        "hold_s": 2.4305180890534013,
+        "ease_s": 0.5214462394344876
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          57,
+          79
+        ],
+        "do_nothing": [
+          108,
+          264
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          145,
+          217
+        ],
+        "do_nothing": [
+          103,
+          219
+        ]
+      },
+      "fisher_p": 2.1709579660370422e-05,
+      "adopted": true
+    },
+    "pg_g1_2": {
+      "knobs": {
+        "forward": 0.0,
+        "sideways": 1.115105361121917,
+        "clock": 1.9812476705308268,
+        "torques": 1.929148750262119,
+        "hold_s": 1.62825082354106,
+        "ease_s": 0.7311321853525728
+      },
+      "no_fall_of_tries_in_search": {
+        "finalist": [
+          52,
+          74
+        ],
+        "do_nothing": [
+          114,
+          258
+        ]
+      },
+      "no_fall_of_tries_in_confirmation": {
+        "finalist": [
+          152,
+          218
+        ],
+        "do_nothing": [
+          85,
+          211
+        ]
+      },
+      "fisher_p": 6.14474776966016e-10,
+      "adopted": true
+    }
+  },
+  "test": {
+    "pushes": 600,
+    "strength": 1.6,
+    "alarmed": 516,
+    "falls": {
+      "do_nothing": 280,
+      "pg_g1_0": 161,
+      "pg_g1_1": 172,
+      "pg_g1_2": 158
+    },
+    "against_do_nothing": {
+      "pg_g1_0": {
+        "difference_in_fall_rate": -0.19833333333333336,
+        "ci95": [
+          -0.23166666666666666,
+          -0.16495833333333357
+        ],
+        "falls_prevented": 125,
+        "falls_caused": 6,
+        "mcnemar_p": 4.8190491938743374e-30
+      },
+      "pg_g1_1": {
+        "difference_in_fall_rate": -0.18,
+        "ci95": [
+          -0.21333333333333335,
+          -0.14666666666666667
+        ],
+        "falls_prevented": 114,
+        "falls_caused": 6,
+        "mcnemar_p": 5.795583853506602e-27
+      },
+      "pg_g1_2": {
+        "difference_in_fall_rate": -0.20333333333333337,
+        "ci95": [
+          -0.23837499999999995,
+          -0.16995833333333357
+        ],
+        "falls_prevented": 129,
+        "falls_caused": 7,
+        "mcnemar_p": 3.539726488449058e-30
+      }
+    },
+    "alpha": 0.016666666666666666,
+    "success": true
+  }
+}

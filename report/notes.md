@@ -1379,3 +1379,18 @@ Written 2026-12-16 after Stage T1 was read, and committed before any Stage T1b s
 3. **Test.** 512 fresh pushes at Stage T1's test strength (0.8), seeds 1,050,000–1,050,511. From each alarm state: the knob response alone and the knob response with the learned moves.
 4. **Success, fixed now** (Stage P's rule). Fewer falls with the moves than with the knob response alone, exact two-sided McNemar p < 0.05. Otherwise the README says the moves did not carry to the T1, and the cause is diagnosed on practice data only.
 5. **Known before the run.** A smoke check on throwaway seed 1,049,000 ran the zero network (1,335 numbers) and found the knob response unchanged by it. No T1b seed was run.
+
+## Stages T2 and T3 results (`results/pg_g1.json`, `results/bh.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Calibration: contact from the knee torques on the G1 (balanced accuracy 0.818) and the ankle-pitch torques on the BH (0.834); gyro thresholds 1.58 and 0.61, each crossed by 3 of 60 quiet walks. Screen, falls of 64 at 0.8, 1.2, … 3.2: G1 3, 22, 33, 51, 60, 63, 64 (test strength 1.6); BH 11, 52, 64, 64, 64, 64, 64 (test strength 1.2, by 1 fall over 0.8: |52 − 32| = 20 against |11 − 32| = 21). All six practices adopted a recovery (G1 Fisher p 2 × 10⁻⁵, 2 × 10⁻⁵, 6 × 10⁻¹⁰; BH 3 × 10⁻³, 2 × 10⁻⁷, 6 × 10⁻⁸). 516 of the G1's and 598 of the BH's 600 test pushes alarmed; the rest count the same in every arm.
+
+| Falls of 600 fresh pushes | Playground G1 (1.6) | Berkeley Humanoid (1.2) |
+|---|---:|---:|
+| Do nothing | 280 (46.7%) | 519 (86.5%) |
+| Recovery 0 | 161, 125 / 6, p 5 × 10⁻³⁰ | 467, 57 / 5, p 3 × 10⁻¹² |
+| Recovery 1 | 172, 114 / 6, p 6 × 10⁻²⁷ | **430**, 93 / 4, p 5 × 10⁻²³ |
+| Recovery 2 | **158**, 129 / 7, p 4 × 10⁻³⁰ | 434, 86 / 1, p 1 × 10⁻²⁴ |
+
+(prevented / caused, exact McNemar p; α = 0.05/3)
+
+**Against what was set as success.** Both met. Stage K's search, unchanged, now carries to three walkers from MuJoCo Playground on three different robots. On the G1 the best recovery cut falls by 20.3 points (95% interval 17.0 to 23.8). On the BH the gain is smaller, 14.8 points (12.0 to 17.8), at a push that fells 86.5% of unaided runs: the screen's coarse grid (steps of 0.4) put the test strength far above the intended 50%, which was the rule as fixed, so it is reported as it is. As on the T1, every adopted recovery runs the gait clock faster (1.1 to 2.3 times) and stiffens the joints (1.3 to 1.9 times).
