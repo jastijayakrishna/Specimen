@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/ruff-action@v3
         with:
-          args: "check robot report tests replay.py"
+          args: "check robot report tests paper replay.py"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -23,6 +23,22 @@ jobs:
           repository: unitreerobotics/unitree_rl_gym
           ref: 276801e46c5d433564f24658bac64f254b7d2d4b
           path: data/humanoid/unitree_rl_gym
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/mujoco_playground
+          ref: f94196458d65e5621fab1b6774f8ef5b3b7d70bd
+          path: data/humanoid/playground
+          sparse-checkout: |
+            rss2025/mujoco_playground/_src/locomotion/t1
+            rss2025/mujoco_playground/experimental/sim2sim/onnx
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/mujoco_menagerie
+          ref: 1b86ece576591213e2b666ebf59508454200ca97
+          path: data/humanoid/menagerie
+          sparse-checkout: booster_t1
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
