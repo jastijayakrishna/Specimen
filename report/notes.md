@@ -1346,6 +1346,23 @@ Written 2026-12-16, and committed before any Stage Q2 seed was run. Stage Q's re
 4. **Verdict, fixed now.** Learned moves against the PPO-retrained walker, exact two-sided McNemar at α = 0.05: "add-on better", "PPO better" or "neither". The README reports it and the quiet-walk tracking error of each, whatever it is.
 5. **Known before the run.** A smoke run on practice pushes 200–203 (practice, not test seeds) checked that the row-by-row return equals Stage Q's score exactly. About 4–5 hours on 10 laptop CPU processes.
 
+## Stage Q2 results (`results/ppo.json`): fresh seeds, read once
+
+Recorded 2026-12-17. **Verdict, by the rule fixed in advance: neither** (learned moves against the PPO-retrained walker, exact McNemar p = 0.0502). Read plainly, PPO retraining fell less often than the add-on, and the margin sits on the edge of the threshold.
+
+| Falls of 1,024 fresh 1.5 m/s H1 pushes | Falls | Quiet-walk tracking error | Gyro threshold |
+|---|---:|---:|---:|
+| Knob response alone (shipped walker) | 318 (31.1%) | 0.182 m/s | 0.437 |
+| + learned moves (the add-on) | 169 (16.5%) | 0.182 m/s | 0.437 |
+| PPO-retrained walker + knob response | **140 (13.7%)** | 0.194 m/s | 0.521 |
+| ES-retrained walker (Stage Q) + knob response | 160 (15.6%) | 0.400 m/s | 0.893 |
+
+Moves against PPO: 88 prevented / 117 caused, +2.8 points (bootstrap 95% interval 0.2 to 5.6, which just excludes zero while the exact test just misses 0.05). Moves against ES: 117 / 126, p 0.61, the Stage Q tie again. Against the knob response the moves cut falls by 14.6 points (174 / 25, p 1 × 10⁻²⁸). No retrained walker fell in its 60 quiet walks.
+
+PPO's validation score rose at every check, from the shipped weights' 1.214 to 1.378 at the last iteration (159), so it had not converged: with more budget it would likely do better still. Why it beat Stage Q's rival: PPO credits each row of each episode, using the walker's own training algorithm, while evolution strategies score whole episodes; and it held quiet walking close to the shipped walker (tracking +7%, against ES's +120%).
+
+What this changes. Stage Q's reading, "the add-on matches retraining without its cost to normal walking", held only against the weaker rival. Against PPO with the same budget the add-on is not better on falls, and the cost to normal walking is small. The add-on's remaining case: it needs only the exported network (no training environment, reward or gradients, as on the Playground walkers of Stages T1–T4), and it cannot change normal walking at all. Whether the two combine (the moves learned on top of the PPO-retrained walker) is untested.
+
 ## Stages T2 and T3: the same on two more Playground walkers (`playground.py pg_g1`, `playground.py bh`), fixed before any outcome was seen
 
 Written 2026-12-16 before any Stage T1 test seed was read, and committed before any Stage T2 or T3 seed was run. `t1.py` becomes `playground.py`, one walker class for the three Playground robots; a check found the T1's IMU site frame equal to its body frame in every bit, so the T1's runs are unchanged by it.
