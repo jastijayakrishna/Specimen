@@ -1394,3 +1394,18 @@ Recorded 2026-12-16. Calibration: contact from the knee torques on the G1 (balan
 (prevented / caused, exact McNemar p; α = 0.05/3)
 
 **Against what was set as success.** Both met. Stage K's search, unchanged, now carries to three walkers from MuJoCo Playground on three different robots. On the G1 the best recovery cut falls by 20.3 points (95% interval 17.0 to 23.8). On the BH the gain is smaller, 14.8 points (12.0 to 17.8), at a push that fells 86.5% of unaided runs: the screen's coarse grid (steps of 0.4) put the test strength far above the intended 50%, which was the rule as fixed, so it is reported as it is. As on the T1, every adopted recovery runs the gait clock faster (1.1 to 2.3 times) and stiffens the joints (1.3 to 1.9 times).
+
+## Stage O4: the noticing learner given the slippery floor's joint moves (`notice_moves.py`), fixed before any outcome was seen
+
+Written 2026-12-16, and committed before any Stage O4 seed was run. Stage O3 left the slippery floor as the noticing learner's largest loss: 805 of its 1,084 test falls came on slippery-floor episodes, and none of its gain corrections helps there. Stage SF then found a remedy for the floor, joint moves practised on it (640 → 467 falls of 1,019), but the learner cannot yet choose them. Stage O4 puts them on its menu.
+
+1. **Menu.** Stage O3's 21 actions (7 gain corrections × 3 responses) plus 7 new ones: each gain correction, then the knob response `realistic_0` with Stage SF's learned moves (`results/slip-moves.json`, unchanged) for 1.5 s after the alarm.
+2. **Practice.** Stage O2's 6,000 practice episodes, which replay exactly from their seeds, with Stage O3's added outcomes; only the 7 new actions are simulated. Each correction keeps the gyro threshold it was calibrated with in Stages O2 and O3.
+3. **Learner.** Stage O's method, unchanged: the model chosen by cross-validated falls, refitted on all practice, once on Stage O3's 21 actions and once on all 28.
+4. **Test.** 2,400 fresh G1 episodes, seeds 960,000–962,399, hidden load, floor and weak motor drawn as in Stage O2, push strength 1.25. Every action is simulated from the same states.
+5. **Success, fixed now.** The 28-action learner has fewer falls than the 21-action learner, exact two-sided McNemar p < 0.05. Falls are also reported by hidden condition; the gain is expected on slippery-floor episodes.
+6. **Known before the run.** A smoke check replayed Stage O2's first practice episode with the new code: its reading and all 21 of its Stage O2 and O3 outcomes were reproduced exactly; the 7 new actions ran on it and on throwaway seed 959,999. No Stage O4 test seed was run.
+
+## Stage T3b: the Berkeley Humanoid on a finer screen (`playground.py bh2`), fixed before any outcome was seen
+
+Written 2026-12-16 after Stage T3 was read, and committed before any Stage T3b seed was run. Stage T3's screen stepped by 0.4, so its test strength (1.2) felled 86.5% of unaided pushes, far from the intended half; at such a push most falls may be past saving. Stage T3b repeats Stage T3 exactly, except that the screen covers 0.8, 0.9, 1.0, 1.1 and 1.2 (between Stage T3's 11 and 52 falls of 64) and every seed is fresh: from 1,300,000, laid out as Stage T3's. Contact fit and gyro calibration are redone on its own seeds. Success is Stage T3's rule. Future walkers are screened in steps of 0.1 around the half-fall point.

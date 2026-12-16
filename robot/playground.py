@@ -45,6 +45,7 @@ SPECS: dict[str, dict[str, Any]] = {
            "feet": ("ll_faa", "lr_faa"), "contact": {"knee": "{}_KFE", "ankle_pitch": "{}_FFE", "ankle_roll": "{}_FAA"},
            "sides": ("LL", "LR"), "seed": 1_200_000, "screen": (0.8, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2)},
 }
+SPECS["bh2"] = SPECS["bh"] | {"seed": 1_300_000, "screen": (0.8, 0.9, 1.0, 1.1, 1.2)}  # Stage T3b: the BH on a finer screen
 FALL_SHARE = 0.65               # fallen below this share of walking height, as for the G1 and H1
 
 

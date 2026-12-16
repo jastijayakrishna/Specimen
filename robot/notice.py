@@ -119,9 +119,12 @@ def calibrated(name: str, corrections: dict[str, dict[Any, float]] = CORRECTIONS
     return {"gyro": threshold, "hits": hits, "peaks": peaks}
 
 
-def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float, corrections: dict[str, dict[Any, float]] = CORRECTIONS) -> dict[str, Any]:
-    """Every correction from the 1.5 s state, and every response from each correction's alarm: each action's fall row."""
+def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float, corrections: dict[str, dict[Any, float]] = CORRECTIONS, move: Any = None) -> dict[str, Any]:
+    """Every correction from the 1.5 s state, and every response from each correction's alarm: each action's fall row.
+
+    move: joint moves added to `realistic_0`; then each correction's only response is `moves`."""
     w, truth = body.walker, truth_of(seed)
+    ends = RESPONSES if move is None else ("moves",)
     body.hide(truth)
     body.correct("none")
     run = build_episode(w, seed, strength, True)
@@ -129,13 +132,13 @@ def episode(body: Body, thresholds: dict[str, float], seed: int, strength: float
     for i in range(DECIDE):
         rows.append(step(run))
         if fallen(rows[-1]["height"], rows[-1]["tilt"]):
-            return {"seed": seed, "strength": strength, "truth": truth, "x": None, "falls": {f"{c}+{r}": i for c in corrections for r in RESPONSES}}
+            return {"seed": seed, "strength": strength, "truth": truth, "x": None, "falls": {f"{c}+{r}": i for c in corrections for r in ends}}
     x, at, falls = reading(rows[CTRL_HZ // 2 :], command, w), run.save(), {}
     for name in corrections:
         run.load(at)
         body.correct(name, corrections)
         alarm, fall = to_alarm(run, thresholds[name], DECIDE)
-        falls |= {f"{name}+{r}": fall if alarm is None else respond(alarm, body.levers[r]) for r in RESPONSES}
+        falls |= {f"{name}+{r}": fall if alarm is None else respond(alarm, body.levers["realistic_0" if move else r], move) for r in ends}
     return {"seed": seed, "strength": strength, "truth": truth, "x": x.tolist(), "falls": falls}
 
 
