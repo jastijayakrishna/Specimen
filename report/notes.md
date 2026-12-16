@@ -1345,3 +1345,27 @@ Written 2026-12-16, and committed before any Stage Q2 seed was run. Stage Q's re
 3. **Test.** 1,024 fresh H1 pushes at 1.5 m/s, seeds 1,030,000–1,031,023, realistic sensing. Arms: the knob response alone; with Stage P's learned moves; the PPO-retrained walker and Stage Q's ES-retrained walker, each with the knob response at its own alarm, recalibrated on Stage Q's 60 quiet walks. Quiet walking (falls, tracking error) is measured on those walks.
 4. **Verdict, fixed now.** Learned moves against the PPO-retrained walker, exact two-sided McNemar at α = 0.05: "add-on better", "PPO better" or "neither". The README reports it and the quiet-walk tracking error of each, whatever it is.
 5. **Known before the run.** A smoke run on practice pushes 200–203 (practice, not test seeds) checked that the row-by-row return equals Stage Q's score exactly. About 4–5 hours on 10 laptop CPU processes.
+
+## Stages T2 and T3: the same on two more Playground walkers (`playground.py pg_g1`, `playground.py bh`), fixed before any outcome was seen
+
+Written 2026-12-16 before any Stage T1 test seed was read, and committed before any Stage T2 or T3 seed was run. `t1.py` becomes `playground.py`, one walker class for the three Playground robots; a check found the T1's IMU site frame equal to its body frame in every bit, so the T1's runs are unchanged by it.
+
+1. **Walkers.** MuJoCo Playground's joystick policies for the Unitree G1 (T2: 29 joints, arms and waist included, trained with pushes up to 2.0 m/s; a different walker from `unitree_rl_gym`'s G1) and the Berkeley Humanoid (T3: 12 joints, 16 kg, trained with pushes up to 2.0 m/s and per-joint angle noise 0.03–0.08 rad). Each runs as its sim2sim script runs it (reset keyframe, default pose, action scale 0.5, its own velocity and gyro sensors and IMU site). Falls: below 65% of the walking height measured on 20 throwaway quiet walks (G1 0.737 m, BH 0.530 m) or tilt above 0.8 rad.
+2. **Everything else is Stage T1's**: realistic sensing at each walker's training noise, contact fit (50 quiet walks), gyro alarm (3 of 60), the screen rule (falls nearest 32 of 64), practice within ±0.2 of the test strength, three practices of Stage K's search, 600 fresh test pushes, and the success rule (every adopted recovery beats doing nothing, McNemar p < 0.05/k).
+3. **Seeds.** G1 from 1,100,000 and BH from 1,200,000, laid out as the T1's (fit +0, calibration +100, screen +1,000, practice +10,000 + 2,000 n, test +20,000). The screen covers 0.8, 1.2, … 3.2 for both, since throwaway kicks of 2.0 m/s felled only 12 of 20 G1 runs and 1 of 20 BH runs.
+4. **Known before the run.** Throwaway probes (seeds 0–19 quiet, 1,000–1,019 kicked) found no quiet falls on either.
+
+## Stage T1 results (`results/t1.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Contact from the two ankle-roll torques had a balanced accuracy of 0.754 (the H1's: 0.974). The gyro threshold was 0.624, crossed by 3 of 60 quiet walks. The screen felled 41, 58, 64, 64 and 64 of 64 pushes at 0.8, 1.0, 1.2, 1.4 and 1.6, so the test strength was 0.8. All three practices adopted a recovery (Fisher p 6 × 10⁻⁶, 2 × 10⁻⁹, 2 × 10⁻⁸). 596 of the 600 test pushes alarmed; the 4 that did not count the same in every arm.
+
+| Falls of 600 fresh Booster T1 pushes (0.8) | | Prevented / caused | McNemar p |
+|---|---:|---:|---:|
+| Do nothing | 380 (63.3%) | | |
+| Recovery `t1_0` | **194 (32.3%)** | 190 / 4 | 5 × 10⁻⁵¹ |
+| Recovery `t1_1` | 220 (36.7%) | 169 / 9 | 2 × 10⁻³⁹ |
+| Recovery `t1_2` | 195 (32.5%) | 194 / 9 | 2 × 10⁻⁴⁶ |
+
+**Against what was set as success.** Met. Stage K's search, unchanged, halved the falls of a walker trained by another team with another toolchain (Brax PPO in MJX, a memoryless MLP): 31.0 points fewer for `t1_0` (95% interval 27.0 to 34.7). All three recoveries turn the stiffness up (1.7 to 2.0 times) and hold it 1 to 2.6 s.
+
+**What the screen showed.** The T1 fell at far weaker pushes than its training (instant kicks up to 1.0 m/s) suggests. Throwaway probes (seeds 3,000–3,039) found why: the force acts on the root body, which on the T1 is its trunk, not a pelvis. An instant 1.0 m/s kick felled 6 of 40, the 200 ms force of strength 1.0 felled 37 of 40, and sensor noise made no difference (5 and 38 of 40 with it). This is the protocol as fixed, not a change to it, but the T1's strengths are not comparable with the G1's and H1's.
