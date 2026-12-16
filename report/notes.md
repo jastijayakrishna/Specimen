@@ -1417,6 +1417,17 @@ Written 2026-12-16, and committed before any Stage O4 seed was run. Stage O3 lef
 5. **Success, fixed now.** The 28-action learner has fewer falls than the 21-action learner, exact two-sided McNemar p < 0.05. Falls are also reported by hidden condition; the gain is expected on slippery-floor episodes.
 6. **Known before the run.** A smoke check replayed Stage O2's first practice episode with the new code: its reading and all 21 of its Stage O2 and O3 outcomes were reproduced exactly; the 7 new actions ran on it and on throwaway seed 959,999. No Stage O4 test seed was run.
 
+## Stage O4 results (`results/notice-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Met, by a small margin. Cross-validated practice falls of 6,000: with 21 actions, best single 2,879, learner 2,618; with 28 actions, best single 2,886, learner 2,486.
+
+| Falls of 2,400 fresh G1 episodes | |
+|---|---:|
+| Learner, Stage O3's 21 actions | 1,030 (42.9%) |
+| Learner, + the floor's moves (28 actions) | **984 (41.0%)**, 158 / 112, p 0.006 |
+
+The drop is 1.9 points (95% interval 0.6 to 3.3). As expected, it comes from slippery-floor episodes without the load (388 → 340 over the three knee conditions); on the dry floor (280 → 277) and on the loaded slippery floor (362 → 367) the two learners are level, although the learner chose the moves on 1,775 of 2,400 episodes. The moves were practised without the load and do not help with it, so the learner's remaining loss is the loaded slippery floor.
+
 ## Stage T3b: the Berkeley Humanoid on a finer screen (`playground.py bh2`), fixed before any outcome was seen
 
 Written 2026-12-16 after Stage T3 was read, and committed before any Stage T3b seed was run. Stage T3's screen stepped by 0.4, so its test strength (1.2) felled 86.5% of unaided pushes, far from the intended half; at such a push most falls may be past saving. Stage T3b repeats Stage T3 exactly, except that the screen covers 0.8, 0.9, 1.0, 1.1 and 1.2 (between Stage T3's 11 and 52 falls of 64) and every seed is fresh: from 1,300,000, laid out as Stage T3's. Contact fit and gyro calibration are redone on its own seeds. Success is Stage T3's rule. Future walkers are screened in steps of 0.1 around the half-fall point.

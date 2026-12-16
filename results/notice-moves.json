@@ -1,0 +1,117 @@
+{
+  "practice": {
+    "o3": {
+      "cross_validated_falls": {
+        "single": 2879,
+        "linear": 2686,
+        "net": 2663,
+        "net_strong_decay": 2618
+      },
+      "model": "net_strong_decay",
+      "best_single": "all_1.5+realistic_0",
+      "test_picks": {
+        "all_1.25+realistic_0": 1223,
+        "all_1.5+left_knee+realistic_0": 390,
+        "all_1.5+realistic_0": 376,
+        "all_1.5+right_knee+quicker": 1,
+        "all_1.5+right_knee+realistic_0": 410
+      }
+    },
+    "o4": {
+      "cross_validated_falls": {
+        "single": 2886,
+        "linear": 2496,
+        "net": 2486,
+        "net_strong_decay": 2507
+      },
+      "model": "net",
+      "best_single": "all_1.5+realistic_0",
+      "test_picks": {
+        "all_1.25+moves": 745,
+        "all_1.25+realistic_0": 28,
+        "all_1.5+carry_on": 1,
+        "all_1.5+left_knee+moves": 93,
+        "all_1.5+left_knee+quicker": 17,
+        "all_1.5+left_knee+realistic_0": 265,
+        "all_1.5+moves": 180,
+        "all_1.5+quicker": 8,
+        "all_1.5+realistic_0": 105,
+        "all_1.5+right_knee+carry_on": 6,
+        "all_1.5+right_knee+moves": 172,
+        "all_1.5+right_knee+quicker": 8,
+        "all_1.5+right_knee+realistic_0": 187,
+        "left_knee+moves": 99,
+        "none+moves": 177,
+        "right_knee+moves": 309
+      }
+    }
+  },
+  "test": {
+    "episodes": 2400,
+    "falls": {
+      "o3": 1030,
+      "o4": 984
+    },
+    "o4_vs_o3": {
+      "difference_in_fall_rate": -0.019166666666666665,
+      "ci95": [
+        -0.0325,
+        -0.005833333333333334
+      ],
+      "falls_prevented": 158,
+      "falls_caused": 112,
+      "mcnemar_p": 0.006066581563509601
+    },
+    "by_condition": {
+      "load 0, floor 0.35, weak left": {
+        "o3": 119,
+        "o4": 105
+      },
+      "load 0, floor 0.35, weak none": {
+        "o3": 150,
+        "o4": 130
+      },
+      "load 0, floor 0.35, weak right": {
+        "o3": 119,
+        "o4": 105
+      },
+      "load 0, floor 1.0, weak left": {
+        "o3": 37,
+        "o4": 42
+      },
+      "load 0, floor 1.0, weak none": {
+        "o3": 38,
+        "o4": 35
+      },
+      "load 0, floor 1.0, weak right": {
+        "o3": 41,
+        "o4": 33
+      },
+      "load 12, floor 0.35, weak left": {
+        "o3": 126,
+        "o4": 127
+      },
+      "load 12, floor 0.35, weak none": {
+        "o3": 126,
+        "o4": 130
+      },
+      "load 12, floor 0.35, weak right": {
+        "o3": 110,
+        "o4": 110
+      },
+      "load 12, floor 1.0, weak left": {
+        "o3": 55,
+        "o4": 56
+      },
+      "load 12, floor 1.0, weak none": {
+        "o3": 47,
+        "o4": 48
+      },
+      "load 12, floor 1.0, weak right": {
+        "o3": 62,
+        "o4": 63
+      }
+    }
+  },
+  "success": true
+}
