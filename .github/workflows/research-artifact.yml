@@ -31,6 +31,8 @@ jobs:
           path: data/humanoid/playground
           sparse-checkout: |
             rss2025/mujoco_playground/_src/locomotion/t1
+            rss2025/mujoco_playground/_src/locomotion/g1
+            rss2025/mujoco_playground/_src/locomotion/berkeley_humanoid
             rss2025/mujoco_playground/experimental/sim2sim/onnx
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -38,7 +40,10 @@ jobs:
           repository: google-deepmind/mujoco_menagerie
           ref: 1b86ece576591213e2b666ebf59508454200ca97
           path: data/humanoid/menagerie
-          sparse-checkout: booster_t1
+          sparse-checkout: |
+            booster_t1
+            unitree_g1
+            berkeley_humanoid
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
