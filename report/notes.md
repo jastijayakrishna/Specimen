@@ -1504,3 +1504,13 @@ Written 2026-12-16 after Stages T1b and T3b were read, and committed before any 
 3. **Test.** 512 fresh pushes at each walker's test strength (G1 1.6, BH 1.0), seeds 1,150,000–1,150,511 and 1,350,000–1,350,511. From each alarm state: the knob response alone and with the learned moves.
 4. **Success, fixed now**, for each walker separately (Stage P's rule). Fewer falls with the moves than with the knob response alone, exact two-sided McNemar p < 0.05. A walker that fails is reported as such, and the cause is diagnosed on practice data only.
 5. **Known before the run.** A smoke check ran the zero network (1,629 numbers on the G1, 796 on the BH) on throwaway seeds 1,149,000 and 1,349,000 and found the knob response unchanged by it. No Stage T4 seed was run.
+
+## Stage Q3: the learned moves on top of the PPO-retrained walker (`ppo_moves.py`), fixed before any outcome was seen
+
+Written 2026-12-17 after Stage Q2 was read, and committed before any Stage Q3 seed was run. Stage Q2 found PPO retraining of the H1 at least as good as the add-on on push falls (140 vs 169 of 1,024). If the add-on still helps on top of the retrained walker, the two combine: retrain if you can, then add the moves.
+
+1. **Walker.** Stage Q2's PPO-retrained H1 (`results/ppo.json`, the kept delta), with realistic sensing and the gyro threshold its own quiet walks gave in Stage Q2 (0.521). The knob response `realistic_0` at its alarm.
+2. **Moves.** Stage P's recipe, unchanged (network, evolution strategies, budget, validation rule), learned on this walker from 800 fresh practice pushes, seeds 1,060,000–1,060,799, forces drawn as Stage P's (1.0–1.6).
+3. **Test.** 1,024 fresh pushes at 1.5 m/s, seeds 1,070,000–1,071,023. From each alarm state: the knob response alone, with Stage P's moves (learned on the shipped walker, unchanged), and with Stage Q3's moves.
+4. **Success, fixed now.** Fewer falls with Stage Q3's moves than with the knob response alone on the retrained walker, exact two-sided McNemar p < 0.05. Stage Q3's moves against Stage P's are reported as secondary.
+5. **Known before the run.** A smoke check on throwaway seeds 1,069,990–1,069,999: the new code's knob arm on the retrained walker gave Stage Q2's outcome on all 10, and zero networks left it unchanged. No Stage Q3 seed was run. Runs after Stage T4.
