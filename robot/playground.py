@@ -254,10 +254,7 @@ def main() -> None:
         adopted = [[result["practices"][name]["knobs"][k] for k in KNOBS] for name in names]
         seeds = range(first + 20_000, first + 20_000 + TEST_N)
         progress = Checkpoint(DATA / robot / "test.json", {"strength": strength, "adopted": adopted, "seeds": [seeds[0], seeds[-1]]})
-        done = len(progress.rows.get("rows", []))
-        with ProcessPoolExecutor(args.workers) as pool:
-            results = iter(pool.map(test_case, [(robot, s, strength, adopted) for s in seeds[done:]]))
-            rows = progress.collect("rows", list(seeds), lambda _: next(results))
+        rows = progress.collect_in("rows", [(robot, s, strength, adopted) for s in seeds], test_case, args.workers)
         fell = np.array([[f is not None for f in r["falls"]] for r in rows])
         comparisons = {name: compare(fell[:, 1 + i], fell[:, 0], np.random.default_rng(0)) for i, name in enumerate(names)}
         alpha = 0.05 / max(1, len(names))

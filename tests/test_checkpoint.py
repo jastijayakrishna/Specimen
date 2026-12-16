@@ -34,6 +34,13 @@ def test_interruption_reuses_completed_rows_and_rejects_another_plan(tmp_path: P
         Checkpoint(path, {"protocol": 2})
 
 
+def test_collect_in_runs_only_the_remaining_tasks_in_order(tmp_path: Path) -> None:
+    path = tmp_path / "run.json"
+    Checkpoint(path, {"protocol": 1}).collect("rows", range(5), lambda _: -1)
+    rows = Checkpoint(path, {"protocol": 1}).collect_in("rows", list(range(12)), abs, workers=2)
+    assert rows == [-1] * 5 + list(range(5, 12))
+
+
 def test_process_exit_during_batch_keeps_the_previous_checkpoint(tmp_path: Path) -> None:
     path = tmp_path / "terminated.json"
     script = """

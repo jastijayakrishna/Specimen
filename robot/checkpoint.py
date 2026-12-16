@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from collections.abc import Callable, Iterable, Iterator, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from hashlib import file_digest, sha256
 from pathlib import Path
@@ -181,6 +182,12 @@ class Checkpoint:
             if since_save:
                 self.save()
         return rows
+
+    def collect_in(self, part: str, tasks: Sequence[Any], record: Callable[[Any], Any], workers: int) -> list[Any]:
+        """collect, with the remaining tasks run by `record` in a pool of `workers` processes."""
+        with ProcessPoolExecutor(workers) as pool:
+            results = iter(pool.map(record, tasks[len(self.rows.get(part, [])):]))
+            return self.collect(part, tasks, lambda _: next(results))
 
     def save(self) -> None:
         """Persist the frozen plan and collected rows atomically."""

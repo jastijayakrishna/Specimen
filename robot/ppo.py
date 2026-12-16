@@ -215,10 +215,7 @@ def test(workers: int) -> None:
     plan = {"theta": read_json(STAGE_P)[ROBOT]["theta"], "ppo": {"delta": result["training"]["delta"], "gyro": walking["ppo"]["gyro"]}, "es": {"delta": es_delta(), "gyro": walking["es"]["gyro"]}}
     seeds = list(range(TEST_SEED, TEST_SEED + TEST_N))
     progress = Checkpoint(ROOT / "test.json", {"seeds": [seeds[0], len(seeds)]})
-    done = len(progress.rows.get("rows", []))
-    with ProcessPoolExecutor(workers) as pool:
-        results = iter(pool.map(test_case, [(s, plan) for s in seeds[done:]]))
-        rows = progress.collect("rows", seeds, lambda _: next(results))
+    rows = progress.collect_in("rows", [(s, plan) for s in seeds], test_case, workers)
     fell = {k: np.array([r[k] for r in rows]) for k in ("knob", "moves", "ppo", "es")}
     against = {k: compare(fell["moves"], fell[k], np.random.default_rng(0)) for k in ("ppo", "es", "knob")}
     c = against["ppo"]

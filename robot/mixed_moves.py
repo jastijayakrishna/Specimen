@@ -17,7 +17,7 @@ from robot.core import limited
 from robot.delay_moves import OUT as STAGE_U
 from robot.limits import STAGES
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import alarm, network, recover, train, unpack
+from robot.new_moves import arms, network, train, unpack
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
@@ -42,12 +42,8 @@ def record(task: tuple[str, int, dict[str, list[float]]]) -> list[dict[str, Any]
     walker, base = limited(lag), menu("h1")["realistic_0"]
     moves = {"knob": None} | {k: network(unpack(np.array(t), "h1"), walker) for k, t in thetas.items()}
     todo = list(range(first + start, first + min(start + CHUNK, TEST_N)))
-
-    def one(seed: int) -> dict[str, Any]:
-        at = alarm(walker, gyro, seed, TEST_STRENGTH["h1"])
-        return {"seed": seed, "alarm": None} if at is None else {"seed": seed, "alarm": at.row} | {k: recover(at, base, m)[0] for k, m in moves.items()}
-
-    return Checkpoint(DATA / "mixed_moves" / f"{test}-{start}.json", {"gyro": gyro, "seeds": todo}).collect("rows", todo, one)
+    progress = Checkpoint(DATA / "mixed_moves" / f"{test}-{start}.json", {"gyro": gyro, "seeds": todo})
+    return progress.collect("rows", todo, lambda seed: arms(walker, gyro, seed, TEST_STRENGTH["h1"], base, moves))
 
 
 def tables(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:

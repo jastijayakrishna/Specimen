@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from robot.alarm import held_score
+from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import read_json
 from robot.paths import RESULTS
 from robot.sensors import TriggerWatch
@@ -221,3 +221,10 @@ def quiet_walk(walker: Walker, seed: int, *, track: bool = False) -> tuple[float
         watch.see(row)
     peaks = [float(held_score(scores).max(initial=-np.inf)) for scores in (watch.velocity, watch.tilt)]
     return peaks[0], peaks[1], fell, float(np.mean(errors)) if track else None
+
+
+def gyro_rule(walker: Walker, seeds: Iterable[int]) -> dict[str, Any]:
+    """The sensor study's gyro rule on quiet walks: the threshold 1 in 20 of them cross."""
+    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in seeds), strict=True)
+    threshold, hits = threshold_matching(peaks, len(peaks) // 20)
+    return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}

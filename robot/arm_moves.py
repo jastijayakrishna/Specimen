@@ -16,9 +16,8 @@ from typing import Any
 
 import numpy as np
 
-from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, MOVE_ROWS, SENSOR_STUDY, Alarm, quiet_walk, steps
+from robot.core import HORIZON, MOVE_ROWS, SENSOR_STUDY, Alarm, gyro_rule, steps
 from robot.evolve import BATCH, POPULATION, evolve, spread
 from robot.new_moves import FORCES, HIDDEN, PRACTICE_N, RATE, SIGMA, VALIDATION_N, alarm, score
 from robot.paths import DATA, RESULTS
@@ -43,9 +42,7 @@ def armed() -> Walker:
 
 def calibrate() -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), with the arms freed."""
-    _, peaks, fell, _ = zip(*(quiet_walk(armed(), seed) for seed in CALIBRATION), strict=True)
-    threshold, hits = threshold_matching(peaks, len(peaks) // 20)
-    return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
+    return gyro_rule(armed(), CALIBRATION)
 
 
 def shapes(walker: Walker) -> list[tuple[int, ...]]:

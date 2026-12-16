@@ -4,7 +4,6 @@
 """
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
@@ -13,7 +12,7 @@ from robot.baselines import actor, retrain, whole
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import Walker, realistic_walker
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import alarm, network, recover, train, unpack
+from robot.new_moves import arms, network, train, unpack
 from robot.paths import DATA, RESULTS
 from robot.ppo import OUT as STAGE_Q2
 from robot.realistic_search import TEST_STRENGTH
@@ -43,11 +42,8 @@ def test_case(task: tuple[int, dict[str, list[float]]]) -> dict[str, Any]:
         worker.update(walker=walker, gyro=gyro, base=menu("h1")["realistic_0"],
                       moves={"knob": None} | {k: network(unpack(np.array(t), "h1"), walker) for k, t in thetas.items()})
     w, strength = worker["walker"], TEST_STRENGTH["h1"]
-    case = alarm(w, worker["gyro"], seed, strength)
-    if case is None:
-        fell = whole(w, np.inf, worker["base"], seed, strength)[0]
-        return {"seed": seed, "alarm": None} | {k: fell for k in ARMS}
-    return {"seed": seed, "alarm": case.row} | {k: recover(case, worker["base"], m)[0] for k, m in worker["moves"].items()}
+    row = arms(w, worker["gyro"], seed, strength, worker["base"], worker["moves"])
+    return row if row["alarm"] is not None else row | dict.fromkeys(ARMS, whole(w, np.inf, worker["base"], seed, strength)[0])
 
 
 def run(workers: int) -> None:
@@ -55,10 +51,7 @@ def run(workers: int) -> None:
     thetas = {"stage_p": read_json(STAGE_P)["h1"]["theta"], "stage_q3": trained["theta"]}
     seeds = list(range(TEST_SEED, TEST_SEED + TEST_N))
     progress = Checkpoint(DATA / "ppo" / "moves-test.json", {"seeds": [seeds[0], len(seeds)], "theta": trained["theta"]})
-    done = len(progress.rows.get("rows", []))
-    with ProcessPoolExecutor(workers) as pool:
-        results = iter(pool.map(test_case, [(s, thetas) for s in seeds[done:]]))
-        rows = progress.collect("rows", seeds, lambda _: next(results))
+    rows = progress.collect_in("rows", [(s, thetas) for s in seeds], test_case, workers)
     fell = {k: np.array([r[k] for r in rows]) for k in ARMS}
     against = {k: compare(fell["stage_q3"], fell[k], np.random.default_rng(0)) for k in ("knob", "stage_p")}
     c = against["knob"]

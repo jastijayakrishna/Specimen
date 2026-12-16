@@ -17,9 +17,8 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import limited, quiet_walk
+from robot.core import gyro_rule, limited
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import alarm, network, recover, unpack
 from robot.paths import DATA, RESULTS
@@ -57,10 +56,7 @@ STAGES = {
 
 def calibrate(stage: Stage) -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), in the stage's setting."""
-    walker = limited(stage.lag, stage.speed)
-    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in stage.calibration), strict=True)
-    threshold, hits = threshold_matching(peaks, len(peaks) // 20)
-    return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
+    return gyro_rule(limited(stage.lag, stage.speed), stage.calibration)
 
 
 def record(task: tuple[Stage, int, float, list[float]]) -> list[dict[str, Any]]:

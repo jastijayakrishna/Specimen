@@ -28,7 +28,6 @@ from robot.walker import CTRL_HZ, SECONDS, Episode, Walker
 
 DATA_DIR, OUT = DATA / "levers", RESULTS / "levers.json"
 # Preserve legacy module attribute `DATA` expected by external callers if any
-LEVERS_DATA = DATA_DIR
 
 
 LEVERS = {

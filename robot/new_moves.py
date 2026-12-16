@@ -75,6 +75,12 @@ def network(layers: list[np.ndarray], walker: Walker) -> Callable[[dict[str, Any
     return lambda row, k: offset(layers, row, walker, k)
 
 
+def arms(walker: Walker, gyro: float, seed: int, strength: float, base: tuple[Any, ...], moves: dict[str, Any]) -> dict[str, Any]:
+    """A push walked to its gyro alarm, then whether each move (None: the knob response alone) fell from the state saved there."""
+    at = alarm(walker, gyro, seed, strength)
+    return {"seed": seed, "alarm": None} if at is None else {"seed": seed, "alarm": at.row} | {k: recover(at, base, m)[0] for k, m in moves.items()}
+
+
 def recover(case: Alarm, base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
     """The knob response from the alarm, with the move's joint offsets: (fell, share of the rest of the run survived)."""
     fall = respond(case, base, move, moved)
@@ -183,10 +189,7 @@ def run(robot: str, workers: int) -> None:
     trained = train(robot, workers)
     seeds = range(TEST_SEED[robot], TEST_SEED[robot] + TEST_N)
     progress = Checkpoint(ROOT / f"test-{robot}.json", {"robot": robot, "theta": trained["theta"]})
-    done = len(progress.rows.get("rows", []))
-    with ProcessPoolExecutor(workers) as pool:
-        results = iter(pool.map(test_case, [(robot, s, trained["theta"]) for s in seeds[done:]]))
-        rows = progress.collect("rows", list(seeds), lambda _: next(results))
+    rows = progress.collect_in("rows", [(robot, s, trained["theta"]) for s in seeds], test_case, workers)
     alarmed = [r for r in rows if r["alarm"] is not None]
     learned, knob = np.array([r["learned"] for r in alarmed]), np.array([r["knob"] for r in alarmed])
     result = read_json(OUT) if OUT.exists() else {}

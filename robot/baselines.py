@@ -207,10 +207,7 @@ def run(workers: int) -> None:
     plan = {"theta": theta, "delta": tuned["delta"], "tuned_gyro": walking["retrained"]["gyro"] or walking["original"]["gyro"]} | side
     seeds = list(range(TEST_SEED, TEST_SEED + TEST_N))
     progress = Checkpoint(ROOT / "test.json", {"seeds": [seeds[0], len(seeds)]})
-    done = len(progress.rows.get("rows", []))
-    with ProcessPoolExecutor(workers) as pool:
-        results = iter(pool.map(test_case, [(s, plan) for s in seeds[done:]]))
-        rows = progress.collect("rows", seeds, lambda _: next(results))
+    rows = progress.collect_in("rows", [(s, plan) for s in seeds], test_case, workers)
     fell = {k: np.array([r[k] for r in rows]) for k in ("knob", "learned", "open_loop", "feedback", "retrained")}
     rng = np.random.default_rng(0)
     against = {k: compare(fell["learned"], fell[k], rng) for k in ("retrained", "open_loop", "feedback", "knob")}

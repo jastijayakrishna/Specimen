@@ -13,10 +13,9 @@ from typing import Any
 
 import numpy as np
 
-from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, write_json
-from robot.core import quiet_walk, realistic_walker
-from robot.new_moves import BASE, alarm, network, recover, train, unpack
+from robot.core import gyro_rule, realistic_walker
+from robot.new_moves import BASE, arms, network, train, unpack
 from robot.notice import FLOORS
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import TEST_STRENGTH
@@ -39,23 +38,16 @@ def slippery(gyro: float = np.inf) -> tuple[Walker, float]:
 
 def calibrate() -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold), on the slippery floor."""
-    walker, _ = slippery()
-    _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in CALIBRATION), strict=True)
-    threshold, hits = threshold_matching(peaks, len(peaks) // 20)
-    return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
+    return gyro_rule(slippery()[0], CALIBRATION)
 
 
 def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
     start, gyro, theta = task
     walker, _ = slippery(gyro)
-    base, moves = menu("g1")[BASE["g1"]], network(unpack(np.array(theta), "g1"), walker)
+    base, moves = menu("g1")[BASE["g1"]], {"knob": None, "moves": network(unpack(np.array(theta), "g1"), walker)}
     todo = list(range(TEST_SEED + start, TEST_SEED + min(start + CHUNK, TEST_N)))
-
-    def one(seed: int) -> dict[str, Any]:
-        at = alarm(walker, gyro, seed, TEST_STRENGTH["g1"])
-        return {"seed": seed, "alarm": None} if at is None else {"seed": seed, "alarm": at.row, "knob": recover(at, base, None)[0], "moves": recover(at, base, moves)[0]}
-
-    return Checkpoint(DATA / "slip_moves" / f"test-{start}.json", {"gyro": gyro, "seeds": todo}).collect("rows", todo, one)
+    progress = Checkpoint(DATA / "slip_moves" / f"test-{start}.json", {"gyro": gyro, "seeds": todo})
+    return progress.collect("rows", todo, lambda seed: arms(walker, gyro, seed, TEST_STRENGTH["g1"], base, moves))
 
 
 def tables(rows: list[dict[str, Any]], calibration: dict[str, Any]) -> dict[str, Any]:
