@@ -1380,6 +1380,17 @@ Written 2026-12-16 after Stage T1 was read, and committed before any Stage T1b s
 4. **Success, fixed now** (Stage P's rule). Fewer falls with the moves than with the knob response alone, exact two-sided McNemar p < 0.05. Otherwise the README says the moves did not carry to the T1, and the cause is diagnosed on practice data only.
 5. **Known before the run.** A smoke check on throwaway seed 1,049,000 ran the zero network (1,335 numbers) and found the knob response unchanged by it. No T1b seed was run.
 
+## Stage T1b results (`results/new-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-16. Met. Training kept the mean network of generation 69 (validation 1.112 against the knob response's 1.012). 509 of 512 test pushes alarmed; the rest count the same in both arms.
+
+| Falls of 512 fresh 0.8 pushes | Booster T1 |
+|---|---:|
+| Knob response `t1_0` | 178 (34.8%) |
+| + learned moves | **143 (27.9%)**, 36 prevented / 1 caused, p 6 × 10⁻¹⁰ |
+
+The drop is 6.9 points (95% interval 4.5 to 9.2). Stage P's recipe, unchanged, carries to a walker from another team and toolchain. The gain is smaller than on the H1 (15.6 points), from a lower starting rate.
+
 ## Stages T2 and T3 results (`results/pg_g1.json`, `results/bh.json`): fresh seeds, read once
 
 Recorded 2026-12-16. Calibration: contact from the knee torques on the G1 (balanced accuracy 0.818) and the ankle-pitch torques on the BH (0.834); gyro thresholds 1.58 and 0.61, each crossed by 3 of 60 quiet walks. Screen, falls of 64 at 0.8, 1.2, … 3.2: G1 3, 22, 33, 51, 60, 63, 64 (test strength 1.6); BH 11, 52, 64, 64, 64, 64, 64 (test strength 1.2, by 1 fall over 0.8: |52 − 32| = 20 against |11 − 32| = 21). All six practices adopted a recovery (G1 Fisher p 2 × 10⁻⁵, 2 × 10⁻⁵, 6 × 10⁻¹⁰; BH 3 × 10⁻³, 2 × 10⁻⁷, 6 × 10⁻⁸). 516 of the G1's and 598 of the BH's 600 test pushes alarmed; the rest count the same in every arm.
