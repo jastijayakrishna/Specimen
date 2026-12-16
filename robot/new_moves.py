@@ -27,10 +27,10 @@ from robot.walker import CTRL_HZ, Walker
 
 ROOT = DATA / "new_moves"
 OUT = RESULTS / "new-moves.json"
-BASE = {"g1": "realistic_0", "h1": "realistic_0", "t1": "t1_0"}
-FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6), "t1": (0.6, 1.0)}  # practice leans hard: most milder pushes end upright anyway
-PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000, "t1": 1_040_000}, 800, 200
-TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000, "t1": 1_050_000}, 512
+BASE = {"g1": "realistic_0", "h1": "realistic_0", "t1": "t1_0", "pg_g1": "pg_g1_2", "bh2": "bh2_1"}
+FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6), "t1": (0.6, 1.0), "pg_g1": (1.4, 1.8), "bh2": (0.8, 1.2)}  # practice leans hard: most milder pushes end upright anyway
+PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000, "t1": 1_040_000, "pg_g1": 1_140_000, "bh2": 1_340_000}, 800, 200
+TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000, "t1": 1_050_000, "pg_g1": 1_150_000, "bh2": 1_350_000}, 512
 LIMIT, HIDDEN = 0.25, 16
 SIGMA, RATE = 0.05, 0.03
 
@@ -209,7 +209,7 @@ def run(robot: str, workers: int) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("robot", choices=("g1", "h1", "t1"))
+    parser.add_argument("robot", choices=tuple(BASE))
     parser.add_argument("--workers", type=int, default=10)
     args = parser.parse_args()
     run(args.robot, args.workers)
