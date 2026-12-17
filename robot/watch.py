@@ -16,10 +16,10 @@ import mujoco.viewer
 import numpy as np
 
 from robot.checkpoint import read_json
-from robot.core import KNOBS, MOVE_ROWS, SENSOR_STUDY, build_episode, lever, response, steps
+from robot.core import KNOBS, MOVE_ROWS, SENSOR_STUDY, build_episode, lever, network, response, steps
 from robot.decide import LEVERS
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import network, unpack
+from robot.new_moves import unpack
 from robot.paths import RESULTS
 from robot.selector import menu
 from robot.self_found import OUT as STAGE_I

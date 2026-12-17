@@ -82,21 +82,17 @@ def record(task: tuple[str, str, float, float, int]) -> list[dict[str, Any]]:
 def visible(walks: list[dict[str, Any]], healthy: list[dict[str, Any]]) -> dict[str, Any]:
     """Each monitor's p value against healthy reference walks on other seeds, as a robot compares today's walks with earlier ones."""
     fell, base = sum(w["fell"] for w in walks), sum(w["fell"] for w in healthy)
-    out: dict[str, Any] = {"quiet_falls": fell, "owner_p": p_value(fisher_exact([[fell, len(walks) - fell], [base, len(healthy) - base]]))}
+    out: dict[str, Any] = {"quiet_falls": fell, "owner_p": float(fisher_exact([[fell, len(walks) - fell], [base, len(healthy) - base]]).pvalue)}  # type: ignore[attr-defined]
     up, ref = [w for w in walks if not w["fell"]], [w for w in healthy if not w["fell"]]
     if len(up) < 10:
         return out | {"behaviour_p": 0.0, "joint_p": 0.0, "note": "too few upright walks to compare: visible"}
     gaps, ref_gaps = np.array([w["gap"] for w in up]), np.array([w["gap"] for w in ref])
-    joint = [p_value(mannwhitneyu(gaps[:, j], ref_gaps[:, j])) for j in range(gaps.shape[1])]
+    joint = [float(mannwhitneyu(gaps[:, j], ref_gaps[:, j]).pvalue) for j in range(gaps.shape[1])]
     tracking, ref_tracking = [w["tracking"] for w in up], [w["tracking"] for w in ref]
     return out | {
-        "behaviour_p": p_value(mannwhitneyu(tracking, ref_tracking)), "tracking_change": float(np.mean(tracking) - np.mean(ref_tracking)),
+        "behaviour_p": float(mannwhitneyu(tracking, ref_tracking).pvalue), "tracking_change": float(np.mean(tracking) - np.mean(ref_tracking)),
         "joint_p": min(1.0, min(joint) * len(joint)), "joint": int(np.argmin(joint)), "gap_change": (gaps.mean(0) - ref_gaps.mean(0)).round(4).tolist(),
     }
-
-
-def p_value(test: Any) -> float:
-    return float(test.pvalue)
 
 
 def run(workers: int) -> None:

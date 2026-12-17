@@ -5,8 +5,6 @@
 """
 
 import argparse
-import gzip
-import json
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
@@ -15,13 +13,12 @@ from typing import Any
 import numpy as np
 
 from robot.alarm import threshold_matching
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, Alarm, build_episode, realistic_walker, steps, to_alarm
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import HORIZON, TEST_STRENGTH, Alarm, build_episode, realistic_walker, steps, to_alarm
 from robot.gate import DEFAULT, gated, practice
 from robot.gate import OUT as STAGE_V
 from robot.handback import handback
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import ensemble, menu, sense
 from robot.stats import compare
 from robot.walker import fallen
@@ -112,7 +109,7 @@ def run(workers: int) -> None:
         calibration = pool.submit(calibrate).result()
         print(calibration, flush=True)
         rows = [r for chunk in pool.map(record, [(s, calibration["lean"]) for s in range(0, TEST_N, CHUNK)]) for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = tables(rows, calibration)
     write_json(OUT, result)
     print(result["falls"], result["verdicts"])

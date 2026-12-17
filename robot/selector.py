@@ -7,22 +7,21 @@ learns each response's chance of a fall from the alarm reading; on fresh pushes 
 """
 
 import argparse
-import gzip
-import json
 from collections import deque
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
+from functools import cache
 from typing import Any
 
 import numpy as np
 import torch
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import KNOBS, build_episode, lever, realistic_walker, respond, response, to_alarm
+from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.core import KNOBS, TEST_STRENGTH, build_episode, lever, realistic_walker, respond, response, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import OUT_JSON as STAGE_K
-from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH
+from robot.realistic_search import PRACTICE_FORCES
 from robot.self_found import OUT as STAGE_I
 from robot.self_found import ROBOTS as STAGE_I_ROBOTS
 from robot.stats import compare
@@ -157,9 +156,10 @@ def policy(x: np.ndarray, y: np.ndarray, model: str) -> Any:
     return lambda z: predict(z).argmin(1)
 
 
+@cache
 def stage_n2_policy() -> Any:
     """Stage N2's H1 selector, refitted on its saved practice: a function from readings to response indices."""
-    practice = json.loads(gzip.decompress((RESULTS / "selector-n2-trials.json.gz").read_bytes()))["h1"]["practice"]
+    practice = read_trials(RESULTS / "selector-n2-trials.json.gz")["h1"]["practice"]
     return policy(*arrays(practice, list(menu("h1"))), read_json(RESULTS / "selector-n2.json")["h1"]["practice"]["model"])
 
 
@@ -224,7 +224,7 @@ def run(stage: str, workers: int) -> None:
     for (robot, cohort, _), chunk in zip(tasks, chunks, strict=True):
         rows[robot]["test" if cohort == test else "practice"] += chunk
     suffix = "" if stage == "n" else f"-{stage}"
-    (RESULTS / f"selector{suffix}-trials.json.gz").write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(RESULTS / f"selector{suffix}-trials.json.gz", rows)
     result = tables(rows)
     write_json(RESULTS / f"selector{suffix}.json", result)
     print({robot: {k: r["test"][k] for k in ("falls", "hindsight_falls")} | {"success": r["success"]} for robot, r in result.items()})

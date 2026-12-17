@@ -9,19 +9,16 @@ Stage P's evolution strategies from the arms at rest.
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, MOVE_ROWS, SENSOR_STUDY, Alarm, gyro_rule, steps
-from robot.evolve import BATCH, POPULATION, evolve, spread
-from robot.new_moves import FORCES, HIDDEN, PRACTICE_N, RATE, SIGMA, VALIDATION_N, alarm, score
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import HORIZON, MOVE_ROWS, SENSOR_STUDY, TEST_STRENGTH, Alarm, alarm, gyro_rule, score, steps
+from robot.evolve import BATCH, POPULATION, RATE, SIGMA, learn
+from robot.new_moves import FORCES, HIDDEN, PRACTICE_N
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker, fallen
@@ -107,25 +104,8 @@ def len_cases() -> int:
 def train(gyro: float, workers: int) -> dict[str, Any]:
     """Stage P's evolution strategies, from the arms at rest; the best-validated mean is kept."""
     progress = Checkpoint(ROOT / "train.json", {"population": POPULATION, "batch": BATCH, "sigma": SIGMA, "rate": RATE, "gyro": gyro})
-    rng, first = np.random.default_rng([PRACTICE_SEED, 7]), shapes(armed())
-    theta = np.zeros(sum(int(np.prod(s)) for s in first))
-    theta[: int(np.prod(first[0]))] = rng.normal(0, 1 / np.sqrt(first[0][1]), int(np.prod(first[0])))
     with ProcessPoolExecutor(workers, initializer=setup, initargs=(gyro, practice_seeds())) as pool:
-        validation = list(range(VALIDATION_N))
-
-        def scores(thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-            return spread(pool, workers, evaluate, thetas, ids)
-
-        if not progress.rows.get("generations"):
-            progress.rows["knob_validation"] = [float(scores([np.zeros_like(theta)], validation)[0].mean())]
-        history = evolve(progress, "theta", theta, rng, scores, np.arange(VALIDATION_N, pool.submit(len_cases).result()), validation, SIGMA, RATE, "g1 arms")
-    best = max((h for h in history if "validation" in h), key=lambda h: h["validation"])
-    return {
-        "knob_validation": progress.rows["knob_validation"][0],
-        "best": {k: best[k] for k in ("generation", "validation")},
-        "theta": best["theta"],
-        "curve": [(h["generation"], h["batch_fitness"], h.get("validation")) for h in history],
-    }
+        return learn(progress, np.random.default_rng([PRACTICE_SEED, 7]), shapes(armed()), pool, workers, evaluate, pool.submit(len_cases).result(), "g1 arms")
 
 
 def record(task: tuple[int, float, list[float]]) -> list[dict[str, Any]]:
@@ -163,7 +143,7 @@ def run(workers: int) -> None:
     with ProcessPoolExecutor(workers) as pool:
         chunks = list(pool.map(record, [(start, calibration["gyro"], trained["theta"]) for start in range(0, TEST_N, CHUNK)]))
     rows = [r for chunk in chunks for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tables(rows, calibration)
     write_json(OUT, result)
     print(result["falls"], result["arms_vs_knob"], result["success"])

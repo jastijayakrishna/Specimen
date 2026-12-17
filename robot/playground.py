@@ -20,11 +20,12 @@ from robot.checkpoint import Checkpoint, append_csv_row, read_json, write_json
 from robot.core import HORIZON, KNOBS, build_episode, lever, respond, response, to_alarm
 from robot.paths import DATA, MENAGERIE, PLAYGROUND, RESULTS
 from robot.practice import saved
+from robot.realistic_search import outcome
 from robot.self_found import CONFIRM, PRACTICES, SEARCH, practise, verdict
 from robot.sensors import fit_threshold
 from robot.stats import compare
 from robot.validation import calibrate
-from robot.walker import CONTACT_N, CTRL_HZ, DECIMATION, PHYSICS, SIM_DT, Episode, Walker, fallen
+from robot.walker import CONTACT_N, DECIMATION, PHYSICS, SIM_DT, Episode, Walker, fallen
 
 GAIT_HZ = 1.5
 NOISE = {"qd": 1.5, "gyro": 0.2, "gravity": 0.05, "linvel": 0.1}  # uniform sensor noise of their training (joystick.py); joint angles per robot
@@ -200,17 +201,8 @@ def practice(task: tuple[str, int]) -> None:
     walker, gyro = realistic(robot)
     strength = read_json(out(robot))["screen"]["test_strength"]
     path = DATA / robot / f"practice-{n}.csv"
-
-    def outcome(seed: int, push: float, _: int, knobs: np.ndarray) -> tuple[int, int, float]:
-        run = build_episode(walker, seed, push, True)
-        alarm, fall = to_alarm(run, gyro)
-        if alarm is None:
-            return -1, run.at, np.nan if fall is None else 0.0
-        fell = respond(alarm, response(knobs))
-        return alarm.row, run.at, np.nan if fell is None else (fell - alarm.row) / CTRL_HZ
-
     first = SPECS[robot]["seed"] + 10_000 + n * (SEARCH + CONFIRM)
-    for row in practise(outcome, first, (strength - PRACTICE_SPAN, strength + PRACTICE_SPAN), saved(path, repair=True)):
+    for row in practise(outcome(walker, gyro), first, (strength - PRACTICE_SPAN, strength + PRACTICE_SPAN), saved(path, repair=True)):
         append_csv_row(path, row)
 
 

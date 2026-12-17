@@ -5,7 +5,6 @@ Each sample is the first two pushes of a cohort and the first push on which the 
 
 import copy
 import csv
-import gzip
 import json
 from collections import deque
 from typing import Any
@@ -14,15 +13,12 @@ import numpy as np
 import pytest
 
 from robot import baselines, core, handback, limits, new_moves, notice, selector, validation
-from robot.core import build_episode, realistic_walker, to_alarm
+from robot.checkpoint import read_trials
+from robot.core import TEST_STRENGTH, build_episode, realistic_walker, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH, branches
+from robot.realistic_search import branches
 
 pytestmark = pytest.mark.slow
-
-
-def archive(name: str) -> Any:
-    return json.loads(gzip.decompress((RESULTS / name).read_bytes()))
 
 
 def sample(rows: list[Any], outcomes: Any) -> list[Any]:
@@ -35,7 +31,7 @@ def sample(rows: list[Any], outcomes: Any) -> list[Any]:
 def test_stage_n_reading_and_every_choice(robot: str, file: str, cohort: str) -> None:
     walker, gyro = realistic_walker(robot)
     levers = selector.menu(robot)
-    for row in sample(archive(f"{file}.json.gz")[robot][cohort], lambda r: [f is None for f in r["falls"].values()]):
+    for row in sample(read_trials(RESULTS / f"{file}.json.gz")[robot][cohort], lambda r: [f is None for f in r["falls"].values()]):
         assert json.loads(json.dumps(selector.case(walker, gyro, levers, row["seed"], row["strength"]))) == row
 
 
@@ -76,7 +72,7 @@ def test_sensor_study_three_arms(robot: str) -> None:
 
 
 def test_stage_o_calibration_and_every_action() -> None:
-    saved = archive("notice-trials.json.gz")
+    saved = read_trials(RESULTS / "notice-trials.json.gz")
     assert notice.calibrated("none") == saved["calibration"]["none"]
     thresholds = {k: v["gyro"] for k, v in saved["calibration"].items()}
     body = notice.Body()
@@ -114,23 +110,22 @@ def test_stage_q_quiet_walking_and_every_rival() -> None:
 @pytest.mark.parametrize("key", ["r", "s", "sl"])
 def test_stages_r_s_and_sl_torque_and_speed_limits_and_delay(key: str) -> None:
     stage = limits.STAGES[key]
-    saved = archive(stage.trials.name)
+    saved = read_trials(RESULTS / stage.trials.name)
     gyro = saved["calibration"]["gyro"]
     theta = json.loads(new_moves.OUT.read_text())["h1"]["theta"]
     walker, levers = core.limited(stage.lag, stage.speed), selector.menu("h1")
-    moves = new_moves.network(new_moves.unpack(np.array(theta), "h1"), walker)
+    moves = core.network(new_moves.unpack(np.array(theta), "h1"), walker)
     for row in sample(saved["rows"], lambda r: [f is None for f in r["falls"].values()]):
         got = selector.case(walker, gyro, levers, row["seed"], row["strength"])
-        at = new_moves.alarm(walker, gyro, row["seed"], row["strength"])
-        got["moves"] = None if at is None else {k: new_moves.recover(at, levers["realistic_0"], m)[0] for k, m in (("knob", None), ("learned", moves))}
+        at = core.alarm(walker, gyro, row["seed"], row["strength"])
+        got["moves"] = None if at is None else {k: core.recover(at, levers["realistic_0"], m)[0] for k, m in (("knob", None), ("learned", moves))}
         assert json.loads(json.dumps(got)) == row
-
 
 
 def test_stage_t_hand_back() -> None:
     walker, gyro = realistic_walker("h1")
     levers, shadow, names, choose = selector.menu("h1"), copy.deepcopy(walker.policy), list(selector.menu("h1")), selector.stage_n2_policy()
-    for row in sample(archive("handback-trials.json.gz")["rows"], lambda r: list(r["falls"].values())):
+    for row in sample(read_trials(RESULTS / "handback-trials.json.gz")["rows"], lambda r: list(r["falls"].values())):
         recent: deque = deque(maxlen=6)
         alarm, _ = to_alarm(build_episode(walker, row["seed"], TEST_STRENGTH["h1"], True), gyro, see=recent.append)
         assert alarm is not None and alarm.row == row["alarm"]

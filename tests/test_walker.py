@@ -7,10 +7,8 @@ import pytest
 from robot.run import BINS, START, expected_contacts, scores, surprise
 from robot.walker import (
     ARM_JOINTS,
-    CFG,
     CTRL_HZ,
     DECIMATION,
-    DEFAULT,
     FALL_HEIGHT,
     FALL_TILT,
     H1_FALL_HEIGHT,
@@ -36,19 +34,20 @@ def either(request: pytest.FixtureRequest) -> Walker:
 
 
 def test_the_h1_s_config_differs_from_the_g1_s_only_in_its_files_gains_default_angles_and_sizes() -> None:
-    h1 = config("h1")
-    assert {k for k in CFG if CFG[k] != h1[k]} == {"policy_path", "xml_path", "kps", "kds", "default_angles", "num_actions", "num_obs"}
+    g1, h1 = config("g1"), config("h1")
+    assert {k for k in g1 if g1[k] != h1[k]} == {"policy_path", "xml_path", "kps", "kds", "default_angles", "num_actions", "num_obs"}
     assert (h1["num_actions"], h1["num_obs"]) == (10, 41) and Walker("h1").model.nu == 10
 
 
 def test_the_observation_vector_matches_a_hand_built_case() -> None:
     qpos, qvel, action = np.zeros(19), np.zeros(18), np.arange(12, dtype=np.float32)
     qpos[3:7] = np.sqrt(0.5), np.sqrt(0.5), 0, 0            # rolled 90 degrees onto its left side: gravity points along the body's -y
-    qpos[7:] = DEFAULT
+    default = np.array(config("g1")["default_angles"], dtype=np.float32)
+    qpos[7:] = default
     qpos[10] += 0.1                                         # left knee 0.1 rad past its default angle
     qvel[3:6] = 0.4, 0, -0.8                                # body turn rates, scaled by 0.25
     qvel[6] = 2.0                                           # left hip pitch speed, scaled by 0.05
-    obs = observation(qpos, qvel, np.array([0.5, 0, 0], dtype=np.float32), action, t=0.2)       # a quarter of the 0.8 s gait period
+    obs = observation(qpos, qvel, np.array([0.5, 0, 0], dtype=np.float32), action, t=0.2, default=default)       # a quarter of the 0.8 s gait period
     expected = np.zeros(47)
     expected[0:3] = 0.1, 0, -0.2
     expected[3:6] = 0, -1, 0
@@ -268,7 +267,7 @@ def test_sensor_noise_is_in_what_the_robot_reads_and_never_in_the_truth_it_is_ju
         row, d = run.step(), noisy.data
         for k, true in (("q", d.qpos[7:]), ("qd", d.qvel[6:]), ("gyro", d.qvel[3:6])):
             gaps[k].append(float(np.abs(row[k] - true).max()))
-        qw, qx, qy, qz = d.qpos[3:7]
+        qw, _, _, qz = d.qpos[3:7]
         assert row["height"] == d.qpos[2] and np.isclose(row["tilt"], np.arccos(2 * (qw * qw + qz * qz) - 1), atol=1e-4)       # single precision; the noise is 0.05
     for k, limit in (("q", NOISE[0]), ("qd", NOISE[1]), ("gyro", NOISE[2])):       # uniform within the trained range, and using most of it
         assert 0.8 * limit < max(gaps[k]) <= limit

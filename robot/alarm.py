@@ -7,30 +7,26 @@ import numpy as np
 PERSIST_ROWS = 3
 
 
-def held_score(score: np.ndarray | Sequence[float], rows: int = PERSIST_ROWS) -> np.ndarray:
-    """Row t holds the lowest score of the last `rows` rows, so one threshold test covers persistence."""
-    return _held(np.asarray(score, dtype=float), rows)
-
-
-def _held(score: np.ndarray, rows: int) -> np.ndarray:
-    s = np.where(np.isnan(score), np.inf, score)  # a missing reading itself counts as a fault
+def held_score(score: np.ndarray | Sequence[float]) -> np.ndarray:
+    """Row t holds the lowest score of the last PERSIST_ROWS rows, so one threshold test covers persistence."""
+    s = np.where(np.isnan(score), np.inf, np.asarray(score, dtype=float))  # a missing reading itself counts as a fault
     out = s.copy()
-    for d in range(1, rows):
+    for d in range(1, PERSIST_ROWS):
         np.minimum(out[d:], s[:-d], out=out[d:])
-    out[:rows - 1] = -np.inf
+    out[:PERSIST_ROWS - 1] = -np.inf
     return out
 
 
-def held_maxima(table: np.ndarray, rows: int = PERSIST_ROWS) -> np.ndarray:
+def held_maxima(table: np.ndarray) -> np.ndarray:
     """Each run's highest held score, from a table [run, row]: held_score(run).max() for every run at once."""
-    if table.shape[1] < rows:
+    if table.shape[1] < PERSIST_ROWS:
         return np.full(len(table), -np.inf)
-    return _held(table.T, rows).max(axis=0)
+    return held_score(table.T).max(axis=0)
 
 
-def first_alarm(score: np.ndarray | Sequence[float], threshold: float, rows: int = PERSIST_ROWS) -> int | None:
+def first_alarm(score: np.ndarray | Sequence[float], threshold: float) -> int | None:
     """Row of the first alarm, or None."""
-    above = np.flatnonzero(held_score(score, rows) > threshold)
+    above = np.flatnonzero(held_score(score) > threshold)
     return int(above[0]) if len(above) else None
 
 

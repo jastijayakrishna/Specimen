@@ -8,8 +8,6 @@ runs in simulation: from the 1.5 s state every correction is tried to the alarm,
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
@@ -17,10 +15,10 @@ import mujoco
 import numpy as np
 
 from robot.alarm import threshold_matching
-from robot.checkpoint import Checkpoint, write_json
-from robot.core import build_episode, quiet_walk, realistic_walker, respond, to_alarm
+from robot.checkpoint import Checkpoint, write_json, write_trials
+from robot.core import TEST_STRENGTH, build_episode, quiet_walk, realistic_walker, respond, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH
+from robot.realistic_search import PRACTICE_FORCES
 from robot.selector import MODELS, cross_validated, menu, policy
 from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker, fallen
@@ -104,11 +102,11 @@ def step(run: Any) -> dict[str, Any]:
     return row | {"target": target, "ctrl": w.data.ctrl.copy()}
 
 
-def calibrated(name: str, corrections: dict[str, dict[Any, float]] = CORRECTIONS) -> dict[str, Any]:
+def calibrated(name: str) -> dict[str, Any]:
     """The sensor study's gyro rule (3 of 60 quiet walks over the threshold) with this correction, no hidden change."""
     body = Body()
     body.hide({"load": 0, "floor": 1.0, "weak": None})
-    body.correct(name, corrections)
+    body.correct(name, CORRECTIONS)
     peaks = []
     for seed in CALIBRATION:
         _, peak, fell, _ = quiet_walk(body.walker, seed)
@@ -222,7 +220,7 @@ def run(stage: str, workers: int) -> None:
     test = [r for (cohort, _, _), chunk in zip(tasks, chunks, strict=True) if cohort == testing for r in chunk]
     result = tables(practice, test, calibration)
     trials = RESULTS / f"notice{suffix}-trials.json.gz"
-    trials.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "practice": practice, "test": test}).encode(), mtime=0))
+    write_trials(trials, {"calibration": calibration, "practice": practice, "test": test})
     write_json(RESULTS / f"notice{suffix}.json", result)
     print(result["test"]["falls"], result["success"])
 

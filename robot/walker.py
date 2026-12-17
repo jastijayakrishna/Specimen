@@ -49,29 +49,17 @@ def config(robot: str = "g1") -> dict[str, Any]:
     return dict(_load_config(robot))
 
 
-def __getattr__(name: str) -> Any:
-    """Resolve G1 deployment config constants lazily so importing `robot.walker` performs no file I/O."""
-    if name == "CFG":
-        return config("g1")
-    if name == "DEFAULT":
-        return np.array(_load_config("g1")["default_angles"], dtype=np.float32)
-    if name == "CMD_SCALE":
-        return np.array(_load_config("g1")["cmd_scale"], dtype=np.float32)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
 def observation(
     qpos: np.ndarray,
     qvel: np.ndarray,
     cmd: np.ndarray,
     action: np.ndarray,
     t: float,
-    default: np.ndarray | None = None,
+    default: np.ndarray,
 ) -> np.ndarray:
-    """The 47 numbers the policy reads (41 for the H1's ten joints), laid out and scaled as in the deploy script. t: simulated seconds so far."""
+    """The 47 numbers the policy reads (41 for the H1's ten joints), laid out and scaled as in the deploy script. t: simulated seconds so far.
+    The scales are the G1's, which the H1's config repeats (a test checks this)."""
     cfg = _load_config("g1")
-    if default is None:
-        default = np.array(cfg["default_angles"], dtype=np.float32)
     cmd_scale = np.array(cfg["cmd_scale"], dtype=np.float32)
     qw, qx, qy, qz = qpos[3:7]
     gravity = [2 * (-qz * qx + qw * qy), -2 * (qz * qy + qw * qx), 1 - 2 * (qw * qw + qz * qz)]
@@ -306,7 +294,7 @@ class Episode:
         w.model.geom_friction[w.floor, 0] = self.strength if self.mishap == "slip" and 0 <= since < SLIP_S * CTRL_HZ else w.friction
         w.model.jnt_actfrcrange[self.joint] = w.torque_limit[self.joint] * (self.strength if self.mishap == "weak" and since >= 0 else 1)
         self.row += 1
-        return w.step() if observe else w.step(observe=False)
+        return w.step(observe=observe)
 
     def save(self) -> tuple[int, tuple[Any, ...]]:
         """Snapshot the current step index and walker state."""

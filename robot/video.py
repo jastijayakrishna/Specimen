@@ -177,6 +177,27 @@ def clip(
     return frames
 
 
+def gif(name: str, titles: list[str], shown: list[list[np.ndarray]], falls: list[float | None], header: tuple[str, str], clock_y: int) -> int:
+    """Panels side by side from the alarm on, each marked FELL from its fall, saved as report/{name}.gif at half size and every other
+    frame. Returns the frame count."""
+    out = []
+    for i in range(max(map(len, shown))):
+        image = Image.new("RGB", (len(titles) * WIDTH, HEADER + HEIGHT), PAPER)
+        draw = ImageDraw.Draw(image)
+        for side, (title, pictures, fall) in enumerate(zip(titles, shown, falls, strict=True)):
+            image.paste(Image.fromarray(pictures[min(i, len(pictures) - 1)]), (side * WIDTH, HEADER))
+            text(draw, (side * WIDTH + WIDTH / 2, HEADER + 30), title, 30)
+            if fall is not None and i / FPS >= fall:
+                text(draw, (side * WIDTH + WIDTH / 2, HEADER + 110), "FELL", 64, RED)
+        text(draw, (20, 28), header[0], 22, anchor="lm")
+        text(draw, (20, 72), header[1], 22, anchor="lm")
+        text(draw, (len(titles) * WIDTH - 20, clock_y), f"t = {i / FPS:.2f} s after the alarm", 22, anchor="rm")
+        out.append(image.resize((len(titles) * WIDTH // 2, (HEADER + HEIGHT) // 2)).quantize(64, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
+    out = out[::2]
+    out[0].save(REPORT / f"{name}.gif", save_all=True, append_images=out[1:], duration=2000 // FPS, loop=0, optimize=True)
+    return len(out)
+
+
 def main() -> None:
     """Render side-by-side Stage G push-recovery MP4 and preview GIF."""
     results = read_json(RESULTS / "practice.json")

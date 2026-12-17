@@ -9,16 +9,13 @@ nothing and the knob response both fall and the learned joint moves stay up. The
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 from robot.checkpoint import read_json
-from robot.core import HORIZON, MOVE_ROWS, Alarm, realistic_walker, steps
+from robot.core import HORIZON, MOVE_ROWS, TEST_STRENGTH, Alarm, alarm, network, realistic_walker, steps
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import alarm, network, unpack
-from robot.paths import REPORT
-from robot.realistic_search import TEST_STRENGTH
+from robot.new_moves import unpack
 from robot.selector import menu
-from robot.video import FPS, HEADER, HEIGHT, PAPER, RED, WIDTH, Camera, text
+from robot.video import FPS, Camera, gif
 from robot.walker import CTRL_HZ, fallen
 
 SHOWN_S = 4.0
@@ -58,23 +55,9 @@ def main() -> None:
     assert fell[0] is not None and fell[1] is not None and fell[2] is None, (seed, fell)
     header = (f"Unitree H1, push of {TEST_STRENGTH['h1']} m/s, estimated contact and sensor noise: the same state at the gyro alarm, three ways",
               f"Of 512 test pushes, the learned moves saved {saved} the knob response lost and lost {caused} it saved")
-    out = []
-    for i in range(max(map(len, shown))):
-        image = Image.new("RGB", (3 * WIDTH, HEADER + HEIGHT), PAPER)
-        draw = ImageDraw.Draw(image)
-        for side, ((title, _, _), pictures, fall) in enumerate(zip(ARMS, shown, fell, strict=True)):
-            image.paste(Image.fromarray(pictures[min(i, len(pictures) - 1)]), (side * WIDTH, HEADER))
-            text(draw, (side * WIDTH + WIDTH / 2, HEADER + 30), title, 30)
-            if fall is not None and i / FPS >= fall:
-                text(draw, (side * WIDTH + WIDTH / 2, HEADER + 110), "FELL", 64, RED)
-        text(draw, (20, 28), header[0], 22, anchor="lm")
-        text(draw, (20, 72), header[1], 22, anchor="lm")
-        text(draw, (3 * WIDTH - 20, 72), f"t = {i / FPS:.2f} s after the alarm", 22, anchor="rm")
-        out.append(image.resize((3 * WIDTH // 2, (HEADER + HEIGHT) // 2)).quantize(64, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
     camera.renderer.close()
-    out = out[::2]
-    out[0].save(REPORT / "h1_moves.gif", save_all=True, append_images=out[1:], duration=2000 // FPS, loop=0, optimize=True)
-    print("seed", seed, "falls (s after alarm)", fell, "frames", len(out))
+    frames = gif("h1_moves", [title for title, _, _ in ARMS], shown, fell, header, 72)
+    print("seed", seed, "falls (s after alarm)", fell, "frames", frames)
 
 
 if __name__ == "__main__":

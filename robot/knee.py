@@ -7,17 +7,15 @@ Practice reuses Stage O2's 6,000 episodes, which replay exactly from their seeds
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, write_json
+from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
+from robot.core import TEST_STRENGTH
 from robot.notice import CORRECTIONS, LEFT_KNEE, RESPONSES, RIGHT_KNEE, Body, calibrated, cases, episode, label
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import MODELS, cross_validated, policy
 from robot.stats import compare
 
@@ -45,20 +43,25 @@ def learner(practice: list[dict[str, Any]], actions: list[str]) -> tuple[Any, di
     return policy(x, y, chosen), {"cross_validated_falls": cv, "model": chosen, "best_single": actions[int(np.argmin(y.sum(0)))]}
 
 
-def tables(practice: list[dict[str, Any]], test: list[dict[str, Any]]) -> dict[str, Any]:
+def tables(practice: list[dict[str, Any]], test: list[dict[str, Any]], menus: dict[str, list[str]] = ACTIONS, count_picks: bool = False) -> dict[str, Any]:
+    """The learner fitted on each menu's practice, then its falls on the test: the second menu against the first, overall and per
+    hidden condition. count_picks: also how often each action was picked in the test."""
     fell, about = {}, {}
-    for menu, actions in ACTIONS.items():
+    for menu, actions in menus.items():
         choose, about[menu] = learner(practice, actions)
         picks = [actions[int(choose(np.array([r["x"]], np.float32))[0])] if r["x"] is not None else about[menu]["best_single"] for r in test]
         fell[menu] = np.array([r["falls"][p] is not None for r, p in zip(test, picks, strict=True)])
-    test_result = compare(fell["o3"], fell["o2"], np.random.default_rng(0))
+        if count_picks:
+            about[menu]["test_picks"] = {a: picks.count(a) for a in sorted(set(picks))}
+    old, new = menus
+    test_result = compare(fell[new], fell[old], np.random.default_rng(0))
     by = {c: [i for i, r in enumerate(test) if label(r["truth"]) == c] for c in sorted({label(r["truth"]) for r in test})}
     return {
         "practice": about,
         "test": {
             "episodes": len(test),
             "falls": {k: int(v.sum()) for k, v in fell.items()},
-            "o3_vs_o2": test_result,
+            f"{new}_vs_{old}": test_result,
             "by_condition": {c: {k: int(v[i].sum()) for k, v in fell.items()} for c, i in by.items()},
         },
         "success": test_result["difference_in_fall_rate"] < 0 and test_result["mcnemar_p"] < 0.05,
@@ -66,7 +69,7 @@ def tables(practice: list[dict[str, Any]], test: list[dict[str, Any]]) -> dict[s
 
 
 def run(workers: int) -> None:
-    o2 = json.loads(gzip.decompress(STAGE_O2.read_bytes()))
+    o2 = read_trials(STAGE_O2)
     with ProcessPoolExecutor(workers) as pool:
         new = dict(zip(NEW, pool.map(calibrated, NEW, [MENU] * len(NEW)), strict=True))
         thresholds = {k: v["gyro"] for k, v in o2["calibration"].items()} | {k: v["gyro"] for k, v in new.items()}
@@ -79,7 +82,7 @@ def run(workers: int) -> None:
     for old, more in zip(o2["practice"], added, strict=True):
         assert (old["seed"], old["x"]) == (more["seed"], more["x"]), "Stage O2 practice did not replay exactly"
         practice.append(old | {"falls": old["falls"] | more["falls"]})
-    TRIALS.write_bytes(gzip.compress(json.dumps({"calibration": new, "added": added, "test": test}).encode(), mtime=0))
+    write_trials(TRIALS, {"calibration": new, "added": added, "test": test})
     result = {"calibration": {k: {"gyro": v["gyro"], "hits": v["hits"]} for k, v in new.items()}} | tables(practice, test)
     write_json(OUT, result)
     print(result["test"]["falls"], result["success"])

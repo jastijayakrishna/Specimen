@@ -5,20 +5,17 @@ failed under in Stage S. Protocol in report/notes.md.
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import limited
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import TEST_STRENGTH, arms, limited, network
 from robot.limits import STAGES
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import arms, network, train, unpack
+from robot.new_moves import train, unpack
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 
@@ -43,22 +40,26 @@ def record(task: tuple[str, int, list[float], list[float]]) -> list[dict[str, An
     return progress.collect("rows", todo, lambda seed: arms(walker, threshold, seed, TEST_STRENGTH["h1"], base, moves))
 
 
-def tables(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+def compared(rows: dict[str, list[dict[str, Any]]], arms: tuple[str, ...]) -> dict[str, Any]:
+    """Per test: falls in each arm among alarmed pushes, and the last arm against each of the others."""
     out: dict[str, Any] = {}
     rng = np.random.default_rng(0)
     for test, test_rows in rows.items():
         alarmed = [r for r in test_rows if r["alarm"] is not None]
-        fell = {a: np.array([r[a] for r in alarmed]) for a in ARMS}
+        fell = {a: np.array([r[a] for r in alarmed]) for a in arms}
         out[test] = {
             "pushes": len(test_rows),
             "alarmed": len(alarmed),
             "falls": {a: int(f.sum()) for a, f in fell.items()},
-            "stage_u_vs_knob": compare(fell["stage_u"], fell["knob"], rng),
-            "stage_u_vs_stage_p": compare(fell["stage_u"], fell["stage_p"], rng),
+            **{f"{arms[-1]}_vs_{a}": compare(fell[arms[-1]], fell[a], rng) for a in arms[:-1]},
         }
-    primary = out["delay"]["stage_u_vs_knob"]
-    out["success"] = primary["difference_in_fall_rate"] < 0 and primary["mcnemar_p"] < 0.05
     return out
+
+
+def tables(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    out = compared(rows, ARMS)
+    primary = out["delay"]["stage_u_vs_knob"]
+    return out | {"success": primary["difference_in_fall_rate"] < 0 and primary["mcnemar_p"] < 0.05}
 
 
 def run(workers: int) -> None:
@@ -68,7 +69,7 @@ def run(workers: int) -> None:
     with ProcessPoolExecutor(workers) as pool:
         chunks = list(pool.map(record, tasks))
     rows = {test: [r for (t, *_), chunk in zip(tasks, chunks, strict=True) if t == test for r in chunk] for test in TESTS}
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tables(rows)
     write_json(OUT, result)
     print({t: result[t]["falls"] for t in TESTS}, result["success"])

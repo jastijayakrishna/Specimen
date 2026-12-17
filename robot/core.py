@@ -18,6 +18,8 @@ from robot.sensors import TriggerWatch
 from robot.walker import CTRL_HZ, DECIMATION, SECONDS, Episode, Walker, fallen
 
 HORIZON = SECONDS * CTRL_HZ         # rows of a run
+TEST_STRENGTH = {"g1": 1.25, "h1": 1.5}   # m/s: the sensor study's frozen push strengths
+MOVE_LIMIT = 0.25                   # rad: the most a learned move offsets a joint target
 SHORT_WATCH = 5 * CTRL_HZ           # rows after the alarm the outcome was watched until Stage I
 FORCE_ROWS = CTRL_HZ // 5           # a force acts for 0.2 s
 MOVE_ROWS = int(1.5 * CTRL_HZ)      # learned joint moves act for 1.5 s after the alarm
@@ -74,7 +76,7 @@ def steps(
             walker.cmd, walker.tempo, walker.stiffness, walker.crouch = held
         else:
             walker.cmd, walker.tempo, walker.stiffness, walker.crouch = [n + on * (h - n) for h, n in zip(held, normal, strict=True)]
-        yield run.step() if observe else run.step(observe=False)
+        yield run.step(observe=observe)
 
 
 def branch(
@@ -82,8 +84,6 @@ def branch(
     levers: Iterable[tuple[Any, ...]],
     v: np.ndarray,
     horizon: int | None = None,
-    *,
-    on_fall: Callable[[int, dict[str, Any]], None] | None = None,
 ) -> np.ndarray:
     """Seconds to the fall under each of the levers from where the run stands, nan without one inside the watch. The run is left where it was.
 
@@ -98,8 +98,6 @@ def branch(
             for row, now in enumerate(steps(run, choice, v, cmd, horizon, observe=False)):
                 if fallen(now["height"], now["tilt"], walker.fall_height):
                     fall_s[i] = (row + 1) / CTRL_HZ
-                    if on_fall is not None:
-                        on_fall(i, now)
                     break
     finally:
         run.load(saved)
@@ -228,3 +226,36 @@ def gyro_rule(walker: Walker, seeds: Iterable[int]) -> dict[str, Any]:
     _, peaks, fell, _ = zip(*(quiet_walk(walker, seed) for seed in seeds), strict=True)
     threshold, hits = threshold_matching(peaks, len(peaks) // 20)
     return {"gyro": threshold, "hits": hits, "quiet_falls": sum(fell)}
+
+
+def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> Alarm | None:
+    """A forced push walked to its gyro alarm. None without an alarm or after a fall."""
+    return to_alarm(build_episode(walker, seed, strength, True), gyro)[0]
+
+
+def recover(case: Alarm, base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
+    """The knob response from the alarm, with the move's joint offsets: (fell, share of the rest of the run survived)."""
+    fall = respond(case, base, move, moved)
+    return fall is not None, 1.0 if fall is None else (fall - case.row) / (HORIZON - case.row - 1)
+
+
+def arms(walker: Walker, gyro: float, seed: int, strength: float, base: tuple[Any, ...], moves: dict[str, Any]) -> dict[str, Any]:
+    """A push walked to its gyro alarm, then whether each move (None: the knob response alone) fell from the state saved there."""
+    at = alarm(walker, gyro, seed, strength)
+    return {"seed": seed, "alarm": None} if at is None else {"seed": seed, "alarm": at.row} | {k: recover(at, base, m)[0] for k, m in moves.items()}
+
+
+def offset(layers: list[np.ndarray], row: dict[str, Any], walker: Walker, since: int) -> np.ndarray:
+    """The joint-target offset from what the robot senses now; zero output layer means no change."""
+    t = since / CTRL_HZ
+    s = np.concatenate([row["q"] - walker.default, 0.1 * row["qd"], row["gyro"], row["gravity"], row["felt_v"], [t, np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)]])
+    w1, b1, w2, b2 = layers
+    return MOVE_LIMIT * np.tanh(w2 @ np.tanh(w1 @ s + b1) + b2)
+
+
+def network(layers: list[np.ndarray], walker: Walker) -> Callable[[dict[str, Any], int], np.ndarray]:
+    return lambda row, k: offset(layers, row, walker, k)
+
+
+def score(fell: bool, survived: float) -> float:
+    return (0.0 if fell else 1.0) + 0.5 * survived

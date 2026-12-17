@@ -10,20 +10,16 @@ that copy also reading the gait clock at its normal pace, which the walker then 
 
 import argparse
 import copy
-import gzip
-import json
 from collections import Counter, deque
 from concurrent.futures import ProcessPoolExecutor
-from functools import cache
 from typing import Any
 
 import numpy as np
 import torch
 
-from robot.checkpoint import Checkpoint, write_json
-from robot.core import HORIZON, Alarm, build_episode, realistic_walker, steps, to_alarm
+from robot.checkpoint import Checkpoint, write_json, write_trials
+from robot.core import HORIZON, TEST_STRENGTH, Alarm, build_episode, realistic_walker, steps, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu, sense, stage_n2_policy
 from robot.stats import compare
 from robot.walker import DECIMATION, PERIOD, SIM_DT, config, fallen
@@ -70,15 +66,10 @@ def outcome(alarm: Alarm, choice: tuple[Any, ...], arm: str, shadow: Any) -> int
     return None
 
 
-@cache
-def chooser() -> Any:
-    return stage_n2_policy()
-
-
 def record(start: int) -> list[dict[str, Any]]:
     walker, gyro = realistic_walker("h1")
     levers, shadow = menu("h1"), copy.deepcopy(walker.policy)
-    names, choose = list(levers), chooser()
+    names, choose = list(levers), stage_n2_policy()
     todo = list(range(TEST_SEED + start, TEST_SEED + min(start + CHUNK, TEST_N)))
 
     def one(seed: int) -> dict[str, Any]:
@@ -118,7 +109,7 @@ def tables(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def run(workers: int) -> None:
     with ProcessPoolExecutor(workers) as pool:
         rows = [r for chunk in pool.map(record, range(0, TEST_N, CHUNK)) for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps({"rows": rows}).encode(), mtime=0))
+    write_trials(TRIALS, {"rows": rows})
     result = tables(rows)
     write_json(OUT, result)
     print(result["falls"], result["falls_after_handback"], result["verdicts"], result["arms_agree_before_handback"])

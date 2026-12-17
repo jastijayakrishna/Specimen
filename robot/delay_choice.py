@@ -5,19 +5,17 @@ failed under in Stage S, and switching from the default only on clear evidence (
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import limited
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import TEST_STRENGTH, limited
 from robot.gate import DEFAULT, choose_margin, gated
 from robot.limits import STAGES
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import PRACTICE_FORCES, TEST_STRENGTH
+from robot.realistic_search import PRACTICE_FORCES
 from robot.selector import MODELS, arrays, case, cross_validated, ensemble, menu
 from robot.stats import compare
 
@@ -73,7 +71,7 @@ def run(workers: int) -> None:
     rows: dict[str, list[dict[str, Any]]] = {"practice": [], "test": []}
     for (cohort, _), chunk in zip(tasks, chunks, strict=True):
         rows[cohort] += chunk
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = tables(rows["practice"], rows["test"])
     write_json(OUT, result)
     print(result["test"]["falls"], result["test"]["vs_default"]["gated"], result["success"])

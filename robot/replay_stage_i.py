@@ -33,7 +33,7 @@ def replay(robot: str) -> None:
     else:
         threshold = read_json(RESULTS / "h1.json")["threshold_m_per_s"]
     knobs = read_json(STAGE_I)[robot]["practices"]["self_found_0"]["knobs"]
-    run, alarms, _ = forward(Walker(robot), seed, float(published["push_m_s"]), None, threshold, np.inf, None)
+    run, alarms, _ = forward(Walker(robot), seed, float(published["push_m_s"]), threshold, np.inf, None)
     state, felt, alarm = alarms["velocity"]
     if (run.at, alarm) != (int(published["push_row"]), int(published["alarm_row"])):
         raise ValueError("Push or alarm timing differs from the bundled trial")

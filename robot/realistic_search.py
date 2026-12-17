@@ -7,6 +7,7 @@ the sensor study. The search, its box and its adoption rule are Stage I's, uncha
 """
 
 import argparse
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,7 @@ import numpy as np
 from scipy.stats import fisher_exact
 
 from robot.checkpoint import Checkpoint, append_csv_row, read_csv_rows, read_json, write_json
-from robot.core import KNOBS, Alarm, build_episode, lever, realistic_walker, respond, response, to_alarm
+from robot.core import KNOBS, TEST_STRENGTH, Alarm, build_episode, lever, realistic_walker, respond, response, to_alarm
 from robot.locks import one_walker
 from robot.paths import DATA, REPORT, RESULTS
 from robot.practice import saved
@@ -29,7 +30,6 @@ from robot.walker import CTRL_HZ, Episode, Walker
 
 ROOT = DATA / "realistic_search"
 OUT_JSON, OUT_MD = RESULTS / "realistic-search.json", REPORT / "realistic-search.md"
-TEST_STRENGTH = {"g1": 1.25, "h1": 1.5}  # the sensor study's frozen force levels
 PRACTICE_SEED = {"g1": 500_000, "h1": 520_000}  # practice n starts at seed + 2,000 n
 TEST_SEED = {"g1": 530_000, "h1": 531_000}  # 256 forced runs, then 40 quiet runs from seed + 500
 TEST_N, QUIET_N = 256, 40
@@ -50,19 +50,24 @@ def unchanged(alarm: Alarm | None, fall: int | None) -> int | None:
     return fall if alarm is None else respond(alarm, lever())
 
 
-def practice(robot: str, n: int, root: Path) -> None:
-    """One Stage I practice on realistic sensing, each try appended to its CSV as it ends; restarted, it carries on."""
-    walker, gyro = realistic_walker(robot)
-    path = root / f"practice-{robot}-{n}.csv"
+def outcome(walker: Walker, gyro: float) -> Callable[[int, float, int, np.ndarray], tuple[int, int, float]]:
+    """A practice try on realistic sensing: the alarm row (-1: none), the push row, and seconds from the alarm to the fall (nan: none)."""
 
-    def outcome(seed: int, strength: float, choice: int, knobs: np.ndarray) -> tuple[int, int, float]:
+    def tried(seed: int, strength: float, _: int, knobs: np.ndarray) -> tuple[int, int, float]:
         run, alarm, fall = at_alarm(walker, gyro, seed, strength)
         if alarm is None:
             return -1, run.at, np.nan if fall is None else 0.0
         fell = respond(alarm, response(knobs))
         return alarm.row, run.at, np.nan if fell is None else (fell - alarm.row) / CTRL_HZ
 
-    for row in practise(outcome, PRACTICE_SEED[robot] + n * (SEARCH + CONFIRM), PRACTICE_FORCES[robot], saved(path, repair=True)):
+    return tried
+
+
+def practice(robot: str, n: int, root: Path) -> None:
+    """One Stage I practice on realistic sensing, each try appended to its CSV as it ends; restarted, it carries on."""
+    walker, gyro = realistic_walker(robot)
+    path = root / f"practice-{robot}-{n}.csv"
+    for row in practise(outcome(walker, gyro), PRACTICE_SEED[robot] + n * (SEARCH + CONFIRM), PRACTICE_FORCES[robot], saved(path, repair=True)):
         append_csv_row(path, row)
 
 

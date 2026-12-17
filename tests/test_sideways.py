@@ -29,7 +29,7 @@ def test_each_candidate_is_the_proven_lever_with_the_one_change_the_notes_give_i
 def test_an_eased_lever_returns_to_normal_in_a_straight_line_over_half_a_second_and_the_others_in_one_step() -> None:
     cmd, v, seen = np.array([0.6, 0.1, 0.2], dtype=np.float32), np.array([1.4, -0.3, 0.05]), []
     walker = SimpleNamespace()
-    run = SimpleNamespace(walker=walker, step=lambda: seen.append((walker.cmd, walker.tempo, walker.stiffness, walker.crouch)))
+    run = SimpleNamespace(walker=walker, step=lambda **_: seen.append((walker.cmd, walker.tempo, walker.stiffness, walker.crouch)))
     for name in ("baseline", "eased", "quick"):
         seen.clear()
         rows = sum(1 for _ in steps(run, LEVERS[name], v, cmd))

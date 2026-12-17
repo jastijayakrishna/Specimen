@@ -6,20 +6,17 @@ Every panel's outcome over the whole run must match the one recorded in the stag
     python -m robot.clips
 """
 
-import gzip
-import json
 from collections.abc import Callable, Iterator
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 from robot.arm_moves import OUT as STAGE_W
 from robot.arm_moves import TRIALS as W_TRIALS
 from robot.arm_moves import arm_targets, armed
 from robot.arm_moves import unpack as arm_unpack
-from robot.checkpoint import read_json
-from robot.core import HORIZON, MOVE_ROWS, Alarm, limited, realistic_walker, steps
+from robot.checkpoint import read_json, read_trials
+from robot.core import HORIZON, MOVE_ROWS, TEST_STRENGTH, Alarm, alarm, limited, network, realistic_walker, steps
 from robot.delay_moves import OUT as STAGE_U
 from robot.delay_moves import TESTS as U_TESTS
 from robot.delay_moves import TRIALS as U_TRIALS
@@ -28,14 +25,12 @@ from robot.gate import OUT as STAGE_V
 from robot.gate import TRIALS as V_TRIALS
 from robot.handback import handback
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import alarm, network, unpack
-from robot.paths import REPORT
-from robot.realistic_search import TEST_STRENGTH
+from robot.new_moves import unpack
 from robot.second_recovery import OUT as STAGE_Z
 from robot.second_recovery import TRIALS as Z_TRIALS
 from robot.second_recovery import lean
 from robot.selector import ensemble, menu
-from robot.video import FPS, HEADER, HEIGHT, PAPER, RED, WIDTH, Camera, text
+from robot.video import FPS, HEADER, HEIGHT, Camera, gif
 from robot.walker import CTRL_HZ, Walker, fallen
 
 Play = Callable[[Alarm], Iterator[dict[str, Any]]]
@@ -103,30 +98,12 @@ def clip(name: str, walker: Walker, case: Alarm, panels: list[tuple[str, Play, b
     shown_s = min(max(f for f in falls if f is not None) + 1.0, (HORIZON - case.row - 1) / CTRL_HZ)
     shown = [film(walker, camera, case, play, shown_s)[0] for _, play, _ in panels]
     camera.renderer.close()
-    out = []
-    for i in range(max(map(len, shown))):
-        image = Image.new("RGB", (len(panels) * WIDTH, HEADER + HEIGHT), PAPER)
-        draw = ImageDraw.Draw(image)
-        for side, ((title, *_), pictures, fall) in enumerate(zip(panels, shown, falls, strict=True)):
-            image.paste(Image.fromarray(pictures[min(i, len(pictures) - 1)]), (side * WIDTH, HEADER))
-            text(draw, (side * WIDTH + WIDTH / 2, HEADER + 30), title, 30)
-            if fall is not None and i / FPS >= fall:
-                text(draw, (side * WIDTH + WIDTH / 2, HEADER + 110), "FELL", 64, RED)
-        text(draw, (20, 28), header[0], 22, anchor="lm")
-        text(draw, (20, 72), header[1], 22, anchor="lm")
-        text(draw, (len(panels) * WIDTH - 20, HEADER + HEIGHT - 30), f"t = {i / FPS:.2f} s after the alarm", 22, anchor="rm")
-        out.append(image.resize((len(panels) * WIDTH // 2, (HEADER + HEIGHT) // 2)).quantize(64, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
-    out = out[::2]
-    out[0].save(REPORT / f"{name}.gif", save_all=True, append_images=out[1:], duration=2000 // FPS, loop=0, optimize=True)
-    print(name, "falls (s after the alarm)", falls, "frames", len(out))
-
-
-def trials(path: Any) -> Any:
-    return json.loads(gzip.decompress(path.read_bytes()))
+    frames = gif(name, [title for title, *_ in panels], shown, falls, header, HEADER + HEIGHT - 30)
+    print(name, "falls (s after the alarm)", falls, "frames", frames)
 
 
 def delay() -> None:
-    rows = trials(U_TRIALS)["delay"]
+    rows = read_trials(U_TRIALS)["delay"]
     seed = next(r["seed"] for r in rows if r["alarm"] is not None and r["stage_p"] and not r["stage_u"])
     stage = U_TESTS["delay"][0]
     walker = limited(stage.lag)
@@ -140,7 +117,7 @@ def delay() -> None:
 
 
 def gate() -> None:
-    rows, names, levers = trials(V_TRIALS)["rows"], list(menu("h1")), menu("h1")
+    rows, names, levers = read_trials(V_TRIALS)["rows"], list(menu("h1")), menu("h1")
     x, y, model = practice()
     predict, margin = ensemble(x, y, model), read_json(STAGE_V)["margin"]["margin"]
     seed, picks = None, None
@@ -163,7 +140,7 @@ def gate() -> None:
 
 
 def second_recovery() -> None:
-    rows, levers = trials(Z_TRIALS), menu("h1")
+    rows, levers = read_trials(Z_TRIALS), menu("h1")
     row = next(r for r in rows if r["alarm"] is not None and r["choice"] is not None and r["choice_second"] is None)
     walker, gyro = realistic_walker("h1")
     case = alarm(walker, gyro, row["seed"], TEST_STRENGTH["h1"])
@@ -177,7 +154,7 @@ def second_recovery() -> None:
 
 
 def arm_moves() -> None:
-    rows = trials(W_TRIALS)
+    rows = read_trials(W_TRIALS)
     seed = next(r["seed"] for r in rows if r["alarm"] is not None and r["knob"] and not r["arms"])
     result, walker = read_json(STAGE_W), armed()
     case = alarm(walker, result["calibration"]["gyro"], seed, TEST_STRENGTH["g1"])

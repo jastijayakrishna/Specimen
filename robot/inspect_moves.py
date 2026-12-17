@@ -16,11 +16,10 @@ import mujoco
 import numpy as np
 
 from robot.checkpoint import read_json, write_json
-from robot.core import EFFORT, HORIZON, MOVE_ROWS, build_episode, realistic_walker, steps
+from robot.core import EFFORT, HORIZON, MOVE_ROWS, TEST_STRENGTH, alarm, build_episode, network, realistic_walker, steps
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import TEST_SEED, alarm, network, unpack
+from robot.new_moves import TEST_SEED, unpack
 from robot.paths import RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.walker import CTRL_HZ, Walker, fallen
 

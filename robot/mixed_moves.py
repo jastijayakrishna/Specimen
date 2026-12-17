@@ -5,23 +5,20 @@
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import limited
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import TEST_STRENGTH, arms, limited, network
 from robot.delay_moves import OUT as STAGE_U
+from robot.delay_moves import compared
 from robot.limits import STAGES
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import arms, network, train, unpack
+from robot.new_moves import train, unpack
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
-from robot.stats import compare
 
 OUT, TRIALS = RESULTS / "mixed-moves.json", RESULTS / "mixed-moves-trials.json.gz"
 PRACTICE_SEED, TEST_N, CHUNK = 904_000, 2048, 50
@@ -47,19 +44,8 @@ def record(task: tuple[str, int, dict[str, list[float]]]) -> list[dict[str, Any]
 
 
 def tables(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    rng = np.random.default_rng(0)
-    for test, test_rows in rows.items():
-        alarmed = [r for r in test_rows if r["alarm"] is not None]
-        fell = {a: np.array([r[a] for r in alarmed]) for a in ARMS}
-        out[test] = {
-            "pushes": len(test_rows),
-            "alarmed": len(alarmed),
-            "falls": {a: int(f.sum()) for a, f in fell.items()},
-            **{f"stage_y_vs_{a}": compare(fell["stage_y"], fell[a], rng) for a in ARMS[:3]},
-        }
-    out["success"] = all(out[t]["stage_y_vs_knob"]["difference_in_fall_rate"] < 0 and out[t]["stage_y_vs_knob"]["mcnemar_p"] < ALPHA for t in TESTS)
-    return out
+    out = compared(rows, ARMS)
+    return out | {"success": all(out[t]["stage_y_vs_knob"]["difference_in_fall_rate"] < 0 and out[t]["stage_y_vs_knob"]["mcnemar_p"] < ALPHA for t in TESTS)}
 
 
 def run(workers: int) -> None:
@@ -69,7 +55,7 @@ def run(workers: int) -> None:
     with ProcessPoolExecutor(workers) as pool:
         chunks = list(pool.map(record, tasks))
     rows = {test: [r for (t, *_), chunk in zip(tasks, chunks, strict=True) if t == test for r in chunk] for test in TESTS}
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tables(rows)
     write_json(OUT, result)
     print({t: result[t]["falls"] for t in TESTS}, result["success"])

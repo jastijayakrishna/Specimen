@@ -17,11 +17,11 @@ import torch
 
 from robot.baselines import actor, quiet, retrain, whole
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, realistic_walker
+from robot.core import HORIZON, TEST_STRENGTH, alarm, network, realistic_walker, recover
+from robot.evolve import VALIDATION_N
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import VALIDATION_N, alarm, network, practice_seeds, recover, unpack
+from robot.new_moves import practice_seeds, unpack
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 

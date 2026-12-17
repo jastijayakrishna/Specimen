@@ -58,7 +58,7 @@ def test_a_response_is_the_lever_its_six_knobs_describe_and_do_nothing_is_the_le
     assert rest == [17, 1.3, 0.0, 100, 25] and command(cmd, v).dtype == np.float32      # the clock moves in tenths, hold and easing in control steps
     assert response(BOX[1])[1:] == (25, 2.0, 0.0, 150, 50) and response(BOX[0])[1:] == (10, 1.0, 0.0, 25)
     short = response([1.0, 1.0, 1.0, 1.0, 0.5, 0.009])                                      # easing of less than half a control step is none
-    assert short[1:] == (10, 1.0, 0.0, 25) and sum(1 for _ in steps(SimpleNamespace(walker=SimpleNamespace(), step=lambda: None), short, v, cmd)) == 250
+    assert short[1:] == (10, 1.0, 0.0, 25) and sum(1 for _ in steps(SimpleNamespace(walker=SimpleNamespace(), step=lambda **_: None), short, v, cmd)) == 250
     nothing = response(np.full(6, np.nan))
     assert nothing[0](cmd, v) is cmd and nothing[1:] == (10, 1.0, 0.0, 50)
 

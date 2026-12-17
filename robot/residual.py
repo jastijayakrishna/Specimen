@@ -7,14 +7,9 @@ from scipy.stats import fisher_exact
 
 from robot.checkpoint import read_csv_rows
 from robot.decide import INPUTS
+from robot.self_found import BOX
 
 DIM = INPUTS
-
-
-def _self_found_box() -> np.ndarray:
-    from robot.self_found import BOX
-
-    return BOX
 
 
 class Residual:
@@ -27,15 +22,11 @@ class Residual:
 
     def freeze(self) -> None:
         """Confirmation and the test play this policy. Further updates would be a second policy nobody adopts."""
-        if self.frozen:
-            return
-        self.w, self.mean = self.w.copy(), self.mean.copy()
         self.frozen = True
 
     def _knobs(self, unconstrained: np.ndarray) -> np.ndarray:
-        box = _self_found_box()
         unit = 1 / (1 + np.exp(-np.clip(unconstrained, -20, 20)))
-        return box[0] + (box[1] - box[0]) * unit
+        return BOX[0] + (BOX[1] - BOX[0]) * unit
 
     def sample(self, x: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Draw a noisy unconstrained sample and map it to the six Stage I knob bounds."""

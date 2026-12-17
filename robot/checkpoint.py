@@ -1,5 +1,6 @@
 """Atomic JSON, NPZ, and crash-safe CSV persistence helpers for deterministic research runs."""
 
+import gzip
 import json
 import os
 import tempfile
@@ -17,6 +18,16 @@ import numpy as np
 def read_json(path: Path) -> Any:
     """Read and parse a UTF-8 JSON file."""
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_trials(path: Path) -> Any:
+    """Read a gzipped JSON archive of trials."""
+    return json.loads(gzip.decompress(path.read_bytes()))
+
+
+def write_trials(path: Path, trials: Any) -> None:
+    """Write a gzipped JSON archive of trials: the same trials give the same bytes."""
+    path.write_bytes(gzip.compress(json.dumps(trials).encode(), mtime=0))
 
 
 def write_json(path: Path, result: Any) -> None:
@@ -170,17 +181,13 @@ class Checkpoint:
             raise ValueError(f"Checkpoint {self.path} has too many {part} rows")
         if len(rows) == len(case_list):
             return rows
-        since_save = 0
         try:
             for case in case_list[len(rows):]:
                 rows.append(record(case))
-                since_save += 1
-                if since_save == 8:
+                if len(rows) % 8 == 0:
                     self.save()
-                    since_save = 0
         finally:
-            if since_save:
-                self.save()
+            self.save()
         return rows
 
     def collect_in(self, part: str, tasks: Sequence[Any], record: Callable[[Any], Any], workers: int) -> list[Any]:

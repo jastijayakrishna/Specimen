@@ -10,12 +10,11 @@ import numpy as np
 
 from robot.baselines import actor, retrain, whole
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import Walker, realistic_walker
+from robot.core import TEST_STRENGTH, Walker, arms, network, realistic_walker
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import arms, network, train, unpack
+from robot.new_moves import train, unpack
 from robot.paths import DATA, RESULTS
 from robot.ppo import OUT as STAGE_Q2
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 

@@ -8,31 +8,14 @@ import numpy as np
 import pytest
 
 from robot import claim, core
-from robot.alarm import first_alarm
-from robot.claim import (
-    DIM,
-    OFF,
-    Residual,
-    TriggerWatch,
-    _paired,
-    ablate,
-    actuated_index,
-    adopted_mean,
-    alarm_dim,
-    blind_row,
-    episode_falls,
-    fisher_fewer,
-    fit_contact,
-    fit_threshold,
-    keep,
-    one_walker,
-    replay,
-    residual_rows,
-    threshold_matching,
-    trigger_work,
-)
+from robot.alarm import first_alarm, threshold_matching
+from robot.checkpoint import keep
+from robot.claim import OFF, _paired, ablate, episode_falls, one_walker, trigger_work
 from robot.core import KNOBS, lever, steps
+from robot.decide import feature_dim
+from robot.residual import DIM, Residual, adopted_mean, fisher_fewer, replay, residual_rows
 from robot.run import scores
+from robot.sensors import TriggerWatch, actuated_index, blind_row, fit_contact, fit_threshold
 from robot.walker import DECIMATION, Walker
 
 
@@ -56,7 +39,7 @@ def test_zero_hold_ablation_executes_the_unchanged_command(monkeypatch: pytest.M
     def check(walker, seed, mishap, strength, expected, threshold, chosen_levers, horizon):
         command = np.array([0.5, 0.0, 0.0])
         applied = SimpleNamespace()
-        run = SimpleNamespace(walker=applied, step=lambda: (applied.cmd, applied.tempo, applied.stiffness))
+        run = SimpleNamespace(walker=applied, step=lambda **_: (applied.cmd, applied.tempo, applied.stiffness))
         for name in ("carry_on", "hold_s"):
             actual, tempo, stiffness = next(steps(run, chosen_levers[name], np.ones(3), command, 1))
             np.testing.assert_array_equal(actual, command)
@@ -205,7 +188,7 @@ def test_two_watches_keep_their_own_length_and_leave_the_modules_watch_alone() -
         class Run:
             walker = Body()
 
-            def step(self) -> dict:
+            def step(self, **_: bool) -> dict:
                 return {}
 
         lengths[name] = len(list(steps(Run(), lever(), np.zeros(3), np.zeros(3), horizon)))
@@ -270,7 +253,7 @@ def test_a_rewarded_sample_moves_the_mean_toward_itself_and_confirmation_does_no
 
 
 def test_the_h1_residual_reads_its_own_51_alarm_numbers() -> None:
-    assert alarm_dim(12) == 57 and alarm_dim(10) == 51
+    assert feature_dim(12) == 57 and feature_dim(10) == 51
     policy = Residual(dim=51)
     x = np.linspace(-1, 1, 51)
     knobs, sample, z = policy.sample(x, np.random.default_rng(0))

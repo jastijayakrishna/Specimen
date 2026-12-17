@@ -1,15 +1,14 @@
-import gzip
 import json
 
 import pytest
 
-from robot.checkpoint import read_json
+from robot.checkpoint import read_json, read_trials
 from robot.mixed_moves import OUT, TEST_N, TESTS, TRIALS, tables
 
 
 @pytest.mark.slow
 def test_stage_y_rebuilds_from_its_archive() -> None:
-    rows = json.loads(gzip.decompress(TRIALS.read_bytes()))
+    rows = read_trials(TRIALS)
     for test, (_, first) in TESTS.items():
         assert [r["seed"] for r in rows[test]] == list(range(first, first + TEST_N))
     saved = read_json(OUT)

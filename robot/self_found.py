@@ -47,14 +47,14 @@ ROBOTS: dict[str, tuple[Path, int, dict[str, Any], dict[float, tuple[np.ndarray,
 }
 
 
-def population(rows: np.ndarray, seed: int, generation: int = GENERATION, search: int = SEARCH) -> tuple[np.ndarray, np.ndarray]:
+def population(rows: np.ndarray, seed: int) -> tuple[np.ndarray, np.ndarray]:
     """Every response a search has had after the tries `rows`, [response, knob] with do nothing as row 0, and which 16 are in play.
 
     It starts from 16 points drawn evenly from the box. After every 250 tries the half with the lower chance of no fall (posterior
     mean) goes, and each of the others adds a copy of itself with every knob moved by a random step, clipped to the box."""
     rng = np.random.default_rng([seed, 4])
     knobs, alive = np.vstack([np.full(len(KNOBS), np.nan), rng.uniform(BOX[0], BOX[1], (RESPONSES, len(KNOBS)))]), np.arange(1, RESPONSES + 1)
-    for n in range(generation, min(len(rows), search - 1) + 1, generation):
+    for n in range(GENERATION, min(len(rows), SEARCH - 1) + 1, GENERATION):
         tries, up = tally(rows[:n], len(knobs))
         keep = alive[np.argsort(-(1 + up[alive]) / (2 + tries[alive]), kind="stable")[:RESPONSES // 2]]
         alive = np.concatenate([keep, len(knobs) + np.arange(len(keep))])

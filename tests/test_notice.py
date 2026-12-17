@@ -1,13 +1,13 @@
 """Stage O and P seeds are fresh and disjoint; hidden changes cover every condition; a zero network leaves the knob response alone;
 the Stage O and P verdicts rebuild from their archives."""
 
-import gzip
 import json
 
 import numpy as np
 import pytest
 
-from robot import baselines, new_moves, notice
+from robot import baselines, core, new_moves, notice
+from robot.checkpoint import read_trials
 from robot.paths import RESULTS
 from robot.selector import cases as stage_n
 from robot.stats import compare
@@ -35,7 +35,7 @@ def test_hidden_changes_cover_all_twelve_conditions():
 
 @pytest.mark.slow
 def test_stage_o_rebuilds_from_the_archive():
-    archive = json.loads(gzip.decompress((RESULTS / "notice-trials.json.gz").read_bytes()))
+    archive = read_trials(RESULTS / "notice-trials.json.gz")
     assert [(r["seed"], r["strength"]) for r in archive["practice"]] == notice.cases("practice")
     assert [r["seed"] for r in archive["test"]] == [s for s, _ in notice.cases("test")]
     rebuilt = notice.tables(archive["practice"], archive["test"], archive["calibration"])
@@ -70,8 +70,8 @@ def test_stage_q_verdicts_rebuild_from_the_rows():
 def test_zero_network_is_the_knob_response():
     new_moves.setup("h1", [(900_800 + i, 1.2) for i in range(4)])
     base = new_moves.state["base"]
-    zero = np.zeros(new_moves.count("h1"))
-    knob = [new_moves.score(*new_moves.recover(c, base, None)) for c in new_moves.state["cases"]]
+    zero = np.zeros(sum(int(np.prod(s)) for s in new_moves.shapes("h1")))
+    knob = [core.score(*core.recover(c, base, None)) for c in new_moves.state["cases"]]
     assert new_moves.evaluate(([zero], list(range(len(knob)))))[0] == knob
 
 
@@ -81,7 +81,7 @@ def test_stages_r_s_and_sl_rebuild_from_their_archives(key: str) -> None:
     from robot import limits
 
     stage = limits.STAGES[key]
-    archive = json.loads(gzip.decompress(stage.trials.read_bytes()))
+    archive = read_trials(stage.trials)
     assert [r["seed"] for r in archive["rows"]] == list(range(stage.test_seed, stage.test_seed + limits.TEST_N))
     rebuilt = limits.tables(archive["rows"], archive["calibration"])
     assert json.loads(json.dumps(rebuilt)) == json.loads(stage.out.read_text())
@@ -89,7 +89,7 @@ def test_stages_r_s_and_sl_rebuild_from_their_archives(key: str) -> None:
 
 @pytest.mark.slow
 def test_stage_o2_rebuilds_from_the_archive():
-    archive = json.loads(gzip.decompress((RESULTS / "notice-o2-trials.json.gz").read_bytes()))
+    archive = read_trials(RESULTS / "notice-o2-trials.json.gz")
     assert [r["seed"] for r in archive["test"]] == [s for s, _ in notice.cases("test2")]
     rebuilt = notice.tables(archive["practice"], archive["test"], archive["calibration"])
     assert json.loads(json.dumps(rebuilt)) == json.loads((RESULTS / "notice-o2.json").read_text())

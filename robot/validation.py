@@ -31,37 +31,18 @@ SCREEN_STRENGTHS = (0.5, 0.75, 1, 1.25, 1.5, 1.75)
 SCREEN_N = 8
 
 
-def walk_baseline(
-    run: Episode,
-    velocity: float,
-    gyro: float,
-    *,
-    track: bool = False,
-) -> tuple[TriggerWatch, dict[str, tuple[tuple[Any, ...], np.ndarray, int]], int | None, list[float]]:
-    """Roll out an episode with `TriggerWatch`, saving snapshots at first velocity and gyro alarms."""
-    watch = TriggerWatch(velocity, gyro, None)
-    command = run.walker.cmd.copy()
-    track_fn = (lambda: tracking_error(run.walker, command)) if track else None
-    saved, fall, _, error, _ = rollout_baseline(run, watch, HORIZON, track_fn=track_fn, observe_until=2)
-    return watch, saved, fall, error
-
-
-def calibration_scores(walker: Walker, seed: int) -> list[float]:
-    """Return per-episode peak held velocity and gyro scores for a quiet calibration seed."""
-    peaks = list(quiet_walk(walker, seed)[:2])
-    if not all(np.isfinite(peaks)):
-        raise ValueError(f"Quiet calibration seed {seed} did not produce finite alarm scores")
-    return peaks
-
-
 def calibrate(walker: Walker, first_seed: int, count: int, checkpoint: Checkpoint | None = None) -> dict[str, Any]:
     """Calibrate velocity and gyro thresholds on `count` quiet episodes targeting 5% false alarms."""
     seeds = range(first_seed, first_seed + count)
 
-    def score_seed(seed: int) -> list[float]:
-        return calibration_scores(walker, seed)
+    def peaks(seed: int) -> list[float]:
+        """A quiet seed's peak held velocity and gyro scores."""
+        out = list(quiet_walk(walker, seed)[:2])
+        if not all(np.isfinite(out)):
+            raise ValueError(f"Quiet calibration seed {seed} did not produce finite alarm scores")
+        return out
 
-    rows = checkpoint.collect("calibration", seeds, score_seed) if checkpoint else [score_seed(seed) for seed in seeds]
+    rows = checkpoint.collect("calibration", seeds, peaks) if checkpoint else [peaks(seed) for seed in seeds]
     selected = [threshold_matching(list(column), count // 20) for column in zip(*rows, strict=True)]
     return {
         "velocity": selected[0][0],
@@ -112,9 +93,9 @@ def trial(
 ) -> dict[str, Any]:
     """Run one paired episode comparing carry_on, gyro-triggered, and velocity-triggered recovery."""
     run = build_episode(walker, seed, strength, use_force, forward_speed=forward_speed)
-    command = walker.cmd.copy()
-    quiet = strength is None
-    _, saved, fall, base_error = walk_baseline(run, thresholds["velocity"], thresholds["gyro"], track=quiet)
+    command, quiet = walker.cmd.copy(), strength is None
+    track = (lambda: tracking_error(walker, command)) if quiet else None
+    saved, fall, base_error = rollout_baseline(run, TriggerWatch(thresholds["velocity"], thresholds["gyro"], None), HORIZON, track_fn=track, observe_until=2)
     carry_fall = fall is not None
     result: dict[str, Any] = {
         "seed": seed,
@@ -301,12 +282,7 @@ def screen(root: Path) -> None:
         def record(case: tuple[int, float], walker: Walker = walker) -> dict[str, Any]:
             seed, strength = case
             run = ForceEpisode(walker, seed, strength)
-            fell = False
-            for _ in range(HORIZON):
-                row = run.step(observe=False)
-                if fallen(row["height"], row["tilt"], walker.fall_height):
-                    fell = True
-                    break
+            fell = any(fallen(r["height"], r["tilt"], walker.fall_height) for r in (run.step(observe=False) for _ in range(HORIZON)))
             return {"seed": seed, "strength": strength, "fall": fell}
 
         rows = checkpoint.collect("screen", cases, record)

@@ -13,7 +13,7 @@ Then:  .venv/Scripts/python.exe -m robot.claim
 
 import json
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -22,59 +22,22 @@ import numpy as np
 from robot import h1
 from robot.checkpoint import append_csv_row, keep, load_npz, read_json, write_json
 from robot.core import KNOBS, branch, lever, response
-from robot.decide import INPUTS, alarm_state, feature_dim
+from robot.decide import alarm_state, feature_dim
 from robot.locks import job_lock as _job_lock
 from robot.locks import one_walker as _one_walker
 from robot.paths import DATA as DATA_ROOT
 from robot.paths import REPORT, RESULTS
 from robot.practice import ROBOTS as PRACTICE_ROBOTS
-from robot.residual import DIM, Residual, adopted_mean, fisher_fewer, replay, residual_rows
+from robot.residual import Residual, adopted_mean, replay, residual_rows
 from robot.run import CALIBRATE, FIT, calibration
 from robot.self_found import ROBOTS, found
-from robot.sensors import (
-    TriggerWatch,
-    actuated_index,
-    balanced,
-    blind_row,
-    fit_contact,
-    fit_threshold,
-    forward,
-    matched,
-    threshold_matching,
-)
+from robot.sensors import blind_row, fit_contact, forward, matched
 from robot.stats import compare
 from robot.walker import CTRL_HZ, Walker, episode
 
-__all__ = [
-    "DIM",
-    "INPUTS",
-    "OFF",
-    "Residual",
-    "TriggerWatch",
-    "ablate",
-    "actuated_index",
-    "adopted_mean",
-    "alarm_dim",
-    "balanced",
-    "blind_row",
-    "episode_falls",
-    "fisher_fewer",
-    "fit_contact",
-    "fit_threshold",
-    "forward",
-    "job_lock",
-    "keep",
-    "matched",
-    "one_walker",
-    "replay",
-    "residual_rows",
-    "threshold_matching",
-    "trigger_work",
-]
-
 OUT = RESULTS / "claim.json"
 DATA = DATA_ROOT / "claim"
-TRIGGERS = ("velocity", "gyro", "blind")
+TRIGGERS: tuple[str, ...] = ("velocity", "gyro", "blind")
 OFF = {"forward": 0.0, "sideways": 0.0, "clock": 1.0, "torques": 1.0, "hold_s": 0.0, "ease_s": 0.0}
 WATCH = 10 * CTRL_HZ
 QUIET_SEED, QUIET_RUNS = 170_000, 150
@@ -111,11 +74,6 @@ def tests_of(robot: str) -> dict[float, tuple[np.ndarray, int]]:
     return ROBOTS[robot][3]
 
 
-def pushes_of(robot: str) -> tuple[float, float]:
-    """Return the Stage G/I practice push strength interval for `robot`."""
-    return PRACTICE_ROBOTS[robot][2]
-
-
 def sensors(robot: str, normal: dict[str, np.ndarray] | None = None) -> tuple[Any, ...]:
     """Return calibration outputs for `robot`."""
     return calibration(normal if normal is not None else h1.quiet(None) if robot == "h1" else None)
@@ -132,59 +90,36 @@ def one_trigger_run(
     walker: Walker,
     seed: int,
     strength: float | None,
-    expected: np.ndarray,
     velocity_threshold: float,
     match: dict[str, Any],
     response_lever: tuple[Any, ...],
 ) -> dict[str, Any]:
     """Evaluate velocity, gyro, and blind triggers on the same episode."""
     plan = blind_row(seed, match["blind_rate"], match["blind_rows"])
-    run, caught, fell = forward(walker, seed, strength, expected, velocity_threshold, match["gyro_threshold"], plan)
-    carry, response_fall, alarms = lever(), {}, {}
-    for name in TRIGGERS:
-        if name not in caught:
-            response_fall[name], alarms[name] = np.nan, -1
-            alarms[f"{name}_carry"] = np.nan
-            continue
-        saved, felt, alarm = caught[name]
+    run, caught, fell = forward(walker, seed, strength, velocity_threshold, match["gyro_threshold"], plan)
+    alarm, fall, carry = dict.fromkeys(TRIGGERS, -1), dict.fromkeys(TRIGGERS, np.nan), dict.fromkeys(TRIGGERS, np.nan)
+    for name, (saved, felt, alarm[name]) in caught.items():
         run.load(saved)
-        response_fall[name] = float(branch(run, [response_lever], felt, WATCH)[0])
+        fall[name] = float(branch(run, [response_lever], felt, WATCH)[0])
         run.load(saved)
-        alarms[f"{name}_carry"] = float(branch(run, [carry], felt, WATCH)[0])
-        alarms[name] = alarm
-    return {
-        "seed": seed,
-        "strength": strength if strength is not None else np.nan,
-        "fell_unintervened": fell,
-        **{f"alarm_{name}": alarms[name] for name in TRIGGERS},
-        **{f"fall_{name}": response_fall[name] for name in TRIGGERS},
-        **{f"carry_{name}": alarms[f"{name}_carry"] for name in TRIGGERS},
-    }
+        carry[name] = float(branch(run, [lever()], felt, WATCH)[0])
+    return {"seed": seed, "strength": np.nan if strength is None else strength, "fell_unintervened": fell} | {
+        f"{kind}_{name}": value[name] for kind, value in (("alarm", alarm), ("fall", fall), ("carry", carry)) for name in TRIGGERS}
 
 
-def record_triggers(robot: str, strength: str | float) -> None:
-    """Record Stage J trigger comparisons for one push strength."""
-    strengths, seed = tests_of(robot)[float(strength)]
-    expected, threshold, _, score = sensors(robot)
-    match = matched(score, threshold["velocity"], FIT, CALIBRATE)
-    path = directory(robot) / f"triggers_{strengths[0]}.npz"
+def record_triggers(robot: str, strength: str | float | None = None) -> None:
+    """Record Stage J trigger comparisons for one push strength; without one, the mishap-free false-alarm episodes."""
+    if strength is None:
+        path, n, seed, strengths = directory(robot) / "quiet.npz", QUIET_RUNS, QUIET_SEED, None
+    else:
+        strengths, seed = tests_of(robot)[float(strength)]
+        path, n = directory(robot) / f"triggers_{strengths[0]}.npz", len(strengths)
     if path.exists():
         return
-    walker, knobs = Walker(robot), frozen(robot)
-    response_lever = response(knobs)
-    keep(path, len(strengths), lambda i: one_trigger_run(walker, int(seed) + i, float(strengths[i]), expected, threshold["velocity"], match, response_lever))
-
-
-def record_quiet(robot: str) -> None:
-    """Record Stage J mishap-free trigger false-alarm episodes."""
-    expected, threshold, _, score = sensors(robot)
+    _, threshold, _, score = sensors(robot)
     match = matched(score, threshold["velocity"], FIT, CALIBRATE)
-    path = directory(robot) / "quiet.npz"
-    if path.exists():
-        return
-    walker, knobs = Walker(robot), frozen(robot)
-    response_lever = response(knobs)
-    keep(path, QUIET_RUNS, lambda i: one_trigger_run(walker, QUIET_SEED + i, None, expected, threshold["velocity"], match, response_lever))
+    walker, response_lever = Walker(robot), response(frozen(robot))
+    keep(path, n, lambda i: one_trigger_run(walker, int(seed) + i, None if strengths is None else float(strengths[i]), threshold["velocity"], match, response_lever))
 
 
 def record_knobs(robot: str, strength: str | float) -> None:
@@ -201,11 +136,6 @@ def record_knobs(robot: str, strength: str | float) -> None:
     keep(path, len(strengths), lambda i: alarm_state(walker, int(seed) + i, "push", float(strengths[i]), expected, threshold, levers, WATCH))
 
 
-def alarm_dim(actuated: int) -> int:
-    """How many numbers `alarm_state` puts in `x` for a robot with this many actuated joints."""
-    return feature_dim(actuated)
-
-
 def record_residual(robot: str, practice: str | int) -> None:
     """Record one Stage J contextual residual search, confirmation, and test cohort."""
     practice_idx = int(practice)
@@ -213,11 +143,11 @@ def record_residual(robot: str, practice: str | int) -> None:
     if test_path.exists():
         return
     seed0 = RESIDUAL_SEED[robot] + practice_idx * RESIDUAL_GAP
-    low, high = pushes_of(robot)
+    low, high = PRACTICE_ROBOTS[robot][2]           # Stage G/I's practice push interval
     strengths = np.random.default_rng([seed0, 3]).uniform(low, high, SEARCH + CONFIRM)
     expected, threshold = sensors(robot)[:2]
     walker, path = Walker(robot), directory(robot) / f"residual_{practice_idx}.csv"
-    dim = alarm_dim(walker.model.nu)
+    dim = feature_dim(walker.model.nu)
     rows = residual_rows(path, repair=True)
     if len(rows) and (rows.shape[1] != 18 + dim or len(rows) > SEARCH + CONFIRM or not np.array_equal(rows[:, 0], seed0 + np.arange(len(rows)))):
         raise ValueError(f"Unexpected residual trials in {path}")
@@ -277,14 +207,9 @@ def record_residual(robot: str, practice: str | int) -> None:
     keep(test_path, len(plan), one_test)
 
 
-def quiet_log(robot: str) -> dict[str, np.ndarray]:
-    """Load quiet baseline logs for `robot`."""
-    return sensors(robot)[2]
-
-
 def record_contact_quiet(robot: str) -> dict[str, Any]:
     """Fit torque-based contact estimator and record noisy quiet runs for threshold calibration."""
-    spec = fit_contact(Walker(robot).model, quiet_log(robot), FIT)
+    spec = fit_contact(Walker(robot).model, sensors(robot)[2], FIT)
     path, meta = directory(robot) / "contact_quiet.npz", directory(robot) / "contact.json"
     write_json(meta, spec)
     if path.exists():
@@ -298,11 +223,7 @@ def record_contact_quiet(robot: str) -> dict[str, Any]:
 
 def record_contact(robot: str, strength: str | float) -> None:
     """Record Stage J estimated-contact + full-noise push evaluations."""
-    meta_path = directory(robot) / "contact.json"
-    spec = read_json(meta_path) if meta_path.exists() else record_contact_quiet(robot)
-    if not (directory(robot) / "contact_quiet.npz").exists():
-        record_contact_quiet(robot)
-        spec = read_json(meta_path)
+    spec = record_contact_quiet(robot)
     normal = load_npz(directory(robot) / "contact_quiet.npz")
     expected, threshold = sensors(robot, normal)[:2]
     strengths, seed = tests_of(robot)[float(strength)]
@@ -328,10 +249,10 @@ def trigger_work(triggers: Mapping[str, Any]) -> dict[str, Any]:
     return {"prevented": prevented, "doing_work": prevented["velocity"] > prevented["gyro"] and prevented["velocity"] > prevented["blind"]}
 
 
-def episode_falls(times: np.ndarray | list[float], alarms: np.ndarray | list[int], untreated: np.ndarray | list[bool], horizon: int = WATCH) -> np.ndarray:
+def episode_falls(times: np.ndarray | list[float], alarms: np.ndarray | list[int], untreated: np.ndarray | list[bool]) -> np.ndarray:
     """Read a branch on the common episode clock, preserving untreated falls on misses."""
     times_arr, alarms_arr = np.asarray(times, float), np.asarray(alarms, int)
-    return np.where(alarms_arr >= 0, alarms_arr + np.rint(times_arr * CTRL_HZ) < horizon, untreated)
+    return np.where(alarms_arr >= 0, alarms_arr + np.rint(times_arr * CTRL_HZ) < WATCH, untreated)
 
 
 def _paired(
@@ -344,7 +265,7 @@ def _paired(
     """Paired falls where `alarms` says the trigger fired. A missing fall time means the robot stayed up."""
     resp_arr, carry_arr = np.asarray(response_falls, float), np.asarray(carry_falls, float)
     fired = np.asarray(alarms) >= 0
-    out: dict[str, Any] = {"alarms": int(fired.sum()), "runs": int(len(resp_arr))}
+    out: dict[str, Any] = {"alarms": int(fired.sum()), "runs": len(resp_arr)}
     if untreated is not None:
         treated = episode_falls(resp_arr, alarms, untreated)
         out["all_episodes"] = compare(treated, np.asarray(untreated, bool), rng)
@@ -419,7 +340,7 @@ def tables() -> dict[str, Any]:
                 if not np.array_equal(test["seed"], expected_seeds):
                     raise ValueError(f"Unexpected residual test coverage in {test_path}")
                 fell = episode_falls(test["fall_s"], test["alarm_row"][:, None], test["fell_unwarned"][:, None])
-                practices.append({"adopted": adopted_mean(rows), "falls_reported": int(fell[:, 0].sum()), "falls_mean_action": int(fell[:, 1].sum()), "runs": int(len(fell))})
+                practices.append({"adopted": adopted_mean(rows), "falls_reported": int(fell[:, 0].sum()), "falls_mean_action": int(fell[:, 1].sum()), "runs": len(fell)})
         if practices:
             part["residual"] = practices
         contact, part["coverage"]["estimated_contact"] = completed_cells(robot, "contact")
@@ -512,25 +433,16 @@ def write_note(result: Mapping[str, Any]) -> None:
 
 def record(robot: str, part: str, arg: str | None = None) -> None:
     """Record one Stage J cell under concurrency and per-cell locks."""
+    parts: dict[str, Callable[..., Any]] = {
+        "triggers": record_triggers,
+        "quiet": record_triggers,
+        "knobs": record_knobs,
+        "residual": record_residual,
+        "contact-quiet": record_contact_quiet,
+        "contact": record_contact,
+    }
     with one_walker(), job_lock(robot, part, arg):
-        if part == "triggers":
-            assert arg is not None
-            record_triggers(robot, arg)
-        elif part == "knobs":
-            assert arg is not None
-            record_knobs(robot, arg)
-        elif part == "quiet":
-            record_quiet(robot)
-        elif part == "residual":
-            assert arg is not None
-            record_residual(robot, arg)
-        elif part == "contact-quiet":
-            record_contact_quiet(robot)
-        elif part == "contact":
-            assert arg is not None
-            record_contact(robot, arg)
-        else:
-            raise SystemExit(f"unknown part {part}")
+        parts[part](robot, *([] if arg is None else [arg]))
 
 
 if __name__ == "__main__":

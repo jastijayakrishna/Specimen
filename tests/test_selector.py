@@ -1,12 +1,12 @@
 """Stage N seeds are fresh, the learned policy falls back to the best single response when readings carry no signal, and the
 Stage N and N2 verdicts rebuild from their archives."""
 
-import gzip
 import json
 
 import numpy as np
 import pytest
 
+from robot.checkpoint import read_trials
 from robot.paths import RESULTS
 from robot.selector import PRACTICE_N, STAGES, TEST_N, cases, cross_validated, tables
 
@@ -32,7 +32,7 @@ def test_single_beats_a_network_on_noise():
 def test_stage_rebuilds_from_the_archive(stage):
     robots, practice, test = STAGES[stage]
     suffix = "" if stage == "n" else f"-{stage}"
-    rows = json.loads(gzip.decompress((RESULTS / f"selector{suffix}-trials.json.gz").read_bytes()))
+    rows = read_trials(RESULTS / f"selector{suffix}-trials.json.gz")
     for robot in robots:
         assert [(r["seed"], r["strength"]) for r in rows[robot]["practice"]] == [c for p in practice for c in cases(robot, p)]
         assert [r["seed"] for r in rows[robot]["test"]] == [s for s, _ in cases(robot, test)]

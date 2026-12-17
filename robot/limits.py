@@ -9,20 +9,17 @@ moves are Stage P's network.
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import gyro_rule, limited
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.core import TEST_STRENGTH, alarm, gyro_rule, limited, network, recover
 from robot.new_moves import OUT as STAGE_P
-from robot.new_moves import alarm, network, recover, unpack
+from robot.new_moves import unpack
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import case, menu, stage_n2_policy
 from robot.stats import compare
 from robot.walker import DECIMATION
@@ -108,7 +105,7 @@ def run(stage: Stage, workers: int) -> None:
         print(calibration, flush=True)
         chunks = list(pool.map(record, [(stage, start, calibration["gyro"], theta) for start in range(0, TEST_N, CHUNK)]))
     rows = [r for chunk in chunks for r in chunk]
-    stage.trials.write_bytes(gzip.compress(json.dumps({"calibration": calibration, "rows": rows}).encode(), mtime=0))
+    write_trials(stage.trials, {"calibration": calibration, "rows": rows})
     result = tables(rows, calibration)
     write_json(stage.out, result)
     print(result["falls"], result["moves"]["falls"], result["verdicts"], result["knob_rows_agree"])

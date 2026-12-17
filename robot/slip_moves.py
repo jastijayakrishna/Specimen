@@ -5,20 +5,17 @@ six-knob recovery helps. Protocol in report/notes.md.
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, write_json
-from robot.core import gyro_rule, realistic_walker
-from robot.new_moves import BASE, arms, network, train, unpack
+from robot.checkpoint import Checkpoint, write_json, write_trials
+from robot.core import TEST_STRENGTH, arms, gyro_rule, network, realistic_walker
+from robot.new_moves import BASE, train, unpack
 from robot.notice import FLOORS
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 from robot.walker import Walker
@@ -71,7 +68,7 @@ def run(workers: int) -> None:
     trained = train("g1", workers, PRACTICE_SEED, partial(slippery, calibration["gyro"]))
     with ProcessPoolExecutor(workers) as pool:
         rows = [r for chunk in pool.map(record, [(s, calibration["gyro"], trained["theta"]) for s in range(0, TEST_N, CHUNK)]) for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps(rows).encode(), mtime=0))
+    write_trials(TRIALS, rows)
     result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tables(rows, calibration)
     write_json(OUT, result)
     print(result["falls"], result["moves_vs_knob"], result["success"])

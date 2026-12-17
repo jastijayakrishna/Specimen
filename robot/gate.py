@@ -5,17 +5,14 @@ fall. Protocol in report/notes.md. The margin is chosen on Stage N2's practice p
 """
 
 import argparse
-import gzip
-import json
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import realistic_walker
+from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.core import TEST_STRENGTH, realistic_walker
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import arrays, case, ensemble, menu
 from robot.stats import compare
 
@@ -26,7 +23,7 @@ ALPHA = 0.05 / 2
 
 
 def practice() -> tuple[np.ndarray, np.ndarray, str]:
-    rows = json.loads(gzip.decompress((RESULTS / "selector-n2-trials.json.gz").read_bytes()))["h1"]["practice"]
+    rows = read_trials(RESULTS / "selector-n2-trials.json.gz")["h1"]["practice"]
     return *arrays(rows, list(menu("h1"))), read_json(RESULTS / "selector-n2.json")["h1"]["practice"]["model"]
 
 
@@ -92,7 +89,7 @@ def run(workers: int) -> None:
     print("margin", chosen["margin"], flush=True)
     with ProcessPoolExecutor(workers) as pool:
         rows = [r for chunk in pool.map(record, range(0, TEST_N, CHUNK)) for r in chunk]
-    TRIALS.write_bytes(gzip.compress(json.dumps({"rows": rows}).encode(), mtime=0))
+    write_trials(TRIALS, {"rows": rows})
     result = tables(rows, chosen)
     write_json(OUT, result)
     print(result["falls"], result["caused"], result["verdicts"])

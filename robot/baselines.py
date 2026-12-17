@@ -17,14 +17,13 @@ import torch
 
 from robot.alarm import threshold_matching
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, MOVE_ROWS, build_episode, quiet_walk, realistic_walker, respond, to_alarm
-from robot.evolve import evolve, spread
-from robot.new_moves import LIMIT, VALIDATION_N, alarm, network, practice_seeds, recover, score, unpack
+from robot.core import HORIZON, MOVE_LIMIT, MOVE_ROWS, TEST_STRENGTH, alarm, build_episode, network, quiet_walk, realistic_walker, recover, respond, score, to_alarm
+from robot.evolve import VALIDATION_N, evolve, spread
 from robot.new_moves import OUT as STAGE_P
+from robot.new_moves import practice_seeds, unpack
 from robot.new_moves import setup as stage_p_setup
 from robot.new_moves import state as stage_p
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
 from robot.walker import Walker
@@ -68,7 +67,7 @@ def feedback(gains: np.ndarray) -> Any:
         out[PITCH] = gains[0] * g[0] + gains[1] * w[1]
         out[ANKLE] = gains[2] * g[0] + gains[3] * w[1]
         out[ROLL] = gains[4] * g[1] + gains[5] * w[0]
-        return np.clip(out, -LIMIT, LIMIT)
+        return np.clip(out, -MOVE_LIMIT, MOVE_LIMIT)
 
     return move
 

@@ -1,13 +1,11 @@
-import gzip
 import json
 
 import numpy as np
 import pytest
 
 from robot.arm_moves import OUT, TEST_N, TEST_SEED, TRIALS, armed, recover, shapes, tables, unpack
-from robot.checkpoint import read_json
-from robot.core import HORIZON, respond
-from robot.new_moves import alarm
+from robot.checkpoint import read_json, read_trials
+from robot.core import HORIZON, alarm, respond
 from robot.selector import menu
 
 
@@ -26,7 +24,7 @@ def test_a_network_that_outputs_nothing_leaves_the_knob_response_exactly() -> No
 
 @pytest.mark.slow
 def test_stage_w_rebuilds_from_its_archive() -> None:
-    rows = json.loads(gzip.decompress(TRIALS.read_bytes()))
+    rows = read_trials(TRIALS)
     assert [r["seed"] for r in rows] == list(range(TEST_SEED, TEST_SEED + TEST_N))
     saved = read_json(OUT)
     assert json.loads(json.dumps(tables(rows, saved["calibration"]))) == {k: v for k, v in saved.items() if k not in ("training", "theta")}

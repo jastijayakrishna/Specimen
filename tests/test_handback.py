@@ -1,5 +1,4 @@
 import copy
-import gzip
 import json
 from types import SimpleNamespace
 
@@ -7,9 +6,9 @@ import numpy as np
 import pytest
 import torch
 
-from robot.core import build_episode, realistic_walker, respond, steps, to_alarm
+from robot.checkpoint import read_trials
+from robot.core import TEST_STRENGTH, build_episode, realistic_walker, respond, steps, to_alarm
 from robot.handback import ARMS, OUT, TEST_N, TEST_SEED, TRIALS, handback, outcome, tables
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.walker import DECIMATION
 
@@ -41,6 +40,6 @@ def test_the_arms_are_the_deployed_recovery_and_change_nothing_when_nothing_was_
 
 @pytest.mark.slow
 def test_stage_t_rebuilds_from_its_archive() -> None:
-    rows = json.loads(gzip.decompress(TRIALS.read_bytes()))["rows"]
+    rows = read_trials(TRIALS)["rows"]
     assert [r["seed"] for r in rows] == list(range(TEST_SEED, TEST_SEED + TEST_N))
     assert json.loads(json.dumps(tables(rows))) == json.loads(OUT.read_text())

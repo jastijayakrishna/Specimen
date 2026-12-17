@@ -30,7 +30,7 @@ def matched(score: dict[str, np.ndarray], velocity_threshold: float, fit: int = 
     return {
         "gyro_threshold": gyro_threshold,
         "velocity_false_alarms": target,
-        "of": int(len(velocity)),
+        "of": len(velocity),
         "gyro_false_alarms": gyro_hits,
         "blind_rate": target / len(velocity) if len(velocity) else 0.0,
         "blind_rows": rows,
@@ -98,57 +98,41 @@ def rollout_baseline(
     watch: TriggerWatch,
     horizon: int,
     *,
-    stop_on_triggers: int | None = None,
     watch_before_fall: bool = False,
     track_fn: Callable[[], float] | None = None,
     observe_until: int | None = None,
-) -> tuple[dict[str, tuple[tuple[Any, ...], np.ndarray, int]], int | None, dict[str, Any] | None, list[float], dict[str, Any] | None]:
-    """Run an unintervened episode while collecting first-firing trigger snapshots.
+) -> tuple[dict[str, tuple[tuple[Any, ...], np.ndarray, int]], int | None, list[float]]:
+    """Run an unintervened episode while collecting first-firing trigger snapshots: (caught, the fall's row or None, tracked errors).
 
-    Returns `(caught, fall_index, fall_row, tracked_errors, last_row)`.
-    """
+    watch_before_fall: the falling row is watched too. observe_until: sensing stops once this many triggers are caught."""
     caught: dict[str, tuple[tuple[Any, ...], np.ndarray, int]] = {}
     errors: list[float] = []
-    fall_index: int | None = None
-    fall_row: dict[str, Any] | None = None
-    last_row: dict[str, Any] | None = None
-
     for index in range(horizon):
         sensing = observe_until is None or len(caught) < observe_until
         row = run.step(observe=sensing)
-        last_row = row
         if track_fn is not None:
             errors.append(track_fn())
-        if watch_before_fall and sensing:
+        fell = fallen(row["height"], row["tilt"], run.walker.fall_height)
+        if sensing and (watch_before_fall or not fell):
             for name, alarm in watch.see(row).items():
                 caught[name] = (run.save(), row["felt_v"].copy(), alarm)
-        if fallen(row["height"], row["tilt"], run.walker.fall_height):
-            fall_index = index
-            fall_row = row
-            break
-        if not watch_before_fall and sensing:
-            for name, alarm in watch.see(row).items():
-                caught[name] = (run.save(), row["felt_v"].copy(), alarm)
-        if stop_on_triggers is not None and len(caught) >= stop_on_triggers:
-            break
-    return caught, fall_index, fall_row, errors, last_row
+        if fell:
+            return caught, index, errors
+    return caught, None, errors
 
 
 def forward(
     walker: Walker,
     seed: int,
     strength: float | None,
-    expected: Any,
     velocity_threshold: float,
     gyro_threshold: float,
     blind: int | None,
-    limit: int = SECONDS * CTRL_HZ,
 ) -> tuple[Episode, dict[str, tuple[tuple[Any, ...], np.ndarray, int]], bool]:
     """Run one unintervened episode, snapshotting simulator state at each trigger's first firing."""
-    del expected
     run = Episode(walker, seed, "push" if strength is not None else None, strength)
     watch = TriggerWatch(velocity_threshold, gyro_threshold, blind)
-    caught, fall_index, _, _, _ = rollout_baseline(run, watch, limit, watch_before_fall=True)
+    caught, fall_index, _ = rollout_baseline(run, watch, SECONDS * CTRL_HZ, watch_before_fall=True)
     return run, caught, fall_index is not None
 
 
@@ -185,17 +169,10 @@ def fit_contact(model: Any, log: dict[str, np.ndarray], fit: int = 50) -> dict[s
     force, torque = log["foot_force"][:fit], log["torque"][:fit]
     best: dict[str, Any] | None = None
     for kind in JOINT_KINDS:
-        picked: list[tuple[int, float, float]] | None = []
-        for side, foot in (("left", 0), ("right", 1)):
-            index = actuated_index(model, side, kind)
-            if index is None:
-                picked = None
-                break
-            threshold, accuracy = fit_threshold(torque[:, :, index], force[:, :, foot] >= CONTACT_N)
-            assert picked is not None
-            picked.append((index, threshold, accuracy))
-        if not picked:
+        indices = [actuated_index(model, side, kind) for side in ("left", "right")]
+        if None in indices:
             continue
+        picked = [(index, *fit_threshold(torque[:, :, index], force[:, :, foot] >= CONTACT_N)) for foot, index in enumerate(indices)]
         score = [accuracy for _, _, accuracy in picked]
         if best is None or float(np.mean(score)) > best["balanced_accuracy"]:
             best = {

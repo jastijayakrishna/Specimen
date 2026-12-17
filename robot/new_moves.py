@@ -16,23 +16,21 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json
-from robot.core import HORIZON, KNOBS, Alarm, build_episode, limited, realistic_walker, respond, response, to_alarm
-from robot.evolve import BATCH, POPULATION, evolve, spread
+from robot.core import KNOBS, TEST_STRENGTH, alarm, limited, network, realistic_walker, recover, response, score
+from robot.evolve import BATCH, POPULATION, RATE, SIGMA, learn
 from robot.paths import DATA, RESULTS
 from robot.playground import SPECS, out, realistic
-from robot.realistic_search import TEST_STRENGTH
 from robot.selector import menu
 from robot.stats import compare
-from robot.walker import CTRL_HZ, Walker
+from robot.walker import Walker
 
 ROOT = DATA / "new_moves"
 OUT = RESULTS / "new-moves.json"
 BASE = {"g1": "realistic_0", "h1": "realistic_0", "t1": "t1_0", "pg_g1": "pg_g1_2", "bh2": "bh2_1"}
 FORCES = {"g1": (1.15, 1.45), "h1": (1.0, 1.6), "t1": (0.6, 1.0), "pg_g1": (1.4, 1.8), "bh2": (0.8, 1.2)}  # practice leans hard: most milder pushes end upright anyway
-PRACTICE_SEED, PRACTICE_N, VALIDATION_N = {"g1": 840_000, "h1": 842_000, "t1": 1_040_000, "pg_g1": 1_140_000, "bh2": 1_340_000}, 800, 200
+PRACTICE_SEED, PRACTICE_N = {"g1": 840_000, "h1": 842_000, "t1": 1_040_000, "pg_g1": 1_140_000, "bh2": 1_340_000}, 800
 TEST_SEED, TEST_N = {"g1": 846_000, "h1": 847_000, "t1": 1_050_000, "pg_g1": 1_150_000, "bh2": 1_350_000}, 512
-LIMIT, HIDDEN = 0.25, 16
-SIGMA, RATE = 0.05, 0.03
+HIDDEN = 16
 
 
 def size(walker: Walker) -> tuple[int, int]:
@@ -52,43 +50,6 @@ def unpack(theta: np.ndarray, robot: str) -> list[np.ndarray]:
         out.append(theta[at : at + n].reshape(shape))
         at += n
     return out
-
-
-def count(robot: str) -> int:
-    return sum(int(np.prod(s)) for s in shapes(robot))
-
-
-def offset(layers: list[np.ndarray], row: dict[str, Any], walker: Walker, since: int) -> np.ndarray:
-    """The joint-target offset from what the robot senses now; zero output layer means no change."""
-    t = since / CTRL_HZ
-    s = np.concatenate([row["q"] - walker.default, 0.1 * row["qd"], row["gyro"], row["gravity"], row["felt_v"], [t, np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)]])
-    w1, b1, w2, b2 = layers
-    return LIMIT * np.tanh(w2 @ np.tanh(w1 @ s + b1) + b2)
-
-
-def alarm(walker: Walker, gyro: float, seed: int, strength: float) -> Alarm | None:
-    """A forced push walked to its gyro alarm. None without an alarm or after a fall."""
-    return to_alarm(build_episode(walker, seed, strength, True), gyro)[0]
-
-
-def network(layers: list[np.ndarray], walker: Walker) -> Callable[[dict[str, Any], int], np.ndarray]:
-    return lambda row, k: offset(layers, row, walker, k)
-
-
-def arms(walker: Walker, gyro: float, seed: int, strength: float, base: tuple[Any, ...], moves: dict[str, Any]) -> dict[str, Any]:
-    """A push walked to its gyro alarm, then whether each move (None: the knob response alone) fell from the state saved there."""
-    at = alarm(walker, gyro, seed, strength)
-    return {"seed": seed, "alarm": None} if at is None else {"seed": seed, "alarm": at.row} | {k: recover(at, base, m)[0] for k, m in moves.items()}
-
-
-def recover(case: Alarm, base: tuple[Any, ...], move: Callable[[dict[str, Any], int], np.ndarray] | None, moved: list | None = None) -> tuple[bool, float]:
-    """The knob response from the alarm, with the move's joint offsets: (fell, share of the rest of the run survived)."""
-    fall = respond(case, base, move, moved)
-    return fall is not None, 1.0 if fall is None else (fall - case.row) / (HORIZON - case.row - 1)
-
-
-def score(fell: bool, survived: float) -> float:
-    return (0.0 if fell else 1.0) + 0.5 * survived
 
 
 state: dict[str, Any] = {}
@@ -139,32 +100,11 @@ def practice_seeds(robot: str, start: int | None = None) -> list[tuple[int, floa
 
 
 def train(robot: str, workers: int, start: int | None = None, setting: Setting = None) -> dict[str, Any]:
-    """Antithetic evolution strategies with rank-shaped scores; the mean is kept when it scores best on the validation cases.
-
-    start: the first practice seed (Stage P's by default); setting: as in setup."""
+    """Stage P's training on the robot's practice pushes. start: the first practice seed (Stage P's by default); setting: as in setup."""
     start = PRACTICE_SEED[robot] if start is None else start
     progress = Checkpoint(ROOT / f"train-{robot}{'' if start == PRACTICE_SEED[robot] else f'-{start}'}.json", {"robot": robot, "population": POPULATION, "batch": BATCH, "sigma": SIGMA, "rate": RATE})
-    rng = np.random.default_rng([start, 7])
-    theta = np.zeros(count(robot))
-    first = shapes(robot)[0]
-    theta[: int(np.prod(first))] = rng.normal(0, 1 / np.sqrt(first[1]), int(np.prod(first)))
     with ProcessPoolExecutor(workers, initializer=setup, initargs=(robot, practice_seeds(robot, start), setting)) as pool:
-        validation = list(range(VALIDATION_N))
-
-        def scores(thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-            return spread(pool, workers, evaluate, thetas, ids)
-
-        if not progress.rows.get("generations"):
-            progress.rows["knob_validation"] = [float(scores([np.zeros_like(theta)], validation)[0].mean())]
-        history = evolve(progress, "theta", theta, rng, scores, np.arange(VALIDATION_N, pool.submit(len_cases).result()), validation, SIGMA, RATE, robot)
-    checked = [h for h in history if "validation" in h]
-    best = max(checked, key=lambda h: h["validation"])
-    return {
-        "knob_validation": progress.rows["knob_validation"][0],
-        "best": {k: best[k] for k in ("generation", "validation")},
-        "theta": best["theta"],
-        "curve": [(h["generation"], h["batch_fitness"], h.get("validation")) for h in history],
-    }
+        return learn(progress, np.random.default_rng([start, 7]), shapes(robot), pool, workers, evaluate, pool.submit(len_cases).result(), robot)
 
 
 def len_cases() -> int:
