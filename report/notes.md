@@ -1539,3 +1539,17 @@ Written 2026-12-17 after Stage Q2 was read, and committed before any Stage Q3 se
 3. **Test.** 1,024 fresh pushes at 1.5 m/s, seeds 1,070,000–1,071,023. From each alarm state: the knob response alone, with Stage P's moves (learned on the shipped walker, unchanged), and with Stage Q3's moves.
 4. **Success, fixed now.** Fewer falls with Stage Q3's moves than with the knob response alone on the retrained walker, exact two-sided McNemar p < 0.05. Stage Q3's moves against Stage P's are reported as secondary.
 5. **Known before the run.** A smoke check on throwaway seeds 1,069,990–1,069,999: the new code's knob arm on the retrained walker gave Stage Q2's outcome on all 10, and zero networks left it unchanged. No Stage Q3 seed was run. Runs after Stage T4.
+
+## Stage Q3 results (`results/ppo-moves.json`): fresh seeds, read once
+
+Recorded 2026-12-17. **Met.** On the PPO-retrained H1, Stage Q3's moves cut falls from 145 to 108 of 1,024 fresh pushes (56 prevented / 19 caused, 3.6 points, 95% interval 2.1 to 5.3, exact McNemar p 2 × 10⁻⁵). All 1,024 pushes alarmed.
+
+| Falls of 1,024 fresh 1.5 m/s pushes, PPO-retrained H1 | Falls | Against the knob response |
+|---|---:|---|
+| Knob response alone | 145 (14.2%) | |
+| + Stage P's moves (learned on the shipped walker, unchanged) | 115 (11.2%) | 64 / 34, p 0.003 (exploratory) |
+| + Stage Q3's moves (learned on this walker) | **108 (10.5%)** | 56 / 19, p 2 × 10⁻⁵ |
+
+Secondary, Stage Q3's moves against Stage P's: 40 / 33, 0.7 points (−1.0 to 2.2), p 0.48, no detectable difference. Training kept generation 29 (validation 1.361 against the knob response's 1.341; on the shipped walker Stage P went from 1.175 to 1.364): the retrained walker survives most practice pushes already, so validation had little room, yet the fresh 1.5 m/s test shows a clear gain. The knob arm's 145 here matches Stage Q2's 140 for the same walker on other fresh pushes.
+
+What this changes. Retraining and the add-on combine: on top of PPO retraining the moves still cut a quarter of the falls. The moves learned on the shipped walker carry, unchanged, to the retrained one, and relearning them added nothing detectable. One retrained walker, one robot.
