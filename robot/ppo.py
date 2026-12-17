@@ -208,6 +208,15 @@ def test_case(task: tuple[int, dict[str, Any]]) -> dict[str, Any]:
     return row | {"alarm": case.row, "knob": recover(case, worker["base"], None)[0], "moves": recover(case, worker["base"], worker["moves"])[0]}
 
 
+def tested(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The verdict from the test rows: the learned moves against the PPO-retrained walker (the rule), the ES one and the knob response."""
+    fell = {k: np.array([r[k] for r in rows]) for k in ("knob", "moves", "ppo", "es")}
+    against = {k: compare(fell["moves"], fell[k], np.random.default_rng(0)) for k in ("ppo", "es", "knob")}
+    c = against["ppo"]
+    return {"test": {"pushes": len(rows), "alarmed": sum(r["alarm"] is not None for r in rows), "falls": {k: int(v.sum()) for k, v in fell.items()}, "moves_vs": against, "rows": rows},
+            "verdict": "add-on better" if c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < ALPHA else "PPO better" if c["difference_in_fall_rate"] > 0 and c["mcnemar_p"] < ALPHA else "neither"}
+
+
 def test(workers: int) -> None:
     result = read_json(OUT)
     with ProcessPoolExecutor(2) as pool:
@@ -216,14 +225,7 @@ def test(workers: int) -> None:
     seeds = list(range(TEST_SEED, TEST_SEED + TEST_N))
     progress = Checkpoint(ROOT / "test.json", {"seeds": [seeds[0], len(seeds)]})
     rows = progress.collect_in("rows", [(s, plan) for s in seeds], test_case, workers)
-    fell = {k: np.array([r[k] for r in rows]) for k in ("knob", "moves", "ppo", "es")}
-    against = {k: compare(fell["moves"], fell[k], np.random.default_rng(0)) for k in ("ppo", "es", "knob")}
-    c = against["ppo"]
-    result |= {
-        "quiet_walking": walking | {"original": read_json(RESULTS / "baselines.json")["quiet_walking"]["original"]},
-        "test": {"pushes": len(rows), "alarmed": sum(r["alarm"] is not None for r in rows), "falls": {k: int(v.sum()) for k, v in fell.items()}, "moves_vs": against, "rows": rows},
-        "verdict": "add-on better" if c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < ALPHA else "PPO better" if c["difference_in_fall_rate"] > 0 and c["mcnemar_p"] < ALPHA else "neither",
-    }
+    result |= {"quiet_walking": walking | {"original": read_json(RESULTS / "baselines.json")["quiet_walking"]["original"]}} | tested(rows)
     write_json(OUT, result)
     print(result["test"]["falls"], result["verdict"], {k: v["tracking_error_m_s"] for k, v in walking.items()})
 

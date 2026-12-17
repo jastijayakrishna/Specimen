@@ -11,14 +11,14 @@ from typing import Any
 import numpy as np
 from scipy.stats import fisher_exact, mannwhitneyu
 
-from robot.checkpoint import Checkpoint, write_json
+from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.core import HORIZON, build_episode, lever, realistic_walker, respond, to_alarm, tracking_error
 from robot.paths import DATA, RESULTS
 from robot.selector import menu
 from robot.stats import compare
 from robot.walker import fallen
 
-ROOT, OUT = DATA / "hidden_damage", RESULTS / "hidden-damage.json"
+ROOT, OUT, TRIALS = DATA / "hidden_damage", RESULTS / "hidden-damage.json", RESULTS / "hidden-damage-trials.json.gz"
 KNEE = 3                                                  # the left knee's actuator on the G1 and the H1
 KNEE_TORQUE = {"g1": 8.7, "h1": 29.0}                     # mean |knee torque| in quiet walking, N m (throwaway seeds 0-4)
 LEVELS = [("healthy", 1.0)] + [("strength", s) for s in (0.8, 0.6, 0.5, 0.4, 0.3, 0.2)] + [("friction", f) for f in (0.25, 0.5, 1.0, 2.0)]
@@ -95,31 +95,38 @@ def visible(walks: list[dict[str, Any]], healthy: list[dict[str, Any]]) -> dict[
     }
 
 
+def judged(pushes: dict[str, list[dict[str, Any]]], walks: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Each level's danger (push falls against the healthy walker's), visibility (quiet walks against the reference) and falls."""
+    levels = {}
+    for name, rows in pushes.items():
+        danger = {arm: compare(np.array([r[arm] for r in rows]), np.array([r[arm] for r in pushes["healthy 1.0"]]), np.random.default_rng(0)) for arm in ("alone", "knob")}
+        seen = visible(walks[name], walks["reference"])
+        dangerous = danger["alone"]["difference_in_fall_rate"] > 0 and danger["alone"]["mcnemar_p"] < ALPHA
+        levels[name] = {"danger": danger, "visibility": seen, "dangerous": dangerous} | {f"hidden_from_{m}": dangerous and seen[f"{m}_p"] >= ALPHA for m in ("owner", "behaviour", "joint")} | {
+            "falls": {arm: sum(r[arm] for r in rows) for arm in ("alone", "knob")}}
+    return levels
+
+
 def run(workers: int) -> None:
     result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     with ProcessPoolExecutor(workers) as pool:
         for robot in ("g1", "h1"):
             falls = {s: sum(pool.map(unaided, [(robot, s, SCREEN_SEED + i) for i in range(SCREEN_N)])) for s in SCREEN}
             strength = min(SCREEN, key=lambda s: abs(falls[s] - SCREEN_N / 2))
             print(robot, falls, strength, flush=True)
             reference = list(pool.map(quiet, [(robot, "healthy", 1.0, REFERENCE_SEED + i) for i in range(QUIET_N)]))
-            levels: dict[str, Any] = {}
+            walks, pushes = {}, {}
             for kind, level in LEVELS:
-                walks = list(pool.map(quiet, [(robot, kind, level, QUIET_SEED + i) for i in range(QUIET_N)]))
-                rows = [r for chunk in pool.map(record, [(robot, kind, level, strength, s) for s in range(0, PUSH_N, CHUNK)]) for r in chunk]
-                levels[f"{kind} {level}"] = {"walks": walks, "pushes": rows}
-            healthy = levels["healthy 1.0"]
-            for data in levels.values():
-                danger = {arm: compare(np.array([r[arm] for r in data["pushes"]]), np.array([r[arm] for r in healthy["pushes"]]), np.random.default_rng(0)) for arm in ("alone", "knob")}
-                seen = visible(data["walks"], reference)
-                dangerous = danger["alone"]["difference_in_fall_rate"] > 0 and danger["alone"]["mcnemar_p"] < ALPHA
-                data["verdict"] = {"danger": danger, "visibility": seen, "dangerous": dangerous} | {
-                    f"hidden_from_{m}": dangerous and seen[f"{m}_p"] >= ALPHA for m in ("owner", "behaviour", "joint")}
+                name = f"{kind} {level}"
+                walks[name] = list(pool.map(quiet, [(robot, kind, level, QUIET_SEED + i) for i in range(QUIET_N)]))
+                pushes[name] = [r for chunk in pool.map(record, [(robot, kind, level, strength, s) for s in range(0, PUSH_N, CHUNK)]) for r in chunk]
+            walks["reference"], trials[robot] = reference, pushes
+            levels = judged(pushes, walks)
             result[robot] = {"screen": {str(s): int(f) for s, f in falls.items()}, "strength": strength,
-                             "healthy_falls": {arm: sum(r[arm] for r in healthy["pushes"]) for arm in ("alone", "knob")},
-                             "levels": {n: d.get("verdict", {}) | {"falls": {arm: sum(r[arm] for r in d["pushes"]) for arm in ("alone", "knob")}} for n, d in levels.items()},
-                             "walks": {n: d["walks"] for n, d in levels.items()} | {"reference": reference}}
+                             "healthy_falls": levels["healthy 1.0"]["falls"], "levels": levels, "walks": walks}
             write_json(OUT, result)
+            write_trials(TRIALS, trials)
     for robot, r in result.items():
         print(robot, {n: (v["falls"], v.get("dangerous"), {m: v.get(f"hidden_from_{m}") for m in ("owner", "behaviour", "joint")}) for n, v in r["levels"].items()})
 

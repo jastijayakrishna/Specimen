@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 import onnxruntime as rt
 
-from robot.checkpoint import Checkpoint, append_csv_row, read_json, write_json
+from robot.checkpoint import Checkpoint, append_csv_row, read_json, write_json, write_trials
 from robot.core import HORIZON, KNOBS, build_episode, lever, respond, response, to_alarm
 from robot.paths import DATA, MENAGERIE, PLAYGROUND, RESULTS
 from robot.practice import saved
@@ -152,6 +152,10 @@ def out(robot: str) -> Any:
     return RESULTS / f"{robot}.json"
 
 
+def trials(robot: str) -> Any:
+    return RESULTS / f"{robot}-trials.json.gz"
+
+
 def fit_contact(robot: str) -> dict[str, Any]:
     """Foot contact from joint torque: the joint kind and per-foot thresholds that best match the simulator's contact on 50 quiet
     walks with exact sensing, as the sensor study chose them for the G1 and H1."""
@@ -217,6 +221,19 @@ def test_case(task: tuple[str, int, float, list[list[float]]]) -> dict[str, Any]
     return {"seed": seed, "alarm": alarm.row, "falls": [respond(alarm, choice) for choice in [lever()] + [response(k) for k in adopted]]}
 
 
+def tested(rows: list[dict[str, Any]], names: list[str], strength: float) -> dict[str, Any]:
+    """The verdict from the test rows: each adopted recovery against doing nothing, Bonferroni-corrected over the adopted."""
+    fell = np.array([[f is not None for f in r["falls"]] for r in rows])
+    comparisons = {name: compare(fell[:, 1 + i], fell[:, 0], np.random.default_rng(0)) for i, name in enumerate(names)}
+    alpha = 0.05 / max(1, len(names))
+    return {
+        "pushes": len(rows), "strength": strength, "alarmed": sum(r["alarm"] is not None for r in rows),
+        "falls": {"do_nothing": int(fell[:, 0].sum())} | {name: int(fell[:, 1 + i].sum()) for i, name in enumerate(names)},
+        "against_do_nothing": comparisons, "alpha": alpha,
+        "success": bool(names) and all(c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < alpha for c in comparisons.values()),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("robot", choices=tuple(SPECS))
@@ -247,15 +264,8 @@ def main() -> None:
         seeds = range(first + 20_000, first + 20_000 + TEST_N)
         progress = Checkpoint(DATA / robot / "test.json", {"strength": strength, "adopted": adopted, "seeds": [seeds[0], seeds[-1]]})
         rows = progress.collect_in("rows", [(robot, s, strength, adopted) for s in seeds], test_case, args.workers)
-        fell = np.array([[f is not None for f in r["falls"]] for r in rows])
-        comparisons = {name: compare(fell[:, 1 + i], fell[:, 0], np.random.default_rng(0)) for i, name in enumerate(names)}
-        alpha = 0.05 / max(1, len(names))
-        result["test"] = {
-            "pushes": TEST_N, "strength": strength, "alarmed": sum(r["alarm"] is not None for r in rows),
-            "falls": {"do_nothing": int(fell[:, 0].sum())} | {name: int(fell[:, 1 + i].sum()) for i, name in enumerate(names)},
-            "against_do_nothing": comparisons, "alpha": alpha,
-            "success": bool(names) and all(c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < alpha for c in comparisons.values()),
-        }
+        write_trials(trials(robot), rows)
+        result["test"] = tested(rows, names, strength)
     write_json(out(robot), result)
     print({k: v for k, v in result.items() if k != "practices"} | {"practices": {k: (v["adopted"], v["fisher_p"]) for k, v in result.get("practices", {}).items()}})
 

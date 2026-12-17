@@ -12,8 +12,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import baselines, core, handback, limits, new_moves, notice, selector, validation
-from robot.checkpoint import read_trials
+from robot import baselines, core, handback, hidden_damage, limits, new_moves, notice, playground, ppo, ppo_moves, selector, validation
+from robot.checkpoint import read_json, read_trials
 from robot.core import TEST_STRENGTH, build_episode, realistic_walker, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.realistic_search import branches
@@ -80,10 +80,34 @@ def test_stage_o_calibration_and_every_action() -> None:
         assert json.loads(json.dumps(notice.episode(body, thresholds, row["seed"], row["strength"]))) == row
 
 
-def test_stage_p_knob_and_learned_moves() -> None:
-    saved = json.loads(new_moves.OUT.read_text())["h1"]
+@pytest.mark.parametrize("robot", ["h1", "t1", "pg_g1", "bh2"])
+def test_stages_p_t1b_and_t4_knob_and_learned_moves(robot: str) -> None:
+    saved = read_json(new_moves.OUT)[robot]
     for row in sample(saved["test"]["rows"], lambda r: [r.get("knob"), r.get("learned")]):
-        assert json.loads(json.dumps(new_moves.test_case(("h1", row["seed"], saved["theta"])))) == row
+        assert json.loads(json.dumps(new_moves.test_case((robot, row["seed"], saved["theta"])))) == row
+
+
+@pytest.mark.parametrize("robot", ["t1", "pg_g1", "bh", "bh2"])
+def test_stages_t1_to_t3b_every_adopted_recovery(robot: str) -> None:
+    saved = read_json(playground.out(robot))
+    adopted = [[p["knobs"][k] for k in core.KNOBS] for p in saved["practices"].values() if p["adopted"]]
+    for row in sample(read_trials(playground.trials(robot)), lambda r: [f is None for f in r["falls"]]):
+        assert json.loads(json.dumps(playground.test_case((robot, row["seed"], saved["screen"]["test_strength"], adopted)))) == row
+
+
+@pytest.mark.parametrize(("robot", "kind", "level"), [("g1", "strength", 0.5), ("h1", "friction", 1.0)])
+def test_stage_dv_damage_hidden_from_the_owner(robot: str, kind: str, level: float) -> None:
+    saved, name = read_json(hidden_damage.OUT)[robot], f"{kind} {level}"
+    for row in sample(read_trials(hidden_damage.TRIALS)[robot][name], lambda r: [r["alone"], r["knob"]]):
+        assert hidden_damage.push((robot, kind, level, saved["strength"], row["seed"])) == row
+    assert json.loads(json.dumps(hidden_damage.quiet((robot, kind, level, hidden_damage.QUIET_SEED)))) == saved["walks"][name][0]
+
+
+def test_stage_q3_moves_on_the_ppo_retrained_walker() -> None:
+    saved = read_json(ppo_moves.OUT)
+    thetas = {"stage_p": read_json(new_moves.OUT)["h1"]["theta"], "stage_q3": saved["theta"]}
+    for row in sample(saved["test"]["rows"], lambda r: [r[k] for k in ppo_moves.ARMS]):
+        assert json.loads(json.dumps(ppo_moves.test_case((row["seed"], thetas)))) == row
 
 
 def test_stage_q_quiet_walking_and_every_rival() -> None:
@@ -105,6 +129,16 @@ def test_stage_q_quiet_walking_and_every_rival() -> None:
     rivals = ("knob", "learned", "open_loop", "feedback", "retrained")
     for row in sample(saved["test"]["rows"], lambda r: [r[k] for k in rivals]):
         assert baselines.test_case((row["seed"], plan)) == row
+
+
+def test_stage_q2_ppo_and_es_retrained_walkers() -> None:
+    if not (DATA / "baselines" / "finetune.json").exists():
+        pytest.skip("Stage Q's retrained weights are in the local data archive")
+    saved = read_json(ppo.OUT)
+    gyro = {k: v["gyro"] for k, v in saved["quiet_walking"].items()}
+    plan = {"theta": read_json(new_moves.OUT)["h1"]["theta"], "ppo": {"delta": saved["training"]["delta"], "gyro": gyro["ppo"]}, "es": {"delta": ppo.es_delta(), "gyro": gyro["es"]}}
+    for row in sample(saved["test"]["rows"], lambda r: [r[k] for k in ("knob", "moves", "ppo", "es")]):
+        assert json.loads(json.dumps(ppo.test_case((row["seed"], plan)))) == row
 
 
 @pytest.mark.parametrize("key", ["r", "s", "sl"])

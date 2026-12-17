@@ -1,5 +1,5 @@
 """Stage O and P seeds are fresh and disjoint; hidden changes cover every condition; a zero network leaves the knob response alone;
-the Stage O and P verdicts rebuild from their archives."""
+the Stage O, O2, Q, R, S and SL verdicts rebuild from their archives."""
 
 import json
 
@@ -40,15 +40,6 @@ def test_stage_o_rebuilds_from_the_archive():
     assert [r["seed"] for r in archive["test"]] == [s for s, _ in notice.cases("test")]
     rebuilt = notice.tables(archive["practice"], archive["test"], archive["calibration"])
     assert json.loads(json.dumps(rebuilt)) == json.loads((RESULTS / "notice.json").read_text())
-
-
-def test_stage_p_verdict_rebuilds_from_the_rows():
-    test = json.loads((RESULTS / "new-moves.json").read_text())["h1"]["test"]
-    rows = test["rows"]
-    assert [r["seed"] for r in rows] == list(range(new_moves.TEST_SEED["h1"], new_moves.TEST_SEED["h1"] + new_moves.TEST_N))
-    knob, learned = (np.array([r[k] for r in rows]) for k in ("knob", "learned"))
-    assert {"knob": int(knob.sum()), "learned": int(learned.sum())} == test["falls"]
-    assert compare(learned, knob, np.random.default_rng(0)) == test["learned_vs_knob"]
 
 
 def test_stage_q_verdicts_rebuild_from_the_rows():

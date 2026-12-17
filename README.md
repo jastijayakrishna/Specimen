@@ -172,7 +172,7 @@ python replay.py               # G1; add h1 for the H1 trial
 python replay.py --watch       # open the live 3D MuJoCo viewer
 python -m robot.watch --robot h1 --seed 847000 --mishap force --strength 1.5 --noise 1 --estimated-contact --trigger gyro --action learned   # the final system on a published test push
 python -m pytest               # fast tests
-python -m pytest -m ""         # everything (about 10 min): also rebuilds every result from its saved trials and re-simulates a sample of each archive
+python -m pytest -m ""         # everything (about 20 min on a laptop CPU): also rebuilds every main result from its saved trials and re-simulates sample pushes from most stages
 ```
 
 Each replay checks the alarm timing and both outcomes against the published trial. [Full setup and run commands](report/reproduce.md)

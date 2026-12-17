@@ -125,27 +125,22 @@ def test_case(task: tuple[str, int, list[float]]) -> dict[str, Any]:
     return {"seed": seed, "alarm": case.row, "knob": knob, "learned": learned, "offset_rad": np.mean(np.abs(moved or [np.zeros(state["walker"].model.nu)]), 0).round(4).tolist()}
 
 
+def tested(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The verdict from the test rows: the learned moves against the knob response on the pushes that raised the alarm."""
+    alarmed = [r for r in rows if r["alarm"] is not None]
+    learned, knob = np.array([r["learned"] for r in alarmed]), np.array([r["knob"] for r in alarmed])
+    c = compare(learned, knob, np.random.default_rng(0))
+    return {"test": {"pushes": len(rows), "alarmed": len(alarmed), "falls": {"knob": int(knob.sum()), "learned": int(learned.sum())}, "learned_vs_knob": c, "rows": rows},
+            "success": c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < 0.05}
+
+
 def run(robot: str, workers: int) -> None:
     trained = train(robot, workers)
     seeds = range(TEST_SEED[robot], TEST_SEED[robot] + TEST_N)
     progress = Checkpoint(ROOT / f"test-{robot}.json", {"robot": robot, "theta": trained["theta"]})
     rows = progress.collect_in("rows", [(robot, s, trained["theta"]) for s in seeds], test_case, workers)
-    alarmed = [r for r in rows if r["alarm"] is not None]
-    learned, knob = np.array([r["learned"] for r in alarmed]), np.array([r["knob"] for r in alarmed])
     result = read_json(OUT) if OUT.exists() else {}
-    result[robot] = {
-        "training": {k: v for k, v in trained.items() if k != "theta"},
-        "theta": trained["theta"],
-        "test": {
-            "pushes": len(rows),
-            "alarmed": len(alarmed),
-            "falls": {"knob": int(knob.sum()), "learned": int(learned.sum())},
-            "learned_vs_knob": compare(learned, knob, np.random.default_rng(0)),
-            "rows": rows,
-        },
-    }
-    s = result[robot]["test"]["learned_vs_knob"]
-    result[robot]["success"] = s["difference_in_fall_rate"] < 0 and s["mcnemar_p"] < 0.05
+    result[robot] = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tested(rows)
     write_json(OUT, result)
     print(result[robot]["test"], result[robot]["success"])
 

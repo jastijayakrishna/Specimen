@@ -45,22 +45,23 @@ def test_case(task: tuple[int, dict[str, list[float]]]) -> dict[str, Any]:
     return row if row["alarm"] is not None else row | dict.fromkeys(ARMS, whole(w, np.inf, worker["base"], seed, strength)[0])
 
 
+def tested(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The verdict from the test rows: Stage Q3's moves against the knob response (the rule) and against Stage P's moves."""
+    fell = {k: np.array([r[k] for r in rows]) for k in ARMS}
+    against = {k: compare(fell["stage_q3"], fell[k], np.random.default_rng(0)) for k in ("knob", "stage_p")}
+    c = against["knob"]
+    return {"test": {"pushes": len(rows), "alarmed": sum(r["alarm"] is not None for r in rows), "falls": {k: int(v.sum()) for k, v in fell.items()},
+                     "stage_q3_vs": against, "rows": rows},
+            "success": c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < 0.05}
+
+
 def run(workers: int) -> None:
     trained = train("h1", workers, PRACTICE_SEED, ppo_walker)
     thetas = {"stage_p": read_json(STAGE_P)["h1"]["theta"], "stage_q3": trained["theta"]}
     seeds = list(range(TEST_SEED, TEST_SEED + TEST_N))
     progress = Checkpoint(DATA / "ppo" / "moves-test.json", {"seeds": [seeds[0], len(seeds)], "theta": trained["theta"]})
     rows = progress.collect_in("rows", [(s, thetas) for s in seeds], test_case, workers)
-    fell = {k: np.array([r[k] for r in rows]) for k in ARMS}
-    against = {k: compare(fell["stage_q3"], fell[k], np.random.default_rng(0)) for k in ("knob", "stage_p")}
-    c = against["knob"]
-    result = {
-        "training": {k: v for k, v in trained.items() if k != "theta"},
-        "theta": trained["theta"],
-        "test": {"pushes": len(rows), "alarmed": sum(r["alarm"] is not None for r in rows), "falls": {k: int(v.sum()) for k, v in fell.items()},
-                 "stage_q3_vs": against, "rows": rows},
-        "success": c["difference_in_fall_rate"] < 0 and c["mcnemar_p"] < 0.05,
-    }
+    result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tested(rows)
     write_json(OUT, result)
     print(result["test"]["falls"], result["success"])
 
