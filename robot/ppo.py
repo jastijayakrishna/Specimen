@@ -169,8 +169,8 @@ def train(workers: int) -> dict[str, Any]:
                     optimiser.zero_grad()
                     (actor_loss + critic_loss).backward()
                     optimiser.step()
-                    losses.append(float(actor_loss))
-            row: dict[str, Any] = {"iteration": it, "mean_return": float(np.mean([e["reward"].sum() for e in episodes])), "std": float(log_std.exp().mean()), "delta": delta().tolist()}
+                    losses.append(actor_loss.item())
+            row: dict[str, Any] = {"iteration": it, "mean_return": float(np.mean([e["reward"].sum() for e in episodes])), "std": log_std.exp().mean().item(), "delta": delta().tolist()}
             if (it + 1) % CHECK == 0:
                 row["validation"] = check()
             history.append(row)
