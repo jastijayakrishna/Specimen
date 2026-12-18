@@ -1769,3 +1769,46 @@ Written 2026-12-19 while Stage CO was still running. Exploratory, on Stage ST an
 - **The look-up finds it, but only if the library holds that fault kind.** Against a library of torque and friction faults only, the ranking falls to 0.33–0.35. Adding offsets to that library costs the other kinds nothing measurable here: both libraries score about as well as the own library.
 - At 192 s: own library 0.862 (H1) and 0.784 (G1).
 - **The G1 met the 80% bar with no margin** (16 of 20; interval about ±18 points).
+
+## Stage MX results (`results/mixed-faults.json`): fresh faults, read once
+
+Full library (720 conditions), 32 s, 5-nearest:
+
+| | H1 single | H1 double | G1 single | G1 double |
+|---|---|---|---|---|
+| Dangerous; silent | 34; 16 | 37; 16 | 40; 31 | 32; 21 |
+| Spearman, silent conditions | 0.635 [0.500, 0.735] | 0.540 **[0.288, 0.720]** | 0.657 [0.530, 0.763] | 0.670 [0.465, 0.812] |
+| Silent dangerous found | 13 of 16 (81%) | **12 of 16 (75%)** | 29 of 31 (94%) | 20 of 21 (95%) |
+| Healthy flagged | 0% | 0% | 0% | 0% |
+| Harmless faults flagged | 18% | 17% | 17% | 28% |
+| Library without offsets, Spearman | 0.373 | 0.491 | 0.583 | 0.739 |
+
+- **MX1 met:** single faults of any kind pass on both robots.
+- **MX2 not met:** double faults pass on the G1 but not the H1. On the H1 the Spearman lower bound is 0.288 (bar 0.3) and 12 of 16 were found (bar 80%).
+- Silent dangerous singles found by kind, H1: strength 75%, friction 89%, offset 67%; G1: 90%, 100%, 100%.
+- At 192 s, H1 doubles: 0.512, 69% found.
+
+**Diagnosis (exploratory, on this stage's data).**
+- **The look-up names only one of the two faults.** For every missed H1 double, the 5 nearest library conditions were all faults at one of its two joints, usually the more visible one, and carried that fault's danger alone. For example, a hip-yaw strength loss with ankle friction got the hip yaw's Δ of about 0, against a true +13 points.
+- **Danger is close to additive.** With each double's two faults known exactly, the sum of each fault's library danger (3 nearest levels in its joint and kind) ranks silent doubles at 0.834 (H1) and 0.859 (G1), against 0.783 and 0.818 for singles the same way. So the bottleneck is recognising both faults, not predicting their combined danger.
+- **Fixes tried here,** each chosen on read data. H1 doubles and singles, Spearman:
+
+  | Fix | Doubles | Singles |
+  |---|---|---|
+  | None (as run) | 0.540 | 0.635 |
+  | Look-up of the residual after the first match, Δ added | 0.53 | 0.61 |
+  | Other recorded doubles added to the library | 0.51 | 0.66 |
+  | Two-signature least squares with a penalty per fault (best penalty) | 0.73 | 0.52 |
+  | **10,000 synthetic doubles in the library**, each the sum of two single faults' readings (departure from the healthy mean) with their Δ summed | **0.663** [0.47]; found 88% | 0.628 |
+
+  With the synthetic doubles, the G1 went from 0.669 to 0.797 (doubles) and from 0.656 to 0.695 (singles). Harmless faults flagged rose by 3–6 points. With 2,000 pairs there was no gain; with 40,000 slightly less than with 10,000.
+
+## Stage MP: synthetic double faults in the library (`fault_pairs.py`), fixed before any Stage MP seed was run
+
+Written 2026-12-19 after Stage MX and the diagnosis above.
+
+1. **Library**, per robot: every recorded condition of Stages ST, ST-F, CO and MX that has a 32 s window, with its Δ as recorded. Added: 10,000 draws of two single-fault library conditions (generator seed 0), with draws in the same joint dropped. Each synthetic double has readings z_a + z_b − z̄_healthy and danger Δ_a + Δ_b. Nothing is fitted.
+2. **Fresh conditions.** Per robot, 240, drawn as in Stage MX from stream (base, 1), base H1 5,100,000, G1 5,400,000: 24 healthy, 72 single faults, 144 double faults. 160 pushes of 1.25 (base + 10,000 + i) and 24 quiet walks (base + 100,000 + 100 c + i), judged as in Stage ST.
+3. **Look-up:** 5-nearest, flag above 0.05, at 32 s (192 s reported). Scored over the healthy conditions with the doubles, and with the singles.
+4. **Verdicts, fixed now, each on both robots, with the Stage MX pass bars** (Spearman ≥ 0.5 with lower bound > 0.3, ≥ 80% of silent dangerous found, ≤ 10% of healthy flagged). **MP1:** the double faults pass with the synthetic pairs. **MP2:** the single faults pass with the synthetic pairs: no harm to singles. Reported: the same library without synthetic pairs, and harmless faults flagged.
+5. **Known before the run.** The diagnosis above, and that the pair count (10,000) was chosen on Stage MX's read data. A stand-in run on Stage MX's own conditions checked the code.

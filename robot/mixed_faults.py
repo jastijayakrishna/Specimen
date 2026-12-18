@@ -28,11 +28,11 @@ def one(rng: np.random.Generator, joint: int, torque: list[float]) -> dict[str, 
     return {"joint": joint, "kind": kind, "level": round(float(level), 4), "friction_nm": round(float(level) * torque[joint], 4) if kind == "friction" else 0.0}
 
 
-def conditions(robot: str, torque: list[float]) -> list[dict[str, Any]]:
-    rng = np.random.default_rng([BASE[robot], 1])
+def conditions(robot: str, torque: list[float], base: int | None = None, single: int = SINGLE) -> list[dict[str, Any]]:
+    rng = np.random.default_rng([BASE[robot] if base is None else base, 1])
     out = [{"joint": None, "kind": "healthy", "level": 1.0}] * st.HEALTHY
     for c in range(st.CONDITIONS - st.HEALTHY):
-        faults = [one(rng, int(j), torque) for j in rng.choice(len(torque), 1 if c < SINGLE else 2, replace=False)]
+        faults = [one(rng, int(j), torque) for j in rng.choice(len(torque), 1 if c < single else 2, replace=False)]
         out.append({"joint": faults[0]["joint"], "kind": faults[0]["kind"] if len(faults) == 1 else "double", "faults": faults})
     return out
 
