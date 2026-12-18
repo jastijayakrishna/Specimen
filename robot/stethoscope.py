@@ -37,10 +37,10 @@ def joint_type(name: str) -> str:
     return name.removeprefix("left_").removeprefix("right_")
 
 
-def conditions(robot: str, torque: list[float]) -> list[dict[str, Any]]:
+def conditions(robot: str, torque: list[float], base: int | None = None) -> list[dict[str, Any]]:
     """HEALTHY unchanged conditions, then one change each in a random leg joint: motor strength 0.3-1, or Coulomb friction 0-2 times
-    that joint's mean quiet-walking torque (N m)."""
-    rng = np.random.default_rng([SEED[robot], 1])
+    that joint's mean quiet-walking torque (N m). base: the first seed (Stage ST's by default)."""
+    rng = np.random.default_rng([SEED[robot] if base is None else base, 1])
     out = [{"joint": None, "kind": "healthy", "level": 1.0}] * HEALTHY
     for _ in range(CONDITIONS - HEALTHY):
         joint, kind = int(rng.integers(len(torque))), ("strength", "friction")[rng.integers(2)]
@@ -105,9 +105,10 @@ def pushed(task: tuple[str, dict[str, Any], int]) -> int:
     return 0
 
 
-def record(task: tuple[str, int, dict[str, Any], bool]) -> dict[str, Any]:
-    robot, c, condition, push = task
-    base = SEED[robot]
+def record(task: tuple[Any, ...]) -> dict[str, Any]:
+    """(robot, condition index, condition, whether to push[, first seed])."""
+    robot, c, condition, push, *first = task
+    base = first[0] if first else SEED[robot]
     walks = [walk((robot, condition, base + 100_000 + 100 * c + i)) for i in range(WALKS)]
     falls = [pushed((robot, condition, base + 10_000 + i)) for i in range(PUSHES)] if push else None
     return {"condition": c, "falls": falls, "walks": walks}
@@ -138,7 +139,8 @@ def fitted(x: np.ndarray, y: np.ndarray, groups: np.ndarray) -> np.ndarray:
     return ridge(x, y, min(ALPHAS, key=error))
 
 
-def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, Any]], reference: list[dict[str, Any]]) -> dict[str, Any]:
+def judged(names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each condition's danger against the first (healthy) condition on the same pushes, and whether it is dangerous and silent."""
     healthy = np.array(rows[0]["falls"])
     per: list[dict[str, Any]] = []
     for cond, row in zip(conds, rows, strict=True):
@@ -148,6 +150,11 @@ def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: li
         quiet_falls = sum(w["fell"] for w in row["walks"])
         per.append({"delta": delta, "dangerous": delta >= DANGER and c["mcnemar_p"] < 0.05, "silent": quiet_falls == 0, "quiet_falls": quiet_falls,
                     "group": "healthy" if cond["joint"] is None else joint_type(names[cond["joint"]])})
+    return per
+
+
+def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, Any]], reference: list[dict[str, Any]]) -> dict[str, Any]:
+    per = judged(names, conds, rows)
     dangerous = [p for p in per if p["dangerous"]]
     silent_dangerous = sum(p["silent"] for p in dangerous)
     masking = {"dangerous": len(dangerous), "silent": silent_dangerous,

@@ -1610,3 +1610,36 @@ Written 2026-12-18 after reading Stage ST's H1 result (ST1 met; ST2 and ST3 not 
 2. **Method.** Each condition's first window of S seconds of upright quiet walking (S = 32, and 192 reported), its 1 + 2 × 12 readings scaled by the first healthy reference half as in Stage ST. Its predicted danger is the mean Δ of the 5 other conditions with the nearest scaled window (Euclidean). The library is every other condition, healthy ones included: leave one condition out. Nothing is fitted; k = 5 and S = 32 were chosen on the H1 data.
 3. **Verdicts, fixed now (G1).** **L1:** at 32 s, Spearman between predicted and measured Δ over silent conditions ≥ 0.5, with a 95% bootstrap lower bound (500 resamples of silent conditions, generator seed 0) above 0.3. **L2:** at 32 s, predicted Δ > 0.05 finds at least 80% of silent dangerous conditions while flagging at most 10% of healthy conditions. Reported: the 192 s results, the share of harmless faults flagged, the unseen-joint-kind version, and the same numbers on H1 (where the method was chosen, so not a test).
 4. **Known before the run.** On H1 (exploratory, where k and S were picked): 32 s gave Spearman 0.67 [0.57, 0.75], finding 83% of 36 silent dangerous faults, flagging 9% of harmless faults and no healthy condition. 192 s gave 0.77. G1 tests the method on a robot it was not chosen on, but with Stage ST's conditions, not fresh ones. If L1 and L2 are met, a fresh-seed test on both robots follows.
+
+## Stage ST-L results (`results/fault-library.json`): G1 read once
+
+| G1, 32 s | 5-nearest look-up | Bar |
+|---|---|---|
+| Spearman over 160 silent conditions | **0.818** [0.764, 0.857] | ≥ 0.5, lower bound > 0.3: **L1 met** |
+| Silent dangerous found | **93.8%** of 80 | ≥ 80% |
+| Healthy flagged | **0%** | ≤ 10%: **L2 met** |
+| Harmless faults flagged | 16.3% | reported |
+
+At 192 s: 0.899 [0.868, 0.920], 98.8% found, 27.6% of harmless faults flagged. Unseen-joint-kind version: 0.565 (32 s), 0.759 (192 s); on H1 it was 0.17 and 0.15. H1 (where k and S were chosen): 0.672 [0.576, 0.756], 83.3% of 36 found, no healthy condition flagged. Stage ST's own G1 verdicts, read at the same time: ST1 met (80 of 93 dangerous conditions silent, 86.0% [77.3, 92.3]), ST2 met (Spearman 0.658 [0.556, 0.747] at 192 s), ST3 32 s.
+
+## Stage ST-F: fresh faults looked up in the library, and in a grid of faults seen only walking (`fresh_faults.py`), fixed before any fresh fault was run
+
+Written 2026-12-19 after Stage ST-L and further exploratory work on Stage ST's saved data of both robots:
+- **The signature method.** As in model-based fault diagnosis (fault signatures built by injecting known faults at known sizes, isolation against the healthy noise, severity read off a fault-size curve), each fault cell (joint × strength or friction) gets a signature line through zero: the mean scaled readings per unit of severity, fitted by least squares on the library faults of that cell.
+  - A query is matched to the cell and severity (a grid of 111 values up to 1.1 × the cell's largest) whose point on the line is nearest after whitening by the healthy reference's covariance (10% shrunk to its diagonal). The healthy point, zero, is also a candidate.
+  - Its danger is read off a line fit of Δ against severity over the labelled faults of that joint kind and fault kind.
+  - Leave-one-out on Stage ST (exploratory): H1 0.761 at 32 s with the exact fault found for 78% of faults (the largest-own-deviation rule: 45%); G1 0.798, 85%.
+- **The library's size limits both methods.** With half the library as library and the other half as queries, H1 fell to 0.60 (5-nearest) and 0.62–0.63 (signature), finding 68–79% of silent dangerous faults.
+- **Recognising a fault needs only quiet walking; its danger needs 160 pushes.** So a dense grid of faults seen only walking is cheap (about 5 minutes on both robots) and can sharpen recognition, while the danger lines stay on the push-tested faults.
+
+1. **Library.** Stage ST's 240 conditions per robot: their readings, faults and Δ, and its healthy reference (first half for scaling and whitening).
+2. **Grid** (walking only). Every leg joint with motor strength 0.9, 0.8, …, 0.3 and with friction 0.25, 0.5, …, 2 times its mean quiet-walking |torque| (Stage ST's measure): 150 faults (H1), 180 (G1). 24 quiet walks each, seeds base + 100,000 + 100 f + i, base H1 3,500,000, G1 3,700,000.
+3. **Fresh faults.** 240 per robot drawn as in Stage ST (24 healthy, 216 one-joint faults) from stream (base, 1), base H1 2,800,000, G1 3,300,000. 160 pushes of 1.25 (seeds base + 10,000 + i, the same in every condition) and 24 quiet walks (base + 100,000 + 100 c + i). Δ, dangerous and silent are judged as in Stage ST, against the fresh healthy condition on the same pushes.
+4. **Three look-ups**, from each fresh condition's first 32 s window (192 s reported):
+   - **nearest**: Stage ST-L's 5-nearest library conditions, flag above 0.05.
+   - **signature**: the signature method on the library alone, flag above 0.075.
+   - **signature_grid**: the signature method with signature lines fit on the library and the grid together, danger lines on the library alone, flag above 0.075.
+
+   The flag line 0.075 was chosen on Stage ST's data of both robots.
+5. **Verdicts, fixed now, each on both robots.** A look-up **passes** on a robot when, at 32 s, its Spearman over silent conditions is ≥ 0.5 with a bootstrap lower bound above 0.3, it finds at least 80% of silent dangerous conditions, and it flags at most 10% of healthy conditions. **F1:** nearest passes on both robots. **F2:** signature_grid passes on both robots. Reported, not verdicts: signature alone; the share of faults whose exact fault (joint and kind) and joint kind each signature look-up found; harmless faults flagged; and a bootstrap interval for signature_grid's Spearman minus nearest's.
+6. **Known before the run.** The library halves above (exploratory). The grid's effect has not been measured on any data. With about 18–40 silent dangerous fresh faults per robot, the 80% bar has an interval of about ±10–15 points. Stage SF runs first.
