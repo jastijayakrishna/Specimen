@@ -1729,3 +1729,25 @@ Hidden danger is common: most faults that make the robot fall more often under p
 - **What it means:** 32 s of quiet walking, looked up against simulated faults, found 68 of 74 silent dangerous fresh faults on two robots (92%), and flagged no healthy robot.
 - **The cost** is that a quarter of harmless faults are flagged too: the check says "push-test this robot", not "this robot will fall".
 - **Diagnosis of the G1 gap:** recognising the fault and reading its danger are separate steps. The signature method recognises the fault better (85% exact), but its danger line, one straight line of Δ against severity per joint kind and fault kind, fits the G1's curved, threshold-like danger worse than the nearest neighbours' Δ does.
+
+## Stage MX: one library of all three fault kinds, tested on fresh faults one or two at a time (`mixed_faults.py`), fixed before any Stage MX seed was run and before Stage CO was read
+
+Written 2026-12-19 while Stage CO was still running. Exploratory, on Stage ST and ST-F pooled (480 conditions per robot, leave one out, library subsampled 20 times):
+- **The 5-nearest look-up at 32 s improves steadily with the library's size**, without saturating. H1: Spearman 0.35, 0.49, 0.60, 0.66 and silent dangerous found 35%, 58%, 77%, 90% at 60, 120, 240 and 479 library conditions. G1: 0.61, 0.68, 0.73, 0.78 and 71%, 80%, 90%, 92%.
+- **Harmless faults flagged** at 479: 13% (H1) and 16% (G1), against 23–29% in Stage ST-F with 240. No healthy condition was flagged at 240 or more.
+- **The library is the bottleneck, and growing it costs only simulation.** A real robot would carry one library holding every fault kind its maker can simulate, and can have more than one fault at a time.
+
+1. **Library**, per robot: Stage ST's, Stage ST-F's and Stage CO's conditions (720: torque loss, friction and encoder offset), their readings and Δ as recorded, scaled by Stage ST's first healthy reference half.
+2. **Fresh conditions.** Per robot, 240 from stream (base, 1), base H1 4,500,000, G1 4,800,000:
+   - 24 healthy;
+   - 144 with one fault;
+   - 72 with two faults in two different leg joints.
+
+   Each fault is drawn as in Stages ST and CO: kind uniform over strength (0.3–1), friction (0–2 × the joint's mean quiet-walking |torque|) and offset (±0.2 rad). Then 160 pushes of 1.25 (seeds base + 10,000 + i) and 24 quiet walks (base + 100,000 + 100 c + i). Δ, dangerous and silent are judged as in Stage ST, against this stage's healthy condition.
+3. **Look-up:** Stage ST-L's 5-nearest, unchanged (k = 5, flag above 0.05), from each condition's first 32 s window (192 s reported). Scored over the healthy conditions together with the single-fault conditions, and separately with the double-fault ones.
+4. **Verdicts, fixed now, each on both robots.** Pass: Spearman over silent conditions ≥ 0.5 with a bootstrap lower bound above 0.3, at least 80% of silent dangerous conditions found, at most 10% of healthy conditions flagged.
+   - **MX1:** with the full library, the single-fault conditions pass.
+   - **MX2:** with the full library, the double-fault conditions pass. The library holds no double fault.
+
+   Reported: the share hidden in quiet walking; the library without offsets; silent dangerous single faults found by kind; harmless faults flagged.
+5. **Known before the run.** A throwaway seed (900,900) checked that a double fault changes the walk and that a healthy walk after it is exactly healthy again. Applying faults as a list leaves every earlier stage's single faults unchanged. Stage CO's results are part of the library and had not been read when this was written. Runs after Stage CO.
