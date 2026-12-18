@@ -1,0 +1,6620 @@
+{
+  "h1": {
+    "plan": {
+      "robot": "h1",
+      "torque": [
+        3.852,
+        20.069,
+        15.193,
+        29.004,
+        8.933,
+        3.636,
+        18.886,
+        14.719,
+        27.713,
+        9.501
+      ],
+      "conditions": [
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.7679,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 0.931,
+          "friction_nm": 27.0039
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.8377,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.7333,
+          "friction_nm": 48.0353
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.1003,
+          "friction_nm": 0.3863
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.2331,
+          "friction_nm": 4.7499
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5995,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.8236,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.4281,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.0695,
+          "friction_nm": 21.4646
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.5465,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.0779,
+          "friction_nm": 21.6323
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.3477,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.4279,
+          "friction_nm": 4.0656
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.5008,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9788,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5333,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.9382,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.7376,
+          "friction_nm": 2.8411
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.733,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.5672,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.3826,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.7663,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7734,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.8336,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.8123,
+          "friction_nm": 7.2564
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.2427,
+          "friction_nm": 11.1013
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.6466,
+          "friction_nm": 2.351
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.8528,
+          "friction_nm": 7.6179
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.793,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.9003,
+          "friction_nm": 52.6622
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.3654,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.4828,
+          "friction_nm": 29.7575
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7495,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.7391,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.9176,
+          "friction_nm": 38.4844
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9492,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.8518,
+          "friction_nm": 17.5941
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.4351,
+          "friction_nm": 4.1336
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.9645,
+          "friction_nm": 9.1633
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.9707,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.9606,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.8831,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.2569,
+          "friction_nm": 4.8416
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7434,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.4947,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.7591,
+          "friction_nm": 11.1738
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.7124,
+          "friction_nm": 32.3411
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.95,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.9212,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.2617,
+          "friction_nm": 3.8517
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.4973,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.156,
+          "friction_nm": 3.1313
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.5052,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.7971,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.4801,
+          "friction_nm": 4.5615
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.567,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.769,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.0347,
+          "friction_nm": 0.5101
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.6386,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.8968,
+          "friction_nm": 18.0214
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.6674,
+          "friction_nm": 5.9623
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.3129,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.7694,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.1376,
+          "friction_nm": 3.8123
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.663,
+          "friction_nm": 10.0724
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.3815,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.7926,
+          "friction_nm": 2.882
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.3464,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.2448,
+          "friction_nm": 11.8272
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.8972,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.8956,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.4251,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.453,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.4547,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 0.3222,
+          "friction_nm": 9.3442
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.9981,
+          "friction_nm": 18.9844
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.21,
+          "friction_nm": 5.8209
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.8164,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.9228,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.7559,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5677,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.8059,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9909,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.6021,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.9857,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.393,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.5022,
+          "friction_nm": 14.2726
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.6358,
+          "friction_nm": 14.6129
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7946,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.9705,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.6734,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.3742,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.9984,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.6022,
+          "friction_nm": 30.2599
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.3111,
+          "friction_nm": 12.4566
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7906,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.5343,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.4253,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.4915,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.032,
+          "friction_nm": 20.7109
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.9918,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5273,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.6032,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.3437,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.675,
+          "friction_nm": 31.6335
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.7287,
+          "friction_nm": 34.6936
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.8369,
+          "friction_nm": 17.4524
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.6464,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.8957,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.6824,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.6417,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.3109,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.5932,
+          "friction_nm": 11.2023
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.2901,
+          "friction_nm": 25.8902
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.954,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.4168,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.8404,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 1.2831,
+          "friction_nm": 37.2137
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.1198,
+          "friction_nm": 17.0135
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.3639,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.2689,
+          "friction_nm": 4.6136
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9759,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.2197,
+          "friction_nm": 17.9525
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5408,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.5769,
+          "friction_nm": 8.492
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.3756,
+          "friction_nm": 5.5285
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.7526,
+          "friction_nm": 2.8989
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.9411,
+          "friction_nm": 18.8873
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5641,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.4052,
+          "friction_nm": 7.6521
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.5496,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.0121,
+          "friction_nm": 9.0412
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.8264,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.9293,
+          "friction_nm": 17.5507
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.3189,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.3112,
+          "friction_nm": 1.1316
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.9897,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.972,
+          "friction_nm": 14.3065
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.5235,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.0404,
+          "friction_nm": 15.807
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.4097,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 0.7192,
+          "friction_nm": 20.8609
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.6502,
+          "friction_nm": 18.0201
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.3614,
+          "friction_nm": 3.4341
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.0579,
+          "friction_nm": 4.0749
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.0134,
+          "friction_nm": 0.2698
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.7382,
+          "friction_nm": 10.8659
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.3178,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.6994,
+          "friction_nm": 2.6941
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.5689,
+          "friction_nm": 11.4169
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.2158,
+          "friction_nm": 11.551
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.9515,
+          "friction_nm": 19.0966
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 1.5425,
+          "friction_nm": 44.7385
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.3166,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.6379,
+          "friction_nm": 6.3093
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.173,
+          "friction_nm": 4.2649
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7339,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.8695,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.985,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.1759,
+          "friction_nm": 0.6775
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.9192,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5194,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.2516,
+          "friction_nm": 2.3906
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.4177,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.7125,
+          "friction_nm": 26.0181
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.1343,
+          "friction_nm": 4.1244
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.4799,
+          "friction_nm": 13.3007
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.8799,
+          "friction_nm": 16.793
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.4825,
+          "friction_nm": 7.102
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.8355,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.1817,
+          "friction_nm": 17.3933
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.7118,
+          "friction_nm": 6.7629
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5246,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.3147,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.3173,
+          "friction_nm": 11.7674
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.7189,
+          "friction_nm": 10.9229
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.4932,
+          "friction_nm": 1.8998
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5943,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5531,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.7584,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.3645,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.0787,
+          "friction_nm": 16.3882
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.4315,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.3385,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.8262,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.3121,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.6989,
+          "friction_nm": 14.0265
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.8657,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.6586,
+          "friction_nm": 2.3946
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.9075,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.6831,
+          "friction_nm": 2.6314
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.0334,
+          "friction_nm": 0.6712
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.644,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.045,
+          "friction_nm": 20.973
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.46,
+          "friction_nm": 1.6726
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.7284,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.6389,
+          "friction_nm": 2.4611
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.8274,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.2713,
+          "friction_nm": 5.4444
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.6855,
+          "friction_nm": 6.513
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.5107,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.9521,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.816,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.3525,
+          "friction_nm": 12.0821
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.8828,
+          "friction_nm": 13.4126
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.8396,
+          "friction_nm": 27.9489
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.7754,
+          "friction_nm": 21.4894
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.911,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.9281,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.3265,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.8375,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.7804,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.4544,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.8263,
+          "friction_nm": 3.183
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.4172,
+          "friction_nm": 20.8592
+        }
+      ],
+      "pushes": 160,
+      "walks": 24
+    },
+    "joints": [
+      "left_hip_yaw_joint",
+      "left_hip_roll_joint",
+      "left_hip_pitch_joint",
+      "left_knee_joint",
+      "left_ankle_joint",
+      "right_hip_yaw_joint",
+      "right_hip_roll_joint",
+      "right_hip_pitch_joint",
+      "right_knee_joint",
+      "right_ankle_joint"
+    ],
+    "conditions": [
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.10624999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.15000000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.10000000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.07499999999999996,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.36875,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 4,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.21875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.40625,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 23,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.08125000000000004,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.043749999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.11875000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.07499999999999996,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.14374999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.17499999999999993,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 2,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.19999999999999996,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 3,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.08124999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.11249999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.11249999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.11875000000000002,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.08124999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.13124999999999998,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.04375000000000007,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.3125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 17,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.06874999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.4,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 11,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.08125000000000004,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.09999999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.018749999999999933,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.04375000000000007,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.24375000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.13749999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.17499999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.19374999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.08124999999999993,
+        "dangerous": false,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.3375,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 23,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.34375,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.29374999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.3125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 5,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.10624999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.19999999999999996,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 3,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.09999999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.04999999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 2,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.33124999999999993,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 8,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.07500000000000007,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.13749999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.14374999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.17499999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.29374999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.11875000000000002,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.25625,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.06874999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.07499999999999996,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.04999999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.14374999999999993,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.11250000000000004,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.08124999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.36875,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 14,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.018749999999999933,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.043749999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.043749999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.375,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 6,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.32499999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.19999999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.16249999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.10624999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.16874999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.21875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.40625,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 23,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.10624999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.26249999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.21250000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": -0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.08124999999999993,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.4125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.31875,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 3,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.03749999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.07500000000000007,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.19999999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.06874999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.018749999999999933,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.25625,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": -0.04375000000000007,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.13749999999999996,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_joint"
+      },
+      {
+        "delta": 0.09999999999999998,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.19374999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.018749999999999933,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": -0.10000000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.018749999999999933,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.38125,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 4,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.15000000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": -0.012500000000000067,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.18125000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      }
+    ],
+    "masking": {
+      "dangerous": 63,
+      "silent": 36,
+      "share": 0.5714,
+      "ci95": [
+        0.4405,
+        0.6954
+      ]
+    },
+    "by_window": {
+      "2": {
+        "windows": 1857,
+        "reference_windows": 400,
+        "spearman_silent": {
+          "rho": -0.2013,
+          "ci95": [
+            -0.317,
+            -0.0795
+          ]
+        },
+        "mae_silent_points": 7.1,
+        "model": {
+          "silent_dangerous_found": 0.2812,
+          "healthy_false_alarm": 0.0885
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.3785,
+          "healthy_false_alarm": 0.0312
+        }
+      },
+      "4": {
+        "windows": 1850,
+        "reference_windows": 200,
+        "spearman_silent": {
+          "rho": -0.2437,
+          "ci95": [
+            -0.3562,
+            -0.1293
+          ]
+        },
+        "mae_silent_points": 7.07,
+        "model": {
+          "silent_dangerous_found": 0.2917,
+          "healthy_false_alarm": 0.0625
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.3611,
+          "healthy_false_alarm": 0.0208
+        }
+      },
+      "8": {
+        "windows": 1841,
+        "reference_windows": 100,
+        "spearman_silent": {
+          "rho": -0.2127,
+          "ci95": [
+            -0.327,
+            -0.0907
+          ]
+        },
+        "mae_silent_points": 7.17,
+        "model": {
+          "silent_dangerous_found": 0.2882,
+          "healthy_false_alarm": 0.0469
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.441,
+          "healthy_false_alarm": 0.0521
+        }
+      },
+      "16": {
+        "windows": 1833,
+        "reference_windows": 50,
+        "spearman_silent": {
+          "rho": -0.2974,
+          "ci95": [
+            -0.4137,
+            -0.1822
+          ]
+        },
+        "mae_silent_points": 7.13,
+        "model": {
+          "silent_dangerous_found": 0.309,
+          "healthy_false_alarm": 0.0573
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.5347,
+          "healthy_false_alarm": 0.0781
+        }
+      },
+      "32": {
+        "windows": 1352,
+        "reference_windows": 25,
+        "spearman_silent": {
+          "rho": -0.329,
+          "ci95": [
+            -0.4434,
+            -0.2137
+          ]
+        },
+        "mae_silent_points": 7.1,
+        "model": {
+          "silent_dangerous_found": 0.2824,
+          "healthy_false_alarm": 0.0347
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.6157,
+          "healthy_false_alarm": 0.0278
+        }
+      },
+      "64": {
+        "windows": 668,
+        "reference_windows": 12,
+        "spearman_silent": {
+          "rho": -0.322,
+          "ci95": [
+            -0.4339,
+            -0.1968
+          ]
+        },
+        "mae_silent_points": 7.28,
+        "model": {
+          "silent_dangerous_found": 0.4167,
+          "healthy_false_alarm": 0.0694
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.8704,
+          "healthy_false_alarm": 0.0972
+        }
+      },
+      "128": {
+        "windows": 227,
+        "reference_windows": 6,
+        "spearman_silent": {
+          "rho": -0.4192,
+          "ci95": [
+            -0.5212,
+            -0.3018
+          ]
+        },
+        "mae_silent_points": 7.51,
+        "model": {
+          "silent_dangerous_found": 0.3333,
+          "healthy_false_alarm": 0.0417
+        },
+        "anomaly": {
+          "silent_dangerous_found": 1.0,
+          "healthy_false_alarm": 0.2083
+        }
+      },
+      "192": {
+        "windows": 212,
+        "reference_windows": 4,
+        "spearman_silent": {
+          "rho": -0.452,
+          "ci95": [
+            -0.5687,
+            -0.3354
+          ]
+        },
+        "mae_silent_points": 7.03,
+        "model": {
+          "silent_dangerous_found": 0.5278,
+          "healthy_false_alarm": 0.0417
+        },
+        "anomaly": {
+          "silent_dangerous_found": 1.0,
+          "healthy_false_alarm": 0.0833
+        }
+      }
+    },
+    "verdicts": {
+      "st1": true,
+      "st2": false,
+      "st3_seconds": null
+    }
+  },
+  "g1": {
+    "plan": {
+      "robot": "g1",
+      "torque": [
+        6.164,
+        11.378,
+        5.58,
+        8.728,
+        6.9,
+        2.582,
+        6.595,
+        11.604,
+        5.92,
+        9.727,
+        6.39,
+        1.969
+      ],
+      "conditions": [
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": null,
+          "kind": "healthy",
+          "level": 1.0
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 1.7953,
+          "friction_nm": 11.472
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 1.8231,
+          "friction_nm": 15.9124
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.2544,
+          "friction_nm": 6.9996
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.9817,
+          "friction_nm": 22.9952
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.3028,
+          "friction_nm": 3.5133
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.3324,
+          "friction_nm": 12.9606
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.7774,
+          "friction_nm": 20.223
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.3642,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.5537,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.4667,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.7881,
+          "friction_nm": 3.5208
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.8648,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 0.2692,
+          "friction_nm": 2.3496
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.4735,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.511,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.7186,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.541,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.9653,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.2855,
+          "friction_nm": 3.3128
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 0.4929,
+          "friction_nm": 3.1494
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.8418,
+          "friction_nm": 10.9036
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.3295,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.964,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.4225,
+          "friction_nm": 9.8155
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.6852,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.3639,
+          "friction_nm": 2.0308
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 1.4198,
+          "friction_nm": 12.3916
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.6033,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.865,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.9492,
+          "friction_nm": 13.4493
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.7789,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.6865,
+          "friction_nm": 4.0643
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.1251,
+          "friction_nm": 0.2463
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.4612,
+          "friction_nm": 0.9082
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.7682,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.4567,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.587,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.7372,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.1359,
+          "friction_nm": 1.546
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.9195,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.7627,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.8007,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.9542,
+          "friction_nm": 11.0722
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.3001,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.9518,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 1.5197,
+          "friction_nm": 9.7109
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.9468,
+          "friction_nm": 18.9366
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.7766,
+          "friction_nm": 5.1214
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.3457,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.7476,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.5453,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 1.1107,
+          "friction_nm": 9.6945
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.2405,
+          "friction_nm": 12.0659
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.8744,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.1869,
+          "friction_nm": 1.2899
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.6308,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.1893,
+          "friction_nm": 1.841
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.1698,
+          "friction_nm": 8.0716
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.8955,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 0.1353,
+          "friction_nm": 0.8644
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.9679,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.2754,
+          "friction_nm": 1.9005
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.5543,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.564,
+          "friction_nm": 5.4864
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9844,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.9995,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.4841,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.522,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 0.1352,
+          "friction_nm": 1.5378
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.3893,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.7373,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.5566,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.6401,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.5598,
+          "friction_nm": 9.6147
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.549,
+          "friction_nm": 3.7881
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.5873,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.5426,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.4671,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.9921,
+          "friction_nm": 6.5428
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.5999,
+          "friction_nm": 18.565
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.4683,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.496,
+          "friction_nm": 2.9363
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.4347,
+          "friction_nm": 9.462
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 0.4326,
+          "friction_nm": 2.9847
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.8164,
+          "friction_nm": 20.6665
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.7595,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.6434,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.9572,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.5142,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.4099,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.8753,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.8437,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.5341,
+          "friction_nm": 17.4547
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.5613,
+          "friction_nm": 5.4599
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.4922,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.97,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.6547,
+          "friction_nm": 11.4174
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.5139,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.7381,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.8571,
+          "friction_nm": 21.1298
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.7367,
+          "friction_nm": 20.1528
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.6315,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.3281,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.5837,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5205,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.9665,
+          "friction_nm": 11.6419
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.6169,
+          "friction_nm": 1.2147
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.6576,
+          "friction_nm": 9.2496
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.6484,
+          "friction_nm": 9.1981
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 1.3866,
+          "friction_nm": 8.8607
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.8785,
+          "friction_nm": 5.7937
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.4856,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.96,
+          "friction_nm": 12.9263
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.9951,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.2431,
+          "friction_nm": 14.4245
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.3976,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.7104,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.0695,
+          "friction_nm": 0.8068
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.5969,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.704,
+          "friction_nm": 3.3553
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.9461,
+          "friction_nm": 5.0247
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.0259,
+          "friction_nm": 9.9789
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.6955,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.8201,
+          "friction_nm": 3.5838
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.6093,
+          "friction_nm": 5.9269
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.7429,
+          "friction_nm": 8.6202
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.6055,
+          "friction_nm": 4.1455
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.4135,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.6013,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.1801,
+          "friction_nm": 2.3236
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.9852,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.9496,
+          "friction_nm": 2.4517
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.8602,
+          "friction_nm": 1.6937
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.4024,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5472,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.7699,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.9768,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.6518,
+          "friction_nm": 3.6368
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.4632,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.7699,
+          "friction_nm": 4.5578
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.9295,
+          "friction_nm": 18.7687
+        },
+        {
+          "joint": 3,
+          "kind": "friction",
+          "level": 0.4433,
+          "friction_nm": 3.8692
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.3593,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.4179,
+          "friction_nm": 0.8228
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.2178,
+          "friction_nm": 2.1187
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.8245,
+          "friction_nm": 10.1805
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 0.3503,
+          "friction_nm": 0.9046
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.477,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.8392,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.8742,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 0.1855,
+          "friction_nm": 1.2231
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.2992,
+          "friction_nm": 3.4715
+        },
+        {
+          "joint": 5,
+          "kind": "strength",
+          "level": 0.4305,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.8829,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.9152,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.6541,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.3686,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 4,
+          "kind": "friction",
+          "level": 1.0653,
+          "friction_nm": 7.3509
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.3891,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.4059,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.4249,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.6236,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 0.1093,
+          "friction_nm": 1.0636
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.5451,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.5413,
+          "friction_nm": 9.1244
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.5294,
+          "friction_nm": 2.9543
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.64,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.4525,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.9484,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.5977,
+          "friction_nm": 1.1769
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.962,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.0661,
+          "friction_nm": 2.0992
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9151,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.8265,
+          "friction_nm": 3.5964
+        },
+        {
+          "joint": 4,
+          "kind": "strength",
+          "level": 0.6512,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.5937,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 9,
+          "kind": "strength",
+          "level": 0.9392,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.5294,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.9247,
+          "friction_nm": 12.6937
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.8499,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.4347,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.4828,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 1.8083,
+          "friction_nm": 3.5605
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.6732,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 1.2043,
+          "friction_nm": 6.7199
+        },
+        {
+          "joint": 5,
+          "kind": "friction",
+          "level": 1.965,
+          "friction_nm": 5.0737
+        },
+        {
+          "joint": 9,
+          "kind": "friction",
+          "level": 1.7111,
+          "friction_nm": 16.6443
+        },
+        {
+          "joint": 10,
+          "kind": "friction",
+          "level": 1.5668,
+          "friction_nm": 10.0118
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 0.3485,
+          "friction_nm": 4.0441
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.3103,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.3788,
+          "friction_nm": 15.6879
+        },
+        {
+          "joint": 0,
+          "kind": "strength",
+          "level": 0.3733,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "strength",
+          "level": 0.8705,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "strength",
+          "level": 0.3507,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 1.4083,
+          "friction_nm": 8.6805
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.414,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 7,
+          "kind": "friction",
+          "level": 1.6411,
+          "friction_nm": 19.0432
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.627,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "strength",
+          "level": 0.498,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.2722,
+          "friction_nm": 14.4755
+        },
+        {
+          "joint": 7,
+          "kind": "strength",
+          "level": 0.5273,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "strength",
+          "level": 0.5824,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 1.803,
+          "friction_nm": 10.6736
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.4506,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 11,
+          "kind": "friction",
+          "level": 0.6381,
+          "friction_nm": 1.2565
+        },
+        {
+          "joint": 8,
+          "kind": "friction",
+          "level": 0.9363,
+          "friction_nm": 5.5427
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.0901,
+          "friction_nm": 12.4029
+        },
+        {
+          "joint": 3,
+          "kind": "strength",
+          "level": 0.4543,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 6,
+          "kind": "friction",
+          "level": 1.1322,
+          "friction_nm": 7.4669
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.2961,
+          "friction_nm": 14.7473
+        },
+        {
+          "joint": 8,
+          "kind": "strength",
+          "level": 0.8684,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 1,
+          "kind": "friction",
+          "level": 1.4611,
+          "friction_nm": 16.6242
+        },
+        {
+          "joint": 0,
+          "kind": "friction",
+          "level": 0.8271,
+          "friction_nm": 5.0985
+        },
+        {
+          "joint": 10,
+          "kind": "strength",
+          "level": 0.6887,
+          "friction_nm": 0.0
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.8696,
+          "friction_nm": 4.8523
+        },
+        {
+          "joint": 2,
+          "kind": "friction",
+          "level": 0.6762,
+          "friction_nm": 3.7734
+        }
+      ],
+      "pushes": 160,
+      "walks": 24
+    },
+    "joints": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint"
+    ],
+    "conditions": [
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "healthy"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.11875000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.26250000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.20000000000000007,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.5437500000000001,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 7,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.29375000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.375,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": -0.01874999999999999,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.4375,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.30625,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.30000000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.5437500000000001,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 14,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.08125000000000004,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.14375000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.22499999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.11875000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.03750000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.10625000000000001,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.17500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.14375000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.5750000000000001,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 16,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.10000000000000003,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.20000000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.14375000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": -0.012499999999999956,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.03750000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.28125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.36250000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.32500000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.17500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.23750000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.16875000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.15000000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.26250000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.20625000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.11250000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.22499999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.42500000000000004,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.17500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.20625000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.2875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.35,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.23750000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.19374999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.46875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.10625000000000001,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.33125000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.19374999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.25625,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.26875000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.6375000000000001,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 23,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.22499999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.43125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.08125000000000004,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.10625000000000001,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.26875000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.21875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.1875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.16249999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.21250000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.16875000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.20625000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.42500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.13125000000000003,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.14375000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.41875000000000007,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 2,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.11250000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.6375000000000001,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 24,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.18125000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.05625000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.28125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.23750000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.42500000000000004,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 2,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.33125000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.11250000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.17500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.050000000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.16249999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.26250000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": -0.006249999999999978,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.09375,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.26875000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.29375000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.19374999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.03750000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.16249999999999998,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.20625000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.006250000000000033,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.23125000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.06875000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.03125,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.32500000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.18125000000000002,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.44375,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 2,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.018750000000000044,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.40625,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 1,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.11250000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.16875000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.23750000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.33125000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.1875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.41875000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.10625000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.17500000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.025000000000000022,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_roll_joint"
+      },
+      {
+        "delta": 0.012500000000000011,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.20625000000000004,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.475,
+        "dangerous": true,
+        "silent": false,
+        "quiet_falls": 4,
+        "group": "knee_joint"
+      },
+      {
+        "delta": 0.125,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.1875,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.08750000000000002,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.16875000000000007,
+        "dangerous": true,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_roll_joint"
+      },
+      {
+        "delta": 0.07500000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_pitch_joint"
+      },
+      {
+        "delta": 0.0625,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "ankle_pitch_joint"
+      },
+      {
+        "delta": 0.03750000000000003,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      },
+      {
+        "delta": 0.04375000000000001,
+        "dangerous": false,
+        "silent": true,
+        "quiet_falls": 0,
+        "group": "hip_yaw_joint"
+      }
+    ],
+    "masking": {
+      "dangerous": 93,
+      "silent": 80,
+      "share": 0.8602,
+      "ci95": [
+        0.7728,
+        0.9234
+      ]
+    },
+    "by_window": {
+      "2": {
+        "windows": 1916,
+        "reference_windows": 400,
+        "spearman_silent": {
+          "rho": 0.2118,
+          "ci95": [
+            0.0746,
+            0.3261
+          ]
+        },
+        "mae_silent_points": 7.43,
+        "model": {
+          "silent_dangerous_found": 0.5125,
+          "healthy_false_alarm": 0.0573
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.6344,
+          "healthy_false_alarm": 0.026
+        }
+      },
+      "4": {
+        "windows": 1914,
+        "reference_windows": 200,
+        "spearman_silent": {
+          "rho": 0.24,
+          "ci95": [
+            0.1124,
+            0.3631
+          ]
+        },
+        "mae_silent_points": 7.17,
+        "model": {
+          "silent_dangerous_found": 0.5703,
+          "healthy_false_alarm": 0.0729
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.7172,
+          "healthy_false_alarm": 0.0521
+        }
+      },
+      "8": {
+        "windows": 1909,
+        "reference_windows": 100,
+        "spearman_silent": {
+          "rho": 0.2476,
+          "ci95": [
+            0.1109,
+            0.3686
+          ]
+        },
+        "mae_silent_points": 7.02,
+        "model": {
+          "silent_dangerous_found": 0.6094,
+          "healthy_false_alarm": 0.0833
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.7312,
+          "healthy_false_alarm": 0.0521
+        }
+      },
+      "16": {
+        "windows": 1902,
+        "reference_windows": 50,
+        "spearman_silent": {
+          "rho": 0.4177,
+          "ci95": [
+            0.3214,
+            0.5107
+          ]
+        },
+        "mae_silent_points": 6.28,
+        "model": {
+          "silent_dangerous_found": 0.7109,
+          "healthy_false_alarm": 0.0885
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.8047,
+          "healthy_false_alarm": 0.0469
+        }
+      },
+      "32": {
+        "windows": 1413,
+        "reference_windows": 25,
+        "spearman_silent": {
+          "rho": 0.5163,
+          "ci95": [
+            0.434,
+            0.6
+          ]
+        },
+        "mae_silent_points": 6.22,
+        "model": {
+          "silent_dangerous_found": 0.8396,
+          "healthy_false_alarm": 0.0972
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.8667,
+          "healthy_false_alarm": 0.0
+        }
+      },
+      "64": {
+        "windows": 701,
+        "reference_windows": 12,
+        "spearman_silent": {
+          "rho": 0.6509,
+          "ci95": [
+            0.5774,
+            0.7182
+          ]
+        },
+        "mae_silent_points": 5.39,
+        "model": {
+          "silent_dangerous_found": 0.9458,
+          "healthy_false_alarm": 0.1111
+        },
+        "anomaly": {
+          "silent_dangerous_found": 0.9958,
+          "healthy_false_alarm": 0.125
+        }
+      },
+      "128": {
+        "windows": 236,
+        "reference_windows": 6,
+        "spearman_silent": {
+          "rho": 0.6049,
+          "ci95": [
+            0.4933,
+            0.6974
+          ]
+        },
+        "mae_silent_points": 5.56,
+        "model": {
+          "silent_dangerous_found": 0.8875,
+          "healthy_false_alarm": 0.2083
+        },
+        "anomaly": {
+          "silent_dangerous_found": 1.0,
+          "healthy_false_alarm": 0.0833
+        }
+      },
+      "192": {
+        "windows": 227,
+        "reference_windows": 4,
+        "spearman_silent": {
+          "rho": 0.6581,
+          "ci95": [
+            0.5564,
+            0.7468
+          ]
+        },
+        "mae_silent_points": 4.84,
+        "model": {
+          "silent_dangerous_found": 0.9125,
+          "healthy_false_alarm": 0.1667
+        },
+        "anomaly": {
+          "silent_dangerous_found": 1.0,
+          "healthy_false_alarm": 0.25
+        }
+      }
+    },
+    "verdicts": {
+      "st1": true,
+      "st2": true,
+      "st3_seconds": "32"
+    }
+  }
+}

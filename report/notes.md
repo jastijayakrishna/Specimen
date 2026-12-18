@@ -1671,3 +1671,61 @@ Written 2026-12-19. Exploratory, on throwaway seeds:
    - **both**: all of them, leave one out.
 4. **Verdicts, fixed now, each on both robots.** **CO1:** of dangerous calibration faults, the silent share's exact 95% lower bound exceeds 0.10. **CO2:** the own-library look-up passes as in Stage ST-F (Spearman over silent conditions ≥ 0.5 with lower bound > 0.3, at least 80% of silent dangerous conditions found, at most 10% of healthy conditions flagged). Reported: the Stage ST library (a fault type it has never seen) and both libraries.
 5. **Known before the run.** The felt-velocity reading uses the true joint angle, not the offset one; the policy and the gap readings use the offset one. Healthy walks after an offset condition are exactly healthy again, and a saved Stage ST condition rebuilds bit-identically after this change. Runs after Stage ST-F.
+
+## Stage CF results (`results/coin-flip.json`): fresh seeds, read once
+
+The knob response, coin-flip share (pushes falling on 2–18 of 20 noise replays) with its 95% interval, and the same share with exact sensors and a 10⁻⁴ m/s nudge:
+
+| Strength | H1 falls | H1 coin flips | H1 exact sensors | G1 falls | G1 coin flips | G1 exact sensors |
+|---|---|---|---|---|---|---|
+| 1.0 | 7.7% | 7.0% [3.5, 10.5] | 1.5% | 6.2% | 9.4% [5.6, 13.9] | 1.1% |
+| 1.25 | 18.1% | 14.0% [9.5, 19.0] | 1.0% | 13.7% | 18.2% [13.1, 23.7] | 2.0% |
+| 1.5 | 27.7% | 28.0% [22.0, 34.0] | 3.5% | 29.2% | 37.7% [31.2, 44.2] | 7.5% |
+| 1.75 | 43.7% | 35.0% [28.5, 42.0] | 6.0% | 77.3% | 25.0% [19.5, 31.0] | 2.5% |
+| 2.0 | 73.1% | 42.5% [36.0, 49.5] | 9.5% | 92.0% | 12.5% [8.0, 17.0] | 2.0% |
+
+- **CF1:** G1 met (lower bounds 0.13–0.31 at 1.25–1.75). H1 not met: at 1.25 the lower bound is 0.095, just under 0.10. The README says coin flips are common from 1.5 up on the H1 and from 1.25 on the G1.
+- **CF2 not met.** At 1.5 the luck share is 0.60 [0.35, 1.21]. At 1.75 and 2.0 it is 0.37 [0.25, 0.53] and 0.41 [0.29, 0.59]: there the true per-push choice cuts the best single response's falls from 0.299 to 0.248 and from 0.600 to 0.535 (11–17%).
+- **CF3 not met.** With exact sensors only 1–10% of pushes flip, against 7–43% with noise, and the fall rate barely moves (H1 1.5: 26.3% against 27.7%). **Diagnosis:** the sensor noise decides *which* pushes fall, not *how many*; the walking itself is close to deterministic. Earlier "oracle" headroom was largely noise luck at 1.0–1.5 and partly real above it, which motivated Stage SF.
+
+## Stage RT results (`results/reflex-transfer.json`): fresh seeds, read once
+
+1,024 pushes of 1.5 per walker; falls with the knob response alone and with each set of moves (exact McNemar p).
+
+| Walker (knob alone) | Stage P's moves | Stage Q3's moves | Stage RT's moves |
+|---|---|---|---|
+| Shipped (339) | **166** (native) | **199**, p = 6×10⁻²⁸ | **277**, p = 3×10⁻⁶ |
+| PPO (131) | 123, p = 0.48 | **93** (native) | 157, p = 0.015, worse |
+| ES (149) | 278, p = 2×10⁻¹⁹, **worse** | 169, p = 0.08 | 137 (native), p = 0.25 |
+
+**Two of six transfers met: not met.** Every set of moves helps the shipped walker. Moves learned on one walker can badly hurt another: Stage P's moves nearly double the ES walker's falls. Stage P's recipe on the ES walker learned weakly: its best validation came at generation 19, and its moves were not significantly better than the knob response alone. **Diagnosis:** learned moves belong to the walker, not the body. Reusing them needs retraining or a per-walker check, which the shipped-walker results cannot replace.
+
+## Stage ST results (`results/stethoscope.json`): fresh seeds, read once
+
+| | H1 | G1 |
+|---|---|---|
+| Dangerous conditions (Δ ≥ 10 points, p < 0.05) | 63 of 216 | 93 of 216 |
+| Silent (no quiet fall in 24 walks) | **36, 57.1% [44.1, 69.5]**: ST1 met | **80, 86.0% [77.3, 92.3]**: ST1 met |
+| ST2, unseen joint kind, 192 s | −0.45: **not met** | 0.658 [0.556, 0.747]: met |
+| ST3 | none | 32 s |
+
+Hidden danger is common: most faults that make the robot fall more often under pushes never show a quiet fall. The H1's ST2 failure was diagnosed and fixed in Stage ST-L.
+
+## Stage ST-F results (`results/fresh-faults.json`): fresh faults, read once
+
+240 fresh conditions per robot. The H1 has 29 dangerous faults, 14 of them silent; the G1 has 72 dangerous, 60 silent. Grid: 150 (H1) and 180 (G1) faults, walking only.
+
+| 32 s | H1 nearest | H1 signature + grid | G1 nearest | G1 signature + grid |
+|---|---|---|---|---|
+| Spearman, silent conditions | 0.617 [0.506, 0.708] | 0.694 [0.609, 0.765] | **0.766** [0.700, 0.815] | 0.622 [0.506, 0.707] |
+| Silent dangerous found | 14 of 14 | 14 of 14 | 54 of 60 (90%) | 49 of 60 (82%) |
+| Healthy flagged | 0% | 0% | 0% | 0% |
+| Harmless faults flagged | 23% | 29% | 29% | 23% |
+| Exact fault named | – | 76% | – | 85% |
+
+- **F1 met. F2 met.** Signature alone also passes on both robots: H1 0.688, G1 0.646.
+- **Signature + grid minus nearest, Spearman:** H1 +0.08 [−0.01, +0.16]; G1 −0.14 [−0.22, −0.07]. Neither method is better on both robots. On the G1 the grid made the signature method no better (0.646 → 0.622), while it named the exact fault more often (83% → 85%).
+- **At 192 s:** nearest 0.705 (H1) and 0.785 (G1).
+- **What it means:** 32 s of quiet walking, looked up against simulated faults, found 68 of 74 silent dangerous fresh faults on two robots (92%), and flagged no healthy robot.
+- **The cost** is that a quarter of harmless faults are flagged too: the check says "push-test this robot", not "this robot will fall".
+- **Diagnosis of the G1 gap:** recognising the fault and reading its danger are separate steps. The signature method recognises the fault better (85% exact), but its danger line, one straight line of Δ against severity per joint kind and fault kind, fits the G1's curved, threshold-like danger worse than the nearest neighbours' Δ does.

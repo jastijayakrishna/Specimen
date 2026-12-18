@@ -1,0 +1,118 @@
+{
+  "g1": {
+    "32": {
+      "library": {
+        "spearman_silent": 0.8179,
+        "ci95": [
+          0.7637,
+          0.8574
+        ],
+        "mae_points": 3.82,
+        "silent_dangerous_found": 0.9375,
+        "silent_dangerous": 80,
+        "harmless_faults_flagged": 0.1626,
+        "healthy_flagged": 0.0
+      },
+      "unseen_joint_kind": {
+        "spearman_silent": 0.5645,
+        "ci95": [
+          0.4696,
+          0.6418
+        ],
+        "mae_points": 7.1,
+        "silent_dangerous_found": 0.475,
+        "silent_dangerous": 80,
+        "harmless_faults_flagged": 0.0894,
+        "healthy_flagged": 0.0
+      }
+    },
+    "192": {
+      "library": {
+        "spearman_silent": 0.8988,
+        "ci95": [
+          0.8683,
+          0.9196
+        ],
+        "mae_points": 3.02,
+        "silent_dangerous_found": 0.9875,
+        "silent_dangerous": 80,
+        "harmless_faults_flagged": 0.2764,
+        "healthy_flagged": 0.0
+      },
+      "unseen_joint_kind": {
+        "spearman_silent": 0.7587,
+        "ci95": [
+          0.7005,
+          0.8011
+        ],
+        "mae_points": 6.53,
+        "silent_dangerous_found": 0.6,
+        "silent_dangerous": 80,
+        "harmless_faults_flagged": 0.0894,
+        "healthy_flagged": 0.0
+      }
+    },
+    "verdicts": {
+      "l1": true,
+      "l2": true
+    }
+  },
+  "h1": {
+    "32": {
+      "library": {
+        "spearman_silent": 0.6715,
+        "ci95": [
+          0.5762,
+          0.7563
+        ],
+        "mae_points": 3.42,
+        "silent_dangerous_found": 0.8333,
+        "silent_dangerous": 36,
+        "harmless_faults_flagged": 0.0921,
+        "healthy_flagged": 0.0
+      },
+      "unseen_joint_kind": {
+        "spearman_silent": 0.1694,
+        "ci95": [
+          0.0159,
+          0.3092
+        ],
+        "mae_points": 5.69,
+        "silent_dangerous_found": 0.1111,
+        "silent_dangerous": 36,
+        "harmless_faults_flagged": 0.0461,
+        "healthy_flagged": 0.0
+      }
+    },
+    "192": {
+      "library": {
+        "spearman_silent": 0.7732,
+        "ci95": [
+          0.6965,
+          0.8364
+        ],
+        "mae_points": 2.71,
+        "silent_dangerous_found": 0.8333,
+        "silent_dangerous": 36,
+        "harmless_faults_flagged": 0.1776,
+        "healthy_flagged": 0.0
+      },
+      "unseen_joint_kind": {
+        "spearman_silent": 0.1514,
+        "ci95": [
+          0.0134,
+          0.2898
+        ],
+        "mae_points": 5.66,
+        "silent_dangerous_found": 0.1111,
+        "silent_dangerous": 36,
+        "harmless_faults_flagged": 0.0592,
+        "healthy_flagged": 0.0
+      }
+    },
+    "verdicts": {
+      "l1": true,
+      "l2": true
+    }
+  }
+}
