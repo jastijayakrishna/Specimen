@@ -54,14 +54,17 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
         walker, _ = realistic_walker(robot)
         m = walker.model
         dofs = m.jnt_dofadr[m.actuator_trnid[: walker.legs, 0]]
-        worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy())
+        worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy())
     w, dofs = worker["walker"], worker["dofs"]
     w.model.actuator_gainprm[: w.legs, 0] = 1.0
     w.model.dof_frictionloss[dofs] = worker["friction"]
+    w.default = worker["default"].copy()
     if condition["kind"] == "strength":
         w.model.actuator_gainprm[condition["joint"], 0] = condition["level"]
     elif condition["kind"] == "friction":
         w.model.dof_frictionloss[dofs[condition["joint"]]] += condition["friction_nm"]
+    elif condition["kind"] == "offset":                 # the joint's encoder reads `level` rad too high: the policy and the PD loop both see it
+        w.default[condition["joint"]] -= condition["level"]
     return w
 
 

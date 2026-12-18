@@ -1643,3 +1643,31 @@ Written 2026-12-19 after Stage ST-L and further exploratory work on Stage ST's s
    The flag line 0.075 was chosen on Stage ST's data of both robots.
 5. **Verdicts, fixed now, each on both robots.** A look-up **passes** on a robot when, at 32 s, its Spearman over silent conditions is ≥ 0.5 with a bootstrap lower bound above 0.3, it finds at least 80% of silent dangerous conditions, and it flags at most 10% of healthy conditions. **F1:** nearest passes on both robots. **F2:** signature_grid passes on both robots. Reported, not verdicts: signature alone; the share of faults whose exact fault (joint and kind) and joint kind each signature look-up found; harmless faults flagged; and a bootstrap interval for signature_grid's Spearman minus nearest's.
 6. **Known before the run.** The library halves above (exploratory). The grid's effect has not been measured on any data. With about 18–40 silent dangerous fresh faults per robot, the 80% bar has an interval of about ±10–15 points. Stage SF runs first.
+
+## Stage SF results (`results/chance-selector.json`): fresh seeds, read once
+
+1,024 fresh H1 pushes (all alarmed), strengths 1.0–2.0, each choice scored by its fall chance over 20 replays.
+
+| | Fall chance per push |
+|---|---|
+| Best single response (Stage P's moves, chosen in practice) | 0.2194 |
+| **Chance selector** (net, strong decay) | **0.2105**: −0.89 points [−1.46, −0.43], p = 7×10⁻⁵, **SF1 met** |
+| Outcome selector (net, strong decay) | 0.2103: the chance selector minus it is +0.03 points [−0.15, +0.25], p = 0.86, **SF2 not met** |
+| True per-push choice (split replays) | 0.1917 |
+
+At 1.5–2.0: 0.3282 → 0.3121; at 1.0–1.5: 0.1115 → 0.1098. The chance selector switched 62 of 1,024 pushes to the knob response and reached 32% of the true per-push headroom. **Diagnosis:** the labels were not why earlier per-push choices failed. Both selectors learn the same choice once Stage P's moves are on the menu. The menu was the bottleneck. The gain is real but small: 4% of falls.
+
+## Stage CO: encoder calibration offsets (`calibration.py`), fixed before any Stage CO seed was run
+
+Written 2026-12-19. Exploratory, on throwaway seeds:
+- **Peak-torque cuts are mostly hidden but mostly harmless.** Halving one hip or knee motor's torque limit left 9–10 of 10 quiet walks bit-identical to a healthy robot's on both robots (quiet walking uses 30–40% of those limits), yet changed push falls by 0 to +6 of 40. Only a 70% cut mattered (H1 hip pitch 22 → 35 of 40; G1 knee 22 → 32), and at that level the motor saturates in quiet walking too. Five commanded self-tests (sprint, stop-go, zigzag, turn, corners) barely changed the readings of a halved hip.
+- **A joint encoder that reads wrong is different.** It is modelled exactly by shifting that joint's default angle: the policy reads q − default and the PD loop drives toward targets built on it. On H1 (40 throwaway pushes at 1.25, 10 quiet walks per case), +0.2 rad at the left knee raised push falls from 18 to 36 of 40 with no quiet fall; −0.2 rad at the hip pitch to 30, no quiet fall; +0.1 rad at the hip roll to 28, one quiet fall.
+
+1. **Conditions.** Per robot (realistic H1 and G1), 240: 24 healthy, then 216 with one leg joint's encoder offset by a level drawn uniformly on ±0.2 rad (stream (base, 1); base H1 3,900,000, G1 4,200,000).
+2. **Danger, silence, quiet walking:** as in Stage ST. 160 pushes of 1.25 (seeds base + 10,000 + i, the same in every condition), 24 quiet walks (base + 100,000 + 100 c + i), the same readings, scaled by Stage ST's healthy reference.
+3. **Look-ups** (Stage ST-L's 5-nearest, flag above 0.05), from each condition's first 32 s window (192 s reported):
+   - **own library**: the other calibration conditions, leave one out.
+   - **Stage ST library**: Stage ST's 240 conditions of that robot, which hold no calibration fault.
+   - **both**: all of them, leave one out.
+4. **Verdicts, fixed now, each on both robots.** **CO1:** of dangerous calibration faults, the silent share's exact 95% lower bound exceeds 0.10. **CO2:** the own-library look-up passes as in Stage ST-F (Spearman over silent conditions ≥ 0.5 with lower bound > 0.3, at least 80% of silent dangerous conditions found, at most 10% of healthy conditions flagged). Reported: the Stage ST library (a fault type it has never seen) and both libraries.
+5. **Known before the run.** The felt-velocity reading uses the true joint angle, not the offset one; the policy and the gap readings use the offset one. Healthy walks after an offset condition are exactly healthy again, and a saved Stage ST condition rebuilds bit-identically after this change. Runs after Stage ST-F.
