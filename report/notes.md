@@ -1751,3 +1751,21 @@ Written 2026-12-19 while Stage CO was still running. Exploratory, on Stage ST an
 
    Reported: the share hidden in quiet walking; the library without offsets; silent dangerous single faults found by kind; harmless faults flagged.
 5. **Known before the run.** A throwaway seed (900,900) checked that a double fault changes the walk and that a healthy walk after it is exactly healthy again. Applying faults as a list leaves every earlier stage's single faults unchanged. Stage CO's results are part of the library and had not been read when this was written. Runs after Stage CO.
+
+## Stage CO results (`results/calibration.json`): fresh seeds, read once
+
+| | H1 | G1 |
+|---|---|---|
+| Dangerous offsets (Δ ≥ 10 points, p < 0.05) | 70 of 216 | 38 of 216 |
+| Silent (no quiet fall in 24 walks) | **47, 67.1% [54.9, 77.9]**: CO1 met | **20, 52.6% [35.8, 69.0]**: CO1 met |
+| Own library, 32 s: Spearman over silent conditions | **0.825** [0.754, 0.875] | **0.730** [0.636, 0.806] |
+| Silent dangerous found | 45 of 47 (96%) | 16 of 20 (80%, exactly the bar) |
+| Healthy flagged | 0% | 0%: **CO2 met** on both |
+| Harmless offsets flagged | 20% | 11% |
+| Stage ST library (holds no offset), 32 s | 0.346; 66% found | 0.333; 90% found |
+| Both libraries, 32 s | 0.807; 96% found | 0.714; 85% found |
+
+- **Hidden danger again.** A wrong encoder reading, a few degrees at one leg joint, is a common dangerous fault that quiet walking hides.
+- **The look-up finds it, but only if the library holds that fault kind.** Against a library of torque and friction faults only, the ranking falls to 0.33–0.35. Adding offsets to that library costs the other kinds nothing measurable here: both libraries score about as well as the own library.
+- At 192 s: own library 0.862 (H1) and 0.784 (G1).
+- **The G1 met the 80% bar with no margin** (16 of 20; interval about ±18 points).
