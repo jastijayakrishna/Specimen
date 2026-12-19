@@ -1,0 +1,2140 @@
+{
+  "h1": {
+    "fell": {
+      "False": 39,
+      "True": 37
+    },
+    "no_samples": {
+      "quiet-none": 0,
+      "quiet-zero": 3,
+      "quiet-real": 3,
+      "quiet-worst": 1,
+      "probe-none": 0,
+      "probe-zero": 3,
+      "probe-real": 3,
+      "probe-worst": 2
+    },
+    "quiet-none": {
+      "samples": 3091.6708,
+      "strength_found": 1.0,
+      "friction_found": 0.625,
+      "clean_joints": 1.0,
+      "faulted_right": 0.8657,
+      "doubles_found": 0.7917,
+      "payload_found": 1.0,
+      "no_false_payload": 1.0,
+      "payload_fault_found": 0.9583,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.8
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.2857
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 0.7778,
+        "1-1.5": 0.7778,
+        "1.5-2": 0.3158
+      },
+      "payload_median_error_kg": 0.0,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 1.0,
+      "kind_found": 0.9583,
+      "without_baseline": {
+        "strength_found": 1.0,
+        "friction_found": 0.625,
+        "clean_joints": 1.0,
+        "faulted_right": 0.8657,
+        "doubles_found": 0.7917,
+        "payload_found": 1.0,
+        "no_false_payload": 1.0
+      }
+    },
+    "quiet-zero": {
+      "samples": 1381.0208,
+      "strength_found": 0.9583,
+      "friction_found": 0.4167,
+      "clean_joints": 0.984,
+      "faulted_right": 0.7407,
+      "doubles_found": 0.5833,
+      "payload_found": 1.0,
+      "no_false_payload": 0.9635,
+      "payload_fault_found": 0.9167,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0028,
+          "lambda_p90": 0.0089,
+          "friction_median": 0.0133,
+          "friction_p90": 0.0293,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.002,
+          "lambda_p90": 0.0063,
+          "friction_median": 0.0053,
+          "friction_p90": 0.0152,
+          "strength_found": 1.0,
+          "friction_found": 0.6
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0008,
+          "lambda_p90": 0.0023,
+          "friction_median": 0.0034,
+          "friction_p90": 0.0105,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0012,
+          "lambda_p90": 0.0038,
+          "friction_median": 0.0013,
+          "friction_p90": 0.003,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0019,
+          "lambda_p90": 0.006,
+          "friction_median": 0.0065,
+          "friction_p90": 0.0148,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0029,
+          "lambda_p90": 0.0088,
+          "friction_median": 0.0121,
+          "friction_p90": 0.0269,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0013,
+          "lambda_p90": 0.0049,
+          "friction_median": 0.0058,
+          "friction_p90": 0.0162,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.0031,
+          "friction_median": 0.0043,
+          "friction_p90": 0.0106,
+          "strength_found": 1.0,
+          "friction_found": 0.8571
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.004,
+          "friction_median": 0.0009,
+          "friction_p90": 0.0035,
+          "strength_found": 0.7143,
+          "friction_found": 0.0
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0014,
+          "lambda_p90": 0.0051,
+          "friction_median": 0.0048,
+          "friction_p90": 0.0122,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.9091,
+        "0.5-1": 0.6667,
+        "1-1.5": 0.3333,
+        "1.5-2": 0.2105
+      },
+      "payload_median_error_kg": 0.045,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 0.9808,
+      "kind_found": 0.9574,
+      "without_baseline": {
+        "strength_found": 0.9583,
+        "friction_found": 0.4167,
+        "clean_joints": 0.9821,
+        "faulted_right": 0.7407,
+        "doubles_found": 0.5833,
+        "payload_found": 1.0,
+        "no_false_payload": 0.9635
+      }
+    },
+    "quiet-real": {
+      "samples": 1376.2833,
+      "strength_found": 0.9583,
+      "friction_found": 0.3542,
+      "clean_joints": 0.9803,
+      "faulted_right": 0.6852,
+      "doubles_found": 0.4375,
+      "payload_found": 0.875,
+      "no_false_payload": 0.7812,
+      "payload_fault_found": 0.875,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0035,
+          "lambda_p90": 0.0106,
+          "friction_median": 0.008,
+          "friction_p90": 0.0342,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0029,
+          "lambda_p90": 0.0102,
+          "friction_median": 0.0041,
+          "friction_p90": 0.0219,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0029,
+          "lambda_p90": 0.0091,
+          "friction_median": 0.0049,
+          "friction_p90": 0.0245,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0034,
+          "lambda_p90": 0.0119,
+          "friction_median": 0.0026,
+          "friction_p90": 0.015,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0047,
+          "lambda_p90": 0.0168,
+          "friction_median": 0.0095,
+          "friction_p90": 0.0459,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0051,
+          "lambda_p90": 0.0132,
+          "friction_median": 0.0072,
+          "friction_p90": 0.0361,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0023,
+          "lambda_p90": 0.0096,
+          "friction_median": 0.0048,
+          "friction_p90": 0.0214,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0041,
+          "lambda_p90": 0.0117,
+          "friction_median": 0.0049,
+          "friction_p90": 0.0263,
+          "strength_found": 1.0,
+          "friction_found": 0.8571
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.004,
+          "lambda_p90": 0.0135,
+          "friction_median": 0.0028,
+          "friction_p90": 0.0136,
+          "strength_found": 0.7143,
+          "friction_found": 0.0
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0058,
+          "lambda_p90": 0.0156,
+          "friction_median": 0.0115,
+          "friction_p90": 0.0366,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.9091,
+        "0.5-1": 0.6667,
+        "1-1.5": 0.2222,
+        "1.5-2": 0.0526
+      },
+      "payload_median_error_kg": 0.131,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 0.9219,
+      "kind_found": 0.9574,
+      "without_baseline": {
+        "strength_found": 0.3542,
+        "friction_found": 0.3542,
+        "clean_joints": 0.397,
+        "faulted_right": 0.3981,
+        "doubles_found": 0.2292,
+        "payload_found": 0.3125,
+        "no_false_payload": 0.3854
+      }
+    },
+    "quiet-worst": {
+      "samples": 1395.6,
+      "strength_found": 0.3958,
+      "friction_found": 0.0208,
+      "clean_joints": 0.5156,
+      "faulted_right": 0.1991,
+      "doubles_found": 0.0417,
+      "payload_found": 0.0,
+      "no_false_payload": 0.9896,
+      "payload_fault_found": 0.5417,
+      "by_kind_clean": {
+        "healthy": 0.6792,
+        "payload": 0.4708,
+        "floor": 0.4917,
+        "slope": 0.6083
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.033,
+          "lambda_p90": 0.1186,
+          "friction_median": 0.0865,
+          "friction_p90": 0.3491,
+          "strength_found": 0.2857,
+          "friction_found": 0.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0329,
+          "lambda_p90": 0.1363,
+          "friction_median": 0.1071,
+          "friction_p90": 0.4451,
+          "strength_found": 0.0,
+          "friction_found": 0.0
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0349,
+          "lambda_p90": 0.1502,
+          "friction_median": 0.0566,
+          "friction_p90": 0.3598,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0183,
+          "lambda_p90": 0.1178,
+          "friction_median": 0.0369,
+          "friction_p90": 0.3523,
+          "strength_found": 0.6667,
+          "friction_found": 0.0
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0369,
+          "lambda_p90": 0.1337,
+          "friction_median": 0.099,
+          "friction_p90": 0.7524,
+          "strength_found": 0.375,
+          "friction_found": 0.0
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0351,
+          "lambda_p90": 0.131,
+          "friction_median": 0.0909,
+          "friction_p90": 0.3628,
+          "strength_found": 0.25,
+          "friction_found": 0.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0201,
+          "lambda_p90": 0.1022,
+          "friction_median": 0.0943,
+          "friction_p90": 0.6439,
+          "strength_found": 0.25,
+          "friction_found": 0.1667
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0362,
+          "lambda_p90": 0.2067,
+          "friction_median": 0.0627,
+          "friction_p90": 0.4428,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0161,
+          "lambda_p90": 0.1171,
+          "friction_median": 0.051,
+          "friction_p90": 0.4012,
+          "strength_found": 0.1429,
+          "friction_found": 0.0
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0341,
+          "lambda_p90": 0.1601,
+          "friction_median": 0.0973,
+          "friction_p90": 0.4309,
+          "strength_found": 0.0,
+          "friction_found": 0.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.1818,
+        "0.5-1": 0.0,
+        "1-1.5": 0.0,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 1.9868,
+      "id1": false,
+      "id2": false,
+      "id3": false,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.0786,
+      "misses_flagged": 0.4477,
+      "kind_found": 0.8316,
+      "without_baseline": {
+        "strength_found": 0.0208,
+        "friction_found": 0.0,
+        "clean_joints": 0.0009,
+        "faulted_right": 0.0046,
+        "doubles_found": 0.0,
+        "payload_found": 0.0,
+        "no_false_payload": 0.0
+      }
+    },
+    "probe-none": {
+      "samples": 3056.3333,
+      "strength_found": 1.0,
+      "friction_found": 0.6875,
+      "clean_joints": 1.0,
+      "faulted_right": 0.8796,
+      "doubles_found": 0.7708,
+      "payload_found": 1.0,
+      "no_false_payload": 1.0,
+      "payload_fault_found": 1.0,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.2857
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 0.8889,
+        "1-1.5": 1.0,
+        "1.5-2": 0.4211
+      },
+      "payload_median_error_kg": 0.0,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 1.0,
+      "kind_found": 0.9583,
+      "without_baseline": {
+        "strength_found": 1.0,
+        "friction_found": 0.6875,
+        "clean_joints": 1.0,
+        "faulted_right": 0.8796,
+        "doubles_found": 0.7708,
+        "payload_found": 1.0,
+        "no_false_payload": 1.0
+      }
+    },
+    "probe-zero": {
+      "samples": 1345.0708,
+      "strength_found": 0.9583,
+      "friction_found": 0.4375,
+      "clean_joints": 0.9803,
+      "faulted_right": 0.7407,
+      "doubles_found": 0.5625,
+      "payload_found": 1.0,
+      "no_false_payload": 0.974,
+      "payload_fault_found": 0.9167,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0022,
+          "lambda_p90": 0.008,
+          "friction_median": 0.005,
+          "friction_p90": 0.0189,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0011,
+          "lambda_p90": 0.0044,
+          "friction_median": 0.003,
+          "friction_p90": 0.0109,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0007,
+          "lambda_p90": 0.0028,
+          "friction_median": 0.0015,
+          "friction_p90": 0.008,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0008,
+          "lambda_p90": 0.0031,
+          "friction_median": 0.0005,
+          "friction_p90": 0.0025,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0012,
+          "lambda_p90": 0.006,
+          "friction_median": 0.0026,
+          "friction_p90": 0.0168,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0017,
+          "lambda_p90": 0.0057,
+          "friction_median": 0.004,
+          "friction_p90": 0.0254,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0013,
+          "lambda_p90": 0.0042,
+          "friction_median": 0.0027,
+          "friction_p90": 0.0111,
+          "strength_found": 1.0,
+          "friction_found": 0.8333
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0032,
+          "friction_median": 0.0017,
+          "friction_p90": 0.0084,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0008,
+          "lambda_p90": 0.0035,
+          "friction_median": 0.0005,
+          "friction_p90": 0.0024,
+          "strength_found": 0.7143,
+          "friction_found": 0.1429
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0038,
+          "friction_median": 0.0023,
+          "friction_p90": 0.0097,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 0.6667,
+        "1-1.5": 0.5556,
+        "1.5-2": 0.1579
+      },
+      "payload_median_error_kg": 0.0303,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0005,
+      "misses_flagged": 0.9038,
+      "kind_found": 0.9468,
+      "without_baseline": {
+        "strength_found": 0.9583,
+        "friction_found": 0.4375,
+        "clean_joints": 0.9794,
+        "faulted_right": 0.7454,
+        "doubles_found": 0.5625,
+        "payload_found": 1.0,
+        "no_false_payload": 0.9688
+      }
+    },
+    "probe-real": {
+      "samples": 1339.2542,
+      "strength_found": 0.9583,
+      "friction_found": 0.4375,
+      "clean_joints": 0.9821,
+      "faulted_right": 0.6944,
+      "doubles_found": 0.4375,
+      "payload_found": 1.0,
+      "no_false_payload": 0.9115,
+      "payload_fault_found": 0.8333,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0038,
+          "lambda_p90": 0.0093,
+          "friction_median": 0.0087,
+          "friction_p90": 0.0404,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.002,
+          "lambda_p90": 0.0068,
+          "friction_median": 0.0043,
+          "friction_p90": 0.0181,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0028,
+          "lambda_p90": 0.0077,
+          "friction_median": 0.0044,
+          "friction_p90": 0.0231,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0025,
+          "lambda_p90": 0.0077,
+          "friction_median": 0.0024,
+          "friction_p90": 0.016,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0037,
+          "lambda_p90": 0.0107,
+          "friction_median": 0.0104,
+          "friction_p90": 0.0487,
+          "strength_found": 1.0,
+          "friction_found": 0.25
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.003,
+          "lambda_p90": 0.0095,
+          "friction_median": 0.007,
+          "friction_p90": 0.032,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0019,
+          "lambda_p90": 0.0066,
+          "friction_median": 0.0048,
+          "friction_p90": 0.0251,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0037,
+          "lambda_p90": 0.0093,
+          "friction_median": 0.0071,
+          "friction_p90": 0.0234,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0024,
+          "lambda_p90": 0.0089,
+          "friction_median": 0.0029,
+          "friction_p90": 0.0131,
+          "strength_found": 0.7143,
+          "friction_found": 0.1429
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0041,
+          "lambda_p90": 0.0112,
+          "friction_median": 0.0103,
+          "friction_p90": 0.0369,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 0.6667,
+        "1-1.5": 0.3333,
+        "1.5-2": 0.1053
+      },
+      "payload_median_error_kg": 0.0941,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 0.8548,
+      "kind_found": 0.9574,
+      "without_baseline": {
+        "strength_found": 0.3333,
+        "friction_found": 0.375,
+        "clean_joints": 0.3919,
+        "faulted_right": 0.3889,
+        "doubles_found": 0.1667,
+        "payload_found": 0.2917,
+        "no_false_payload": 0.4479
+      }
+    },
+    "probe-worst": {
+      "samples": 1369.4083,
+      "strength_found": 0.6042,
+      "friction_found": 0.0625,
+      "clean_joints": 0.5536,
+      "faulted_right": 0.2593,
+      "doubles_found": 0.0417,
+      "payload_found": 0.0,
+      "no_false_payload": 0.9792,
+      "payload_fault_found": 0.2917,
+      "by_kind_clean": {
+        "healthy": 0.725,
+        "payload": 0.4333,
+        "floor": 0.7083,
+        "slope": 0.6083
+      },
+      "by_joint": {
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0276,
+          "lambda_p90": 0.1001,
+          "friction_median": 0.0733,
+          "friction_p90": 0.3251,
+          "strength_found": 0.8571,
+          "friction_found": 0.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.019,
+          "lambda_p90": 0.1488,
+          "friction_median": 0.0665,
+          "friction_p90": 0.4367,
+          "strength_found": 0.6667,
+          "friction_found": 0.0
+        },
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0293,
+          "lambda_p90": 0.106,
+          "friction_median": 0.0553,
+          "friction_p90": 0.1793,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0177,
+          "lambda_p90": 0.0681,
+          "friction_median": 0.0341,
+          "friction_p90": 0.193,
+          "strength_found": 0.3333,
+          "friction_found": 0.0
+        },
+        "left_ankle_joint": {
+          "lambda_median": 0.0308,
+          "lambda_p90": 0.0988,
+          "friction_median": 0.0977,
+          "friction_p90": 0.3093,
+          "strength_found": 0.125,
+          "friction_found": 0.0
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0347,
+          "lambda_p90": 0.104,
+          "friction_median": 0.0873,
+          "friction_p90": 0.3216,
+          "strength_found": 0.75,
+          "friction_found": 0.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0212,
+          "lambda_p90": 0.095,
+          "friction_median": 0.0805,
+          "friction_p90": 0.5259,
+          "strength_found": 0.75,
+          "friction_found": 0.1667
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0435,
+          "lambda_p90": 0.1815,
+          "friction_median": 0.076,
+          "friction_p90": 0.3184,
+          "strength_found": 0.6667,
+          "friction_found": 0.1429
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0167,
+          "lambda_p90": 0.0738,
+          "friction_median": 0.0399,
+          "friction_p90": 0.2439,
+          "strength_found": 0.4286,
+          "friction_found": 0.0
+        },
+        "right_ankle_joint": {
+          "lambda_median": 0.0256,
+          "lambda_p90": 0.0808,
+          "friction_median": 0.1013,
+          "friction_p90": 0.3708,
+          "strength_found": 0.6667,
+          "friction_found": 0.2
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.2727,
+        "0.5-1": 0.0,
+        "1-1.5": 0.0,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 1.9868,
+      "id1": false,
+      "id2": false,
+      "id3": false,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.0799,
+      "misses_flagged": 0.5506,
+      "kind_found": 0.8936,
+      "without_baseline": {
+        "strength_found": 0.0208,
+        "friction_found": 0.0,
+        "clean_joints": 0.0005,
+        "faulted_right": 0.0139,
+        "doubles_found": 0.0,
+        "payload_found": 0.0,
+        "no_false_payload": 0.0
+      }
+    }
+  },
+  "g1": {
+    "fell": {
+      "False": 35,
+      "True": 29
+    },
+    "no_samples": {
+      "quiet-none": 0,
+      "quiet-zero": 1,
+      "quiet-real": 1,
+      "quiet-worst": 1,
+      "probe-none": 0,
+      "probe-zero": 0,
+      "probe-real": 0,
+      "probe-worst": 0
+    },
+    "quiet-none": {
+      "samples": 3474.1125,
+      "strength_found": 1.0,
+      "friction_found": 0.9375,
+      "clean_joints": 1.0,
+      "faulted_right": 0.9259,
+      "doubles_found": 0.8125,
+      "payload_found": 1.0,
+      "no_false_payload": 1.0,
+      "payload_fault_found": 0.8333,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.875
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 1.0,
+        "1-1.5": 0.8571,
+        "1.5-2": 1.0
+      },
+      "payload_median_error_kg": 0.0,
+      "id1": true,
+      "id2": true,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 1.0,
+      "kind_found": 0.9375,
+      "without_baseline": {
+        "strength_found": 1.0,
+        "friction_found": 0.9375,
+        "clean_joints": 1.0,
+        "faulted_right": 0.9259,
+        "doubles_found": 0.8125,
+        "payload_found": 1.0,
+        "no_false_payload": 1.0
+      }
+    },
+    "quiet-zero": {
+      "samples": 1964.225,
+      "strength_found": 1.0,
+      "friction_found": 0.5417,
+      "clean_joints": 0.988,
+      "faulted_right": 0.75,
+      "doubles_found": 0.6042,
+      "payload_found": 1.0,
+      "no_false_payload": 0.9896,
+      "payload_fault_found": 0.7083,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0031,
+          "friction_median": 0.0014,
+          "friction_p90": 0.0062,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0012,
+          "lambda_p90": 0.0034,
+          "friction_median": 0.0015,
+          "friction_p90": 0.0042,
+          "strength_found": 1.0,
+          "friction_found": 0.8
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0021,
+          "lambda_p90": 0.0053,
+          "friction_median": 0.0032,
+          "friction_p90": 0.0071,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0008,
+          "lambda_p90": 0.0037,
+          "friction_median": 0.0016,
+          "friction_p90": 0.0054,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0011,
+          "lambda_p90": 0.0039,
+          "friction_median": 0.0042,
+          "friction_p90": 0.0121,
+          "strength_found": 1.0,
+          "friction_found": 0.75
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0019,
+          "lambda_p90": 0.0063,
+          "friction_median": 0.0045,
+          "friction_p90": 0.0141,
+          "strength_found": 1.0,
+          "friction_found": 0.625
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.0063,
+          "friction_median": 0.0011,
+          "friction_p90": 0.0067,
+          "strength_found": 1.0,
+          "friction_found": 0.4286
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.0029,
+          "friction_median": 0.0017,
+          "friction_p90": 0.0055,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0017,
+          "lambda_p90": 0.0061,
+          "friction_median": 0.002,
+          "friction_p90": 0.0094,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.0035,
+          "friction_median": 0.0013,
+          "friction_p90": 0.0043,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0027,
+          "friction_median": 0.0046,
+          "friction_p90": 0.0111,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0014,
+          "lambda_p90": 0.005,
+          "friction_median": 0.0043,
+          "friction_p90": 0.0118,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 0.8889,
+        "1-1.5": 0.3571,
+        "1.5-2": 0.1111
+      },
+      "payload_median_error_kg": 0.0162,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0034,
+      "misses_flagged": 0.9423,
+      "kind_found": 0.9271,
+      "without_baseline": {
+        "strength_found": 1.0,
+        "friction_found": 0.5417,
+        "clean_joints": 0.9872,
+        "faulted_right": 0.75,
+        "doubles_found": 0.6042,
+        "payload_found": 1.0,
+        "no_false_payload": 0.9896
+      }
+    },
+    "quiet-real": {
+      "samples": 1974.4042,
+      "strength_found": 1.0,
+      "friction_found": 0.3542,
+      "clean_joints": 0.9884,
+      "faulted_right": 0.6528,
+      "doubles_found": 0.4375,
+      "payload_found": 0.9792,
+      "no_false_payload": 0.9792,
+      "payload_fault_found": 0.5833,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0036,
+          "lambda_p90": 0.0096,
+          "friction_median": 0.0046,
+          "friction_p90": 0.0132,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0028,
+          "lambda_p90": 0.0066,
+          "friction_median": 0.0026,
+          "friction_p90": 0.0076,
+          "strength_found": 1.0,
+          "friction_found": 0.8
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.003,
+          "lambda_p90": 0.0073,
+          "friction_median": 0.0057,
+          "friction_p90": 0.0132,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0036,
+          "lambda_p90": 0.01,
+          "friction_median": 0.0035,
+          "friction_p90": 0.0132,
+          "strength_found": 1.0,
+          "friction_found": 0.2
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0018,
+          "lambda_p90": 0.0062,
+          "friction_median": 0.0052,
+          "friction_p90": 0.0172,
+          "strength_found": 1.0,
+          "friction_found": 0.75
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0051,
+          "lambda_p90": 0.0154,
+          "friction_median": 0.0142,
+          "friction_p90": 0.0528,
+          "strength_found": 1.0,
+          "friction_found": 0.375
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0035,
+          "lambda_p90": 0.0109,
+          "friction_median": 0.004,
+          "friction_p90": 0.0182,
+          "strength_found": 1.0,
+          "friction_found": 0.1429
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0021,
+          "lambda_p90": 0.0056,
+          "friction_median": 0.0025,
+          "friction_p90": 0.0083,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0033,
+          "lambda_p90": 0.0112,
+          "friction_median": 0.004,
+          "friction_p90": 0.0178,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0035,
+          "lambda_p90": 0.0103,
+          "friction_median": 0.0029,
+          "friction_p90": 0.0126,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0022,
+          "lambda_p90": 0.0062,
+          "friction_median": 0.0046,
+          "friction_p90": 0.022,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0061,
+          "lambda_p90": 0.0155,
+          "friction_median": 0.0153,
+          "friction_p90": 0.074,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.875,
+        "0.5-1": 0.4444,
+        "1-1.5": 0.1429,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 0.1067,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0026,
+      "misses_flagged": 0.7945,
+      "kind_found": 0.9167,
+      "without_baseline": {
+        "strength_found": 0.6875,
+        "friction_found": 0.2708,
+        "clean_joints": 0.6032,
+        "faulted_right": 0.4676,
+        "doubles_found": 0.1667,
+        "payload_found": 0.9375,
+        "no_false_payload": 0.9635
+      }
+    },
+    "quiet-worst": {
+      "samples": 2018.4083,
+      "strength_found": 0.3333,
+      "friction_found": 0.1042,
+      "clean_joints": 0.6911,
+      "faulted_right": 0.2454,
+      "doubles_found": 0.125,
+      "payload_found": 0.0,
+      "no_false_payload": 0.9583,
+      "payload_fault_found": 0.2083,
+      "by_kind_clean": {
+        "healthy": 0.8507,
+        "payload": 0.4132,
+        "floor": 0.8819,
+        "slope": 0.7847
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0254,
+          "lambda_p90": 0.0886,
+          "friction_median": 0.0395,
+          "friction_p90": 0.1108,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0132,
+          "lambda_p90": 0.0633,
+          "friction_median": 0.026,
+          "friction_p90": 0.0811,
+          "strength_found": 0.3333,
+          "friction_found": 0.0
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0139,
+          "lambda_p90": 0.0602,
+          "friction_median": 0.045,
+          "friction_p90": 0.1174,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.016,
+          "lambda_p90": 0.0739,
+          "friction_median": 0.0207,
+          "friction_p90": 0.0783,
+          "strength_found": 0.5,
+          "friction_found": 0.0
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0234,
+          "lambda_p90": 0.0599,
+          "friction_median": 0.0476,
+          "friction_p90": 0.1335,
+          "strength_found": 0.0,
+          "friction_found": 0.25
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0368,
+          "lambda_p90": 0.1002,
+          "friction_median": 0.1057,
+          "friction_p90": 0.4192,
+          "strength_found": 0.0,
+          "friction_found": 0.125
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0382,
+          "lambda_p90": 0.1,
+          "friction_median": 0.0442,
+          "friction_p90": 0.1265,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0128,
+          "lambda_p90": 0.0621,
+          "friction_median": 0.0287,
+          "friction_p90": 0.0871,
+          "strength_found": 0.4,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0149,
+          "lambda_p90": 0.0623,
+          "friction_median": 0.0419,
+          "friction_p90": 0.1491,
+          "strength_found": 0.6667,
+          "friction_found": 0.3333
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0157,
+          "lambda_p90": 0.0858,
+          "friction_median": 0.0273,
+          "friction_p90": 0.073,
+          "strength_found": 0.0909,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0153,
+          "lambda_p90": 0.0453,
+          "friction_median": 0.0413,
+          "friction_p90": 0.1115,
+          "strength_found": 0.2857,
+          "friction_found": 0.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0501,
+          "lambda_p90": 0.17,
+          "friction_median": 0.1225,
+          "friction_p90": 0.3628,
+          "strength_found": 0.2,
+          "friction_found": 0.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.3125,
+        "0.5-1": 0.0,
+        "1-1.5": 0.0,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 2.1665,
+      "id1": false,
+      "id2": false,
+      "id3": false,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.0286,
+      "misses_flagged": 0.3478,
+      "kind_found": 0.8333,
+      "without_baseline": {
+        "strength_found": 0.0,
+        "friction_found": 0.0208,
+        "clean_joints": 0.0,
+        "faulted_right": 0.0046,
+        "doubles_found": 0.0,
+        "payload_found": 0.0,
+        "no_false_payload": 0.0
+      }
+    },
+    "probe-none": {
+      "samples": 3425.525,
+      "strength_found": 1.0,
+      "friction_found": 0.9583,
+      "clean_joints": 1.0,
+      "faulted_right": 0.9444,
+      "doubles_found": 0.8542,
+      "payload_found": 1.0,
+      "no_false_payload": 1.0,
+      "payload_fault_found": 0.875,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.875
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0,
+          "lambda_p90": 0.0,
+          "friction_median": 0.0,
+          "friction_p90": 0.0,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 1.0,
+        "1-1.5": 0.9286,
+        "1.5-2": 0.8889
+      },
+      "payload_median_error_kg": 0.0,
+      "id1": true,
+      "id2": true,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0,
+      "misses_flagged": 1.0,
+      "kind_found": 0.9375,
+      "without_baseline": {
+        "strength_found": 1.0,
+        "friction_found": 0.9583,
+        "clean_joints": 1.0,
+        "faulted_right": 0.9444,
+        "doubles_found": 0.8542,
+        "payload_found": 1.0,
+        "no_false_payload": 1.0
+      }
+    },
+    "probe-zero": {
+      "samples": 1806.45,
+      "strength_found": 0.9792,
+      "friction_found": 0.5208,
+      "clean_joints": 0.9887,
+      "faulted_right": 0.7639,
+      "doubles_found": 0.625,
+      "payload_found": 1.0,
+      "no_false_payload": 0.9948,
+      "payload_fault_found": 0.75,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 1.0,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0006,
+          "lambda_p90": 0.0019,
+          "friction_median": 0.0011,
+          "friction_p90": 0.0054,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0006,
+          "lambda_p90": 0.002,
+          "friction_median": 0.0012,
+          "friction_p90": 0.0051,
+          "strength_found": 1.0,
+          "friction_found": 0.8
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0008,
+          "lambda_p90": 0.0025,
+          "friction_median": 0.0021,
+          "friction_p90": 0.0058,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0006,
+          "lambda_p90": 0.0034,
+          "friction_median": 0.0007,
+          "friction_p90": 0.0035,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0006,
+          "lambda_p90": 0.0025,
+          "friction_median": 0.0018,
+          "friction_p90": 0.0055,
+          "strength_found": 1.0,
+          "friction_found": 0.75
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.001,
+          "lambda_p90": 0.0047,
+          "friction_median": 0.0017,
+          "friction_p90": 0.0142,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0037,
+          "friction_median": 0.0009,
+          "friction_p90": 0.0065,
+          "strength_found": 1.0,
+          "friction_found": 0.4286
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0006,
+          "lambda_p90": 0.0019,
+          "friction_median": 0.0009,
+          "friction_p90": 0.0035,
+          "strength_found": 0.8,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0007,
+          "lambda_p90": 0.0021,
+          "friction_median": 0.0011,
+          "friction_p90": 0.0089,
+          "strength_found": 1.0,
+          "friction_found": 0.6667
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0007,
+          "lambda_p90": 0.0038,
+          "friction_median": 0.0007,
+          "friction_p90": 0.0028,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0004,
+          "lambda_p90": 0.0025,
+          "friction_median": 0.0017,
+          "friction_p90": 0.0054,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0009,
+          "lambda_p90": 0.0028,
+          "friction_median": 0.0019,
+          "friction_p90": 0.0079,
+          "strength_found": 1.0,
+          "friction_found": 1.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 1.0,
+        "0.5-1": 1.0,
+        "1-1.5": 0.2857,
+        "1.5-2": 0.1111
+      },
+      "payload_median_error_kg": 0.0073,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0049,
+      "misses_flagged": 0.8431,
+      "kind_found": 0.9375,
+      "without_baseline": {
+        "strength_found": 0.9792,
+        "friction_found": 0.5417,
+        "clean_joints": 0.988,
+        "faulted_right": 0.7685,
+        "doubles_found": 0.625,
+        "payload_found": 1.0,
+        "no_false_payload": 0.9948
+      }
+    },
+    "probe-real": {
+      "samples": 1816.8583,
+      "strength_found": 0.9792,
+      "friction_found": 0.4167,
+      "clean_joints": 0.9887,
+      "faulted_right": 0.6852,
+      "doubles_found": 0.5417,
+      "payload_found": 1.0,
+      "no_false_payload": 0.9896,
+      "payload_fault_found": 0.5417,
+      "by_kind_clean": {
+        "healthy": 1.0,
+        "payload": 0.9965,
+        "floor": 1.0,
+        "slope": 1.0
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0036,
+          "lambda_p90": 0.0089,
+          "friction_median": 0.0049,
+          "friction_p90": 0.016,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.0014,
+          "lambda_p90": 0.0044,
+          "friction_median": 0.0028,
+          "friction_p90": 0.0084,
+          "strength_found": 1.0,
+          "friction_found": 0.8
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0021,
+          "lambda_p90": 0.0057,
+          "friction_median": 0.0042,
+          "friction_p90": 0.0108,
+          "strength_found": null,
+          "friction_found": 1.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.0023,
+          "lambda_p90": 0.0059,
+          "friction_median": 0.0032,
+          "friction_p90": 0.0124,
+          "strength_found": 1.0,
+          "friction_found": 0.4
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0019,
+          "lambda_p90": 0.0048,
+          "friction_median": 0.004,
+          "friction_p90": 0.0177,
+          "strength_found": 1.0,
+          "friction_found": 0.75
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0039,
+          "lambda_p90": 0.0111,
+          "friction_median": 0.0122,
+          "friction_p90": 0.0552,
+          "strength_found": 1.0,
+          "friction_found": 0.375
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0033,
+          "lambda_p90": 0.0104,
+          "friction_median": 0.0051,
+          "friction_p90": 0.0159,
+          "strength_found": 1.0,
+          "friction_found": 0.4286
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0015,
+          "lambda_p90": 0.0045,
+          "friction_median": 0.0027,
+          "friction_p90": 0.009,
+          "strength_found": 0.8,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.002,
+          "lambda_p90": 0.0064,
+          "friction_median": 0.0036,
+          "friction_p90": 0.0147,
+          "strength_found": 1.0,
+          "friction_found": 0.3333
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0024,
+          "lambda_p90": 0.008,
+          "friction_median": 0.0036,
+          "friction_p90": 0.0104,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0016,
+          "lambda_p90": 0.0045,
+          "friction_median": 0.0054,
+          "friction_p90": 0.0206,
+          "strength_found": 1.0,
+          "friction_found": 0.5
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0052,
+          "lambda_p90": 0.012,
+          "friction_median": 0.0181,
+          "friction_p90": 0.0763,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.9375,
+        "0.5-1": 0.5556,
+        "1-1.5": 0.0,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 0.0366,
+      "id1": true,
+      "id2": false,
+      "id3": true,
+      "id4": false,
+      "id5": true,
+      "flags_on_healthy_joints": 0.0038,
+      "misses_flagged": 0.6765,
+      "kind_found": 0.9167,
+      "without_baseline": {
+        "strength_found": 0.7292,
+        "friction_found": 0.3958,
+        "clean_joints": 0.6107,
+        "faulted_right": 0.5509,
+        "doubles_found": 0.25,
+        "payload_found": 1.0,
+        "no_false_payload": 0.974
+      }
+    },
+    "probe-worst": {
+      "samples": 1859.4167,
+      "strength_found": 0.375,
+      "friction_found": 0.1042,
+      "clean_joints": 0.6978,
+      "faulted_right": 0.2222,
+      "doubles_found": 0.0208,
+      "payload_found": 0.0,
+      "no_false_payload": 0.9583,
+      "payload_fault_found": 0.125,
+      "by_kind_clean": {
+        "healthy": 0.8889,
+        "payload": 0.3368,
+        "floor": 0.9097,
+        "slope": 0.8056
+      },
+      "by_joint": {
+        "left_hip_pitch_joint": {
+          "lambda_median": 0.0278,
+          "lambda_p90": 0.0778,
+          "friction_median": 0.0468,
+          "friction_p90": 0.1367,
+          "strength_found": 1.0,
+          "friction_found": 0.0
+        },
+        "left_hip_roll_joint": {
+          "lambda_median": 0.012,
+          "lambda_p90": 0.0581,
+          "friction_median": 0.0266,
+          "friction_p90": 0.0706,
+          "strength_found": 0.3333,
+          "friction_found": 0.0
+        },
+        "left_hip_yaw_joint": {
+          "lambda_median": 0.0146,
+          "lambda_p90": 0.0607,
+          "friction_median": 0.0403,
+          "friction_p90": 0.1097,
+          "strength_found": null,
+          "friction_found": 0.0
+        },
+        "left_knee_joint": {
+          "lambda_median": 0.015,
+          "lambda_p90": 0.0764,
+          "friction_median": 0.0273,
+          "friction_p90": 0.0799,
+          "strength_found": 0.5,
+          "friction_found": 0.0
+        },
+        "left_ankle_pitch_joint": {
+          "lambda_median": 0.0175,
+          "lambda_p90": 0.0475,
+          "friction_median": 0.0477,
+          "friction_p90": 0.1709,
+          "strength_found": 0.2,
+          "friction_found": 0.25
+        },
+        "left_ankle_roll_joint": {
+          "lambda_median": 0.0471,
+          "lambda_p90": 0.1337,
+          "friction_median": 0.0971,
+          "friction_p90": 0.38,
+          "strength_found": 0.0,
+          "friction_found": 0.25
+        },
+        "right_hip_pitch_joint": {
+          "lambda_median": 0.0317,
+          "lambda_p90": 0.0966,
+          "friction_median": 0.0436,
+          "friction_p90": 0.1414,
+          "strength_found": 0.5,
+          "friction_found": 0.0
+        },
+        "right_hip_roll_joint": {
+          "lambda_median": 0.0125,
+          "lambda_p90": 0.0539,
+          "friction_median": 0.0246,
+          "friction_p90": 0.08,
+          "strength_found": 0.4,
+          "friction_found": 0.5
+        },
+        "right_hip_yaw_joint": {
+          "lambda_median": 0.0181,
+          "lambda_p90": 0.0683,
+          "friction_median": 0.0401,
+          "friction_p90": 0.1465,
+          "strength_found": 0.6667,
+          "friction_found": 0.3333
+        },
+        "right_knee_joint": {
+          "lambda_median": 0.0164,
+          "lambda_p90": 0.0977,
+          "friction_median": 0.0217,
+          "friction_p90": 0.0652,
+          "strength_found": 0.1818,
+          "friction_found": 0.0
+        },
+        "right_ankle_pitch_joint": {
+          "lambda_median": 0.0126,
+          "lambda_p90": 0.0519,
+          "friction_median": 0.0294,
+          "friction_p90": 0.0936,
+          "strength_found": 0.4286,
+          "friction_found": 0.0
+        },
+        "right_ankle_roll_joint": {
+          "lambda_median": 0.0474,
+          "lambda_p90": 0.1277,
+          "friction_median": 0.1327,
+          "friction_p90": 0.339,
+          "strength_found": 0.2,
+          "friction_found": 0.0
+        }
+      },
+      "friction_found_by_size": {
+        "0-0.5": 0.375,
+        "0.5-1": 0.0,
+        "1-1.5": 0.0,
+        "1.5-2": 0.0
+      },
+      "payload_median_error_kg": 2.1246,
+      "id1": false,
+      "id2": false,
+      "id3": false,
+      "id4": false,
+      "id5": false,
+      "flags_on_healthy_joints": 0.03,
+      "misses_flagged": 0.3036,
+      "kind_found": 0.7812,
+      "without_baseline": {
+        "strength_found": 0.0,
+        "friction_found": 0.0,
+        "clean_joints": 0.0004,
+        "faulted_right": 0.0,
+        "doubles_found": 0.0,
+        "payload_found": 0.0,
+        "no_false_payload": 0.0
+      }
+    }
+  },
+  "verdicts": {
+    "sn2_1": true,
+    "sn2_2": false,
+    "sn2_3": true,
+    "sn2_4": false,
+    "sn2_5": false,
+    "sn2_6": false,
+    "sn2_7": true,
+    "sn2_8": true
+  }
+}

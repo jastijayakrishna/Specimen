@@ -2330,3 +2330,59 @@ Written 2026-12-19 after Stage SN. Settings were chosen by kill-tests on throwaw
    - **So SN2-2 (friction found ≥ 0.9) and SN2-4 (doubles ≥ 0.9) are expected to fail.** Stage ID's friction sizes run to 2 × quiet torque, past what this sensing can read.
    - SN2-1, SN2-3, SN2-5, SN2-7 and SN2-8 are expected to pass.
    - SN2-6 is unknown.
+
+## Stage SN2 results (`results/identify-sensed2.json`): fresh seeds, read once
+
+**Met: SN2-1 (strength), SN2-3 (unfaulted joints), SN2-7 (flag honesty), SN2-8 (kind found). Not met: SN2-2 (friction), SN2-4 (doubles), SN2-5 (payload, on H1 only), SN2-6 (probe).** As predicted, except SN2-5, which was expected to pass.
+
+Quiet walks, real noise, strict, with the day-1 baseline (Stage SN's same rung in brackets):
+
+| | H1 | G1 |
+|---|---|---|
+| Strength found | **0.96** (0.48) | **1.00** (0.52) |
+| Friction found | 0.35 (0.42) | 0.35 (0.23) |
+| Unfaulted clean | **0.98** (0.63) | **0.99** (0.51) |
+| Doubles found | 0.44 (0.19) | 0.44 (0.08) |
+| Payload found / no false payload | 0.88 / 0.78 (0.63 / 0.69) | **0.98 / 0.98** (0.69 / 0.63) |
+| Payload with fault (fault right) | 0.88 | 0.58 |
+| Faulted right | 0.69 (0.42) | 0.65 (0.34) |
+| Flags on unfaulted joints | 0.000 | 0.003 |
+| Misses carrying the flag | 0.92 | 0.79 |
+| Kind found | 0.96 | 0.92 |
+
+- **Without the baseline** at the same rung: strength 0.35 / 0.69, unfaulted clean 0.40 / 0.60, faulted right 0.40 / 0.47. The baseline is most of the gain.
+- **Friction found by size,** as a share of quiet torque:
+
+  | Size | H1 | G1 |
+  |---|---|---|
+  | 0–0.5 | 0.91 | 0.88 |
+  | 0.5–1 | 0.67 | 0.44 |
+  | 1–1.5 | 0.22 | 0.14 |
+  | 1.5–2 | 0.05 | 0.00 |
+
+- **The other rungs** (faulted right, quiet / probe):
+
+  | Rung | H1 | G1 |
+  |---|---|---|
+  | none (true state, slack fit) | 0.87 / 0.88 | 0.93 / 0.94 |
+  | zero (this sensing, no noise) | 0.74 / 0.74 | 0.75 / 0.76 |
+  | real | 0.69 / 0.69 | 0.65 / 0.69 |
+  | worst | 0.20 / 0.26 | 0.25 / 0.22 |
+
+  Friction found at zero noise is 0.42 (H1) and 0.54 (G1): **most of the friction loss is the 10 ms smoothing and the stricter stance rule (about 45% of the true rung's samples), not the noise.**
+- **At worst noise,** 8% (H1) and 3% (G1) of unfaulted joints carry the flag.
+- **Falls,** of 960 walks: H1 39 quiet and 37 probed, G1 35 and 29. Fits with no samples: up to 3 H1 conditions and 1 G1 condition per rung.
+
+**Diagnosis:**
+1. **Friction (SN2-2) and doubles (SN2-4):** the information limit pre-registered above. Friction up to half the quiet torque is found 88–91% of the time. Beyond one quiet torque it is rarely read at full size, and 79–92% of misses carry the "weak or sticky" flag instead of a wrong name. The doubles fail through their friction halves.
+   - Even the true rung reads H1's friction at only 0.63 with the 2% slack: Stage IB's hard fit read 1.00. The slack trims the very peaks c is read from.
+2. **Payload on H1 (SN2-5): scatter, not bias.**
+   - On the 48 unloaded robots (healthy, floor, slope), H1's raw payload reads −0.29 kg at real noise against a calibration mean of −0.30, so the baseline removes the bias.
+   - The spread from robot to robot is 0.19 kg (0.055 at zero noise; G1 0.068). A ±0.3 kg bar then misses about a fifth.
+   - Probed walks halve the spread (0.107 kg) and pass (payload found 1.00, no false payload 0.91). So it is data-limited: more varied walking, or quiet and probed walks fitted together, should fix it.
+3. **Probe (SN2-6):** faulted right rises by only 0.01 (H1) and 0.03 (G1), short of the 5-point bar. The binding limit is smoothing, which more varied commands do not lift.
+
+**What remains fixable, and what does not:**
+- **H1 payload:** fit on more and more varied walking (quiet + probed together). Testable.
+- **Heavy friction:** limited by sensor noise against smoothing width. With zero noise and the true contacts, σ = 1 reads H1's heavy knee exactly. What is not yet known is how good the encoders must be to read it. That is a sensor-requirement curve (noise scale × σ), worth measuring as a spec, not a fix.
+- **The slack:** trades heavy-friction peaks for robustness to wrong samples. With wrong samples now removed at the source, a smaller slack may help. Testable on throwaway seeds.
