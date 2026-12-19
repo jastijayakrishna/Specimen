@@ -2221,3 +2221,5 @@ Written 2026-12-19 after Stage IB. This is Step 2: the true state is taken away 
    - **The true rung here differs from Stage IB:** slack and every 5th step. In the smoke checks it let a heavy friction take a false strength loss of 0.30 (H1 right knee).
    - **The 0.02 m stance cut-off was chosen on throwaway walks against the true contacts.** It keeps 81% of H1 and 88% of G1 true single stance, and 99.7% and 98.9% of what it keeps is single stance on that foot. 0.03 kept only 45% on H1.
    - **Not in this stage:** encoder offsets, mass and centre-of-mass spread, a leftover-error alarm, and the "weak or sticky" flag. These are Step 2B.
+
+**Stage SN amendment, before any result was read.** The first run stopped while writing H1's summary: a non-finite number, from an empty share or a median over missing fits. Missing fits now count as an infinite error (a miss), non-finite summary numbers are written as null, and the count of fits with no samples is reported per rung. H1's 240 recorded conditions were kept unread and the run resumed.

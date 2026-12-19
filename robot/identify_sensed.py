@@ -220,6 +220,13 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     return out
 
 
+def finite(x: Any) -> Any:
+    """The summary with every non-finite number (an empty share, or a median over missing fits) written as null."""
+    if isinstance(x, dict):
+        return {k: finite(v) for k, v in x.items()}
+    return None if isinstance(x, float) and not np.isfinite(x) else x
+
+
 def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
@@ -227,12 +234,13 @@ def run(workers: int) -> None:
         conds = idf.conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-sensed-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": idf.WALKS}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)
-        result[robot] = {"fell": {p: sum(r["fell"][p] for r in rows) for p in ("False", "True")}}
+        result[robot] = {"fell": {p: sum(r["fell"][p] for r in rows) for p in ("False", "True")},
+                         "no_samples": {name(*cfg): sum(r[name(*cfg)]["payload"] is None for r in rows) for cfg in configs()}}
         for config in configs():
-            result[robot][name(*config)] = idf.analysed(robot, conds, [r[name(*config)] for r in rows], torque, strict=True)
+            result[robot][name(*config)] = finite(idf.analysed(robot, conds, [r[name(*config)] for r in rows], torque, strict=True))
         write_json(OUT, result)
         for k, v in result[robot].items():
-            print(robot, k, v if k == "fell" else {m: v[m] for m in ("samples", "strength_found", "friction_found", "clean_joints", "doubles_found", "payload_found", "no_false_payload", "faulted_right")}, flush=True)
+            print(robot, k, v if k in ("fell", "no_samples") else {m: v[m] for m in ("samples", "strength_found", "friction_found", "clean_joints", "doubles_found", "payload_found", "no_false_payload", "faulted_right")}, flush=True)
     quiet, probe = name("contact", "real", False), name("contact", "real", True)
     verdicts = {f"sn{i + 1}": all(r[quiet][k] for r in result.values()) for i, k in enumerate(("id1", "id2", "id3", "id4", "id5"))}
     write_json(OUT, result | {"verdicts": verdicts | {"sn6": all(r[probe]["faulted_right"] >= r[quiet]["faulted_right"] + 0.05 for r in result.values())}})

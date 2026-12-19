@@ -123,6 +123,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
         lam_err[k] = np.abs(np.array(row["lambda"], float) - lam)
         fri_err[k] = np.abs(np.array(row["friction"], float) - fri) / np.array(torque)      # as shares of the joint's quiet-walking torque
         mass_err[k] = abs(np.float64(row["payload"] if row["payload"] is not None else np.nan) - cond.get("benign", {}).get("payload", 0.0))
+    lam_err, fri_err, mass_err = (np.nan_to_num(e, nan=np.inf) for e in (lam_err, fri_err, mass_err))     # no fit: a miss
     ok = (lam_err <= LAMBDA_TOL) & (fri_err <= FRICTION_TOL)
     single = {k: [i for i, x in enumerate(kinds) if x == k] for k in ("strength", "friction")}
 
