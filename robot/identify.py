@@ -31,8 +31,8 @@ def fault(rng: np.random.Generator, joint: int, kind: str, torque: list[float]) 
     return {"joint": joint, "kind": kind, "level": round(level, 4), "friction_nm": round(level * torque[joint], 4) if kind == "friction" else 0.0}
 
 
-def conditions(robot: str, torque: list[float]) -> list[dict[str, Any]]:
-    rng = np.random.default_rng([BASE[robot], 1])
+def conditions(torque: list[float], base: int) -> list[dict[str, Any]]:
+    rng = np.random.default_rng([base, 1])
     healthy = {"joint": None, "kind": "healthy", "level": 1.0}
     joint, kind = lambda: int(rng.integers(len(torque))), lambda: ("strength", "friction")[rng.integers(2)]
     out = [healthy] * 24
@@ -119,9 +119,9 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
                 lam[f["joint"]] = 1 - f["level"]
             else:
                 fri[f["joint"]] = f["friction_nm"]
-        lam_err[k] = np.abs(np.array(row["lambda"]) - lam)
-        fri_err[k] = np.abs(np.array(row["friction"]) - fri) / np.array(torque)      # as shares of the joint's quiet-walking torque
-        mass_err[k] = abs(row["payload"] - cond.get("benign", {}).get("payload", 0.0))
+        lam_err[k] = np.abs(np.array(row["lambda"], float) - lam)
+        fri_err[k] = np.abs(np.array(row["friction"], float) - fri) / np.array(torque)      # as shares of the joint's quiet-walking torque
+        mass_err[k] = abs(np.float64(row["payload"] if row["payload"] is not None else np.nan) - cond.get("benign", {}).get("payload", 0.0))
     ok = (lam_err <= LAMBDA_TOL) & (fri_err <= FRICTION_TOL)
     single = {k: [i for i, x in enumerate(kinds) if x == k] for k in ("strength", "friction")}
 
@@ -135,8 +135,12 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     with_mass = [i for i, x in enumerate(kinds) if x in ("payload", "payload_fault")]
     without_mass = [i for i, x in enumerate(kinds) if x not in ("payload", "payload_fault")]
     names = read_json(st.OUT)[robot]["joints"]
-    floor_err = np.array([abs(row["floor"] - cond.get("benign", {}).get("floor", 1.0)) for cond, row in zip(conds, rows, strict=True)])
-    out = {"samples": share([r["samples"] for r in rows]), "residual_nm_max": max(r["residual_nm"] for r in rows), "floor_found": share(floor_err <= FLOOR_TOL),
+    out = {"samples": share([r["samples"] for r in rows])}
+    if "residual_nm" in rows[0]:
+        out["residual_nm_max"] = max(r["residual_nm"] for r in rows)
+    if "floor" in rows[0]:
+        out["floor_found"] = share([abs(row["floor"] - cond.get("benign", {}).get("floor", 1.0)) <= FLOOR_TOL for cond, row in zip(conds, rows, strict=True)])
+    out |= {
            "strength_found": share(hit(single["strength"], lam_err, LAMBDA_TOL)), "friction_found": share(hit(single["friction"], fri_err, FRICTION_TOL)),
            "clean_joints": share(ok[~faulted]),
            "doubles_found": share([all(ok[i, f["joint"]] for f in conds[i]["faults"]) for i in doubles]),
@@ -159,7 +163,7 @@ def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
         torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
-        conds = conditions(robot, torque)
+        conds = conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": WALKS, "every": EVERY}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)
         result[robot] = analysed(robot, conds, rows, torque)

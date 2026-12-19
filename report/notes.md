@@ -2103,3 +2103,32 @@ It does not show that real sensors carry the same information. That is Step 2, w
 3. no true contacts;
 4. encoder offsets added;
 5. a twin whose friction and contact laws differ from the simulator's.
+
+## Stage IB: Stage ID with no contact model and no friction law (`identify_free.py`), fixed before any Stage IB seed was run
+
+Written 2026-12-19 after Stage ID. Stage ID read the floor through MuJoCo's soft contacts, and read friction through MuJoCo's soft friction law. Neither would carry over to a real robot. This is still Step 1 (true state); it must pass before any noise is added.
+
+1. **Conditions:** Stage ID's recipe on fresh seeds. BASE is 8,100,000 for H1 and 8,400,000 for G1, giving 240 per robot. Quiet walks use seeds BASE + 100,000 + 100 × condition + walk, 4 walks each.
+2. **Samples:** every physics step from the first, kept only when all of these hold:
+   - exactly one robot body touches the floor;
+   - nothing else is in contact;
+   - every leg joint is more than 0.01 rad inside its range.
+
+   Within a sample, a joint is left out where its command is at the torque limit.
+3. **Contact removed by algebra.** The nominal model's equation of motion is evaluated at the true state and acceleration, and the 6 base rows give the touching body's wrench. Each joint's missing torque is its row minus that wrench's share. The payload's per-kg signature is found the same way.
+   - The model also gives the floating base a dry friction of 0.1, which no real pelvis has. Its force is taken from the simulator and removed from the base rows, the one use of solver output.
+   - No floor friction is fitted or needed.
+4. **No friction law.** missing = −λ × command + f + Δm × per_kg, where f is any torque with |f| ≤ c, the one rule all dry friction obeys.
+   - A linear program (HiGHS) finds the λ, c and Δm that make every sample fit and minimise Σ c / the joint's quiet-walking torque.
+   - Bounds: λ ∈ [−0.5, 1], c ≥ 0, Δm ∈ [−5, 20].
+   - The friction reported is ĉ minus the nominal 0.1.
+5. **Correctness, verdicts and reports:** as in Stage ID.
+   - The bounds are 0.05 for λ, 0.10 of quiet torque for c, and 0.3 kg for Δm.
+   - The verdicts are named IB1–IB5, the same bars as ID1–ID5, each on both robots.
+   - There is no floor and no fit residual. A condition with no usable samples counts as missed.
+6. **Kill rule:** as in Stage ID. Step 2 (noisy sensing) starts only if IB1–IB5 are met.
+7. **Known before the run, said plainly:**
+   - **The first draft read healthy joints at up to 0.34 N m** where 0.1 is the most possible. The cause was the floating base's dry friction leaking through the wrench; after removing it, healthy joints read exactly 0.100.
+   - **Then 18 throwaway conditions came back exact on both robots.** They used seed 1,000,000 + 100 × case + walk, and covered healthy robots, knee friction 2×, a strength + friction double, two friction faults, both hip yaws weak (Stage ID's stalled fit), friction beside a payload, a weak ankle beside a payload, friction on a 0.72 floor, and a 3° slope with strength 0.35.
+   - **A linear program cannot stall the way Stage ID's fit did.**
+   - **This is again a minimal increment.** Its value is that the method no longer depends on any simulator rule a real robot lacks, so Step 2 can be built on it.
