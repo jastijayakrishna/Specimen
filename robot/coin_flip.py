@@ -13,14 +13,14 @@ from typing import Any
 
 import numpy as np
 
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import Alarm, alarm, lever, network, realistic_walker, respond
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import unpack
 from robot.paths import DATA, RESULTS
 from robot.selector import menu
 
-ROOT, OUT = DATA / "coin_flip", RESULTS / "coin-flip.json"
+ROOT, OUT, TRIALS = DATA / "coin_flip", RESULTS / "coin-flip.json", RESULTS / "coin-flip-trials.json.gz"
 STRENGTHS, N, K, NUDGE = (1.0, 1.25, 1.5, 1.75, 2.0), 200, 20, 1e-4      # m/s of pelvis velocity: far below what any sensor reads
 SEED = {"h1": 2_000_000, "g1": 2_010_000}                                # + 1,000 per strength
 BOUND = 0.10                                                             # the smallest coin-flip share that counts as real
@@ -158,7 +158,8 @@ def run(workers: int) -> None:
             progress = Checkpoint(ROOT / f"{robot}-{strength}.json", {"robot": robot, "strength": strength, "seeds": [seeds[0], N], "k": K})
             rows[robot][str(strength)] = progress.collect_in("rows", [(robot, strength, s) for s in seeds], push, workers)
             print(robot, strength, flush=True)
-    write_json(OUT, analysed(rows) | {"rows": rows})
+    write_json(OUT, analysed(rows))
+    write_trials(TRIALS, rows)
     print(read_json(OUT)["verdicts"])
 
 

@@ -11,13 +11,13 @@ from typing import Any
 import numpy as np
 
 from robot import coin_flip as cf
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import build_episode, respond, to_alarm
 from robot.paths import DATA, RESULTS
 from robot.selector import policy, sense
 from robot.stats import bootstrap_ci
 
-ROOT, OUT = DATA / "chance_selector", RESULTS / "chance-selector.json"
+ROOT, OUT, TRIALS = DATA / "chance_selector", RESULTS / "chance-selector.json", RESULTS / "chance-selector-trials.json.gz"
 PRACTICE_SEED, PRACTICE_N, PRACTICE_K = 2_700_000, 2_000, 5
 TEST_SEED, TEST_N, TEST_K = 2_710_000, 1_024, 20
 FORCES, ALPHA = (1.0, 2.0), 0.05 / 2
@@ -123,7 +123,8 @@ def run(workers: int) -> None:
         "rows", pushes(PRACTICE_SEED, PRACTICE_N, PRACTICE_K), case, workers)
     test = Checkpoint(ROOT / "test.json", {"first": TEST_SEED, "n": TEST_N, "k": TEST_K}).collect_in("rows", pushes(TEST_SEED, TEST_N, TEST_K), case, workers)
     result = analysed(practice, test)
-    write_json(OUT, result | {"rows": {"practice": practice, "test": test}})
+    write_json(OUT, result)
+    write_trials(TRIALS, {"practice": practice, "test": test})
     print(result["test"]["falls_per_push"], result["verdicts"])
 
 

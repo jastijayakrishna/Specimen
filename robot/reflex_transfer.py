@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from robot.baselines import actor, retrain, whole
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import TEST_STRENGTH, Walker, arms, network, realistic_walker
 from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import train, unpack
@@ -23,7 +23,7 @@ from robot.ppo_moves import OUT as STAGE_Q3
 from robot.selector import menu
 from robot.stats import compare
 
-ROOT, OUT = DATA / "reflex_transfer", RESULTS / "reflex-transfer.json"
+ROOT, OUT, TRIALS = DATA / "reflex_transfer", RESULTS / "reflex-transfer.json", RESULTS / "reflex-transfer-trials.json.gz"
 PRACTICE_SEED, TEST_N = 2_100_000, 1_024
 TEST_SEED = {"shipped": 2_110_000, "ppo": 2_120_000, "es": 2_130_000}
 LEARNED_ON = {"stage_p": "shipped", "stage_q3": "ppo", "stage_rt": "es"}
@@ -81,8 +81,8 @@ def run(workers: int) -> None:
     for name, start in TEST_SEED.items():
         progress = Checkpoint(ROOT / f"test-{name}.json", {"seeds": [start, TEST_N], "theta": trained["theta"]})
         rows[name] = progress.collect_in("rows", [(name, s, thetas) for s in range(start, start + TEST_N)], test_case, workers)
-    result = {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tested(rows) | {"rows": rows}
-    write_json(OUT, result)
+    write_json(OUT, {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tested(rows))
+    write_trials(TRIALS, rows)
     print({k: (v["knob_falls"], {m: (c["falls"], c["met"]) for m, c in v["moves"].items()}) for k, v in result["walkers"].items()}, result["success"])
 
 
