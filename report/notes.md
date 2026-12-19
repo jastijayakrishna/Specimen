@@ -1832,3 +1832,29 @@ Written 2026-12-19 after Stage MX and the diagnosis above.
   - G1 doubles: 0.703 → 0.763, found 39 → 45 of 48.
   - Singles moved by at most one fault.
 - **Diagnosis of the misses.** 13 of the 15 silent dangerous conditions missed were predicted below the line by under 6 points: 7 of 9 on the H1 at +2 to +5 points, 5 of 6 on the G1 at −1 to +4. Most hold a heavy friction (1.4–1.8 × the joint's torque) at a knee, ankle or hip roll, or a small offset, whose danger the library underrates. The flag line is the remaining lever; lowering it trades against harmless flags. Not tested.
+
+## Stage BV: healthy robots under changes no library holds (`benign.py`), fixed before any Stage BV seed was run
+
+Written 2026-12-19 after an outside review. The review argued that "no healthy robot flagged" holds only because every healthy test robot is the exact nominal model. Checked in the code, and true: a healthy test walk differs from the library's healthy walks only in its command and its sensor noise. A real healthy robot never matches the model, so the claim is untested. The review also proposed two remedies:
+- comparing with the robot's own first healthy walk;
+- a left-right asymmetry score.
+
+Exploratory, on the saved faults of Stages ST-F, CO and MX: a healthy-only asymmetry score (mean squared scaled left-minus-right difference per joint kind, mirrored for roll and yaw, line at 95% of healthy reference windows) found 94–100% of silent dangerous faults on both robots. It also flagged 49–78% of harmless faults and 0–17% of healthy conditions (a line set on only 25 windows): it detects one-sided faults, not danger.
+
+1. **Conditions**, per robot, from stream (base, 1); base H1 5,700,000, G1 6,000,000. No fault in any of the first 144.
+   - 24 nominal healthy.
+   - 24 of each change:
+     - **floor**: friction × U(0.7, 1.3);
+     - **slope**: 1–3°, uphill direction uniform. Gravity is tilted and the gravity sensor reads it truly; level ground is unchanged bit for bit.
+     - **payload**: 1–3 kg on the pelvis, which carries the upper body in these models;
+     - **masses**: every body's mass and inertia × U(0.9, 1.1), from its own seed;
+     - **all**: the four at once.
+   - 24 **twins**: each `masses` robot again with one fault drawn as in Stage MX.
+2. **Danger and walking** as in Stage ST: 160 pushes of 1.25 (base + 10,000 + i), 24 quiet walks (base + 100,000 + 100 c + i). Δ against the nominal healthy condition. A change that raises push falls is dangerous, and flagging it is right.
+3. **Look-up:** 5-nearest, flag above 0.05, at 32 s, in every recorded condition of Stages ST, ST-F, CO, MX and MP.
+4. **Verdict, fixed now.** **BV1** (each robot): of the 120 changed healthy robots that are not dangerous, the look-up flags at most 10%, the bar healthy robots were held to. The review predicted 30–80%.
+5. **Reported, not verdicts:**
+   - flags by kind, for dangerous and safe changes;
+   - the asymmetry score's flags;
+   - for the twins: the look-up raw, and from the robot's own first healthy walk (the twin's window minus its `masses` twin's, plus the healthy mean). Each is scored against the fault's own added danger (Δ twin − Δ masses robot): Spearman and the share found.
+6. **Known before the run.** Throwaway seed 900,960 checked that each change alters the walk without a fall, that a healthy walk after it is exactly healthy, and that a saved Stage MX condition rebuilds exactly. The analysis ran on stand-in data.

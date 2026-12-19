@@ -54,11 +54,15 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
         walker, _ = realistic_walker(robot)
         m = walker.model
         dofs = m.jnt_dofadr[m.actuator_trnid[: walker.legs, 0]]
-        worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy())
+        worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy(), mu=walker.friction,
+                      mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy())
     w, dofs = worker["walker"], worker["dofs"]
     w.model.actuator_gainprm[: w.legs, 0] = 1.0
     w.model.dof_frictionloss[dofs] = worker["friction"]
     w.default = worker["default"].copy()
+    w.friction, w.down = worker["mu"], None
+    w.model.body_mass[:], w.model.body_inertia[:], w.model.opt.gravity[:] = worker["mass"], worker["inertia"], worker["gravity"]
+    benign(w, condition.get("benign", {}))
     for f in condition.get("faults", [condition]):     # one fault, or several in different joints
         if f["kind"] == "strength":
             w.model.actuator_gainprm[f["joint"], 0] = f["level"]
@@ -67,6 +71,23 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
         elif f["kind"] == "offset":                     # the joint's encoder reads `level` rad too high: the policy and the PD loop both see it
             w.default[f["joint"]] -= f["level"]
     return w
+
+
+def benign(w: Any, b: dict[str, Any]) -> None:
+    """Changes a healthy robot meets: floor friction scaled; a slope (degrees, uphill direction), as tilted gravity read truly by the
+    gravity sensor; a payload (kg) on the pelvis, which carries the upper body; every body's mass and inertia scaled by 0.9-1.1 from a seed."""
+    m = w.model
+    w.friction *= b.get("floor", 1.0)
+    if "slope" in b:
+        a, phi = np.radians(b["slope"]), b["direction"]
+        w.down = np.array([-np.sin(a) * np.cos(phi), -np.sin(a) * np.sin(phi), -np.cos(a)])
+        m.opt.gravity[:] = 9.81 * w.down
+    if "payload" in b:
+        m.body_mass[m.body("pelvis").id] += b["payload"]
+    if "masses" in b:
+        scale = np.random.default_rng(b["masses"]).uniform(0.9, 1.1, m.nbody)
+        m.body_mass[:] *= scale
+        m.body_inertia[:] *= scale[:, None]
 
 
 def quiet_torque(task: tuple[str, int]) -> np.ndarray:

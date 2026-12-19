@@ -162,6 +162,7 @@ class Walker:
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
         self.lag = 0                                                    # actuation delay, physics steps: the old targets hold this long
+        self.down: np.ndarray | None = None                             # gravity's direction when tilted (a slope); None: straight down
         self.motor: tuple[np.ndarray, np.ndarray] | None = None       # (torque, speed) limits of each leg motor's torque-speed line
         self.contact_estimate: tuple[tuple[int, ...], np.ndarray] | None = None        # None: the simulator's contact force. Else (actuated-joint indices, |torque| thresholds) for the two feet.
 
@@ -206,6 +207,10 @@ class Walker:
             qvel[6:] += self.noise * NOISE[1] * self.rng.uniform(-1, 1, n)
             qvel[3:6] += self.noise * NOISE[2] * self.rng.uniform(-1, 1, 3)
         obs = observation(qpos, qvel, self.cmd, self.action, self.clock * SIM_DT, self.default)
+        if self.down is not None:                                   # on a slope the gravity reading is the true one, in the pelvis frame
+            rot = np.zeros(9)
+            mujoco.mju_quat2Mat(rot, qpos[3:7])  # type: ignore[attr-defined]
+            obs[3:6] = rot.reshape(3, 3).T @ self.down
         tilt = np.arccos(-obs[5])                                   # the truth, for the fall rule: read before the gravity reading gets its noise
         if self.noise:
             obs[3:6] += np.float32(self.noise * NOISE[3]) * self.rng.uniform(-1, 1, 3).astype(np.float32)
