@@ -1920,3 +1920,21 @@ Written 2026-12-19 after Stage BV and the diagnosis above.
 
    Reported: the same look-up without the harmless changes, flags by kind, and flags on dangerous changes.
 5. **Known before the run.** The diagnosis above. 96 faults give about 15–30 silent dangerous ones per robot, so the 80% bar has an interval of about ±15 points.
+
+## Stage BM results (`results/benign-masses.json`): fresh seeds, read once
+
+| | H1 | G1 |
+|---|---|---|
+| Mass-varied healthy robots that are dangerous | 4 of 24 | 3 of 24 |
+| Safe ones flagged by the look-up | **0 of 20: BM1 met** | **1 of 21 (4.8%): BM1 met** |
+| Dangerous ones flagged | **0 of 4** | **0 of 3** |
+| Asymmetry: safe / dangerous flagged | 5% / 1 of 4 | 19% / 2 of 3 |
+| Twins: fault's own danger, Spearman raw / own first walk | 0.90 / 0.85 | 0.71 / 0.70 |
+| Twins: dangerous faults found, raw / own first walk | 7 / 6 of 10 | 6 / 6 of 7 |
+
+- **Hidden danger from mass spread alone.** Every body's mass within ±10% of the model moved push falls by −19 to +17 points (H1) and −12 to +21 (G1).
+  - 7 such robots were dangerous by the Stage ST rule, and none fell in quiet walking.
+  - The look-up predicted about 0 for all 7: the largest prediction was +4 points.
+  - A robot built slightly differently can be fragile in a way that quiet walking, and a library of joint faults, cannot see.
+- **Comparing with the robot's own first walk did not help** on 24 distinct mass-varied robots per model. Raw look-up and own-walk comparison found the same faults, within one.
+- **Faults on a mass-varied robot are found about as well as on the nominal one** (Spearman 0.71–0.90).
