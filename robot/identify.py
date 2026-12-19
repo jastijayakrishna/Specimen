@@ -1,7 +1,7 @@
 """Stage ID: can 32 s of quiet walking give back each leg joint's motor strength and friction, a pelvis payload and the floor's
 friction, when the true simulator state is handed over? The upper bound for a physics-plus-digital-twin check. Protocol in report/notes.md.
 
-Every tenth physics step after settling, the true position, speed, command and acceleration are kept. A twin, the nominal model with
+Every tenth physics step, settling included, the true position, speed, command and acceleration are kept. A twin, the nominal model with
 strength loss λ and added dry friction c per leg joint, a pelvis payload and a floor-friction scale, predicts the acceleration from the
 same state and command with MuJoCo's own contact and friction solver; least squares, started from a healthy twin, fits all of them.
 
@@ -19,7 +19,7 @@ from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import RESULTS
-from robot.walker import CTRL_HZ, DECIMATION, fallen
+from robot.walker import fallen
 
 OUT = RESULTS / "identify.json"
 BASE = {"h1": 7_500_000, "g1": 7_800_000}         # conditions +0, quiet walks +100,000 + 100 per condition
@@ -56,7 +56,7 @@ def recorded(robot: str, c: int, condition: dict[str, Any], base: int) -> tuple[
 
     def keep(w: Any) -> None:
         keep.steps += 1
-        if keep.steps > st.SETTLE * CTRL_HZ * DECIMATION and keep.steps % EVERY == 0:
+        if keep.steps % EVERY == 0:
             true.qpos[:], true.qvel[:], true.ctrl[:] = w.data.qpos, w.data.qvel, w.data.ctrl
             mujoco.mj_forward(w.model, true)
             kept.append((true.qpos.copy(), true.qvel.copy(), true.ctrl.copy(), true.qacc.copy()))

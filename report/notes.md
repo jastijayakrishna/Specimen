@@ -2026,6 +2026,8 @@ Written 2026-12-19 after Stage HB. Step 1 of a physics-plus-digital-twin check: 
 
    **Encoder offsets are left out of Step 1 on purpose.** An offset changes what the robot believes about its own pose, not its physics. Given the true state, it is invisible by construction, so it belongs to Step 2, where sensing is realistic. Per-body mass spread (Stage BM) is also left out. Motor heat and current do not exist in MuJoCo.
 3. **Walks and samples.** Each condition gets 4 quiet 32 s walks (seeds BASE + 100,000 + 100 × condition + walk). After the 2 s settle, every tenth physics step keeps the true position, speed, command and acceleration (about 1,600 samples).
+
+   **Amended before any result was read:** the first run stopped at H1 condition 61 (knee strength 0.42), which fell inside the 2 s settle on every walk and left nothing to fit. The physics holds while settling too, so samples are now kept from the first step. The partial run was set aside unread and everything was rerun.
 4. **The twin.** The nominal model has unknowns λ and c per leg joint, plus Δm and the floor scale. From each kept state and command, it predicts the acceleration with MuJoCo's own forward dynamics, including contacts and soft friction.
    - Fit: least squares on the acceleration error, weighted by the twin's mass matrix (a torque-like unit).
    - Start: a healthy twin (all zero, floor 1).
