@@ -1873,3 +1873,50 @@ Written 2026-12-19 after reading Stage BV's H1 result.
 2. **Danger, walking, look-up, asymmetry and the own-baseline comparison** exactly as in Stage BV (`benign.analysed`).
 3. **Verdict, fixed now.** **BM1** (each robot): of the 24 mass-varied healthy robots that are not dangerous, the look-up flags at most 10%. Reported: everything Stage BV reports, for these conditions.
 4. **Known before the run.** The 24 mass seeds differ (checked). Stage BV's one H1 mass-varied robot was not flagged in any of its 24 windows, and it fell on 16 more of 160 pushes than the nominal robot (not significant).
+
+## Stage BV results (`results/benign.json`): read once (H1, then G1)
+
+32 s look-up in the 1,168-condition fault library. Changed healthy robots flagged; every one of them is not dangerous unless stated. Mass seed bug: see Stage BM.
+
+| Change | H1 flagged | G1 flagged |
+|---|---|---|
+| None (nominal) | 0 of 24 | 0 of 24 |
+| Floor friction × 0.7–1.3 | 0 of 24 | 0 of 22 safe; the 2 dangerous ones (friction × 0.72, 0.75: +11 points) were not flagged |
+| Slope 1–3° | 0 of 24 | 0 of 24 |
+| Payload 1–3 kg | 0 of 24 | **8 of 24** |
+| Masses × 0.9–1.1 (one robot, seed bug) | 0 of 24 | 0 of 24 |
+| All four | 0 of 24 | **13 of 24** |
+| **All 120 changed robots** | **0%: BV1 met** | **17.8%: BV1 not met** |
+
+- **Asymmetry score** on changed safe robots: 11% (H1) and 25% (G1). On nominal healthy ones: 4% and **38%**. Its line rests on 25 reference windows and does not hold.
+- **Twins** (faults on the one mass-varied robot), scored on the fault's own added danger:
+  - H1: 22 twins, 4 dangerous. Spearman 0.54 raw, 0.50 from the robot's own first walk; 3 of 4 found either way.
+  - G1: 24 twins, 9 dangerous. Spearman 0.82 raw, 0.85 own walk; 7 of 9 found raw, 6 of 9 own walk.
+  - The own-walk comparison did not help. It is one mass-varied robot per model.
+- **Payload helps the walker** (mean Δ −11 points H1, −10 G1). On the G1 it was still flagged.
+
+**Diagnosis (exploratory).**
+- **The G1 mistakes a load for weak ankles.** Of the flagged payload and all-four robots' 5 nearest library conditions, 149 of 225 were ankle-pitch strength faults and 28 knee strength faults. Predicted danger rises with the load: about 0 at 1 kg, +11 points at 2 kg, +15 at 2.5 kg.
+- **The two dangerous slippery floors look healthy:** predicted Δ about 0. A floor is not a robot fault, and quiet walking does not show it.
+- **Fix tried:** Stage BV's changed robots added to the library with their measured Δ, leave one out.
+  - **G1:** changed safe robots flagged 17.8% → 0%; dangerous twins flagged 78% → 78%; Stage MP's fresh faults found 81% → 79%, Spearman 0.70 → 0.72.
+  - **H1:** 0% → 17%, all 20 flags on the seed bug's one mass-varied robot (+10 points, not significant), whose 23 identical copies stayed in the library.
+
+## Stage BL: known-harmless changes in the library (`benign_library.py`), fixed before any Stage BL seed was run and before Stage BM was read
+
+Written 2026-12-19 after Stage BV and the diagnosis above.
+
+1. **Library:** Stage BV's library (Stages ST, ST-F, CO, MX, MP) plus every changed healthy robot of Stages BV and BM (not their twins), each with its measured Δ.
+2. **Fresh conditions**, per robot, from stream (base, 1); base H1 6,900,000, G1 7,200,000:
+   - 24 nominal healthy;
+   - 24 of each of Stage BV's five changes, every mass-varied robot from its own seed;
+   - 96 one-joint faults on the nominal robot, drawn as in Stage MX.
+
+   Danger and walking as in Stage ST.
+3. **Look-up:** 5-nearest, flag above 0.05, 32 s.
+4. **Verdicts, fixed now, each on both robots.**
+   - **BL1:** the look-up flags at most 10% of the changed healthy robots that are not dangerous.
+   - **BL2:** the faults pass the Stage MX bars, scored with the healthy conditions: Spearman ≥ 0.5 with lower bound > 0.3, ≥ 80% of silent dangerous found, ≤ 10% of healthy flagged.
+
+   Reported: the same look-up without the harmless changes, flags by kind, and flags on dangerous changes.
+5. **Known before the run.** The diagnosis above. 96 faults give about 15–30 silent dangerous ones per robot, so the 80% bar has an interval of about ±15 points.
