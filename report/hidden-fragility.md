@@ -1,0 +1,82 @@
+# Hidden fragility: a 32-second walking self-check
+
+**A humanoid with a worn or miscalibrated leg joint can walk normally and still fall far more often when pushed.** In simulation, most such faults (57–86% of dangerous motor and friction faults, 53–67% of dangerous encoder offsets) never show in quiet walking. Without a single fall, the robot can tell from 32 s of its own quiet walking that it has become fragile, and which fault it is.
+
+Everything here is simulation (MuJoCo, Unitree H1 and G1, their own LSTM walkers, realistic sensor noise and estimated contact). Every number comes from a test written down before it ran ([notes](notes.md)).
+
+## The problem: danger the owner cannot see
+
+Per robot, 216 random one-joint leg faults: a motor weaker by up to 70%, or friction up to twice the joint's normal torque. Each fault got 160 pushes of the same strength and 24 quiet walks of 10 s ([Stage ST](notes.md#stage-st-results-resultsstethoscopejson-fresh-seeds-read-once)).
+
+| | H1 | G1 |
+|---|---|---|
+| Faults that raise push falls by ≥ 10 points (p < 0.05) | 63 | 93 |
+| …of which never fell once in 24 quiet walks | **36 (57%)** | **80 (86%)** |
+
+A robot that walks fine is not a robot that is fine. The usual checks, a walk test and fall logs, miss most dangerous faults.
+
+## The check
+
+1. **Readings.** The robot walks quietly for 32 s. Each second it records only what it already has:
+   - how far the velocity its legs feel is from the command;
+   - each leg joint's mean gap between target and measured angle, unsigned and signed.
+
+   That is 21 numbers (H1) or 25 (G1). No extra sensors, no push, no fall.
+2. **Scaling.** The readings are scaled by a healthy robot's.
+3. **Look-up.** The robot finds the 5 most similar faults in a library of simulated faults, each push-tested in simulation, and reads off their mean increase in push falls.
+4. **Flag.** If that increase is above 5 points, the robot is flagged for a push test or service.
+
+Nothing is trained or tuned on the robot, and nothing is fitted: the method is a 5-nearest-neighbour look-up.
+
+## Evidence
+
+| Test (pre-registered) | Robot | Ranks danger (Spearman, hidden faults) | Hidden dangerous faults found | Healthy robots flagged | Harmless faults flagged |
+|---|---|---|---|---|---|
+| Stage ST's faults, held out ([ST-L](notes.md#stage-st-l-results-resultsfault-libraryjson-g1-read-once)) | G1 | 0.82 [0.76, 0.86] | 75 of 80 (94%) | 0% | 16% |
+| **Fresh faults** ([ST-F](notes.md#stage-st-f-results-resultsfresh-faultsjson-fresh-faults-read-once)) | H1 | 0.62 [0.51, 0.71] | **14 of 14** | **0%** | 23% |
+| | G1 | 0.77 [0.70, 0.81] | **54 of 60 (90%)** | **0%** | 29% |
+| Encoder calibration offsets, ±0.2 rad, held out ([CO](notes.md#stage-co-results-resultscalibrationjson-fresh-seeds-read-once)) | H1 | 0.83 [0.75, 0.87] | 45 of 47 (96%) | 0% | 20% |
+| | G1 | 0.73 [0.64, 0.81] | 16 of 20 (80%) | 0% | 11% |
+| One 720-fault library of all three kinds: fresh single faults of any kind ([MX](notes.md#stage-mx-results-resultsmixed-faultsjson-fresh-faults-read-once)) | H1 | 0.63 [0.50, 0.73] | 13 of 16 (81%) | 0% | 18% |
+| | G1 | 0.66 [0.53, 0.76] | 29 of 31 (94%) | 0% | 17% |
+| The same, two faults at once (none in the library) | H1 | **0.54 [0.29, 0.72]: failed** | **12 of 16 (75%): failed** | 0% | 17% |
+| | G1 | 0.67 [0.47, 0.81] | 20 of 21 (95%) | 0% | 28% |
+
+**More simulation makes it better** (exploratory, not pre-registered). The library is the lever: it improves steadily with size and has not saturated at 480 faults. Each library fault costs 160 simulated pushes and 24 quiet walks; 480 faults take about 3 hours on a laptop CPU.
+
+| Library size | H1 found | G1 found |
+|---|---|---|
+| 60 | 35% | 71% |
+| 240 | 77% | 90% |
+| 479 | 90% | 92% |
+
+## Why this is useful
+
+- **It needs no falls and no hardware time.** Every label comes from simulation; the robot only walks.
+- **It runs anywhere the robot walks:** at boot, between tasks, after a repair or a firmware update.
+- **It catches what the owner cannot see,** and ranks robots by how much danger they are in. A fleet operator can pull the riskiest robots first.
+- **It says which fault it is.** A physics-style signature match named the exact joint and fault kind in 76% (H1) and 85% (G1) of fresh faults, against 45% for "the joint that deviates most".
+
+## What it is not (brutally)
+
+- **Simulation only.** Nothing has run on a real robot. Whether simulated fault signatures match real wear is the first open question. On hardware, the scaling would come from the real robot's own healthy walks.
+- **Only the fault kinds simulated:** motor strength, friction and encoder offset. No backlash, heat, cable or sensor dropout. A fault kind missing from the library is recognised poorly. Encoder offsets looked up in a torque-and-friction library ranked at only 0.33–0.35, against 0.73–0.83 once offsets were in it. A joint kind never faulted in the library: 0.15–0.57.
+- **Two faults at once are harder.** On the H1 the look-up named only the more visible fault and missed the other's danger. Adding synthetic doubles (sums of single faults, no extra simulation) to the library improved fresh doubles ([Stage MP](notes.md#stage-mp-results-resultsfault-pairsjson-fresh-faults-read-once)). On the H1, Spearman rose 0.58 → 0.69 and found 21 → 25 of 32; on the G1, 0.70 → 0.76 and 39 → 45 of 48. It still missed its 80% bar on the H1 by one fault, and both robots' small single-fault sets missed it too (7 of 9, 11 of 14). Most misses sit just under the flag line.
+- **About 1 in 4–6 harmless faults is flagged too.** The flag means "push-test this robot", not "it will fall".
+- **One push strength (1.25)**, for the walker without any recovery.
+- **The danger ranking is good, not perfect.** The noise ceiling for Δ from 160 pushes is about 0.94; the look-up reaches 0.62–0.82.
+
+## Is it new?
+
+The parts are known:
+- fault detection and isolation for legged robots: e.g. arXiv 2604.03397, 2606.25965, TOLEBI 2602.05596;
+- joint-health-aware RL: 2610.41348;
+- humanoid joint-offset calibration: 2609.02306, which shows offsets hurt balance;
+- fall prediction.
+
+We found no work that predicts a learned walker's **loss of push robustness** from its quiet walking, or measures how much of that loss is hidden. The clinical parallel is falls in older adults, where quiet gait measures miss the risk that perturbation tests reveal.
+
+## Next steps
+
+1. **Hardware.** Record healthy quiet walks on a real H1 or G1, then add a known fault: a weight on the shank, a damping setting, or an encoder offset written in software. Check that the 32 s look-up moves as in simulation.
+2. **A bigger library.** Add more fault kinds, two-fault combinations and more push strengths. It is only compute.

@@ -1812,3 +1812,23 @@ Written 2026-12-19 after Stage MX and the diagnosis above.
 3. **Look-up:** 5-nearest, flag above 0.05, at 32 s (192 s reported). Scored over the healthy conditions with the doubles, and with the singles.
 4. **Verdicts, fixed now, each on both robots, with the Stage MX pass bars** (Spearman ≥ 0.5 with lower bound > 0.3, ≥ 80% of silent dangerous found, ≤ 10% of healthy flagged). **MP1:** the double faults pass with the synthetic pairs. **MP2:** the single faults pass with the synthetic pairs: no harm to singles. Reported: the same library without synthetic pairs, and harmless faults flagged.
 5. **Known before the run.** The diagnosis above, and that the pair count (10,000) was chosen on Stage MX's read data. A stand-in run on Stage MX's own conditions checked the code.
+
+## Stage MP results (`results/fault-pairs.json`): fresh faults, read once
+
+32 s, 5-nearest. With synthetic pairs, and in brackets the same recorded library without them:
+
+| | H1 single | H1 double | G1 single | G1 double |
+|---|---|---|---|---|
+| Dangerous; silent | 22; 9 | 69; 32 | 17; 14 | 67; 48 |
+| Spearman, silent conditions | 0.626 [0.412, 0.770] (0.549) | **0.693** [0.565, 0.802] (0.578) | 0.640 [0.442, 0.792] (0.646) | **0.763** [0.651, 0.838] (0.703) |
+| Silent dangerous found | **7 of 9** (8 of 9) | **25 of 32, 78%** (21 of 32) | **11 of 14** (11 of 14) | 45 of 48, 94% (39 of 48) |
+| Healthy flagged | 0% | 0% | 0% | 0% |
+| Harmless faults flagged | 4% | 23% (19%) | 18% (13%) | 18% (18%) |
+
+- **MP1 not met:** the G1's doubles pass. The H1's doubles miss the 80% bar by one fault (25 of 32; 26 needed).
+- **MP2 not met:** both robots' singles miss the 80% bar, at 7 of 9 and 11 of 14. With 72 singles per robot, there were too few silent dangerous singles to test that bar.
+- **The fix works on fresh doubles but did not clear the bars.**
+  - H1 doubles: Spearman 0.578 → 0.693, found 21 → 25 of 32.
+  - G1 doubles: 0.703 → 0.763, found 39 → 45 of 48.
+  - Singles moved by at most one fault.
+- **Diagnosis of the misses.** 13 of the 15 silent dangerous conditions missed were predicted below the line by under 6 points: 7 of 9 on the H1 at +2 to +5 points, 5 of 6 on the G1 at −1 to +4. Most hold a heavy friction (1.4–1.8 × the joint's torque) at a knee, ankle or hip roll, or a small offset, whose danger the library underrates. The flag line is the remaining lever; lowering it trades against harmless flags. Not tested.
