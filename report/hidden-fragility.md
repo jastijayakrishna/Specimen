@@ -44,7 +44,8 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 | Synthetic doubles added to the library, fresh doubles ([MP](notes.md#stage-mp-results-resultsfault-pairsjson-fresh-faults-read-once)) | H1 | 0.69 [0.56, 0.80] | **25 of 32 (78%): failed by one** | 0% | 23% |
 | | G1 | 0.76 [0.65, 0.84] | 45 of 48 (94%) | 0% | 18% |
 
-- **"Healthy robots flagged: 0%" holds only for robots built exactly to the model.** Every healthy test robot above has the model's exact masses, floor and flat ground; only its command and sensor noise differ. Healthy robots that differ from the model are tested in [Stage BV](notes.md#stage-bv-healthy-robots-under-changes-no-library-holds-benignpy-fixed-before-any-stage-bv-seed-was-run).
+- **"Healthy robots flagged: 0%" holds only for robots built exactly to the model.** Every healthy test robot above has the model's exact masses, floor and flat ground; only its command and sensor noise differ. Healthy robots that differ from the model: see below.
+- **Dangers above are measured against one healthy run.** Its luck shifts a whole stage by up to 7 points. Against the mean of 9 healthy runs ([Stage HB](notes.md#stage-hb-results-resultshealthy-baselinejson-read-once)), the hidden share is 50–64% (H1) and 71–84% (G1). The look-ups find 82–97% of hidden dangerous faults, with no healthy robot flagged (exploratory re-scoring).
 - **Small counts.** Several pass-or-fail lines rest on 14–32 hidden dangerous faults. At 32, one standard error of an 80% share is about 2 faults, so 25 of 32 (failed) and 26 of 32 (would pass) are not different results.
 
 **More simulation makes it better** (exploratory, not pre-registered). The library is the lever: it improves steadily with size and has not saturated at 480 faults. Each library fault costs 160 simulated pushes and 24 quiet walks; 480 faults take about 1.5 hours on a laptop CPU.
@@ -54,6 +55,22 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 | 60 | 35% | 71% |
 | 240 | 77% | 90% |
 | 479 | 90% | 92% |
+
+## Healthy robots that differ from the model
+
+120 healthy robots per model with one change no fault library holds: floor friction ±30%, a 1–3° slope, a 1–3 kg payload, every body's mass ±10%, or all four at once ([BV](notes.md#stage-bv-results-resultsbenignjson-read-once-h1-then-g1), [BM](notes.md#stage-bm-results-resultsbenign-massesjson-fresh-seeds-read-once), [BL](notes.md#stage-bl-results-resultsbenign-libraryjson-fresh-seeds-read-once-h1-then-g1)).
+
+| | H1 | G1 |
+|---|---|---|
+| Safe changed robots flagged, fault library only (BV) | **0%** | **18%: failed.** A 2–3 kg load reads as weak ankles |
+| Same, 24 distinct mass-varied robots (BM) | 0 of 20 | 1 of 21 |
+| Known-harmless changes added to the library, fresh robots (BL) | 1% (4% re-scored, HB) | 1% |
+| Fresh faults still found with them (BL, re-scored with HB) | 9 of 11 | 30 of 34 |
+
+- **Floor, slope and mass changes are not mistaken for faults.** A payload is, on the G1, until the library holds payloads too. The library must hold the robot's normal operating changes, not only its faults.
+- **Some danger is invisible to the check.** A slippery floor (friction × 0.72–0.75, +11 points) looked healthy. So did 7 robots whose masses differed by at most ±10% yet fell up to 21 points more often. Neither is a joint fault, and quiet walking does not show either.
+- **Comparing with the robot's own first walk did not help** in simulation (BM). On hardware it is still needed to remove the model-to-robot offset.
+- **Left-right asymmetry is not a usable alarm yet.** With its line set on 25 reference windows, it flagged up to 38% of nominal G1 robots.
 
 ## What it could be used for, if it survives hardware
 
@@ -84,7 +101,7 @@ What this adds is narrower: a systematic measurement of hidden fragility (faults
 
 ## Next steps
 
-1. **Healthy robots that differ from the model** (Stage BV, running): floor friction, slope, payload, body masses. If they are flagged often, the check needs a robot-specific baseline before hardware.
+1. **A fresh test with averaged healthy baselines**, the library holding faults and harmless changes together.
 2. **Hardware.** Record healthy quiet walks on a real H1 or G1, then add a known fault: a weight on the shank, a damping setting, or an encoder offset written in software. Compare each walk with that robot's own first healthy walks, not with the simulator's healthy walk. Check that the 32 s look-up moves as in simulation.
 3. **A one-sidedness check.** Left-right asymmetry, fitted on healthy walks only, found 94–100% of hidden dangerous faults with no library (exploratory), but it also flags most harmless one-sided faults. It suits unseen fault kinds, as a first alarm before the look-up.
 4. **A bigger library.** Add more fault kinds, two-fault combinations and more push strengths. It is only compute.
