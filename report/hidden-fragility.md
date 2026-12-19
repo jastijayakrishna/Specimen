@@ -41,8 +41,10 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 | | G1 | 0.66 [0.53, 0.76] | 29 of 31 (94%) | 0% | 17% |
 | The same, two faults at once (none in the library) | H1 | **0.54 [0.29, 0.72]: failed** | **12 of 16 (75%): failed** | 0% | 17% |
 | | G1 | 0.67 [0.47, 0.81] | 20 of 21 (95%) | 0% | 28% |
+| Synthetic doubles added to the library, fresh doubles ([MP](notes.md#stage-mp-results-resultsfault-pairsjson-fresh-faults-read-once)) | H1 | 0.69 [0.56, 0.80] | **25 of 32 (78%): failed by one** | 0% | 23% |
+| | G1 | 0.76 [0.65, 0.84] | 45 of 48 (94%) | 0% | 18% |
 
-**More simulation makes it better** (exploratory, not pre-registered). The library is the lever: it improves steadily with size and has not saturated at 480 faults. Each library fault costs 160 simulated pushes and 24 quiet walks; 480 faults take about 3 hours on a laptop CPU.
+**More simulation makes it better** (exploratory, not pre-registered). The library is the lever: it improves steadily with size and has not saturated at 480 faults. Each library fault costs 160 simulated pushes and 24 quiet walks; 480 faults take about 1.5 hours on a laptop CPU.
 
 | Library size | H1 found | G1 found |
 |---|---|---|
