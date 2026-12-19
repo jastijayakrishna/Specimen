@@ -163,6 +163,7 @@ class Walker:
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
         self.lag = 0                                                    # actuation delay, physics steps: the old targets hold this long
         self.down: np.ndarray | None = None                             # gravity's direction when tilted (a slope); None: straight down
+        self.observer: Any = None                                       # called with the walker before every physics step, if set
         self.motor: tuple[np.ndarray, np.ndarray] | None = None       # (torque, speed) limits of each leg motor's torque-speed line
         self.contact_estimate: tuple[tuple[int, ...], np.ndarray] | None = None        # None: the simulator's contact force. Else (actuated-joint indices, |torque| thresholds) for the two feet.
 
@@ -198,6 +199,8 @@ class Walker:
                 effort, speed = self.motor
                 ctrl[:] = np.clip(ctrl, -effort * np.clip(1 + np.minimum(joint_vel, 0) / speed, 0, 1), effort * np.clip(1 - np.maximum(joint_vel, 0) / speed, 0, 1))
             arm_ctrl[:] = (self.arm_target - arm_pos) * ARM_KP - arm_vel * ARM_KD
+            if self.observer is not None:
+                self.observer(self)
             mujoco.mj_step(self.model, d)  # type: ignore[attr-defined]
         self.held = self.target
         self.clock += self.tempo

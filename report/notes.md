@@ -1999,3 +1999,68 @@ Healthy fall rate per stage, one run → mean of 9 runs: H1 0.588 → 0.577, 0.5
 
   Stage MX's H1 doubles would now pass and its G1 doubles just miss (79%). The recorded verdicts stand as run.
 - **Lesson:** a single healthy run is too noisy a baseline at a push strength where a quarter of pushes are coin flips. Later stages should measure the healthy chance from replays.
+
+## Stage ID: reading each joint's strength and friction from quiet walking, given the true state (`identify.py`), fixed before any Stage ID seed was run
+
+Written 2026-12-19 after Stage HB. Step 1 of a physics-plus-digital-twin check: the upper bound, with the simulator's true state handed over. If identification fails here, it cannot work from real sensors.
+
+1. **Conditions** (seed generator (BASE, 1), BASE 7,500,000 for H1 and 7,800,000 for G1; 240 per robot):
+   - 24 healthy;
+   - 48 strength singles and 48 friction singles, each in a random leg joint;
+   - 24 healthy robots with a pelvis payload of U(1, 3) kg;
+   - 48 doubles: two different joints, each fault strength or friction at random;
+   - 24 payload-plus-fault robots (one random single fault);
+   - 12 floors with friction scaled U(0.7, 1.3);
+   - 12 slopes of U(1°, 3°) in a random direction.
+
+   Strength level is U(0.3, 1.0); friction is U(0, 2) × the joint's quiet-walking torque.
+2. **The fault formulas, matched to the simulator's code:**
+
+   | Fault | In the simulator | What the twin fits |
+   |---|---|---|
+   | Strength | `actuator_gainprm` = level, so torque = clip(level × command) at the joint's torque limit | λ = 1 − level |
+   | Friction | `dof_frictionloss` += c on top of the nominal 0.1 N m: MuJoCo's soft dry friction, never above c | c, in N m |
+   | Payload | pelvis mass += kg | Δm |
+   | Floor | floor friction × scale | scale |
+   | Slope | gravity tilted; the gravity sensor reads it truly | not fit: the twin is handed the true gravity |
+
+   **Encoder offsets are left out of Step 1 on purpose.** An offset changes what the robot believes about its own pose, not its physics. Given the true state, it is invisible by construction, so it belongs to Step 2, where sensing is realistic. Per-body mass spread (Stage BM) is also left out. Motor heat and current do not exist in MuJoCo.
+3. **Walks and samples.** Each condition gets 4 quiet 32 s walks (seeds BASE + 100,000 + 100 × condition + walk). After the 2 s settle, every tenth physics step keeps the true position, speed, command and acceleration (about 1,600 samples).
+4. **The twin.** The nominal model has unknowns λ and c per leg joint, plus Δm and the floor scale. From each kept state and command, it predicts the acceleration with MuJoCo's own forward dynamics, including contacts and soft friction.
+   - Fit: least squares on the acceleration error, weighted by the twin's mass matrix (a torque-like unit).
+   - Start: a healthy twin (all zero, floor 1).
+   - Bounds: λ ∈ [−0.5, 1], c ∈ [0, 200] N m, Δm ∈ [−5, 20] kg, floor ∈ [0.2, 3]. At most 100 evaluations.
+5. **Correct if:**
+   - |λ̂ − λ| ≤ 0.05;
+   - |ĉ − c| ≤ 0.10 × the joint's quiet-walking torque;
+   - |Δm̂ − Δm| ≤ 0.3 kg;
+   - floor within 0.05 (reported only).
+
+   Unfaulted joints must read λ and c within the same bounds of zero.
+6. **Verdicts, fixed now, each on both robots:**
+   - **ID1:** ≥ 90% of strength singles found.
+   - **ID2:** ≥ 90% of friction singles found.
+   - **ID3:** ≥ 95% of unfaulted joints clean, over all conditions.
+   - **ID4:** ≥ 90% of doubles with both faults found.
+   - **ID5:** ≥ 90% of payloads found, and ≥ 95% of payload-free robots without a false payload.
+
+   **Reported:**
+   - for each joint: the median and 90th-percentile error of λ and c, and the found share;
+   - friction found by size;
+   - clean share by kind (healthy, payload, floor, slope);
+   - payload-fault faults found;
+   - the largest fit residual.
+7. **Kill rule.** If any verdict fails here, no Step 2 is run until the failure's cause is found and a fix is pre-registered. If all pass, Step 2 is pre-registered next, with realistic sensing:
+   - noisy encoders, speed from smoothed angles, and no measured acceleration;
+   - pelvis velocity from stance-leg kinematics;
+   - unknown contacts;
+   - encoder offsets added.
+
+   Step 3 then asks whether the twin's predicted push danger beats the 5-nearest look-up, against averaged healthy baselines.
+8. **Known before the run, said plainly:**
+   - **The first method failed on throwaway seeds.** It solved the nominal equation of motion in single stance and fitted friction as c × sign(speed).
+     - Strength and payload came back well, within 0.003 and 0.12 kg.
+     - Friction came back at 0.35–0.86 of its true size. MuJoCo's friction is soft: below c, it acts like a stiff damper that holds the joint (only 4% of the H1 knee's moving samples reached c at 2×).
+     - Adding a per-joint slope made the fit diverge (ĉ 9.0 for 2.0; 28.7 for 1.0).
+   - **The twin fit was then tried on 16 throwaway conditions** (seeds 900,990–900,993 and 1,000,000–1,000,503). These were healthy, friction 1× and 2× at knee and ankle, doubles, payload with a weak ankle, floors 0.72–1.3 with friction, and a 3° slope with strength 0.35. Every value came back to 3 decimals, with residuals below 1e-7 N m. It needed the floor in the fit: without it, a 0.75 floor read as a 5 kg negative payload.
+   - **Honestly, given the true state and the simulator's own solver, recovery is close to built in.** This stage tests whether 32 s of quiet walking excites every unknown enough to pin it down, at scale and per joint. It is a minimal increment; Step 2 is the real test.
