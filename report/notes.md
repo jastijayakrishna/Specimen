@@ -1969,3 +1969,33 @@ Written 2026-12-19 after Stage BL.
 
    Reported: each stage's healthy fall rate from one run against the averaged one, and its dangerous count before and after.
 6. **Known before the run.** On 6 throwaway pushes (seeds 900,970–900,975), a replay repeats exactly, and another stream changed 4 of 6 outcomes. Scored with the old Δ, the re-scoring code reproduces Stage BL's recorded numbers exactly on both robots.
+
+## Stage HB results (`results/healthy-baseline.json`): read once
+
+Healthy fall rate per stage, one run → mean of 9 runs: H1 0.588 → 0.577, 0.569 → 0.542, 0.519 → 0.536, 0.563 → 0.542, 0.506 → 0.497, 0.556 → 0.527, 0.538 → 0.529, **0.456 → 0.527 (Stage BL)**. G1 **0.350 → 0.413 (Stage ST)**, 0.450 → 0.433, 0.538 → 0.495, 0.475 → 0.449, 0.450 → 0.452, 0.456 → 0.460, 0.488 → 0.488, 0.438 → 0.438. One healthy run's luck moved a stage's every Δ by up to 7 points.
+
+**Stage BL scored again:**
+
+| | H1 | G1 |
+|---|---|---|
+| Changed healthy robots dangerous | 5 (was 32) | 7 |
+| Safe changed robots flagged | 4.3% | 0.9% |
+| Faults: Spearman over silent | 0.664 [0.517, 0.790] | 0.714 [0.592, 0.823] |
+| Faults: silent dangerous found | 9 of 11 (82%) | 30 of 34 (88%) |
+| Faults: healthy / harmless flagged | 0% / 24% | 0% / 5% |
+
+**HB1 met:** BL1 and BL2 on both robots. This is a re-analysis of read data; a fresh test has not been run.
+
+**Exploratory, with every stage re-judged against its averaged baseline:**
+- **Hidden danger** (dangerous faults never falling in quiet walking): H1 Stage ST 63% (46 of 73), ST-F 64%, CO 63%, MX 52%, MP 50%. G1 83% (62 of 75), 84%, 71%, 76%, 73%. Before: H1 45–67%, G1 53–86%.
+- **Earlier look-ups scored again** (32 s, their original libraries, found / healthy flagged / harmless flagged):
+
+  | Look-up | H1 | G1 |
+  |---|---|---|
+  | ST-F | 27 of 30 / 0% / 21% | 51 of 62 / 0% / 8% |
+  | CO, own library | 38 of 39 / 0% / 14% | 39 of 44 / 0% / 12% |
+  | MX singles | 22 of 26 / 0% / 18% | 33 of 36 / 0% / 10% |
+  | MX doubles | 16 of 19 / 0% / 19% (Spearman 0.57, lower bound 0.35) | 23 of 29 / 0% / 19% |
+
+  Stage MX's H1 doubles would now pass and its G1 doubles just miss (79%). The recorded verdicts stand as run.
+- **Lesson:** a single healthy run is too noisy a baseline at a push strength where a quarter of pushes are coin flips. Later stages should measure the healthy chance from replays.

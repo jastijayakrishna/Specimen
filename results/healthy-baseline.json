@@ -1,0 +1,145 @@
+{
+  "h1": {
+    "stages": {
+      "h1": {
+        "single_run": 0.5875,
+        "averaged": 0.5771,
+        "dangerous_before": 63,
+        "dangerous_after": 73
+      },
+      "fresh-h1": {
+        "single_run": 0.5687,
+        "averaged": 0.5417,
+        "dangerous_before": 29,
+        "dangerous_after": 47
+      },
+      "calibration-h1": {
+        "single_run": 0.5188,
+        "averaged": 0.5361,
+        "dangerous_before": 70,
+        "dangerous_after": 62
+      },
+      "mixed-h1": {
+        "single_run": 0.5625,
+        "averaged": 0.5424,
+        "dangerous_before": 71,
+        "dangerous_after": 86
+      },
+      "pairs-h1": {
+        "single_run": 0.5062,
+        "averaged": 0.4972,
+        "dangerous_before": 91,
+        "dangerous_after": 101
+      },
+      "benign-h1": {
+        "single_run": 0.5563,
+        "averaged": 0.5271,
+        "dangerous_before": 14,
+        "dangerous_after": 44
+      },
+      "benign-masses-h1": {
+        "single_run": 0.5375,
+        "averaged": 0.5292,
+        "dangerous_before": 13,
+        "dangerous_after": 16
+      },
+      "benign-library-h1": {
+        "single_run": 0.4562,
+        "averaged": 0.5271,
+        "dangerous_before": 77,
+        "dangerous_after": 31
+      }
+    },
+    "stage_bl": {
+      "changed_dangerous": 5,
+      "changed_safe_flagged": 0.0435,
+      "faults": {
+        "spearman_silent": 0.6635,
+        "ci95": [
+          0.5165,
+          0.7902
+        ],
+        "mae_points": 3.01,
+        "silent_dangerous_found": 0.8182,
+        "silent_dangerous": 11,
+        "harmless_faults_flagged": 0.2429,
+        "healthy_flagged": 0.0
+      },
+      "bl1": true,
+      "bl2": true
+    }
+  },
+  "g1": {
+    "stages": {
+      "g1": {
+        "single_run": 0.35,
+        "averaged": 0.4125,
+        "dangerous_before": 93,
+        "dangerous_after": 75
+      },
+      "fresh-g1": {
+        "single_run": 0.45,
+        "averaged": 0.4333,
+        "dangerous_before": 72,
+        "dangerous_after": 74
+      },
+      "calibration-g1": {
+        "single_run": 0.5375,
+        "averaged": 0.4951,
+        "dangerous_before": 38,
+        "dangerous_after": 62
+      },
+      "mixed-g1": {
+        "single_run": 0.475,
+        "averaged": 0.4486,
+        "dangerous_before": 72,
+        "dangerous_after": 85
+      },
+      "pairs-g1": {
+        "single_run": 0.45,
+        "averaged": 0.4521,
+        "dangerous_before": 84,
+        "dangerous_after": 81
+      },
+      "benign-g1": {
+        "single_run": 0.4562,
+        "averaged": 0.4597,
+        "dangerous_before": 11,
+        "dangerous_after": 10
+      },
+      "benign-masses-g1": {
+        "single_run": 0.4875,
+        "averaged": 0.4882,
+        "dangerous_before": 11,
+        "dangerous_after": 11
+      },
+      "benign-library-g1": {
+        "single_run": 0.4375,
+        "averaged": 0.4375,
+        "dangerous_before": 46,
+        "dangerous_after": 46
+      }
+    },
+    "stage_bl": {
+      "changed_dangerous": 7,
+      "changed_safe_flagged": 0.0088,
+      "faults": {
+        "spearman_silent": 0.7141,
+        "ci95": [
+          0.5919,
+          0.8227
+        ],
+        "mae_points": 3.21,
+        "silent_dangerous_found": 0.8824,
+        "silent_dangerous": 34,
+        "harmless_faults_flagged": 0.0526,
+        "healthy_flagged": 0.0
+      },
+      "bl1": true,
+      "bl2": true
+    }
+  },
+  "verdicts": {
+    "hb1": true
+  }
+}
