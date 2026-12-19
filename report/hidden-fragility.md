@@ -1,6 +1,6 @@
-# Hidden fragility: a 32-second walking self-check
+# Hidden fragility: a 32-second walking self-check (a simulation prototype)
 
-**A humanoid with a worn or miscalibrated leg joint can walk normally and still fall far more often when pushed.** In simulation, most such faults (57–86% of dangerous motor and friction faults, 53–67% of dangerous encoder offsets) never show in quiet walking. Without a single fall, the robot can tell from 32 s of its own quiet walking that it has become fragile, and which fault it is.
+**A humanoid with a worn or miscalibrated leg joint can walk normally and still fall far more often when pushed.** In simulation, most such faults (57–86% of dangerous motor and friction faults, 53–67% of dangerous encoder offsets) never show in quiet walking. In simulation, 32 s of a robot's own quiet walking, compared with a library of simulated faults, tells it that it has become fragile without a single fall, and usually which fault it is. This is a fault-atlas baseline for one robot model, not yet a product.
 
 Everything here is simulation (MuJoCo, Unitree H1 and G1, their own LSTM walkers, realistic sensor noise and estimated contact). Every number comes from a test written down before it ran ([notes](notes.md)).
 
@@ -44,6 +44,9 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 | Synthetic doubles added to the library, fresh doubles ([MP](notes.md#stage-mp-results-resultsfault-pairsjson-fresh-faults-read-once)) | H1 | 0.69 [0.56, 0.80] | **25 of 32 (78%): failed by one** | 0% | 23% |
 | | G1 | 0.76 [0.65, 0.84] | 45 of 48 (94%) | 0% | 18% |
 
+- **"Healthy robots flagged: 0%" holds only for robots built exactly to the model.** Every healthy test robot above has the model's exact masses, floor and flat ground; only its command and sensor noise differ. Healthy robots that differ from the model are tested in [Stage BV](notes.md#stage-bv-healthy-robots-under-changes-no-library-holds-benignpy-fixed-before-any-stage-bv-seed-was-run).
+- **Small counts.** Several pass-or-fail lines rest on 14–32 hidden dangerous faults. At 32, one standard error of an 80% share is about 2 faults, so 25 of 32 (failed) and 26 of 32 (would pass) are not different results.
+
 **More simulation makes it better** (exploratory, not pre-registered). The library is the lever: it improves steadily with size and has not saturated at 480 faults. Each library fault costs 160 simulated pushes and 24 quiet walks; 480 faults take about 1.5 hours on a laptop CPU.
 
 | Library size | H1 found | G1 found |
@@ -52,7 +55,7 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 | 240 | 77% | 90% |
 | 479 | 90% | 92% |
 
-## Why this is useful
+## What it could be used for, if it survives hardware
 
 - **It needs no falls and no hardware time.** Every label comes from simulation; the robot only walks.
 - **It runs anywhere the robot walks:** at boot, between tasks, after a repair or a firmware update.
@@ -66,6 +69,7 @@ Nothing is trained or tuned on the robot, and nothing is fitted: the method is a
 - **Two faults at once are harder.** On the H1 the look-up named only the more visible fault and missed the other's danger. Adding synthetic doubles (sums of single faults, no extra simulation) to the library improved fresh doubles ([Stage MP](notes.md#stage-mp-results-resultsfault-pairsjson-fresh-faults-read-once)). On the H1, Spearman rose 0.58 → 0.69 and found 21 → 25 of 32; on the G1, 0.70 → 0.76 and 39 → 45 of 48. It still missed its 80% bar on the H1 by one fault, and both robots' small single-fault sets missed it too (7 of 9, 11 of 14). Most misses sit just under the flag line.
 - **About 1 in 4–6 harmless faults is flagged too.** The flag means "push-test this robot", not "it will fall".
 - **One push strength (1.25)**, for the walker without any recovery.
+- **A chassis-specific atlas, not cross-joint learning.** Stage ST-L did not solve Stage ST's failure on joints never seen damaged (−0.45 on the H1). It side-stepped it by putting every joint's faults in the library, which a robot's maker can do for its own model.
 - **The danger ranking is good, not perfect.** The noise ceiling for Δ from 160 pushes is about 0.94; the look-up reaches 0.62–0.82.
 
 ## Is it new?
@@ -76,9 +80,11 @@ The parts are known:
 - humanoid joint-offset calibration: 2609.02306, which shows offsets hurt balance;
 - fall prediction.
 
-We found no work that predicts a learned walker's **loss of push robustness** from its quiet walking, or measures how much of that loss is hidden. The clinical parallel is falls in older adults, where quiet gait measures miss the risk that perturbation tests reveal.
+What this adds is narrower: a systematic measurement of hidden fragility (faults invisible in nominal walking that degrade push recovery) across learned H1 and G1 walkers, and a test of how far quiet walking predicts it. In our search we did not find that measurement, but fault detection and actuator-degradation work in legged robots is large, and a closer prior study may exist. The clinical parallel is falls in older adults, where quiet gait measures miss the risk that perturbation tests reveal.
 
 ## Next steps
 
-1. **Hardware.** Record healthy quiet walks on a real H1 or G1, then add a known fault: a weight on the shank, a damping setting, or an encoder offset written in software. Check that the 32 s look-up moves as in simulation.
-2. **A bigger library.** Add more fault kinds, two-fault combinations and more push strengths. It is only compute.
+1. **Healthy robots that differ from the model** (Stage BV, running): floor friction, slope, payload, body masses. If they are flagged often, the check needs a robot-specific baseline before hardware.
+2. **Hardware.** Record healthy quiet walks on a real H1 or G1, then add a known fault: a weight on the shank, a damping setting, or an encoder offset written in software. Compare each walk with that robot's own first healthy walks, not with the simulator's healthy walk. Check that the 32 s look-up moves as in simulation.
+3. **A one-sidedness check.** Left-right asymmetry, fitted on healthy walks only, found 94–100% of hidden dangerous faults with no library (exploratory), but it also flags most harmless one-sided faults. It suits unseen fault kinds, as a first alarm before the look-up.
+4. **A bigger library.** Add more fault kinds, two-fault combinations and more push strengths. It is only compute.

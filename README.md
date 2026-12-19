@@ -17,7 +17,7 @@ In numbers, each on fresh pushes under noisy sensing:
 - **Whole recovery system** (a recovery chosen per push, then a second one if the robot still leans): H1 falls 30.1% → 23.2% of 2,048.
 - **New situations, same recipe:** a slippery floor where no six-knob recovery helped, G1 falls 63% → 46%; arms freed from the torso, 10.2% → 6.8%.
 - **A hidden 12 kg load and a weak knee,** noticed from the robot's own walking and corrected for.
-- **A 32-second walking self-check for hidden damage.** Most simulated leg faults that make a robot fall more often under pushes never show in quiet walking (H1 57%, G1 86%). Looked up against a library of simulated faults, 32 s of the robot's own quiet walking found 68 of 74 such hidden faults on fresh faults of both robots, and flagged no healthy robot. [Stage ST-F](report/notes.md#stage-st-f-results-resultsfresh-faultsjson-fresh-faults-read-once)
+- **A 32-second walking self-check for hidden damage.** Most simulated leg faults that make a robot fall more often under pushes never show in quiet walking (H1 57%, G1 86%). Looked up against a library of simulated faults, 32 s of the robot's own quiet walking found 68 of 74 such hidden faults on fresh faults of both robots, and flagged no healthy robot built exactly to the model (healthy robots that differ from it: Stage BV). [Stage ST-F](report/notes.md#stage-st-f-results-resultsfresh-faultsjson-fresh-faults-read-once)
 - **Failures fixed, not hidden:** under a 20 ms motor delay the learned parts first made things worse (56% → 63%); relearned with the delay, the moves cut falls 58% → 44%. [Every failure, its cause and its fix](report/failures-and-fixes.md).
 
 ## 1. Question and motivation
