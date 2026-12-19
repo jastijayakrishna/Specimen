@@ -90,7 +90,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
                 "lookup_flags_safe": share(pred > LINE, safe), "lookup_flags_dangerous": share(pred > LINE, risky),
                 "asymmetry_flags_safe": share(asym > asym_line, safe), "asymmetry_flags_dangerous": share(asym > asym_line, risky)}
 
-    out: dict[str, Any] = {"conditions": per, "predicted": np.round(pred, 4).tolist(), "asymmetry_line": round(asym_line, 4),
+    out: dict[str, Any] = {"conditions": per, "predicted": [None if np.isnan(x) else round(float(x), 4) for x in pred], "asymmetry_line": round(asym_line, 4),
                            "by_kind": {k: flags([i for i, x in enumerate(kind) if x == k]) for k in ("healthy", *KINDS, "twin")}}
     out["benign"] = flags([i for i, x in enumerate(kind) if x in KINDS])
     twins = [i for i, x in enumerate(kind) if x == "twin" and ok[i] and ok[conds[i]["twin_of"]]]

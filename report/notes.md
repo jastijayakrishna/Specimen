@@ -1858,3 +1858,18 @@ Exploratory, on the saved faults of Stages ST-F, CO and MX: a healthy-only asymm
    - the asymmetry score's flags;
    - for the twins: the look-up raw, and from the robot's own first healthy walk (the twin's window minus its `masses` twin's, plus the healthy mean). Each is scored against the fault's own added danger (Δ twin − Δ masses robot): Spearman and the share found.
 6. **Known before the run.** Throwaway seed 900,960 checked that each change alters the walk without a fall, that a healthy walk after it is exactly healthy, and that a saved Stage MX condition rebuilds exactly. The analysis ran on stand-in data.
+
+## Stage BM: Stage BV's mass changes again, each robot its own (`benign_masses.py`), fixed before any Stage BM seed was run and before Stage BV's G1 result was read
+
+Written 2026-12-19 after reading Stage BV's H1 result.
+- **A bug in Stage BV's conditions:** every `masses` condition of a robot got the same mass seed. The seed was computed from the list's length inside a comprehension that had not yet added to it.
+- **What the bug did.** Stage BV's 24 `masses` conditions are one mass-varied robot walked with 24 different seeds. Its pushes are the same, so the falls are identical: 105 of 160 on the H1, against 89 healthy. Its `all` conditions share that one mass setting, and its 24 twins carry their faults on that same robot. The `floor`, `slope` and `payload` conditions are unaffected.
+- Stage BV is recorded as run, with this bug.
+
+1. **Conditions**, per robot, from stream (base, 1); base H1 6,300,000, G1 6,600,000:
+   - 24 nominal healthy;
+   - 24 robots with every body's mass and inertia × U(0.9, 1.1), robot i from mass seed base + 1,000 i;
+   - each of those robots again with one fault drawn as in Stage MX.
+2. **Danger, walking, look-up, asymmetry and the own-baseline comparison** exactly as in Stage BV (`benign.analysed`).
+3. **Verdict, fixed now.** **BM1** (each robot): of the 24 mass-varied healthy robots that are not dangerous, the look-up flags at most 10%. Reported: everything Stage BV reports, for these conditions.
+4. **Known before the run.** The 24 mass seeds differ (checked). Stage BV's one H1 mass-varied robot was not flagged in any of its 24 windows, and it fell on 16 more of 160 pushes than the nominal robot (not significant).
