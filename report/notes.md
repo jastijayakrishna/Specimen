@@ -2132,3 +2132,39 @@ Written 2026-12-19 after Stage ID. Stage ID read the floor through MuJoCo's soft
    - **Then 18 throwaway conditions came back exact on both robots.** They used seed 1,000,000 + 100 × case + walk, and covered healthy robots, knee friction 2×, a strength + friction double, two friction faults, both hip yaws weak (Stage ID's stalled fit), friction beside a payload, a weak ankle beside a payload, friction on a 0.72 floor, and a 3° slope with strength 0.35.
    - **A linear program cannot stall the way Stage ID's fit did.**
    - **This is again a minimal increment.** Its value is that the method no longer depends on any simulator rule a real robot lacks, so Step 2 can be built on it.
+
+## Stage IB results (`results/identify-free.json`): fresh seeds, read once (H1, then G1)
+
+| | H1 | G1 | Bar |
+|---|---|---|---|
+| IB1 strength singles found | 100% (48) | 100% (48) | ≥ 90% |
+| IB2 friction singles found | 100% (48) | 95.8% (46); 1.5–2× sizes 75% | ≥ 90% |
+| IB3 unfaulted joints clean | 100% | 100% | ≥ 95% |
+| IB4 doubles, both found | 97.9% (47) | 93.8% (45) | ≥ 90% |
+| IB5 payloads found / no false payload | 100% / 100% | 100% / 100% | ≥ 90% / ≥ 95% |
+| Faults beside a payload found | 100% | 95.8% (23) | reported |
+| Single-stance samples per robot | 15,183 | 17,586 | reported |
+
+**All five verdicts met on both robots, with no contact model, no floor, and no friction law.** Every joint's 90th-percentile error rounds to 0, except G1 right hip yaw, which found 1 of 2 friction singles.
+
+**Scored strictly (both values right on every faulted joint), not pre-registered:**
+- strength singles 48 and 48;
+- friction singles 48 and 45;
+- doubles 47 and 45;
+- faults beside a payload 24 and 23.
+
+The bars still hold. The pre-registered score for a single fault checked only the faulted value, so it missed a false reading of the other kind on the same joint. Stage ID has no such case.
+
+**Every miss, diagnosed.** There are 8 of 223 friction-fault joints (H1 1 of 115, G1 7 of 108), all with friction 1.3–2.0× quiet torque, 6 of the 8 at a hip yaw.
+- **What came back:** each read a false strength loss of 0.21–0.35 on the same joint, and friction too low by 0.12–0.31 of quiet torque in the 5 that missed.
+- **The data did hold the truth.** The true friction reached its full size within the kept single-stance samples in every one of these (simulator force log).
+- **The cause is a real ambiguity under the law-free rule.** While a joint is held, a weak motor and friction holding against the motor are the same data. The linear program, minimising Σ c, chose the explanation with weakness. That alternative fits every sample, so with only |f| ≤ c known, nothing in this data can rule it out.
+- **Tested and rejected: "friction opposes motion"** (f × speed ≤ 0 where |speed| > 0.05 or 0.01 rad/s). MuJoCo's true friction pushes along the motion in 3.5–5.8% of such samples: its soft friction holds a slowly moving joint against the motor. So the rule makes the truth infeasible on this simulator. A real joint that slides obeys it, so it may still serve on hardware.
+- **What can resolve it:**
+  - (a) more varied loading, so heavy friction slides under the motor in both directions. This is the active probe of Step 2.
+  - (b) a friction law measured on a bench, as Stage ID used.
+  - (c) an honest flag: a second linear program per joint can give the range of λ consistent with near-minimal friction, and report "weak or sticky, cannot tell" when that range is wide.
+
+**What this does and does not show.** Given the true state, single-stance walking identifies every leg joint's strength and friction and a payload, using only rigid-body algebra and the bound |f| ≤ c. That leaves nothing that depends on MuJoCo's contact or friction rules, apart from removing the base friction artifact. The limit is joints that rarely slide under load, where heavy friction can pass for weakness.
+
+Step 2 adds sensor noise one piece at a time, each passive and with an active probe, and includes the ambiguity flag.
