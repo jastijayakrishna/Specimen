@@ -2266,3 +2266,67 @@ Written 2026-12-19 after Stage IB. This is Step 2: the true state is taken away 
 - **(b) Friction read without blur.** Unknown per-step friction torques with |f_t| ≤ c, constrained so that their Gaussian smoothing matches the smoothed equation: a deconvolution inside the linear program. On exact data, only the true friction satisfies it.
 - **(c) The hard linear program where there is no noise,** and slack only where there is.
 - **(d) Optionally, measured joint speed** (motor drivers report it), so acceleration needs one differentiation instead of two, allowing a narrower Gaussian.
+
+## Stage SN2: Stage SN with every fixable failure fixed (`identify_sensed2.py`), fixed before any Stage SN2 seed was run
+
+Written 2026-12-19 after Stage SN. Settings were chosen by kill-tests on throwaway seeds (walks 1,100,000–1,300,000 + 1000 × case + walk, 15 robots per kind: 3 healthy calibration robots, then healthy, weak, frictional, double and payload robots).
+
+**Corrections to Stage SN's record, found by the kill-tests:**
+- **Stage SN's gyro path lagged half a step.** It took the pelvis's angular acceleration as a centred derivative of smoothed gyro speed. MuJoCo integrates v[t+1] = v[t] + h a[t], so a centred difference returns the mean of a[t] and a[t−1] against the command at t. Its imu and contact rungs carry that error. The joint-angle path was not affected, since the second difference of positions is exact under this integrator. On a healthy H1 at zero noise, σ = 3, the lagged derivative reads friction up to 0.48 of quiet torque; the forward difference reads 0.027.
+- **Stage SN's stance test used the ankle bodies' heights.** A foot pitched toe-down can touch while its ankle sits 2 cm up (G1: violations up to 2.24 of quiet torque, all in windows where the "lifted" foot touched). It also cannot see H1's feet touching each other: that is H1's only self-contact, in 15 of 20,000 steps, and each one wrecks the fit.
+- **Joint stops were checked only at the sampled step,** not across the smoothing window. A stop hit inside the window leaks its force into the sample: up to 7.4 of quiet torque in an H1 that fell.
+- **The last second before a fall** is a stumble where the dynamics at the smoothed state no longer match the smoothed dynamics.
+- **Stage SN's fixes (b) and (c) are not taken.**
+  - (c): the hard fit is exact on clean samples, but a single wrong sample wrecks it. With the fixes above, slack 0.02 still matched or beat it.
+  - (b): deconvolution was not tested; the first kill-test crashed (a harness bug: one diverging forward simulation stopped the pool, and nothing was saved). It is dropped for this stage because of the limit below, which deconvolution would make worse by amplifying noise. It stays open.
+- **The limit that remains is information, not a bug.** MuJoCo's dry friction is soft: a heavy friction acts mostly as a speed-dependent drag below c and reaches c only in brief peaks. On a true-state H1 with knee friction 1.0 × quiet torque, only 13–18% of sliding samples sit within 1% of c; on G1, 57–76%. The true state catches the peaks; any smoothing wide enough for real noise flattens them, so c reads low and a false weakness takes up the rest. With the true contacts and zero noise, H1's knee reads exactly at σ = 1 (λ 0.000, friction 1.001), and at σ = 3 it already reads λ 0.16.
+
+**Protocol:**
+1. **Conditions:** Stage ID's recipe on fresh seeds, 240 per robot. BASE is 9,300,000 for H1 and 9,600,000 for G1, walks as in Stage SN (4 quiet, 4 probed, same probe).
+   - Plus 6 healthy calibration robots per robot, conditions 240–245, on their own walks.
+   - Their mean fit, per configuration, is subtracted from every test fit: a fleet's day-1 calibration, not the test's own healthy robots.
+2. **Sensing:**
+   - joint angles, joint speed as the motors report it, gyro, accelerometer and orientation, each noisy;
+   - every signal is smoothed once by one Gaussian (σ = 5 steps, 10 ms), the command included;
+   - joint and pelvis angular acceleration is the forward difference of smoothed speed;
+   - the pelvis's linear speed is set to zero, which Galilean invariance allows (checked to 1e-14).
+3. **Single stance:**
+   - one foot's lowest collision point is more than 0.02 m above the other's;
+   - the feet's collision shapes are more than 0.01 m apart;
+   - no joint is within 0.01 rad of its stop;
+   - it is not the last second before a detected fall;
+   - and all of this holds for 3σ either side.
+4. **Noise** (uniform, ±):
+
+   | Level | Angle | Joint speed | Gyro | Accelerometer | Tilt |
+   |---|---|---|---|---|---|
+   | real | 0.001 rad | 0.02 rad/s | 0.02 rad/s | 0.05 m/s² | 0.01 rad |
+   | worst | 0.01 rad | 0.2 rad/s | 0.2 rad/s | 0.5 m/s² | 0.05 rad |
+
+   Also **none** (the true state and contacts, as in Stage IB) and **zero** (this sensing chain without noise), each quiet and probed.
+5. **Fit:** Stage SN's linear program (slack 0.02, every 5th step).
+6. **Scoring:**
+   - Stage ID's bounds, strict.
+   - **The flag:** a joint that reads both weakness above 0.05 and friction above 0.10 of quiet torque is reported as "weak or sticky". Reported: the share of unfaulted joints flagged, and the share of faulted-joint misses that carry the flag.
+   - **"Kind found":** the share of single faults whose joint at least shows its kind (strength: weakness above 0.05; friction: friction above 0.10).
+   - Each score is also reported without the baseline.
+7. **Verdicts, fixed now, on both robots, at quiet walks with real noise:**
+   - **SN2-1 to SN2-5:** ID1–ID5's bars.
+   - **SN2-6:** the probe raises faulted right by at least 5 points.
+   - **SN2-7:** the flag lands on at most 1% of unfaulted joints.
+   - **SN2-8:** kind found ≥ 0.9.
+
+   Worst noise is reported as a stress test, not a verdict (it is 10× the real column, and the policy's training noise).
+8. **Expected, from the kill-tests (12 test robots per robot, real noise, these settings, with the baseline):**
+
+   | | H1 | G1 |
+   |---|---|---|
+   | Faulted right | 0.73 | 0.64 |
+   | Unfaulted clean | 0.98 | 1.00 |
+   | Payload | 1.00 | 1.00 |
+   | Flags on healthy or right joints | 0 | 0 |
+
+   Every miss there was friction at 1.0–1.5 × quiet torque on a hip pitch, knee or ankle, read at 0.4–0.9 of its size; mostly flagged.
+   - **So SN2-2 (friction found ≥ 0.9) and SN2-4 (doubles ≥ 0.9) are expected to fail.** Stage ID's friction sizes run to 2 × quiet torque, past what this sensing can read.
+   - SN2-1, SN2-3, SN2-5, SN2-7 and SN2-8 are expected to pass.
+   - SN2-6 is unknown.
