@@ -107,7 +107,8 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
             "lambda": np.round(x[:n], 5).tolist(), "friction": np.round(x[n : 2 * n], 5).tolist(), "payload": round(float(x[2 * n]), 5), "floor": round(float(x[-1]), 5)}
 
 
-def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], torque: list[float]) -> dict[str, Any]:
+def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], torque: list[float], strict: bool = False) -> dict[str, Any]:
+    """strict: a single fault counts as found only if its joint's other value is also right."""
     n = len(torque)
     lam_err, fri_err, mass_err, kinds = np.zeros((len(conds), n)), np.zeros((len(conds), n)), np.zeros(len(conds)), [c["kind"] for c in conds]
     faulted = np.zeros((len(conds), n), bool)
@@ -129,7 +130,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
         return round(float(np.mean(x)), 4)
 
     def hit(ids: list[int], err: np.ndarray, tol: float) -> list[bool]:
-        return [bool(err[i, conds[i]["joint"]] <= tol) for i in ids]
+        return [bool(err[i, conds[i]["joint"]] <= tol and (ok[i, conds[i]["joint"]] or not strict)) for i in ids]
 
     doubles = [i for i, x in enumerate(kinds) if x == "double"]
     with_mass = [i for i, x in enumerate(kinds) if x in ("payload", "payload_fault")]
@@ -143,6 +144,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     out |= {
            "strength_found": share(hit(single["strength"], lam_err, LAMBDA_TOL)), "friction_found": share(hit(single["friction"], fri_err, FRICTION_TOL)),
            "clean_joints": share(ok[~faulted]),
+           "faulted_right": share(ok[faulted]),
            "doubles_found": share([all(ok[i, f["joint"]] for f in conds[i]["faults"]) for i in doubles]),
            "payload_found": share(mass_err[with_mass] <= MASS_TOL), "no_false_payload": share(mass_err[without_mass] <= MASS_TOL),
            "payload_fault_found": share([bool(ok[i, conds[i]["joint"]]) for i, x in enumerate(kinds) if x == "payload_fault"]),

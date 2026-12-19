@@ -2025,7 +2025,7 @@ Written 2026-12-19 after Stage HB. Step 1 of a physics-plus-digital-twin check: 
    | Slope | gravity tilted; the gravity sensor reads it truly | not fit: the twin is handed the true gravity |
 
    **Encoder offsets are left out of Step 1 on purpose.** An offset changes what the robot believes about its own pose, not its physics. Given the true state, it is invisible by construction, so it belongs to Step 2, where sensing is realistic. Per-body mass spread (Stage BM) is also left out. Motor heat and current do not exist in MuJoCo.
-3. **Walks and samples.** Each condition gets 4 quiet 32 s walks (seeds BASE + 100,000 + 100 × condition + walk). After the 2 s settle, every tenth physics step keeps the true position, speed, command and acceleration (about 1,600 samples).
+3. **Walks and samples.** [Corrected in Stage SN: the walks are 10 s each, 32 s in all after their 2 s settles, 40 s with settling included.] Each condition gets 4 quiet 32 s walks (seeds BASE + 100,000 + 100 × condition + walk). After the 2 s settle, every tenth physics step keeps the true position, speed, command and acceleration (about 1,600 samples).
 
    **Amended before any result was read:** the first run stopped at H1 condition 61 (knee strength 0.42), which fell inside the 2 s settle on every walk and left nothing to fit. The physics holds while settling too, so samples are now kept from the first step. The partial run was set aside unread and everything was rerun.
 4. **The twin.** The nominal model has unknowns λ and c per leg joint, plus Δm and the floor scale. From each kept state and command, it predicts the acceleration with MuJoCo's own forward dynamics, including contacts and soft friction.
@@ -2168,3 +2168,56 @@ The bars still hold. The pre-registered score for a single fault checked only th
 **What this does and does not show.** Given the true state, single-stance walking identifies every leg joint's strength and friction and a payload, using only rigid-body algebra and the bound |f| ≤ c. That leaves nothing that depends on MuJoCo's contact or friction rules, apart from removing the base friction artifact. The limit is joints that rarely slide under load, where heavy friction can pass for weakness.
 
 Step 2 adds sensor noise one piece at a time, each passive and with an active probe, and includes the ambiguity flag.
+
+## Stage SN: Stage IB's identification from what a robot can sense (`identify_sensed.py`), fixed before any Stage SN seed was run
+
+Written 2026-12-19 after Stage IB. This is Step 2: the true state is taken away one piece at a time, at two noise levels, for quiet walking and for a probe of changing commands.
+
+1. **Conditions:** Stage ID's recipe on fresh seeds, 240 per robot. BASE is 8,700,000 for H1 and 9,000,000 for G1.
+   - Each condition gets 4 quiet 10 s walks (seeds BASE + 100,000 + 100 × condition + walk) and 4 probed ones (+50).
+   - **The probe:** the seed's command for the first second, then nine 1 s commands within the trained range: forward 1 m/s, stop, step left 0.3, step right 0.3, forward 0.5 turning left 0.5, then turning right, turn left on the spot, turn right on the spot, forward 1.
+   - Each walk is recorded once at the physics rate. Every rung is computed from that same recording. Noise uses generator (BASE, condition, rung, noise level, probe).
+2. **Rungs, each adding to the one before:**
+
+   | Rung | What the fit is given |
+   |---|---|
+   | true | the simulator's state, as in Stage IB |
+   | blur | the exact equation at every step, each term then smoothed by the Gaussian below: what smoothing alone costs |
+   | angles | joint angles with uniform noise; joint angle, speed and acceleration from that Gaussian (σ = 10 steps, 20 ms) and its derivatives; the pelvis's true speed and acceleration, smoothed the same way |
+   | imu | plus a gyro (speed, and acceleration as its smoothed derivative) and an accelerometer, rotated by an orientation with a fixed roll and pitch error per walk; pelvis linear speed from the stance leg, its foot assumed still |
+   | contact | plus single stance read from the feet's heights: the lower foot is the stance foot when the other is more than 0.02 m higher. No knowledge of other contacts |
+
+   **Noise** (uniform, ±):
+
+   | Level | Angle | Gyro | Accelerometer | Tilt error |
+   |---|---|---|---|---|
+   | real | 0.001 rad | 0.02 rad/s | 0.05 m/s² | 0.01 rad |
+   | worst | 0.01 rad (the policy's training noise) | 0.2 rad/s (training) | 0.5 m/s² | 0.05 rad (training gravity noise) |
+
+   The real column is an assumption near the spec sheets of good encoders and MEMS IMUs, not a measured robot.
+3. **One smoothing for both sides.** Past the true rung, every term of the equation passes once through the same Gaussian: the commanded torque, the base-friction artifact (Stage IB) and the accelerations.
+   - A sample needs its stance body unchanged, and every command below the torque limit, for 3σ either side.
+   - The Gaussian's weights are positive, so a smoothed friction torque still obeys |f| ≤ c. Smoothing lowers the peak that c is read from, though: that is what the blur rung measures.
+4. **Fit:** Stage IB's linear program with slack. |missing + λ command − Δm per_kg| ≤ c + s, s ≥ 0, minimising Σ (c + Σ s / (0.02 × N)) / quiet torque, so about 2% of a joint's samples may lie outside c. It uses every 5th step.
+5. **Scoring:** Stage ID's bounds. Single faults are scored strictly (both values on the faulted joint must be right). "Faulted right" is the share of all faulted joints with both values right.
+6. **Verdicts, fixed now, on both robots:**
+   - **SN1–SN5:** ID1–ID5's bars at the full-sensing rung (contact, real noise) on quiet walks. That is the question of whether identification survives realistic sensing.
+   - **SN6:** under the probe at that rung, faulted right is at least 5 points higher than on quiet walks.
+
+   Every other rung, noise level and walk type is reported, per joint as in Stage ID. The falls of each walk type are reported too.
+7. **Kill rule:** if SN1–SN5 fail, the rung where they first fail names the bottleneck. Its cause is diagnosed and a fix pre-registered before Step 3.
+8. **Known before the run, said plainly** (throwaway seeds 1,000,000 + 100 × case + walk, 6 conditions per robot):
+   - **The first draft smoothed only the angles,** not the command, and read healthy joints at up to 7× their quiet torque. Smoothing both sides fixed that.
+   - **A second draft smoothed the equation's terms after the state, smoothing the accelerations twice.** It read healthy joints at up to 0.56.
+   - **Splitting the remaining error** (G1 double):
+     - exact physics, then smoothed: strength exact, healthy joints exact, payload exact, but friction 1.0 read 0.75;
+     - the per-term approximation adds a median 0.01–0.03 of quiet torque, but 0.12 at G1's right ankle roll, the weakest joint (2 N m).
+   - **At real noise, the smoke checks gave:**
+     - healthy joints at up to 0.12–0.25 of quiet torque;
+     - payload errors of 0.3–0.8 kg;
+     - friction faults at 0.6–1.0 of their size;
+     - strength within 0.01.
+   - **So SN2–SN5 are expected to be hard to meet.** This stage's main product is the ladder: which rung costs what.
+   - **The true rung here differs from Stage IB:** slack and every 5th step. In the smoke checks it let a heavy friction take a false strength loss of 0.30 (H1 right knee).
+   - **The 0.02 m stance cut-off was chosen on throwaway walks against the true contacts.** It keeps 81% of H1 and 88% of G1 true single stance, and 99.7% and 98.9% of what it keeps is single stance on that foot. 0.03 kept only 45% on H1.
+   - **Not in this stage:** encoder offsets, mass and centre-of-mass spread, a leftover-error alarm, and the "weak or sticky" flag. These are Step 2B.
