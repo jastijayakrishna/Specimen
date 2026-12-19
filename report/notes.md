@@ -1938,3 +1938,34 @@ Written 2026-12-19 after Stage BV and the diagnosis above.
   - A robot built slightly differently can be fragile in a way that quiet walking, and a library of joint faults, cannot see.
 - **Comparing with the robot's own first walk did not help** on 24 distinct mass-varied robots per model. Raw look-up and own-walk comparison found the same faults, within one.
 - **Faults on a mass-varied robot are found about as well as on the nominal one** (Spearman 0.71–0.90).
+
+## Stage BL results (`results/benign-library.json`): fresh seeds, read once (H1, then G1)
+
+| 32 s, library with the harmless changes | H1 | G1 |
+|---|---|---|
+| Changed healthy robots that are dangerous | 32 of 120 | 7 of 120 |
+| Safe changed robots flagged | **1.1%: BL1 met** | **0.9%: BL1 met** |
+| …without the harmless changes in the library | 0% | 13.3% (payload 25%, all four 37.5%) |
+| Dangerous changed robots flagged | 7 of 32 | 2 of 7 |
+| Faults: Spearman over silent | 0.605 [0.438, 0.737] | 0.739 [0.621, 0.852] |
+| Faults: silent dangerous found | **19 of 30 (63%): BL2 not met** | 32 of 34 (94%) |
+| Faults: healthy flagged / harmless flagged | 0% / 2% | 0% / 4% |
+
+- **BL1 met on both robots. BL2 not met:** the G1 passes, the H1 finds too few faults.
+- The harmless changes in the library cost no fault detection: without them, the H1 also found 19 of 30 and the G1 32 of 34.
+- **Diagnosis of the H1 (exploratory).** This stage's single healthy H1 run fell on 73 of 160 pushes, against 81–94 in the eight other stages' healthy runs. Its mild-floor robots fell on 82 (Stage BV: 88 against a healthy 89).
+  - The healthy run looks unlucky, which would raise every Δ of the stage by about 5 points. That fits the 32 "dangerous" changed robots (14 of them slopes; 0 in Stage BV) and faults measuring more danger than the library predicts.
+  - Every stage measures Δ against one healthy run whose sensor-noise luck is shared by all its conditions, the library's labels included. Stage CF found 14–34% of pushes at 1.25 to be coin flips.
+
+## Stage HB: danger against the healthy robot's fall chance, not one run (`healthy_baseline.py`), fixed before any Stage HB seed was run
+
+Written 2026-12-19 after Stage BL.
+
+1. **Replays.** For each of the nine stages (ST, ST-F, CO, MX, MP, BV, BM, BL) and each robot, the healthy walker is replayed on that stage's 160 push seeds 8 more times. Replay k uses sensor-noise stream (seed, 4, k), k = 1–8.
+2. **Baseline.** The healthy fall chance per push is the mean of the original run and the 8 replays.
+3. **Danger, re-judged:** Δ = mean over pushes of (condition's fall − healthy chance). Dangerous if Δ ≥ 0.10 and a two-sided sign-flip test on the per-push differences (10,000 flips, generator seed 0) gives p < 0.05. Silence is unchanged, and healthy conditions without pushes keep Δ = 0.
+4. **Stage BL scored again**, unchanged otherwise: library labels and test labels both use the new Δ.
+5. **Verdict, fixed now. HB1:** Stage BL's BL1 and BL2 are both met on both robots. This is a re-analysis of Stage BL's read data with new labels, not a fresh test. If it is met, a fresh test follows.
+
+   Reported: each stage's healthy fall rate from one run against the averaged one, and its dangerous count before and after.
+6. **Known before the run.** On 6 throwaway pushes (seeds 900,970–900,975), a replay repeats exactly, and another stream changed 4 of 6 outcomes. Scored with the old Δ, the re-scoring code reproduces Stage BL's recorded numbers exactly on both robots.
