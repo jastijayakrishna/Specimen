@@ -2223,3 +2223,46 @@ Written 2026-12-19 after Stage IB. This is Step 2: the true state is taken away 
    - **Not in this stage:** encoder offsets, mass and centre-of-mass spread, a leftover-error alarm, and the "weak or sticky" flag. These are Step 2B.
 
 **Stage SN amendment, before any result was read.** The first run stopped while writing H1's summary: a non-finite number, from an empty share or a median over missing fits. Missing fits now count as an infinite error (a miss), non-finite summary numbers are written as null, and the count of fits with no samples is reported per rung. H1's 240 recorded conditions were kept unread and the run resumed.
+
+## Stage SN results (`results/identify-sensed.json`): fresh seeds, read once
+
+**SN1–SN6 not met, on either robot.** Strict scores on quiet walks:
+
+| Rung | Strength H1 / G1 | Friction | Unfaulted clean | Doubles | Payload found / no false | Faulted right |
+|---|---|---|---|---|---|---|
+| true | 1.00 / 1.00 | 0.71 / 0.90 | 1.00 / 1.00 | 0.79 / 0.88 | 1.00, 1.00 / 1.00, 1.00 | 0.86 / 0.94 |
+| blur | 1.00 / 1.00 | 0.48 / 0.48 | 0.99 / 1.00 | 0.58 / 0.50 | 0.96, 0.99 / 1.00, 1.00 | 0.73 / 0.71 |
+| angles, real | 0.69 / 0.67 | 0.48 / 0.27 | 0.77 / 0.65 | 0.40 / 0.10 | 0.56, 0.70 / 0.17, 0.11 | 0.60 / 0.44 |
+| imu, real | 0.58 / 0.60 | 0.46 / 0.23 | 0.63 / 0.52 | 0.38 / 0.10 | 0.50, 0.74 / 0.83, 0.74 | 0.56 / 0.38 |
+| **contact, real** | **0.48 / 0.52** | **0.42 / 0.23** | **0.63 / 0.51** | **0.19 / 0.08** | **0.63, 0.69 / 0.69, 0.63** | **0.42 / 0.34** |
+| contact, worst | 0.00 / 0.00 | 0.00 / 0.06 | 0.00 / 0.00 | 0 / 0 | 0, 0 / 0, 0 | 0.00 / 0.01 |
+
+- **The probe** at the contact rung, real noise: faulted right 0.40 (H1) and 0.35 (G1), against 0.42 and 0.34 quiet. No gain (SN6).
+- **Falls:** of 960 walks per robot and walk type, H1 73 quiet and 72 probed, G1 27 and 28.
+- **Fits with no usable samples:** 1–3 H1 conditions per smoothed rung, none on G1.
+
+**Diagnosis, rung by rung:**
+1. **true → blur: smoothing alone halves the friction faults found (0.71 → 0.48 H1, 0.90 → 0.48 G1).** It does so with strength, unfaulted joints and payload still exact. Friction that changes direction inside the 60 ms reach of the Gaussian loses its peak, and c is read from the peak. This is the largest single loss, and it happens without any noise.
+2. **blur → angles at real noise: the second loss.** It is mostly a stable offset.
+   - On the 24 healthy robots at the contact rung, unfaulted friction reads 0.03–0.22 of quiet torque too high, with a spread across robots ≤ 0.04 (mostly ≤ 0.02). Strength reads 0.00–0.03 high, spread ≤ 0.017; payload −0.11 to −0.19 kg, spread 0.11–0.19.
+   - The fit reads c from the top 2% of the residual, and noise lifts that by about its own size.
+   - Exploratory, subtracting a leave-one-out baseline from the other healthy robots, at the contact rung (quiet; probe within 0.06):
+
+     | | H1 | G1 |
+     |---|---|---|
+     | Strength found | 0.81 | 0.88 |
+     | Unfaulted clean | 0.91 | 0.95 |
+     | Payload found / no false payload | 0.71 / 0.77 | 0.90 / 0.88 |
+     | Friction found | 0.40 | 0.33 |
+     | Faulted right | 0.56 | 0.60 |
+
+     The baseline mends strength, cleanliness and G1's payload. Friction stays capped by blur.
+3. **The worst noise (0.01 rad, the policy's training noise) wipes out everything.** Double differentiation turns it into accelerations about 10× larger than at real noise, and healthy joints read up to 1.8 of quiet torque.
+4. **The true rung here falls short of Stage IB** (friction 0.71 against 1.00 on H1). The slack and the every-5th-step thinning let heavy friction trade for false strength more often.
+5. **The probe does not help,** because the binding limit is blur, not excitation.
+
+**Fixes to pre-register next:**
+- **(a) A healthy baseline from separate walks** of known-healthy robots: a fleet's day-1 calibration, not this stage's own healthy robots.
+- **(b) Friction read without blur.** Unknown per-step friction torques with |f_t| ≤ c, constrained so that their Gaussian smoothing matches the smoothed equation: a deconvolution inside the linear program. On exact data, only the true friction satisfies it.
+- **(c) The hard linear program where there is no noise,** and slack only where there is.
+- **(d) Optionally, measured joint speed** (motor drivers report it), so acceleration needs one differentiation instead of two, allowing a narrower Gaussian.
