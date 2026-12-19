@@ -2066,3 +2066,40 @@ Written 2026-12-19 after Stage HB. Step 1 of a physics-plus-digital-twin check: 
      - Adding a per-joint slope made the fit diverge (ĉ 9.0 for 2.0; 28.7 for 1.0).
    - **The twin fit was then tried on 16 throwaway conditions** (seeds 900,990–900,993 and 1,000,000–1,000,503). These were healthy, friction 1× and 2× at knee and ankle, doubles, payload with a weak ankle, floors 0.72–1.3 with friction, and a 3° slope with strength 0.35. Every value came back to 3 decimals, with residuals below 1e-7 N m. It needed the floor in the fit: without it, a 0.75 floor read as a 5 kg negative payload.
    - **Honestly, given the true state and the simulator's own solver, recovery is close to built in.** This stage tests whether 32 s of quiet walking excites every unknown enough to pin it down, at scale and per joint. It is a minimal increment; Step 2 is the real test.
+
+## Stage ID results (`results/identify.json`): read once (H1, then G1)
+
+| | H1 | G1 | Bar |
+|---|---|---|---|
+| ID1 strength singles found | 100% (48) | 100% (48) | ≥ 90% |
+| ID2 friction singles found | 100% (48), every size 0–2× | 100% (48), every size | ≥ 90% |
+| ID3 unfaulted joints clean | 100% | 100% | ≥ 95% |
+| ID4 doubles, both found | 97.9% (47 of 48) | 100% (48) | ≥ 90% |
+| ID5 payloads found / no false payload | 100% / 100% | 100% / 100% | ≥ 90% / ≥ 95% |
+| Faults beside a payload found | 100% | 100% | reported |
+| Floor within 0.05 | 100% | 100% | reported |
+| Largest fit residual | 0.457 N m | 1.5e-7 N m | reported |
+
+**All five verdicts met on both robots.** Every joint's median and 90th-percentile error rounds to 0 at four decimals. G1's left hip pitch drew no strength single, so that cell is empty.
+
+**The one miss, diagnosed** (H1 condition 151: both hip yaws weak, 0.69 and 0.65):
+- **What came back:** losses 0.195 and 0.220 for true 0.307 and 0.355, a false payload of 0.25 kg, and the residual of 0.457 N m (every other fit below 3e-7).
+- **Cause:** the optimizer stopped after three Jacobians on its step-size test. Its finite-difference slopes, taken with steps of 1e-4, were poor for this robot. A tighter step test (`xtol` 1e-12) stayed stuck.
+- **What recovers it exactly:** restarting from where it stopped, a step of 1e-3, three-point differences, or Jacobian scaling. Each gives 0.3069 and 0.3547, payload 0, residual ≤ 1e-8.
+- **Fix, for later stages:** refit from the result while the residual stays above 1e-4 N m. The residual tells a stuck fit apart, so the fix costs time only where needed. The recorded verdicts stand as run.
+
+**Floor friction is read through MuJoCo's soft contacts, not through slipping** (H1, 0.75 floor, throwaway seeds).
+- **The feet do slip a little:** 4.6% of samples use more than 95% of the friction cone, and foot speed in contact is 1.3 cm/s median.
+- **But the fit doesn't need the slip:** on the 1,600 samples where every foot uses under half its cone, a twin with floor 0.825 or 1.0 already mispredicts the acceleration by 12 or 46 (median, rad/s or m/s²); the true floor gives 5e-12.
+- **Why:** MuJoCo's pyramidal cone softens the friction directions by an amount that depends on μ.
+
+So the floor result is a property of the simulator. A real planted foot carries no friction signal, and Step 2 must read the floor only from slipping samples, or not at all. The same caution applies to the joints: c is pinned partly through MuJoCo's soft friction law, which a real joint need not follow.
+
+**What this does and does not show.** With the true state and the simulator's own solver, 32 s of quiet walking holds enough excitation to pin every leg joint's strength and friction, a payload and the floor on both robots. That includes two faults at once, and a payload beside a weak joint, where the 5-nearest look-up confused the two on G1 (Stage BV).
+
+It does not show that real sensors carry the same information. That is Step 2, which should remove the oracle one piece at a time:
+1. noisy angles, with speed from smoothed angles;
+2. no true pelvis velocity;
+3. no true contacts;
+4. encoder offsets added;
+5. a twin whose friction and contact laws differ from the simulator's.
