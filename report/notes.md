@@ -1876,7 +1876,7 @@ Written 2026-12-19 after reading Stage BV's H1 result.
 
 ## Stage BV results (`results/benign.json`): read once (H1, then G1)
 
-32 s look-up in the 1,168-condition fault library. Changed healthy robots flagged; every one of them is not dangerous unless stated. Mass seed bug: see Stage BM.
+32 s look-up in the fault library (1,148 conditions H1, 1,194 G1). Changed healthy robots flagged; every one of them is not dangerous unless stated. Mass seed bug: see Stage BM.
 
 | Change | H1 flagged | G1 flagged |
 |---|---|---|
