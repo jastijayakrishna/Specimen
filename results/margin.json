@@ -1,0 +1,1433 @@
+{
+  "h1": {
+    "n": 300,
+    "dangerous": 42,
+    "kinds": {
+      "strength": 60,
+      "friction": 60,
+      "offset": 60,
+      "floor": 24,
+      "slope": 24,
+      "payload": 24,
+      "all": 24,
+      "masses": 24
+    },
+    "lookup": {
+      "seen": {
+        "spearman": 0.7357,
+        "dangerous_found": 0.8333,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0175,
+        "by_kind": {
+          "strength": {
+            "n": 60,
+            "dangerous": 8,
+            "found": 0.875,
+            "safe_flagged": 0.0577
+          },
+          "friction": {
+            "n": 60,
+            "dangerous": 15,
+            "found": 0.8,
+            "safe_flagged": 0.2
+          },
+          "offset": {
+            "n": 60,
+            "dangerous": 13,
+            "found": 0.8462,
+            "safe_flagged": 0.1915
+          },
+          "floor": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "slope": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "all": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "masses": {
+            "n": 24,
+            "dangerous": 6,
+            "found": 0.8333,
+            "safe_flagged": 0.1111
+          }
+        }
+      },
+      "unseen": {
+        "spearman": 0.2771,
+        "dangerous_found": 0.2381,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0088,
+        "by_kind": {
+          "strength": {
+            "n": 60,
+            "dangerous": 8,
+            "found": 0.125,
+            "safe_flagged": 0.0769
+          },
+          "friction": {
+            "n": 60,
+            "dangerous": 15,
+            "found": 0.0,
+            "safe_flagged": 0.0
+          },
+          "offset": {
+            "n": 60,
+            "dangerous": 13,
+            "found": 0.6923,
+            "safe_flagged": 0.383
+          },
+          "floor": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "slope": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0417
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "all": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "masses": {
+            "n": 24,
+            "dangerous": 6,
+            "found": 0.0,
+            "safe_flagged": 0.0
+          }
+        }
+      }
+    },
+    "arms": {
+      "command": {
+        "all": {
+          "spearman": 0.2461,
+          "ci95": [
+            0.1347,
+            0.3469
+          ],
+          "minus_unseen_lookup": -0.031,
+          "minus_unseen_ci95": [
+            -0.1677,
+            0.1056
+          ],
+          "probe_fell": {
+            "healthy": 0.0833,
+            "changed": 0.2233
+          },
+          "dangerous_found": 0.6667,
+          "healthy_flagged": 0.125,
+          "safe_changed_flagged": 0.2982,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.75,
+              "safe_flagged": 0.3269
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.4667,
+              "safe_flagged": 0.3111
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 1.0,
+              "safe_flagged": 0.617
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.375
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.375
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2917
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.3333,
+              "safe_flagged": 0.1667
+            }
+          }
+        },
+        "0.5": {
+          "spearman": 0.2926,
+          "ci95": [
+            0.1827,
+            0.3937
+          ],
+          "minus_unseen_lookup": 0.0155,
+          "minus_unseen_ci95": [
+            -0.1179,
+            0.15
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0067
+          },
+          "dangerous_found": 0.5952,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.1667,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.625,
+              "safe_flagged": 0.1731
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.4667,
+              "safe_flagged": 0.1778
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 1.0,
+              "safe_flagged": 0.5319
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.0,
+              "safe_flagged": 0.1111
+            }
+          }
+        },
+        "1.0": {
+          "spearman": 0.2443,
+          "ci95": [
+            0.1346,
+            0.3537
+          ],
+          "minus_unseen_lookup": -0.0329,
+          "minus_unseen_ci95": [
+            -0.1718,
+            0.103
+          ],
+          "probe_fell": {
+            "healthy": 0.0167,
+            "changed": 0.0867
+          },
+          "dangerous_found": 0.619,
+          "healthy_flagged": 0.0417,
+          "safe_changed_flagged": 0.1404,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.875,
+              "safe_flagged": 0.1923
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.4667,
+              "safe_flagged": 0.2444
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 0.9231,
+              "safe_flagged": 0.4043
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.0,
+              "safe_flagged": 0.1667
+            }
+          }
+        },
+        "1.5": {
+          "spearman": 0.1966,
+          "ci95": [
+            0.0775,
+            0.3023
+          ],
+          "minus_unseen_lookup": -0.0806,
+          "minus_unseen_ci95": [
+            -0.2219,
+            0.0592
+          ],
+          "probe_fell": {
+            "healthy": 0.0667,
+            "changed": 0.1667
+          },
+          "dangerous_found": 0.5238,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.2632,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.75,
+              "safe_flagged": 0.25
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.4,
+              "safe_flagged": 0.1778
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 0.6154,
+              "safe_flagged": 0.383
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2917
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2917
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.3333,
+              "safe_flagged": 0.2222
+            }
+          }
+        },
+        "healthy_probe_falls_by_size": [
+          0.0,
+          0.001,
+          0.0052
+        ],
+        "verdicts": {
+          "mg1": false,
+          "mg2": false,
+          "mg3": false,
+          "mg4": true
+        }
+      },
+      "push": {
+        "all": {
+          "spearman": 0.3546,
+          "ci95": [
+            0.2515,
+            0.4598
+          ],
+          "minus_unseen_lookup": 0.0775,
+          "minus_unseen_ci95": [
+            -0.043,
+            0.1979
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0367
+          },
+          "dangerous_found": 0.6905,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.1404,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.875,
+              "safe_flagged": 0.1923
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.3333,
+              "safe_flagged": 0.1556
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 1.0,
+              "safe_flagged": 0.5106
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2917
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.6667,
+              "safe_flagged": 0.0556
+            }
+          }
+        },
+        "0.2": {
+          "spearman": 0.2632,
+          "ci95": [
+            0.1631,
+            0.3717
+          ],
+          "minus_unseen_lookup": -0.0139,
+          "minus_unseen_ci95": [
+            -0.1427,
+            0.1214
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0067
+          },
+          "dangerous_found": 0.619,
+          "healthy_flagged": 0.0417,
+          "safe_changed_flagged": 0.1754,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.75,
+              "safe_flagged": 0.1538
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.4,
+              "safe_flagged": 0.1111
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 1.0,
+              "safe_flagged": 0.5532
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.3333
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.1667,
+              "safe_flagged": 0.1111
+            }
+          }
+        },
+        "0.3": {
+          "spearman": 0.2249,
+          "ci95": [
+            0.1166,
+            0.334
+          ],
+          "minus_unseen_lookup": -0.0522,
+          "minus_unseen_ci95": [
+            -0.1799,
+            0.0718
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.01
+          },
+          "dangerous_found": 0.4762,
+          "healthy_flagged": 0.0417,
+          "safe_changed_flagged": 0.0877,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.5,
+              "safe_flagged": 0.25
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.0667,
+              "safe_flagged": 0.1333
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 1.0,
+              "safe_flagged": 0.4894
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.3333,
+              "safe_flagged": 0.1111
+            }
+          }
+        },
+        "0.4": {
+          "spearman": 0.3709,
+          "ci95": [
+            0.266,
+            0.4705
+          ],
+          "minus_unseen_lookup": 0.0938,
+          "minus_unseen_ci95": [
+            -0.0348,
+            0.2182
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.03
+          },
+          "dangerous_found": 0.4048,
+          "healthy_flagged": 0.0,
+          "safe_changed_flagged": 0.0351,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 8,
+              "found": 0.5,
+              "safe_flagged": 0.0769
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 15,
+              "found": 0.0,
+              "safe_flagged": 0.1111
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 13,
+              "found": 0.9231,
+              "safe_flagged": 0.2553
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 6,
+              "found": 0.1667,
+              "safe_flagged": 0.0
+            }
+          }
+        },
+        "healthy_probe_falls_by_size": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "verdicts": {
+          "mg1": false,
+          "mg2": false,
+          "mg3": false,
+          "mg4": true
+        }
+      }
+    }
+  },
+  "g1": {
+    "n": 300,
+    "dangerous": 56,
+    "kinds": {
+      "strength": 60,
+      "friction": 60,
+      "offset": 60,
+      "floor": 24,
+      "slope": 24,
+      "payload": 24,
+      "all": 24,
+      "masses": 24
+    },
+    "lookup": {
+      "seen": {
+        "spearman": 0.747,
+        "dangerous_found": 0.8929,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0087,
+        "by_kind": {
+          "strength": {
+            "n": 60,
+            "dangerous": 29,
+            "found": 1.0,
+            "safe_flagged": 0.1613
+          },
+          "friction": {
+            "n": 60,
+            "dangerous": 5,
+            "found": 0.8,
+            "safe_flagged": 0.0909
+          },
+          "offset": {
+            "n": 60,
+            "dangerous": 17,
+            "found": 0.8824,
+            "safe_flagged": 0.1395
+          },
+          "floor": {
+            "n": 24,
+            "dangerous": 2,
+            "found": 0.0,
+            "safe_flagged": 0.0
+          },
+          "slope": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "all": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "masses": {
+            "n": 24,
+            "dangerous": 3,
+            "found": 0.6667,
+            "safe_flagged": 0.0476
+          }
+        }
+      },
+      "unseen": {
+        "spearman": 0.247,
+        "dangerous_found": 0.4286,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.113,
+        "by_kind": {
+          "strength": {
+            "n": 60,
+            "dangerous": 29,
+            "found": 0.4138,
+            "safe_flagged": 0.0645
+          },
+          "friction": {
+            "n": 60,
+            "dangerous": 5,
+            "found": 0.2,
+            "safe_flagged": 0.0545
+          },
+          "offset": {
+            "n": 60,
+            "dangerous": 17,
+            "found": 0.6471,
+            "safe_flagged": 0.186
+          },
+          "floor": {
+            "n": 24,
+            "dangerous": 2,
+            "found": 0.0,
+            "safe_flagged": 0.0
+          },
+          "slope": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.0417
+          },
+          "all": {
+            "n": 24,
+            "dangerous": 0,
+            "found": null,
+            "safe_flagged": 0.5
+          },
+          "masses": {
+            "n": 24,
+            "dangerous": 3,
+            "found": 0.0,
+            "safe_flagged": 0.0
+          }
+        }
+      }
+    },
+    "arms": {
+      "command": {
+        "all": {
+          "spearman": 0.2165,
+          "ci95": [
+            0.103,
+            0.3271
+          ],
+          "minus_unseen_lookup": -0.0305,
+          "minus_unseen_ci95": [
+            -0.2068,
+            0.1458
+          ],
+          "probe_fell": {
+            "healthy": 0.0167,
+            "changed": 0.0233
+          },
+          "dangerous_found": 0.5179,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.2435,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.6552,
+              "safe_flagged": 0.2903
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.8,
+              "safe_flagged": 0.2
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.2941,
+              "safe_flagged": 0.186
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.5,
+              "safe_flagged": 0.0455
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.375
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.3333
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.1905
+            }
+          }
+        },
+        "0.5": {
+          "spearman": 0.2526,
+          "ci95": [
+            0.1371,
+            0.3612
+          ],
+          "minus_unseen_lookup": 0.0057,
+          "minus_unseen_ci95": [
+            -0.1693,
+            0.182
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0
+          },
+          "dangerous_found": 0.4286,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.1043,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.5862,
+              "safe_flagged": 0.2903
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.4,
+              "safe_flagged": 0.1091
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.2941,
+              "safe_flagged": 0.1395
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.1818
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.0952
+            }
+          }
+        },
+        "1.0": {
+          "spearman": 0.1107,
+          "ci95": [
+            -0.0019,
+            0.225
+          ],
+          "minus_unseen_lookup": -0.1363,
+          "minus_unseen_ci95": [
+            -0.315,
+            0.044
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0067
+          },
+          "dangerous_found": 0.4643,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.2174,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.6552,
+              "safe_flagged": 0.2581
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.8,
+              "safe_flagged": 0.1818
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.1765,
+              "safe_flagged": 0.186
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.0455
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2917
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.375
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.1905
+            }
+          }
+        },
+        "1.5": {
+          "spearman": 0.1682,
+          "ci95": [
+            0.0455,
+            0.2825
+          ],
+          "minus_unseen_lookup": -0.0788,
+          "minus_unseen_ci95": [
+            -0.2628,
+            0.0989
+          ],
+          "probe_fell": {
+            "healthy": 0.0167,
+            "changed": 0.0167
+          },
+          "dangerous_found": 0.5357,
+          "healthy_flagged": 0.0417,
+          "safe_changed_flagged": 0.1565,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.6552,
+              "safe_flagged": 0.1613
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.8,
+              "safe_flagged": 0.1273
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.2941,
+              "safe_flagged": 0.1395
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.5,
+              "safe_flagged": 0.0455
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.3333,
+              "safe_flagged": 0.0952
+            }
+          }
+        },
+        "healthy_probe_falls_by_size": [
+          0.0,
+          0.0,
+          0.001
+        ],
+        "verdicts": {
+          "mg1": false,
+          "mg2": false,
+          "mg3": false,
+          "mg4": true
+        }
+      },
+      "push": {
+        "all": {
+          "spearman": 0.3264,
+          "ci95": [
+            0.2122,
+            0.4374
+          ],
+          "minus_unseen_lookup": 0.0794,
+          "minus_unseen_ci95": [
+            -0.0837,
+            0.2394
+          ],
+          "probe_fell": {
+            "healthy": 0.05,
+            "changed": 0.0633
+          },
+          "dangerous_found": 0.7679,
+          "healthy_flagged": 0.125,
+          "safe_changed_flagged": 0.1391,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.8276,
+              "safe_flagged": 0.2903
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 1.0,
+              "safe_flagged": 0.1455
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.8235,
+              "safe_flagged": 0.1628
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.0
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.25
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.2381
+            }
+          }
+        },
+        "0.2": {
+          "spearman": 0.2338,
+          "ci95": [
+            0.1126,
+            0.3473
+          ],
+          "minus_unseen_lookup": -0.0132,
+          "minus_unseen_ci95": [
+            -0.1915,
+            0.1546
+          ],
+          "probe_fell": {
+            "healthy": 0.0,
+            "changed": 0.0033
+          },
+          "dangerous_found": 0.5536,
+          "healthy_flagged": 0.0417,
+          "safe_changed_flagged": 0.0783,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.6207,
+              "safe_flagged": 0.1935
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.2,
+              "safe_flagged": 0.0727
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.7059,
+              "safe_flagged": 0.093
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.0
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.125
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.0952
+            }
+          }
+        },
+        "0.3": {
+          "spearman": 0.2474,
+          "ci95": [
+            0.1334,
+            0.3582
+          ],
+          "minus_unseen_lookup": 0.0004,
+          "minus_unseen_ci95": [
+            -0.1755,
+            0.1678
+          ],
+          "probe_fell": {
+            "healthy": 0.0167,
+            "changed": 0.0167
+          },
+          "dangerous_found": 0.4643,
+          "healthy_flagged": 0.1667,
+          "safe_changed_flagged": 0.1043,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.5172,
+              "safe_flagged": 0.2581
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 1.0,
+              "safe_flagged": 0.0909
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.2941,
+              "safe_flagged": 0.1628
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.0455
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.1667
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.3333,
+              "safe_flagged": 0.1905
+            }
+          }
+        },
+        "0.4": {
+          "spearman": 0.2554,
+          "ci95": [
+            0.1385,
+            0.3703
+          ],
+          "minus_unseen_lookup": 0.0085,
+          "minus_unseen_ci95": [
+            -0.1609,
+            0.1772
+          ],
+          "probe_fell": {
+            "healthy": 0.0333,
+            "changed": 0.0467
+          },
+          "dangerous_found": 0.5536,
+          "healthy_flagged": 0.0833,
+          "safe_changed_flagged": 0.1043,
+          "by_kind": {
+            "strength": {
+              "n": 60,
+              "dangerous": 29,
+              "found": 0.6897,
+              "safe_flagged": 0.129
+            },
+            "friction": {
+              "n": 60,
+              "dangerous": 5,
+              "found": 0.6,
+              "safe_flagged": 0.0727
+            },
+            "offset": {
+              "n": 60,
+              "dangerous": 17,
+              "found": 0.4706,
+              "safe_flagged": 0.0233
+            },
+            "floor": {
+              "n": 24,
+              "dangerous": 2,
+              "found": 0.0,
+              "safe_flagged": 0.0455
+            },
+            "slope": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.2083
+            },
+            "payload": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0833
+            },
+            "all": {
+              "n": 24,
+              "dangerous": 0,
+              "found": null,
+              "safe_flagged": 0.0417
+            },
+            "masses": {
+              "n": 24,
+              "dangerous": 3,
+              "found": 0.0,
+              "safe_flagged": 0.1429
+            }
+          }
+        },
+        "healthy_probe_falls_by_size": [
+          0.0,
+          0.001,
+          0.0021
+        ],
+        "verdicts": {
+          "mg1": false,
+          "mg2": false,
+          "mg3": false,
+          "mg4": true
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "command": {
+      "mg1": false,
+      "mg2": false,
+      "mg3": false,
+      "mg4": true
+    },
+    "push": {
+      "mg1": false,
+      "mg2": false,
+      "mg3": false,
+      "mg4": true
+    }
+  },
+  "continue": false
+}

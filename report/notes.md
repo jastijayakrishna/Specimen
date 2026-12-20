@@ -2417,3 +2417,28 @@ Written 2026-12-20. The 32 s look-up ranks danger well only for change kinds its
 7. **Expected (a guess, recorded so it can be wrong):** the push arm ranks weaker motors and frictions on the loaded joints (Spearman 0.4–0.6) and beats the unseen look-up; offsets are harder; the command arm reads less (0.2–0.4); mass spread and slippery floors are too few (6 + 0 and 3 + 2 dangerous) to judge. MG3's 80% is unlikely. Cost: about 25 minutes on 18 workers.
 
 **Harness fix before any Stage MG result was read:** the first run stopped at its first checkpoint save, with nothing saved: a probe that felled a robot recorded NaN readings, which the checkpoint (rightly) refuses. It now records null, read as NaN when scored. Nothing else changed.
+
+## Stage MG results (`results/margin.json`): read once
+
+Per walker, 300 silent changed robots (42 dangerous on H1, 56 on G1) and 24 healthy test robots, against Stage HB's dangers. Sizes pooled:
+
+| | H1 push | H1 command | G1 push | G1 command | Look-up, kind unseen (H1 / G1) | Look-up, kind seen |
+|---|---|---|---|---|---|---|
+| Spearman | 0.35 [0.25, 0.46] | 0.25 | 0.33 [0.21, 0.44] | 0.22 | 0.28 / 0.25 | 0.74 / 0.75 |
+| Minus unseen look-up | +0.08 [−0.04, 0.20] | −0.03 | +0.08 [−0.08, 0.24] | −0.03 | | |
+| Dangerous found | 69% | 67% | 77% | 52% | 24% / 43% | 83% / 89% |
+| Healthy flagged | 8% | 13% | 13% | 8% | 0% / 0% | 0% / 0% |
+| Safe changed flagged | 14% | 30% | 14% | 24% | 1% / 11% | 2% / 1% |
+| Healthy probe-run falls, worst size | 0% | 0.5% | 0.2% | 0.1% | | |
+
+- **MG1, MG2 and MG3 not met** on either walker for either arm; **MG4 met**. The stop rule applies: the library-free margin is dropped.
+- No single size does better (best: H1 push 0.4, 0.37). The mass-spread and floor dangers (6 + 0 on H1, 3 + 2 on G1) are mostly missed: push finds 4 of 6 and 0 of 5.
+
+**Diagnosis (exploratory, on the recorded runs, then one throwaway check):**
+1. **A bug in one reading.** Tilt was arccos(−g_z) of the noisy gravity reading. Near upright arccos(1 − ε) ≈ √(2ε), so the ±0.05 training noise alone reads about 0.13 rad at every probe size: the reading measured noise. Gyro and effort grew with size as they should.
+2. **Effort is reliable but uninformative.** Split-half reliability 0.85–0.93 over a robot's 48 runs, yet Spearman 0.22–0.27 with danger. It moves with any static change (an encoder offset shifts the posture's torques), which is why 51–62% of safe H1 offset robots were flagged. Its within-kind ranks for offsets (0.67–0.72) are a quiet-walking reading, not a margin.
+3. **The response's growth with probe size carries nothing** (largest minus smallest size: −0.16 to +0.10 on every reading). No sign of critical slowing down at safe sizes.
+4. **Probe readings carry less danger than quiet walking.** In a leave-kind-out 5-nearest look-up inside this sample: probe 0.08 (H1) and 0.14 (G1), quiet 32 s 0.41 and 0.21; with kinds seen: 0.21 and 0.25 against 0.66 and 0.61. Adding probe readings to quiet ones lowers both.
+5. **Upper bound with perfect sensors** (throwaway seeds 11,500,000 and 11,800,000, the same robots, 16 runs at the largest safe size of each arm, true tilt and true pelvis rates beside the corrected sensed tilt, atan2 of the gravity reading): the best reading is true tilt after a 0.4 push, 0.37 (H1) and 0.33 (G1). The corrected sensed tilt matches it (0.36, 0.30), so sensor noise is no longer the limit. Allowing for its split-half reliability (0.55, 0.37), even unlimited probes would reach only about 0.50 and 0.54.
+
+**Verdict:** not fixable at safe sizes; an information limit, matching the biomechanics finding that local stability does not predict the largest perturbation a walker survives, and that early-warning signals appear only near the transition. A probe large enough to read the margin starts felling healthy robots (0.75 felled 5 of 72 healthy H1s). Fixing the tilt bug would not change any verdict, so no Stage MG2 is run. What this stage adds to the record: a library that lacks a robot's change kind loses most of its power (Spearman 0.74 → 0.28 on H1, 0.75 → 0.25 on G1), and a small safe disturbance does not replace it. A maker must simulate every fault kind into its chassis's library.
