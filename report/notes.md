@@ -2415,3 +2415,5 @@ Written 2026-12-20. The 32 s look-up ranks danger well only for change kinds its
    - **Stop rule:** if no arm meets MG1 and MG2 on both walkers, the library-free margin is dropped and the paper is written with the look-up and this stage as its limit.
    - Reported, not verdicts: each size alone, each kind, each feature's direction, probe falls of changed robots.
 7. **Expected (a guess, recorded so it can be wrong):** the push arm ranks weaker motors and frictions on the loaded joints (Spearman 0.4–0.6) and beats the unseen look-up; offsets are harder; the command arm reads less (0.2–0.4); mass spread and slippery floors are too few (6 + 0 and 3 + 2 dangerous) to judge. MG3's 80% is unlikely. Cost: about 25 minutes on 18 workers.
+
+**Harness fix before any Stage MG result was read:** the first run stopped at its first checkpoint save, with nothing saved: a probe that felled a robot recorded NaN readings, which the checkpoint (rightly) refuses. It now records null, read as NaN when scored. Nothing else changed.

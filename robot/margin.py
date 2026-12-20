@@ -60,7 +60,7 @@ def sample(robot: str, stages: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def probed(task: tuple[str, dict[str, Any], str, float, int]) -> list[float]:
-    """One probe run: [fell within WATCH of the probe, peak sensed tilt rise, mean roll-pitch gyro rise, peak leg torque command / limit]."""
+    """One probe run: [fell within WATCH of the probe (then no readings), peak sensed tilt rise, mean roll-pitch gyro rise, peak leg torque command / limit]."""
     robot, condition, arm, size, seed = task
     w = st.damaged(robot, condition)
     run = build_episode(w, seed, size if arm == "push" else None, True)
@@ -74,7 +74,7 @@ def probed(task: tuple[str, dict[str, Any], str, float, int]) -> list[float]:
             w.cmd = jolt if at <= i < at + CTRL_HZ else base
         row = run.step()
         if fallen(row["height"], row["tilt"], w.fall_height):
-            return [1.0, np.nan, np.nan, np.nan]
+            return [1.0, None, None, None]                    # null in JSON; nan when scored
         if i >= at - PRE:
             tilt.append(np.arccos(np.clip(-row["gravity"][2], -1, 1)))
             gyro.append(np.linalg.norm(row["gyro"][:2]))
@@ -92,7 +92,7 @@ def record(task: tuple[str, int, dict[str, Any]]) -> dict[str, Any]:
 
 def scored(rows: list[dict[str, Any]], arm: str, sizes: list[int]) -> tuple[np.ndarray, np.ndarray]:
     """Each robot's score, the mean over sizes and features of its upright probes' mean feature scaled by the reference healthy robots, and whether any probe fell."""
-    r = np.array([[row["runs"][arm][s] for s in sizes] for row in rows])          # robot, size, probe, (fell, features)
+    r = np.array([[row["runs"][arm][s] for s in sizes] for row in rows], float)   # robot, size, probe, (fell, features)
     fell = r[..., 0].any((1, 2))
     m = np.nanmean(r[..., 1:], 2)
     ref = m[:REFERENCE]
@@ -165,7 +165,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
                           "minus_unseen_lookup": round(rho(s, delta) - rho(lookups["unseen"], delta), 4), "minus_unseen_ci95": np.round(np.nanquantile(diff, [0.025, 0.975]), 4).tolist(),
                           "probe_fell": {"healthy": round(float(fell[: REFERENCE + HEALTHY].mean()), 4), "changed": round(float(fell[REFERENCE + HEALTHY :].mean()), 4)}}
             res[label] |= rates(hit[REFERENCE + HEALTHY :], hit[REFERENCE : REFERENCE + HEALTHY])
-        healthy_runs = np.array([row["runs"][arm] for row in rows[: REFERENCE + HEALTHY]])[..., 0]
+        healthy_runs = np.array([row["runs"][arm] for row in rows[: REFERENCE + HEALTHY]], float)[..., 0]
         res["healthy_probe_falls_by_size"] = np.round(healthy_runs.mean((0, 2)), 4).tolist()
         a = res["all"]
         res["verdicts"] = {"mg1": a["minus_unseen_ci95"][0] > 0, "mg2": a["spearman"] >= 0.5,
