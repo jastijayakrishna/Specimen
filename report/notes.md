@@ -2386,3 +2386,32 @@ Quiet walks, real noise, strict, with the day-1 baseline (Stage SN's same rung i
 - **H1 payload:** fit on more and more varied walking (quiet + probed together). Testable.
 - **Heavy friction:** limited by sensor noise against smoothing width. With zero noise and the true contacts, σ = 1 reads H1's heavy knee exactly. What is not yet known is how good the encoders must be to read it. That is a sensor-requirement curve (noise scale × σ), worth measuring as a spec, not a fix.
 - **The slack:** trades heavy-friction peaks for robustness to wrong samples. With wrong samples now removed at the source, a smaller slack may help. Testable on throwaway seeds.
+
+## Stage MG: danger read from a small, safe disturbance, with no fault library (`margin.py`), fixed before any Stage MG seed was run
+
+Written 2026-12-20. The 32 s look-up ranks danger well only for change kinds its library holds. On this stage's sample (below), with each robot's own kind left out of the library, its Spearman falls from 0.74 to 0.28 (H1) and from 0.75 to 0.25 (G1), and it finds 24% and 43% of the dangerous robots instead of 83% and 89% (computed from recorded runs before this stage, as the bar). Stage MG asks whether the robot's response to a disturbance too small to fell it tells its danger without any library, as a fall clinic or a cardiac stress test reads a margin without pushing to failure (early-warning signals of lost control: arXiv 2512.20868, 2607.25370).
+
+**Protocol:**
+1. **Robots,** per walker, drawn without replacement from stream (BASE, 2); BASE is 10,000,000 (H1) and 10,300,000 (G1):
+   - 36 healthy reference robots, which set each feature's scale and the flag line, and 24 healthy test robots;
+   - silent robots (no fall in their 24 quiet walks): 60 weaker motors and 60 added frictions (Stage ST), 60 encoder offsets (Stage CO), 24 each of floor, slope, payload and all four (Stage BV), 24 mass spreads (Stage BM; Stage BV's mass robots all share one draw and are left out).
+   - **Danger** is Stage HB's: Δ against the averaged healthy fall chance on each robot's own 160 pushes of 1.25; dangerous if Δ ≥ 0.10 with p < 0.05. The sample holds 42 dangerous robots on H1 (8 strength, 15 friction, 13 offset, 6 mass spread) and 56 on G1 (29, 5, 17, 2 floor, 3 mass spread).
+2. **Probes,** two arms, each at three sizes, 16 runs per arm and size, each run its own seed (BASE + 100 × robot + 16 × (3 × arm + size) + k), the probe at the seed's mishap time (2–6 s) in its direction:
+   - **command:** the commanded velocity steps by 0.5, 1.0 or 1.5 m/s (clipped to ±1, the training range) for 1 s, then returns. No hardware: a self-check.
+   - **push:** a 200 ms pelvis force of 0.2, 0.3 or 0.4 m/s per kg, the physics bound.
+   - Sizes were set by a healthy-only screen on throwaway seeds (777,000–778,143): healthy falls 0/72 at command 0.5–1.5 on both walkers (2.0 felled 6/144 H1s), 0/144 at push 0.2–0.3 and 1/144 at 0.4 on both (0.75 felled 5/72 H1s).
+3. **Readings,** from what the robot senses (the walker's training noise in the gyro and gravity reading) and the torques it commands, over 1 s before and 2 s after the probe start:
+   - **tilt:** peak of the sensed tilt (5-row moving mean) after, minus its mean before;
+   - **gyro:** mean |roll, pitch rate| after, minus before;
+   - **effort:** peak over leg joints of |commanded torque| / torque limit after.
+   - A fall within 3 s of the probe is recorded as such.
+4. **Score:** each feature's mean over a robot's upright probe runs, scaled by the reference robots' mean and spread; the score is the mean of those over features and sizes. Nothing is fitted to any danger. A robot is flagged if any probe felled it or its score passes the reference robots' 95th percentile; a probe fall ranks as the highest danger.
+5. **Comparison:** the 32 s look-up (5 nearest, flag above 5 points) over every recorded non-twin robot of Stage HB's eight stages, with each test robot's own change kinds left out ("unseen"), and with only the robot itself left out ("seen", reported only).
+6. **Verdicts, fixed now, per arm, on both walkers (all sizes pooled):**
+   - **MG1:** probe Spearman minus unseen look-up Spearman, 95% paired bootstrap interval above 0 (2,000 draws over robots).
+   - **MG2:** probe Spearman ≥ 0.5.
+   - **MG3:** ≥ 80% of dangerous robots flagged, ≤ 10% of healthy test robots and ≤ 10% of safe changed robots (floor, slope, payload, all, mass spread with no danger).
+   - **MG4:** healthy robots fall in ≤ 1% of probe runs at every size.
+   - **Stop rule:** if no arm meets MG1 and MG2 on both walkers, the library-free margin is dropped and the paper is written with the look-up and this stage as its limit.
+   - Reported, not verdicts: each size alone, each kind, each feature's direction, probe falls of changed robots.
+7. **Expected (a guess, recorded so it can be wrong):** the push arm ranks weaker motors and frictions on the loaded joints (Spearman 0.4–0.6) and beats the unseen look-up; offsets are harder; the command arm reads less (0.2–0.4); mass spread and slippery floors are too few (6 + 0 and 3 + 2 dangerous) to judge. MG3's 80% is unlikely. Cost: about 25 minutes on 18 workers.
