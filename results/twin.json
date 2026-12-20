@@ -1,0 +1,3734 @@
+{
+  "h1": {
+    "n": 193,
+    "dangerous": 34,
+    "silent": 217,
+    "no_fit": 3,
+    "label_split_half_spearman": 0.8641,
+    "label_ceiling": 0.9271,
+    "conditions": [
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0299
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0361
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0326
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0882,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0799
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1056,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0576
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0382,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5306,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4451
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0694,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0611
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0861
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1139
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0243,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1118,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0493,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0361
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0389
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0569,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "strength",
+        "delta": 0.3431,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3201
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0576
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0514
+      },
+      {
+        "kind": "strength",
+        "delta": -0.1257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0382,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0361
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1118,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2076
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1056,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1639
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0444,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0549
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0382,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0361
+      },
+      {
+        "kind": "strength",
+        "delta": 0.4243,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3764
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0549
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0743,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0944,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2493,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1701
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1431,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.0889
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0389
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0431,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0639
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5306,
+        "dangerous": true,
+        "silent": false,
+        "twin": null
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5306,
+        "dangerous": true,
+        "silent": false,
+        "twin": null
+      },
+      {
+        "kind": "strength",
+        "delta": 0.4868,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4514
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2431,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2826
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2493,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2201
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0451
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0243,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0451
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0243,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0264
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "friction",
+        "delta": 0.2056,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0576
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1806,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.1076
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0868,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0806,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0639
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0743,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1326
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0306,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0486
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1243,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1181,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1201
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0743,
+        "dangerous": false,
+        "silent": false,
+        "twin": 0.0451
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0299
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1993,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1951
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0701
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0486
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1306,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.1514
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0389
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1931,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0264
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1743,
+        "dangerous": true,
+        "silent": true,
+        "twin": -0.0611
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1368,
+        "dangerous": true,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1431,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.1264
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1681,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1451
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "friction",
+        "delta": 0.2056,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2014
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0368,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0326
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1389
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0993,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0701
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0056,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0451
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0764
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0368,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1306,
+        "dangerous": true,
+        "silent": true,
+        "twin": -0.0486
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0431,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1681,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.1701
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0486
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1556,
+        "dangerous": true,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0701
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1681,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1264
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0799
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1882,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1549
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1049
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1382,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1236
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1569,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1361
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1694,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1236
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1694,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1424
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1444,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1299
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0882,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0924
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0819,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0861
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1444,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1361
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0819,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0882,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0736
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1444,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1549
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0757,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0736
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1236
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1299
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0924
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0944,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0799
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1424
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1757,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1424
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1632,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1736
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0819,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1049
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0986
+      },
+      {
+        "kind": "double",
+        "delta": 0.0681,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "double",
+        "delta": 0.1556,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1139
+      },
+      {
+        "kind": "double",
+        "delta": 0.1618,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1451
+      },
+      {
+        "kind": "double",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0924
+      },
+      {
+        "kind": "double",
+        "delta": 0.3993,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3451
+      },
+      {
+        "kind": "double",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "double",
+        "delta": 0.0806,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0701
+      },
+      {
+        "kind": "double",
+        "delta": 0.5306,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4639
+      },
+      {
+        "kind": "double",
+        "delta": 0.1431,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1951
+      },
+      {
+        "kind": "double",
+        "delta": 0.0868,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0299
+      },
+      {
+        "kind": "double",
+        "delta": 0.0993,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0826
+      },
+      {
+        "kind": "double",
+        "delta": -0.0132,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1014
+      },
+      {
+        "kind": "double",
+        "delta": 0.2556,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.4139
+      },
+      {
+        "kind": "double",
+        "delta": 0.4743,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3951
+      },
+      {
+        "kind": "double",
+        "delta": 0.0056,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "double",
+        "delta": 0.0618,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "double",
+        "delta": 0.2493,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.0951
+      },
+      {
+        "kind": "double",
+        "delta": -0.0507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "double",
+        "delta": 0.1993,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1514
+      },
+      {
+        "kind": "double",
+        "delta": 0.2306,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1389
+      },
+      {
+        "kind": "double",
+        "delta": 0.0306,
+        "dangerous": false,
+        "silent": false,
+        "twin": 0.0764
+      },
+      {
+        "kind": "double",
+        "delta": -0.0944,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0611
+      },
+      {
+        "kind": "double",
+        "delta": 0.5181,
+        "dangerous": true,
+        "silent": false,
+        "twin": null
+      },
+      {
+        "kind": "double",
+        "delta": 0.2931,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.4639
+      },
+      {
+        "kind": "double",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0826
+      },
+      {
+        "kind": "double",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "double",
+        "delta": 0.4493,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3576
+      },
+      {
+        "kind": "double",
+        "delta": 0.4368,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3451
+      },
+      {
+        "kind": "double",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "double",
+        "delta": 0.0931,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0826
+      },
+      {
+        "kind": "double",
+        "delta": 0.0993,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": 0.2243,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1951
+      },
+      {
+        "kind": "double",
+        "delta": -0.0507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "double",
+        "delta": 0.5306,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4639
+      },
+      {
+        "kind": "double",
+        "delta": 0.1181,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0826
+      },
+      {
+        "kind": "double",
+        "delta": 0.2618,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1889
+      },
+      {
+        "kind": "double",
+        "delta": 0.0743,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0826
+      },
+      {
+        "kind": "double",
+        "delta": 0.0306,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": 0.5243,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4639
+      },
+      {
+        "kind": "double",
+        "delta": 0.1743,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "double",
+        "delta": 0.0306,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": 0.3368,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3014
+      },
+      {
+        "kind": "double",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0361
+      },
+      {
+        "kind": "double",
+        "delta": 0.0743,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": 0.3931,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3264
+      },
+      {
+        "kind": "double",
+        "delta": 0.0056,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "double",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.1056,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0951
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1299
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0986
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0819,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0736
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1111
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0632,
+        "dangerous": false,
+        "silent": false,
+        "twin": 0.0326
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1507,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1736
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0694,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0861
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.0993,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1264
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0549
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1444,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1424
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0986
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1757,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1361
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0924
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0757,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0674
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1361
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1007,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0924
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1632,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1424
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1299
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0757,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0861
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.2368,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2139
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0882,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0736
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0007,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0132,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0174
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0069,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0139
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0181,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0056,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0493,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0049
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0556,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0194,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0201
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0257,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0299
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0118,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0264
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0368,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0264
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0243,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0236
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0132,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0111
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0319,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0014
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0431,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0076
+      }
+    ],
+    "twin": {
+      "spearman": 0.8463,
+      "dangerous_found": 0.8529,
+      "healthy_flagged": 0.0,
+      "safe_changed_flagged": 0.0,
+      "by_kind": {
+        "strength": {
+          "n": 42,
+          "dangerous": 8,
+          "spearman": 0.8744,
+          "found": 1.0
+        },
+        "friction": {
+          "n": 43,
+          "dangerous": 12,
+          "spearman": 0.3769,
+          "found": 0.5833
+        },
+        "payload": {
+          "n": 24,
+          "dangerous": 0,
+          "spearman": 0.8397,
+          "found": null
+        },
+        "double": {
+          "n": 37,
+          "dangerous": 12,
+          "spearman": 0.8619,
+          "found": 1.0
+        },
+        "payload_fault": {
+          "n": 23,
+          "dangerous": 2,
+          "spearman": 0.9196,
+          "found": 1.0
+        },
+        "floor": {
+          "n": 12,
+          "dangerous": 0,
+          "spearman": 0.3386,
+          "found": null
+        },
+        "slope": {
+          "n": 12,
+          "dangerous": 0,
+          "spearman": 0.2123,
+          "found": null
+        }
+      }
+    },
+    "lookup": {
+      "seen": {
+        "spearman": 0.8563,
+        "dangerous_found": 0.8529,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0,
+        "by_kind": {
+          "strength": {
+            "n": 42,
+            "dangerous": 8,
+            "spearman": 0.7722,
+            "found": 0.875
+          },
+          "friction": {
+            "n": 43,
+            "dangerous": 12,
+            "spearman": 0.8136,
+            "found": 0.9167
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "spearman": 0.6845,
+            "found": null
+          },
+          "double": {
+            "n": 37,
+            "dangerous": 12,
+            "spearman": 0.7051,
+            "found": 0.75
+          },
+          "payload_fault": {
+            "n": 23,
+            "dangerous": 2,
+            "spearman": 0.5268,
+            "found": 1.0
+          },
+          "floor": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": -0.4155,
+            "found": null
+          },
+          "slope": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": 0.2102,
+            "found": null
+          }
+        }
+      },
+      "unseen": {
+        "spearman": 0.3778,
+        "dangerous_found": 0.1765,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0208,
+        "by_kind": {
+          "strength": {
+            "n": 42,
+            "dangerous": 8,
+            "spearman": 0.2463,
+            "found": 0.375
+          },
+          "friction": {
+            "n": 43,
+            "dangerous": 12,
+            "spearman": -0.0752,
+            "found": 0.0833
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "spearman": 0.771,
+            "found": null
+          },
+          "double": {
+            "n": 37,
+            "dangerous": 12,
+            "spearman": 0.0785,
+            "found": 0.1667
+          },
+          "payload_fault": {
+            "n": 23,
+            "dangerous": 2,
+            "spearman": 0.4532,
+            "found": 0.0
+          },
+          "floor": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": -0.3873,
+            "found": null
+          },
+          "slope": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": 0.2767,
+            "found": null
+          }
+        }
+      }
+    },
+    "twin_minus_seen": {
+      "rho": -0.01,
+      "ci95": [
+        -0.0784,
+        0.0497
+      ]
+    },
+    "twin_minus_unseen": {
+      "rho": 0.4685,
+      "ci95": [
+        0.3448,
+        0.6009
+      ]
+    },
+    "verdicts": {
+      "tw1": true,
+      "tw2": true,
+      "tw3": true,
+      "tw4": true
+    },
+    "combinations_spearman": 0.951
+  },
+  "g1": {
+    "n": 202,
+    "dangerous": 40,
+    "silent": 226,
+    "no_fit": 1,
+    "label_split_half_spearman": 0.8574,
+    "label_ceiling": 0.9232,
+    "conditions": [
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "healthy",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "strength",
+        "delta": 0.209,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "strength",
+        "delta": 0.3153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3083
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0778,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1708
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0347,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "strength",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1965,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2208
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0965,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1771
+      },
+      {
+        "kind": "strength",
+        "delta": 0.3653,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3896
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5153,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5583
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1465,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1083
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5028,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5521
+      },
+      {
+        "kind": "strength",
+        "delta": 0.3278,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3271
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1458
+      },
+      {
+        "kind": "strength",
+        "delta": 0.5403,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5896
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1715,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1708
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2403,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2271
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1465,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1333
+      },
+      {
+        "kind": "strength",
+        "delta": 0.4403,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4646
+      },
+      {
+        "kind": "strength",
+        "delta": 0.1028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0896
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "strength",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1083
+      },
+      {
+        "kind": "strength",
+        "delta": 0.484,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5646
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0042
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1708
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0528,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0465,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0104
+      },
+      {
+        "kind": "strength",
+        "delta": 0.3153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2958
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0903,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0833
+      },
+      {
+        "kind": "strength",
+        "delta": 0.059,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0653,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2215,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "strength",
+        "delta": 0.4153,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2278,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0715,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "strength",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0104
+      },
+      {
+        "kind": "strength",
+        "delta": -0.0347,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.4528,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.4958
+      },
+      {
+        "kind": "strength",
+        "delta": 0.0965,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2403,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2021
+      },
+      {
+        "kind": "strength",
+        "delta": 0.2153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "strength",
+        "delta": 0.059,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0965,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1458
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1465,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3333
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "friction",
+        "delta": -0.041,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "friction",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0771
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0278,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1333
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2583
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0535,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0042
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0535,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "friction",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0222,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0278,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1833
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0771
+      },
+      {
+        "kind": "friction",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "friction",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.2583
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "friction",
+        "delta": 0.059,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0708
+      },
+      {
+        "kind": "friction",
+        "delta": 0.134,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.4208
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0653,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1646
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0653,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1208
+      },
+      {
+        "kind": "friction",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1278,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3021
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0222,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0042
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "friction",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "friction",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1896
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0771
+      },
+      {
+        "kind": "friction",
+        "delta": 0.059,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1583
+      },
+      {
+        "kind": "friction",
+        "delta": 0.1465,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "friction",
+        "delta": 0.159,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2771
+      },
+      {
+        "kind": "friction",
+        "delta": 0.0903,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.2208
+      },
+      {
+        "kind": "friction",
+        "delta": -0.0222,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0354
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0604
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0604
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1222,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1104
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1222,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0542
+      },
+      {
+        "kind": "payload",
+        "delta": -0.0972,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0792
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0354
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0479
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1347,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0917
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1285,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1042
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0667
+      },
+      {
+        "kind": "payload",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0104
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1472,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0729
+      },
+      {
+        "kind": "payload",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0354
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0229
+      },
+      {
+        "kind": "payload",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0417
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0667
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1535,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0917
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1285,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0979
+      },
+      {
+        "kind": "payload",
+        "delta": -0.141,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0979
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1285,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1042
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0542
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1347,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0979
+      },
+      {
+        "kind": "payload",
+        "delta": -0.1222,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0854
+      },
+      {
+        "kind": "double",
+        "delta": 0.5403,
+        "dangerous": true,
+        "silent": false,
+        "twin": null
+      },
+      {
+        "kind": "double",
+        "delta": 0.2965,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3021
+      },
+      {
+        "kind": "double",
+        "delta": -0.0347,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "double",
+        "delta": 0.309,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3583
+      },
+      {
+        "kind": "double",
+        "delta": 0.3778,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3271
+      },
+      {
+        "kind": "double",
+        "delta": 0.034,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "double",
+        "delta": 0.0903,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1583
+      },
+      {
+        "kind": "double",
+        "delta": 0.1965,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2021
+      },
+      {
+        "kind": "double",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "double",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "double",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "double",
+        "delta": 0.484,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5521
+      },
+      {
+        "kind": "double",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "double",
+        "delta": 0.0278,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "double",
+        "delta": 0.5403,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5958
+      },
+      {
+        "kind": "double",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "double",
+        "delta": 0.5403,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5958
+      },
+      {
+        "kind": "double",
+        "delta": 0.1028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.4583
+      },
+      {
+        "kind": "double",
+        "delta": 0.1465,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3146
+      },
+      {
+        "kind": "double",
+        "delta": 0.059,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0646
+      },
+      {
+        "kind": "double",
+        "delta": 0.1153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.3021
+      },
+      {
+        "kind": "double",
+        "delta": 0.0903,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "double",
+        "delta": 0.1653,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1458
+      },
+      {
+        "kind": "double",
+        "delta": 0.0903,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0833
+      },
+      {
+        "kind": "double",
+        "delta": 0.034,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0708
+      },
+      {
+        "kind": "double",
+        "delta": 0.284,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.3583
+      },
+      {
+        "kind": "double",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0104
+      },
+      {
+        "kind": "double",
+        "delta": 0.2528,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.2458
+      },
+      {
+        "kind": "double",
+        "delta": 0.1153,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1271
+      },
+      {
+        "kind": "double",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "double",
+        "delta": 0.1715,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1771
+      },
+      {
+        "kind": "double",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0042
+      },
+      {
+        "kind": "double",
+        "delta": 0.1528,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2396
+      },
+      {
+        "kind": "double",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "double",
+        "delta": 0.484,
+        "dangerous": true,
+        "silent": false,
+        "twin": 0.5958
+      },
+      {
+        "kind": "double",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0771
+      },
+      {
+        "kind": "double",
+        "delta": 0.1028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "double",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1333
+      },
+      {
+        "kind": "double",
+        "delta": 0.2278,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2083
+      },
+      {
+        "kind": "double",
+        "delta": -0.0222,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "double",
+        "delta": -0.0472,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0104
+      },
+      {
+        "kind": "double",
+        "delta": 0.1028,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1021
+      },
+      {
+        "kind": "double",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "double",
+        "delta": 0.084,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "double",
+        "delta": 0.0715,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0521
+      },
+      {
+        "kind": "double",
+        "delta": 0.034,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0042
+      },
+      {
+        "kind": "double",
+        "delta": 0.1528,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2271
+      },
+      {
+        "kind": "double",
+        "delta": 0.2215,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.2146
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1097,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0667
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0847,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0292
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1347,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0729
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1597,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1042
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.041,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0535,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0292
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0479
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0542
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0667
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0771
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0785,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0604
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1035,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0354
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.116,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.1167
+      },
+      {
+        "kind": "payload_fault",
+        "delta": 0.1778,
+        "dangerous": true,
+        "silent": true,
+        "twin": 0.1958
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.041,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.066,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0729
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0167
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0479
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.1535,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0979
+      },
+      {
+        "kind": "payload_fault",
+        "delta": -0.091,
+        "dangerous": false,
+        "silent": true,
+        "twin": -0.0354
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0285,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0403,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0021
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0035,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "floor",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0583
+      },
+      {
+        "kind": "floor",
+        "delta": -0.016,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "floor",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "floor",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0208
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0222,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0146
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "slope",
+        "delta": -0.0097,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "slope",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "slope",
+        "delta": 0.034,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0271
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0028,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0333
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0465,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      },
+      {
+        "kind": "slope",
+        "delta": 0.009,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0083
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0153,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0458
+      },
+      {
+        "kind": "slope",
+        "delta": 0.0215,
+        "dangerous": false,
+        "silent": true,
+        "twin": 0.0396
+      }
+    ],
+    "twin": {
+      "spearman": 0.8889,
+      "dangerous_found": 1.0,
+      "healthy_flagged": 0.0,
+      "safe_changed_flagged": 0.0417,
+      "by_kind": {
+        "strength": {
+          "n": 41,
+          "dangerous": 17,
+          "spearman": 0.927,
+          "found": 1.0
+        },
+        "friction": {
+          "n": 48,
+          "dangerous": 6,
+          "spearman": 0.823,
+          "found": 1.0
+        },
+        "payload": {
+          "n": 24,
+          "dangerous": 0,
+          "spearman": 0.7408,
+          "found": null
+        },
+        "double": {
+          "n": 41,
+          "dangerous": 16,
+          "spearman": 0.8662,
+          "found": 1.0
+        },
+        "payload_fault": {
+          "n": 24,
+          "dangerous": 1,
+          "spearman": 0.8636,
+          "found": 1.0
+        },
+        "floor": {
+          "n": 12,
+          "dangerous": 0,
+          "spearman": 0.121,
+          "found": null
+        },
+        "slope": {
+          "n": 12,
+          "dangerous": 0,
+          "spearman": 0.539,
+          "found": null
+        }
+      }
+    },
+    "lookup": {
+      "seen": {
+        "spearman": 0.7991,
+        "dangerous_found": 0.9,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0,
+        "by_kind": {
+          "strength": {
+            "n": 41,
+            "dangerous": 17,
+            "spearman": 0.8125,
+            "found": 1.0
+          },
+          "friction": {
+            "n": 48,
+            "dangerous": 6,
+            "spearman": 0.7289,
+            "found": 0.8333
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "spearman": 0.7017,
+            "found": null
+          },
+          "double": {
+            "n": 41,
+            "dangerous": 16,
+            "spearman": 0.7325,
+            "found": 0.8125
+          },
+          "payload_fault": {
+            "n": 24,
+            "dangerous": 1,
+            "spearman": 0.309,
+            "found": 1.0
+          },
+          "floor": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": 0.035,
+            "found": null
+          },
+          "slope": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": -0.1564,
+            "found": null
+          }
+        }
+      },
+      "unseen": {
+        "spearman": 0.2411,
+        "dangerous_found": 0.45,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0833,
+        "by_kind": {
+          "strength": {
+            "n": 41,
+            "dangerous": 17,
+            "spearman": -0.0262,
+            "found": 0.2941
+          },
+          "friction": {
+            "n": 48,
+            "dangerous": 6,
+            "spearman": 0.5446,
+            "found": 0.6667
+          },
+          "payload": {
+            "n": 24,
+            "dangerous": 0,
+            "spearman": -0.3854,
+            "found": null
+          },
+          "double": {
+            "n": 41,
+            "dangerous": 16,
+            "spearman": 0.1345,
+            "found": 0.5
+          },
+          "payload_fault": {
+            "n": 24,
+            "dangerous": 1,
+            "spearman": 0.5771,
+            "found": 1.0
+          },
+          "floor": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": -0.1329,
+            "found": null
+          },
+          "slope": {
+            "n": 12,
+            "dangerous": 0,
+            "spearman": 0.107,
+            "found": null
+          }
+        }
+      }
+    },
+    "twin_minus_seen": {
+      "rho": 0.0897,
+      "ci95": [
+        0.0329,
+        0.1566
+      ]
+    },
+    "twin_minus_unseen": {
+      "rho": 0.6478,
+      "ci95": [
+        0.4877,
+        0.8073
+      ]
+    },
+    "verdicts": {
+      "tw1": true,
+      "tw2": true,
+      "tw3": true,
+      "tw4": true
+    },
+    "combinations_spearman": 0.9098
+  },
+  "verdicts": {
+    "tw1": true,
+    "tw2": true,
+    "tw3": true,
+    "tw4": true
+  }
+}

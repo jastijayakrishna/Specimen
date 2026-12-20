@@ -2459,3 +2459,28 @@ Written 2026-12-20 after Stage MG. Stage MG found that a robot's danger shows on
    - **TW3:** ≥ 80% of dangerous robots flagged, ≤ 10% of healthy and ≤ 10% of safe changed robots.
    - **TW4:** Spearman ≥ 0.5 on the combinations (doubles, payload with a fault).
 7. **Expected:** weaker motors are identified well (Stage SN2: 0.96–1.00), so their twins should fall like them. Heavy friction reads at a fraction of its size with a false weakness beside it; whether such a twin still falls like its robot is the open question. Floors and slopes are outside the twin's parameters and will read healthy. Guess: Spearman 0.6–0.75, TW1 met, TW2 and TW4 uncertain, TW3 missed on friction. Cost: about an hour on 18 workers.
+
+### Stage TW results (read once, 2026-12-20)
+
+All four verdicts met on both walkers.
+
+| | H1 | G1 |
+|---|---|---|
+| Test robots (silent, changed, with a fit) / dangerous | 193 / 34 | 202 / 40 |
+| Label ceiling (split-half, stepped up) | 0.93 | 0.92 |
+| Twin Spearman | 0.85 | 0.89 |
+| Look-up Spearman, kind seen / unseen | 0.86 / 0.38 | 0.80 / 0.24 |
+| Twin − unseen (95% interval), TW1 | +0.47 (+0.34, +0.60) | +0.65 (+0.49, +0.81) |
+| Twin − seen (95% interval), TW2 | −0.01 (−0.08, +0.05) | +0.09 (+0.03, +0.16) |
+| Dangerous found: twin / seen / unseen | 85% / 85% / 18% | 100% / 90% / 45% |
+| Healthy / safe changed flagged by the twin (TW3) | 0% / 0% | 0% / 4% |
+| Combinations Spearman (TW4) | 0.95 | 0.91 |
+| Twin flags (dangerous among them) | 49 (29) | 79 (40) |
+
+Without a fault library the twin ranks danger as well as the look-up that holds the kind (better on G1), and near the labels' own ceiling. Robots with no fit (H1 3, G1 1) all fall in quiet walking (H1 danger +0.52 to +0.53), so they were never in the test; falling while walking quietly already says dangerous.
+
+**Diagnosis of the misses and false alarms.** Both trace to one cause, the smoothing in Stage SN2's sensed fit, as item 7 expected:
+- **H1's 5 misses are all friction** (danger +0.13 to +0.19, twin −0.07 to +0.03). The friction is always put on the right joint but read small, most on knees and ankles: 48–55 N m reads 10–16. Without noise or smoothing the same walks read 34–43; smoothed with no noise, 9–19; smoothed with real noise, 10–18. The noise adds nothing; the smoothing loses it. G1's knees and ankles read 55–65% of their size the same way; G1's frictions are small enough (≤ 17 N m) that no dangerous one was missed.
+- **False alarms:** 20 of H1's 49 flags and 39 of G1's 79 were below the danger line. Most were somewhat worse than healthy (H1 16 of 20, G1 21 of 39 at +0.06 to +0.10). Truly fine (danger < 0.05) and flagged: H1 4 of 132, G1 18 of 136; most at 0.05–0.08, inside the twin's own push noise. G1's three largest (0.13–0.20) are friction robots whose fit also read a weakness of 33–48% on the same joint (Stage SN2's "weak or sticky" confusion), so the twin was weaker than the robot.
+
+**Fix under test.** Smoothing is a known, fixed step, so its bias can cancel if the twin is matched to the robot through the same pipeline (indirect inference, as bridge models are updated against measurements): walk the twin quietly, sense, smooth and fit it exactly as the robot was, and adjust the twin until its fit equals the robot's. This works only if a larger true friction always reads larger. H1's right knee hints it may not (28 N m read 15, 50 N m read 10). A throwaway check on seeds 13,500,000+ (H1 knees and ankles, 0–60 N m, 2 robots each) is running; a fix is pre-registered only if the reading rises with the true friction.
