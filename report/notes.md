@@ -2615,3 +2615,18 @@ Every stage that thresholds danger was rerun from its complete checkpoints (a gu
 - **Rerun commands** are made honest. A rerun needs the earlier stages' runs in `data/`; the order is now in reproduce.md.
 - **Truncated walk.** One G1 robot's identification walk ended early. Of the scored robots, only G1 condition 38 is affected, in one of its four walks; 14 unscored robots per walker are also affected. The saved fits keep only the count of such walks, not their length. Stage TW2 records every walk's length.
 - **Mismatch draws.** Stages TM and TP each test one draw of model error.
+
+## Stage PB: how many real pushes a danger decision needs, and the labels under a multiple-testing correction (`certify.py`), fixed before either was computed
+
+Written 2026-12-21, after an outside review, before any of it was computed. Nothing is simulated: both use Stage TW2's saved pushes (`results/twin2-trials.json.gz`) and, for the correction, Stage ST's (`data/humanoid/stethoscope/`).
+
+**Push budget.** Every robot's danger is measured from 160 real pushes. A sequential test reads a robot's pushes in their recorded order (each push has its own seed, so the order is random) and looks after 20, 40, …, 160. At an early look of n pushes, with d the falls less the healthy fall chance per push, m its mean and s = max(sd(d), √(q(1 − q))), q = (falls + 1)/(n + 2), so that a run of no falls is not read as certainty: dangerous if m − z·s/√n ≥ 0.10, safe if m + z·s/√n < 0.10, with z = 2.69 (two-sided 0.05, Bonferroni over the 7 early looks). A robot not stopped early takes the label rule at 160 pushes. **Triage:** the twin's three-way decision (Stage TW2) first; a robot the twin clears takes no real push and counts as safe; the rest take the sequential test. Over Stage TW2's scored robots, per walker, reported: mean real pushes per robot (fixed design: 160), dangerous robots missed, others called dangerous.
+
+- **PB1 (sequential test):** at most 80 pushes per robot on average, at least 95% of dangerous robots called dangerous and at most 5% of the others, on both walkers.
+- **PB2 (triage):** at most 40 pushes per robot on average, with the paper's flag rule: at least 80% of dangerous robots called dangerous, at most 10% of the others, on both walkers.
+
+Also reported, no verdict: the same with the pushes in reverse order; and a held-out check, since the sequential test reads the same pushes as the label it is scored against: the test on pushes 1–80 (looks at 20, 40, 60; at 80, Δ ≥ 0.10), scored against labels from pushes 81–160, beside a fixed 80-push decision scored the same way.
+
+**Multiple testing.** Each robot's label is its own test at p < 0.05, about 200 per walker, so a few dangerous labels are expected by chance alone among robots that are not dangerous. Reported, no verdict: the labels with Benjamini-Hochberg adjusted p-values (false discovery rate 0.05 over each walker's robots; Δ ≥ 0.10 unchanged) for Stage TW2 (sign-flip p) and Stage ST (McNemar p): the number dangerous, Stage ST's hidden share, and the twin's found and precision.
+
+**Expected:** most robots are clear-cut, so PB1 should save at least half the pushes; PB2 may miss the 80% on the H1, where the twin's interval clears a few dangerous robots (Stage TW: 4 of 34). BH should drop only borderline labels, a few per walker. **Honest flag:** Stage TW's three-way counts were known when this was written; Stage TW2's were not. The bars are the paper's flag rule and the test's own 5% error, not chosen from data. A minimal increment: standard sequential testing on saved data, the triage being the only new part.
