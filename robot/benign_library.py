@@ -58,7 +58,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     z_lib, d_lib = bv.library(robot, mu, sd)
     z_ok, d_ok = harmless(robot, mu, sd)
     looks = {"with_harmless": nearest(np.vstack([z_lib, z_ok]), np.r_[d_lib, d_ok], z), "faults_only": nearest(z_lib, d_lib, z)}
-    ok = ~np.isnan(z).any(1)
+    ok = ~np.any(np.isnan(z), axis=1)
     healthy = [i for i, k in enumerate(kind) if k == "healthy"]
     changed = [i for i, k in enumerate(kind) if k in bv.KINDS and ok[i]]
     faults = [i for i, k in enumerate(kind) if k not in ("healthy", *bv.KINDS)]

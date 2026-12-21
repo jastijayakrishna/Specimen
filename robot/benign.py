@@ -52,7 +52,7 @@ def library(robot: str, mu: np.ndarray, sd: np.ndarray) -> tuple[np.ndarray, np.
     z, delta, _ = mp.library(robot, 32, mu, sd)
     saved = first_windows(read_json(st.ROOT / f"pairs-{robot}.json")["rows"]["rows"], 32, mu, sd)
     d = np.array([p["delta"] for p in read_json(mp.OUT)[robot]["conditions"]])
-    ok = ~np.isnan(saved).any(1)
+    ok = ~np.any(np.isnan(saved), axis=1)
     return np.vstack([z, saved[ok]]), np.r_[delta, d[ok]]
 
 
@@ -78,14 +78,17 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     half = len(a_ref) // 2
     a_mu, a_sd = a_ref[:half].mean(0), a_ref[:half].std(0) + 1e-9
     asym = np.full(len(z), np.nan)
-    ok = ~np.isnan(z).any(1)
+    ok = ~np.any(np.isnan(z), axis=1)
     asym[ok] = np.mean(((asymmetry(z[ok], names) - a_mu) / a_sd) ** 2, 1)
     asym_line = float(np.quantile(np.mean(((a_ref[half:] - a_mu) / a_sd) ** 2, 1), 0.95))
 
     def flags(ids: list[int]) -> dict[str, Any]:
         ids = [i for i in ids if ok[i]]
         safe, risky = [i for i in ids if not dangerous[i]], [i for i in ids if dangerous[i]]
-        share = lambda x, ii: round(float(np.mean(x[ii])), 4) if ii else None
+
+        def share(x: np.ndarray, ii: list[int]) -> float | None:
+            return round(float(np.mean(x[ii])), 4) if ii else None
+
         return {"n": len(ids), "dangerous": len(risky), "mean_delta": round(float(delta[ids].mean()), 4) if ids else None,
                 "lookup_flags_safe": share(pred > LINE, safe), "lookup_flags_dangerous": share(pred > LINE, risky),
                 "asymmetry_flags_safe": share(asym > asym_line, safe), "asymmetry_flags_dangerous": share(asym > asym_line, risky)}
@@ -99,8 +102,8 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     own = nearest(z_lib, d_lib, z[twins] - z[base] + healthy_mean)     # the twin's change from its own first healthy walk
     gain = delta[twins] - delta[base]
     out["twins"] = {"n": len(twins), "fault_dangerous_on_own_robot": int(np.sum(gain >= st.DANGER)),
-                    "spearman_raw": round(float(spearmanr(pred[twins], gain).statistic), 4),
-                    "spearman_own_baseline": round(float(spearmanr(own, gain).statistic), 4),
+                    "spearman_raw": round(float(spearmanr(pred[twins], gain).statistic), 4),  # type: ignore[attr-defined]
+                    "spearman_own_baseline": round(float(spearmanr(own, gain).statistic), 4),  # type: ignore[attr-defined]
                     "found_raw": round(float(np.mean(pred[twins][gain >= st.DANGER] > LINE)), 4) if np.any(gain >= st.DANGER) else None,
                     "found_own_baseline": round(float(np.mean(own[gain >= st.DANGER] > LINE)), 4) if np.any(gain >= st.DANGER) else None}
     return out | {"bv1": out["benign"]["lookup_flags_safe"] is not None and out["benign"]["lookup_flags_safe"] <= 0.10}

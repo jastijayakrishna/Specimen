@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 from scipy.stats import binomtest, spearmanr
 
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, write_json
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import DATA, RESULTS
 from robot.stats import compare
@@ -203,7 +203,7 @@ def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: li
         x = np.array([w for ws in z for w in ws])
         if len(x) == 0:
             continue
-        predicted, alarmed, ref_alarms = np.full(len(x), np.nan), np.zeros(len(x), bool), []
+        predicted, alarmed = np.full(len(x), np.nan), np.zeros(len(x), bool)
         for g in types:                                                 # every fault kind is predicted by a model that never saw it
             train, test = group[cid] != g, group[cid] == g
             w = fitted(x[train], delta[cid][train], group[cid][train])
@@ -221,8 +221,8 @@ def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: li
         for _ in range(1000):
             pick = rng.choice(silent_ids, len(silent_ids))
             mask = np.concatenate([np.flatnonzero(cid == c) for c in pick])
-            boot.append(spearmanr(predicted[mask], delta[cid][mask]).statistic)
-        cells["spearman_silent"] = {"rho": round(float(rho.statistic), 4), "ci95": np.nanquantile(boot, [0.025, 0.975]).round(4).tolist()}
+            boot.append(spearmanr(predicted[mask], delta[cid][mask]).statistic)  # type: ignore[attr-defined]
+        cells["spearman_silent"] = {"rho": round(float(rho.statistic), 4), "ci95": np.nanquantile(boot, [0.025, 0.975]).round(4).tolist()}  # type: ignore[attr-defined]
         cells["mae_silent_points"] = round(float(np.mean(np.abs(predicted[keep] - delta[cid][keep]))) * 100, 2)
         target = np.array([per[c]["dangerous"] and per[c]["silent"] for c in cid])
         is_healthy = np.array([per[c]["group"] == "healthy" for c in cid])

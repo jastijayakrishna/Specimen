@@ -40,17 +40,17 @@ nominal: dict[str, Any] = {}
 def walked(walker: Any, seed: int, probe: bool) -> dict[str, np.ndarray]:
     """One walk at the physics rate: true position, speed, acceleration and command, the touching body when it is the only contact
     (else −1), and the model's dry-friction force on the floating base."""
-    true, log = mujoco.MjData(walker.model), []
+    true, log = mujoco.MjData(walker.model), []  # type: ignore[attr-defined]
 
     def keep(w: Any) -> None:
         true.qpos[:], true.qvel[:], true.ctrl[:] = w.data.qpos, w.data.qvel, w.data.ctrl
-        mujoco.mj_forward(w.model, true)
+        mujoco.mj_forward(w.model, true)  # type: ignore[attr-defined]
         contacts = true.contact[: true.ncon]
         touching = {int(w.model.geom_bodyid[g]) for c in contacts for g in (c.geom1, c.geom2) if g != w.floor}
         alone = len(touching) == 1 and all(w.floor in (c.geom1, c.geom2) for c in contacts)
         base = np.zeros(6)
         for k in range(true.nefc):
-            if true.efc_type[k] == mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF and true.efc_id[k] < 6:
+            if true.efc_type[k] == mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF and true.efc_id[k] < 6:  # type: ignore[attr-defined]
                 base[true.efc_id[k]] = true.efc_force[k]
         log.append((true.qpos.copy(), true.qvel.copy(), true.qacc.copy(), true.ctrl.copy(), touching.pop() if alone else -1, base))
 
@@ -68,8 +68,8 @@ def walked(walker: Any, seed: int, probe: bool) -> dict[str, np.ndarray]:
 
 def tilted(quat: np.ndarray, roll: float, pitch: float) -> np.ndarray:
     out, bias = np.zeros(4), np.zeros(4)
-    mujoco.mju_euler2Quat(bias, np.array([roll, pitch, 0.0]), "xyz")
-    mujoco.mju_mulQuat(out, quat, bias)
+    mujoco.mju_euler2Quat(bias, np.array([roll, pitch, 0.0]), "xyz")  # type: ignore[attr-defined]
+    mujoco.mju_mulQuat(out, quat, bias)  # type: ignore[attr-defined]
     return out
 
 
@@ -105,18 +105,18 @@ def sensed(rec: dict[str, np.ndarray], level: str, noise: dict[str, float], rng:
         m, d, body = nominal["plain"], nominal["dp"], np.full(steps, -1)
         for t in range(steps):
             d.qpos[:] = qpos[t]
-            mujoco.mj_kinematics(m, d)
+            mujoco.mj_kinematics(m, d)  # type: ignore[attr-defined]
             low, high = sorted(feet, key=lambda f: d.xpos[f][2])
             if d.xpos[high][2] - d.xpos[low][2] > GAP:
                 body[t] = low
     steady = [reach <= t < steps - reach and body[t] >= 0 and np.all(body[t - reach : t + reach + 1] == body[t]) for t in range(steps)]
     free = np.array([free[max(0, t - reach) : t + reach + 1].all(0) for t in range(steps)])
-    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(steady, body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
+    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
 
 
 def q2m(quat: np.ndarray) -> np.ndarray:
     out = np.zeros(9)
-    mujoco.mju_quat2Mat(out, quat)
+    mujoco.mju_quat2Mat(out, quat)  # type: ignore[attr-defined]
     return out.reshape(3, 3)
 
 
@@ -132,23 +132,23 @@ def rows_of(state: dict[str, np.ndarray], n: int, every: int = EVERY) -> list[tu
             data.qpos[:] = q
             if np.isnan(qvel[0]):                       # the stance body stands still: the pelvis's linear speed follows from the leg
                 data.qvel[:] = 0
-                mujoco.mj_kinematics(model, data)
-                mujoco.mj_comPos(model, data)
+                mujoco.mj_kinematics(model, data)  # type: ignore[attr-defined]
+                mujoco.mj_comPos(model, data)  # type: ignore[attr-defined]
                 jacp = np.zeros((3, model.nv))
-                mujoco.mj_jacBody(model, data, jacp, None, b)
+                mujoco.mj_jacBody(model, data, jacp, None, b)  # type: ignore[attr-defined]
                 qvel[:3] = -jacp[:, 3:] @ qvel[3:]
             data.qvel[:] = qvel
-            mujoco.mj_fwdPosition(model, data)
-            mujoco.mj_fwdVelocity(model, data)
+            mujoco.mj_fwdPosition(model, data)  # type: ignore[attr-defined]
+            mujoco.mj_fwdVelocity(model, data)  # type: ignore[attr-defined]
             full = np.zeros((model.nv, model.nv))
-            mujoco.mj_fullM(model, full, data.qM)
+            mujoco.mj_fullM(model, full, data.qM)  # type: ignore[attr-defined]
             r.append(full @ state["qacc"][t] + data.qfrc_bias - data.qfrc_passive)
         command = state["command"][t]
         plain = r[0].copy()
         plain[6 : 6 + n] -= command
         plain[:6] -= state["base"][t]                   # the model's dry friction on the floating base, which no real pelvis has
         jacp, jacr = np.zeros((3, nominal["plain"].nv)), np.zeros((3, nominal["plain"].nv))
-        mujoco.mj_jacBody(nominal["plain"], nominal["dp"], jacp, jacr, b)
+        mujoco.mj_jacBody(nominal["plain"], nominal["dp"], jacp, jacr, b)  # type: ignore[attr-defined]
         jac = np.r_[jacp, jacr]
         base, legs = jac[:, :6], jac[:, 6 : 6 + n]
         out.append((t, np.r_[plain[6 : 6 + n] - legs.T @ np.linalg.solve(base.T, plain[:6]), command,
@@ -204,7 +204,7 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
         plain, heavy = realistic_walker(robot)[0].model, realistic_walker(robot)[0].model
         heavy.body_mass[heavy.body("pelvis").id] += 1.0
         joints = plain.actuator_trnid[:n, 0]
-        nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),
+        nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),  # type: ignore[attr-defined]
                        limit=plain.jnt_actfrcrange[joints].copy(), range=plain.jnt_range[joints].copy())
     for m in (nominal["plain"], nominal["heavy"]):
         m.opt.gravity[:] = walker.model.opt.gravity     # the gravity sensor reads the slope

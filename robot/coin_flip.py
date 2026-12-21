@@ -8,7 +8,6 @@ A push whose replays both fall and stand is a coin flip; no rule that reads the 
 """
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
@@ -33,7 +32,7 @@ def arms(robot: str) -> dict[str, Any]:
     if worker.get("robot") != robot:
         walker, gyro = realistic_walker(robot)
         knob = menu(robot)["realistic_0"]
-        out = {"nothing": (lever(), None), "knob": (knob, None)}
+        out: dict[str, Any] = {"nothing": (lever(), None), "knob": (knob, None)}
         if robot == "h1":
             out["moves"] = (knob, network(unpack(np.array(read_json(STAGE_P)["h1"]["theta"]), "h1"), walker))
         worker.update(robot=robot, walker=walker, gyro=gyro, arms=out)

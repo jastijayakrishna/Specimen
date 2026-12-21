@@ -49,7 +49,7 @@ def analysed(stage: dict[str, Any], library: dict[str, Any], reference: list[dic
                                                                   for a, b, d in zip(f, truth, damaged, strict=True) if d])), 4)}
         silent = np.flatnonzero(np.array([p["silent"] for p in per]) & ~np.isnan(pred["nearest"]))
         rng = np.random.default_rng(0)
-        diff = [spearmanr(pred["signature_grid"][b], delta[b]).statistic - spearmanr(pred["nearest"][b], delta[b]).statistic
+        diff = [spearmanr(pred["signature_grid"][b], delta[b]).statistic - spearmanr(pred["nearest"][b], delta[b]).statistic  # type: ignore[attr-defined]
                 for b in (rng.choice(silent, len(silent)) for _ in range(500))]
         out[str(s)] = cells | {"signature_grid_minus_nearest_rho_ci95": np.quantile(diff, [0.025, 0.975]).round(4).tolist()}
     at = out["32"]

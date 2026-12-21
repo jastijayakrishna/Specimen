@@ -102,9 +102,9 @@ def scored(pred: np.ndarray, delta: np.ndarray, per: list[dict[str, Any]], line:
     healthy = np.array([p["group"] == "healthy" for p in per])
     m = silent & ~np.isnan(pred)
     rng, ids = np.random.default_rng(0), np.flatnonzero(m)
-    boot = [spearmanr(pred[b], delta[b]).statistic for b in (rng.choice(ids, len(ids)) for _ in range(500))]
+    boot = [spearmanr(pred[b], delta[b]).statistic for b in (rng.choice(ids, len(ids)) for _ in range(500))]  # type: ignore[attr-defined]
     flag = pred > line
-    return {"spearman_silent": round(float(spearmanr(pred[m], delta[m]).statistic), 4), "ci95": np.quantile(boot, [0.025, 0.975]).round(4).tolist(),
+    return {"spearman_silent": round(float(spearmanr(pred[m], delta[m]).statistic), 4), "ci95": np.quantile(boot, [0.025, 0.975]).round(4).tolist(),  # type: ignore[attr-defined]
             "mae_points": round(float(np.mean(np.abs(pred[m] - delta[m]))) * 100, 2),
             "silent_dangerous_found": round(float(flag[m & dangerous].mean()), 4), "silent_dangerous": int((m & dangerous).sum()),
             "harmless_faults_flagged": round(float(flag[m & ~dangerous & ~healthy].mean()), 4), "healthy_flagged": round(float(flag[m & healthy].mean()), 4)}

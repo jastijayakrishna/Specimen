@@ -78,7 +78,7 @@ def rescored(robot: str, judged: dict[str, list[dict[str, Any]]]) -> dict[str, A
     conds, per = saved["plan"]["conditions"], judged["benign-library-{}"]
     z = first_windows(saved["rows"]["rows"], 32, mu, sd)
     pred = nearest(np.vstack(z_lib), np.concatenate(d_lib), z)
-    kind, dangerous, ok = [c["kind"] for c in conds], np.array([p["dangerous"] for p in per]), ~np.isnan(z).any(1)
+    kind, dangerous, ok = [c["kind"] for c in conds], np.array([p["dangerous"] for p in per]), ~np.any(np.isnan(z), axis=1)
     healthy = [i for i, k in enumerate(kind) if k == "healthy"]
     safe = [i for i, k in enumerate(kind) if k in bv.KINDS and ok[i] and not dangerous[i]]
     faults = [i for i, k in enumerate(kind) if k not in ("healthy", *bv.KINDS)]

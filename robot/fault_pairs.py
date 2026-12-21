@@ -31,7 +31,7 @@ def library(robot: str, seconds: int, mu: np.ndarray, sd: np.ndarray) -> tuple[n
         delta += [p["delta"] for p in read_json(out)[robot]["conditions"]]
         conds += saved["plan"]["conditions"]
     z_all, d_all = np.vstack(z), np.array(delta)
-    ok = ~np.isnan(z_all).any(1)
+    ok = ~np.any(np.isnan(z_all), axis=1)
     return z_all[ok], d_all[ok], [c for c, k in zip(conds, ok, strict=True) if k]
 
 

@@ -81,7 +81,8 @@ def run(workers: int) -> None:
     for name, start in TEST_SEED.items():
         progress = Checkpoint(ROOT / f"test-{name}.json", {"seeds": [start, TEST_N], "theta": trained["theta"]})
         rows[name] = progress.collect_in("rows", [(name, s, thetas) for s in range(start, start + TEST_N)], test_case, workers)
-    write_json(OUT, {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | tested(rows))
+    result = tested(rows)
+    write_json(OUT, {"training": {k: v for k, v in trained.items() if k != "theta"}, "theta": trained["theta"]} | result)
     write_trials(TRIALS, rows)
     print({k: (v["knob_falls"], {m: (c["falls"], c["met"]) for m, c in v["moves"].items()}) for k, v in result["walkers"].items()}, result["success"])
 

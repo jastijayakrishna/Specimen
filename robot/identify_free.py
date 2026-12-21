@@ -39,16 +39,16 @@ class Observer:
             plain, heavy = realistic_walker(robot)[0].model, realistic_walker(robot)[0].model
             heavy.body_mass[heavy.body("pelvis").id] += 1.0
             joints = plain.actuator_trnid[: walker.legs, 0]
-            nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),
+            nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),  # type: ignore[attr-defined]
                            limit=plain.jnt_actfrcrange[joints].copy(), range=plain.jnt_range[joints].copy())
         for m in (nominal["plain"], nominal["heavy"]):
             m.opt.gravity[:] = walker.model.opt.gravity     # the gravity sensor reads the slope
-        self.true, self.rows = mujoco.MjData(walker.model), []
+        self.true, self.rows = mujoco.MjData(walker.model), []  # type: ignore[attr-defined]
 
     def __call__(self, w: Any) -> None:
         t, n = self.true, w.legs
         t.qpos[:], t.qvel[:], t.ctrl[:] = w.data.qpos, w.data.qvel, w.data.ctrl
-        mujoco.mj_forward(w.model, t)
+        mujoco.mj_forward(w.model, t)  # type: ignore[attr-defined]
         contacts = t.contact[: t.ncon]
         touching = {int(w.model.geom_bodyid[g]) for c in contacts for g in (c.geom1, c.geom2) if g != w.floor}
         q, edge = t.qpos[7 : 7 + n], nominal["range"]
@@ -57,19 +57,19 @@ class Observer:
         out = []
         for model, data in ((nominal["plain"], nominal["dp"]), (nominal["heavy"], nominal["dh"])):
             data.qpos[:], data.qvel[:] = t.qpos, t.qvel
-            mujoco.mj_fwdPosition(model, data)
-            mujoco.mj_fwdVelocity(model, data)
+            mujoco.mj_fwdPosition(model, data)  # type: ignore[attr-defined]
+            mujoco.mj_fwdVelocity(model, data)  # type: ignore[attr-defined]
             full = np.zeros((model.nv, model.nv))
-            mujoco.mj_fullM(model, full, data.qM)
+            mujoco.mj_fullM(model, full, data.qM)  # type: ignore[attr-defined]
             out.append(full @ t.qacc + data.qfrc_bias - data.qfrc_passive)
         command = np.clip(t.ctrl[:n], nominal["limit"][:, 0], nominal["limit"][:, 1])
         r = out[0].copy()
         r[6 : 6 + n] -= command
         for k in range(t.nefc):                           # the model gives the floating base dry friction too, which no real pelvis has
-            if t.efc_type[k] == mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF and t.efc_id[k] < 6:
+            if t.efc_type[k] == mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF and t.efc_id[k] < 6:  # type: ignore[attr-defined]
                 r[t.efc_id[k]] -= t.efc_force[k]
         jacp, jacr = np.zeros((3, w.model.nv)), np.zeros((3, w.model.nv))
-        mujoco.mj_jacBody(nominal["plain"], nominal["dp"], jacp, jacr, touching.pop())
+        mujoco.mj_jacBody(nominal["plain"], nominal["dp"], jacp, jacr, touching.pop())  # type: ignore[attr-defined]
         base, legs = np.r_[jacp, jacr][:, :6], np.r_[jacp, jacr][:, 6 : 6 + n]
         missing = r[6 : 6 + n] - legs.T @ np.linalg.solve(base.T, r[:6])
         per_kg = legs.T @ np.linalg.solve(base.T, (out[1] - out[0])[:6])

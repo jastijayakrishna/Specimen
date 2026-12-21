@@ -59,7 +59,7 @@ def sample(robot: str, stages: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def probed(task: tuple[str, dict[str, Any], str, float, int]) -> list[float]:
+def probed(task: tuple[str, dict[str, Any], str, float, int]) -> list[float | None]:
     """One probe run: [fell within WATCH of the probe (then no readings), peak sensed tilt rise, mean roll-pitch gyro rise, peak leg torque command / limit]."""
     robot, condition, arm, size, seed = task
     w = st.damaged(robot, condition)
@@ -93,7 +93,7 @@ def record(task: tuple[str, int, dict[str, Any]]) -> dict[str, Any]:
 def scored(rows: list[dict[str, Any]], arm: str, sizes: list[int]) -> tuple[np.ndarray, np.ndarray]:
     """Each robot's score, the mean over sizes and features of its upright probes' mean feature scaled by the reference healthy robots, and whether any probe fell."""
     r = np.array([[row["runs"][arm][s] for s in sizes] for row in rows], float)   # robot, size, probe, (fell, features)
-    fell = r[..., 0].any((1, 2))
+    fell = np.any(r[..., 0], axis=(1, 2))
     m = np.nanmean(r[..., 1:], 2)
     ref = m[:REFERENCE]
     return np.nanmean((m - np.nanmean(ref, 0)) / (np.nanstd(ref, 0) + 1e-12), (1, 2)), fell
@@ -113,7 +113,7 @@ def library(stages: dict[str, Any], mu: np.ndarray, sd: np.ndarray) -> tuple[np.
 
 
 def rho(x: np.ndarray, y: np.ndarray) -> float:
-    return float(spearmanr(x, y).statistic)
+    return float(spearmanr(x, y).statistic)  # type: ignore[attr-defined]
 
 
 def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], stages: dict[str, Any]) -> dict[str, Any]:

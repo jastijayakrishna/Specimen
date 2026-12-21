@@ -54,7 +54,7 @@ def danger(falls: list[int], chance: np.ndarray, signs: np.ndarray) -> tuple[flo
 
 
 def rho(x: np.ndarray, y: np.ndarray) -> float:
-    return float(spearmanr(x, y).statistic)
+    return float(spearmanr(x, y).statistic)  # type: ignore[attr-defined]
 
 
 def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], chance: np.ndarray, twin_chance: np.ndarray) -> dict[str, Any]:

@@ -52,18 +52,20 @@ def conditions(torque: list[float], base: int) -> list[dict[str, Any]]:
 
 def recorded(robot: str, c: int, condition: dict[str, Any], base: int) -> tuple[Any, list[tuple[np.ndarray, ...]]]:
     walker, kept = st.damaged(robot, condition), []
-    true = mujoco.MjData(walker.model)
+    true = mujoco.MjData(walker.model)  # type: ignore[attr-defined]
+    steps = 0
 
     def keep(w: Any) -> None:
-        keep.steps += 1
-        if keep.steps % EVERY == 0:
+        nonlocal steps
+        steps += 1
+        if steps % EVERY == 0:
             true.qpos[:], true.qvel[:], true.ctrl[:] = w.data.qpos, w.data.qvel, w.data.ctrl
-            mujoco.mj_forward(w.model, true)
+            mujoco.mj_forward(w.model, true)  # type: ignore[attr-defined]
             kept.append((true.qpos.copy(), true.qvel.copy(), true.ctrl.copy(), true.qacc.copy()))
 
     walker.observer = keep
     for i in range(WALKS):
-        keep.steps = 0
+        steps = 0
         run = build_episode(walker, base + 100_000 + 100 * c + i, None, True)
         for _ in range(HORIZON):
             now = run.step(observe=False)
@@ -81,13 +83,13 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     m, n = twin.model, twin.legs
     m.opt.gravity[:] = walker.model.opt.gravity          # the gravity sensor reads the slope
     dofs, pelvis = m.jnt_dofadr[m.actuator_trnid[:n, 0]], m.body("pelvis").id
-    friction, mass, mu, d = m.dof_frictionloss[dofs].copy(), float(m.body_mass[pelvis]), twin.friction, mujoco.MjData(m)
+    friction, mass, mu, d = m.dof_frictionloss[dofs].copy(), float(m.body_mass[pelvis]), twin.friction, mujoco.MjData(m)  # type: ignore[attr-defined]
     weights = []
     for qpos, *_ in kept:
         d.qpos[:] = qpos
-        mujoco.mj_fwdPosition(m, d)
+        mujoco.mj_fwdPosition(m, d)  # type: ignore[attr-defined]
         full = np.zeros((m.nv, m.nv))
-        mujoco.mj_fullM(m, full, d.qM)
+        mujoco.mj_fullM(m, full, d.qM)  # type: ignore[attr-defined]
         weights.append(np.linalg.cholesky(full).T)
 
     def residual(x: np.ndarray) -> np.ndarray:
@@ -96,7 +98,7 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
         out = []
         for (qpos, qvel, ctrl, qacc), w in zip(kept, weights, strict=True):
             d.qpos[:], d.qvel[:], d.ctrl[:], d.qacc_warmstart[:] = qpos, qvel, ctrl, qacc
-            mujoco.mj_forward(m, d)
+            mujoco.mj_forward(m, d)  # type: ignore[attr-defined]
             out.append(w @ (d.qacc - qacc))
         return np.concatenate(out)
 
@@ -137,7 +139,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     with_mass = [i for i, x in enumerate(kinds) if x in ("payload", "payload_fault")]
     without_mass = [i for i, x in enumerate(kinds) if x not in ("payload", "payload_fault")]
     names = read_json(st.OUT)[robot]["joints"]
-    out = {"samples": share([r["samples"] for r in rows])}
+    out: dict[str, Any] = {"samples": share([r["samples"] for r in rows])}
     if "residual_nm" in rows[0]:
         out["residual_nm_max"] = max(r["residual_nm"] for r in rows)
     if "floor" in rows[0]:

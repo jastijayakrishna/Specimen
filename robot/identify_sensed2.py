@@ -53,7 +53,7 @@ def prepared(robot: str, walker: Any) -> None:
         heavy.body_mass[heavy.body("pelvis").id] += 1.0
         joints = plain.actuator_trnid[:n, 0]
         soles = {f: [g for g in range(plain.ngeom) if plain.geom_bodyid[g] == f and (plain.geom_contype[g] or plain.geom_conaffinity[g])] for f in walker.feet}
-        sn.nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy), soles=soles, floor=walker.floor,
+        sn.nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy), soles=soles, floor=walker.floor,  # type: ignore[attr-defined]
                           limit=plain.jnt_actfrcrange[joints].copy(), range=plain.jnt_range[joints].copy())
     for m in (sn.nominal["plain"], sn.nominal["heavy"]):
         m.opt.gravity[:] = walker.model.opt.gravity     # the gravity sensor reads the slope
@@ -86,9 +86,9 @@ def sensed(rec: dict[str, np.ndarray], noise: dict[str, float], rng: np.random.G
     body = np.full(steps, -1)
     for t in range(steps):
         d.qpos[:] = qpos[t]
-        mujoco.mj_kinematics(m, d)
-        (low, foot), (high, _) = sorted((min(mujoco.mj_geomDistance(m, d, g, floor, 1.0, None) for g in soles[f]), f) for f in feet)
-        apart = min(mujoco.mj_geomDistance(m, d, a, b, 1.0, None) for a in soles[feet[0]] for b in soles[feet[1]])
+        mujoco.mj_kinematics(m, d)  # type: ignore[attr-defined]
+        (low, foot), (high, _) = sorted((min(mujoco.mj_geomDistance(m, d, g, floor, 1.0, None) for g in soles[f]), f) for f in feet)  # type: ignore[attr-defined]
+        apart = min(mujoco.mj_geomDistance(m, d, a, b, 1.0, None) for a in soles[feet[0]] for b in soles[feet[1]])  # type: ignore[attr-defined]
         if high - low > sn.GAP and apart > APART:
             body[t] = foot
     body[np.any((qpos[:, 7:] < edge[:, 0] + LIMIT_GAP) | (qpos[:, 7:] > edge[:, 1] - LIMIT_GAP), axis=1)] = -1
@@ -97,7 +97,7 @@ def sensed(rec: dict[str, np.ndarray], noise: dict[str, float], rng: np.random.G
     steady = [reach <= t < steps - reach and body[t] >= 0 and np.all(body[t - reach : t + reach + 1] == body[t]) for t in range(steps)]
     free = command == rec["ctrl"][:, :n]
     free = np.array([free[max(0, t - reach) : t + reach + 1].all(0) for t in range(steps)])
-    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(steady, body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
+    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
 
 
 def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
@@ -110,7 +110,7 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     out = {"condition": c, "fell": {str(p): sum(len(r["qpos"]) < HORIZON * DECIMATION for r in recs) for p, recs in records.items()}}
     for noise, probe in configs():
         rng = np.random.default_rng([base, c, NOISES.index(noise), int(probe)])
-        states = [sn.sensed(rec, "true", {}, None, n, walker.feet) if noise == "none" else sensed(rec, NOISE[noise], rng, n, walker.feet) for rec in records[probe]]
+        states = [sn.sensed(rec, "true", {}, rng, n, walker.feet) if noise == "none" else sensed(rec, NOISE[noise], rng, n, walker.feet) for rec in records[probe]]
         rows = [row for state in states for _, row in sn.rows_of(state, n)]
         fit = sn.fitted(np.array(rows), n, torque) if rows else {"lambda": [None] * n, "friction": [None] * n, "payload": None}
         out[name(noise, probe)] = {"condition": c, "samples": len(rows)} | fit
