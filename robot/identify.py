@@ -16,12 +16,12 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import RESULTS
 from robot.walker import fallen
 
-OUT = RESULTS / "identify.json"
+OUT, TRIALS = RESULTS / "identify.json", RESULTS / "identify-trials.json.gz"
 BASE = {"h1": 7_500_000, "g1": 7_800_000}         # conditions +0, quiet walks +100,000 + 100 per condition
 WALKS, EVERY, LAMBDA_TOL, FRICTION_TOL, MASS_TOL, FLOOR_TOL = 4, 10, 0.05, 0.10, 0.3, 0.05
 
@@ -165,14 +165,17 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
 
 
 def run(workers: int) -> None:
-    result = {}
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
         conds = conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": WALKS, "every": EVERY}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)
+        trials[robot] = {"conditions": conds, "rows": rows, "torque": torque}
         result[robot] = analysed(robot, conds, rows, torque)
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         print(robot, {k: v for k, v in result[robot].items() if k != "by_joint"}, flush=True)
     write_json(OUT, result | {"verdicts": {k: all(r[k] for r in result.values()) for k in ("id1", "id2", "id3", "id4", "id5")}})
 

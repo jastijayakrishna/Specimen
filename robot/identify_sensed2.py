@@ -23,13 +23,13 @@ from scipy.ndimage import gaussian_filter1d
 from robot import identify as idf
 from robot import identify_sensed as sn
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, realistic_walker
 from robot.identify_free import LIMIT_GAP
 from robot.paths import RESULTS
 from robot.walker import DECIMATION
 
-OUT = RESULTS / "identify-sensed2.json"
+OUT, TRIALS = RESULTS / "identify-sensed2.json", RESULTS / "identify-sensed2-trials.json.gz"
 BASE = {"h1": 9_300_000, "g1": 9_600_000}   # conditions +0; walks +100,000 + 100 per condition (+50 probed); calibration robots after them
 SIGMA, APART, CALIBRATION = 5, 0.01, 6      # smoothing width (steps); feet at least this far apart (m); healthy calibration robots
 NOISE = {"zero": {"angle": 0, "speed": 0, "gyro": 0, "accel": 0, "tilt": 0},
@@ -153,24 +153,34 @@ def flags(conds: list[dict[str, Any]], rows: list[dict[str, Any]], torque: list[
             "kind_found": round(kind / max(singles, 1), 4)}
 
 
+def summarised(robot: str, t: dict[str, Any]) -> dict[str, Any]:
+    rows, torque = t["rows"], t["torque"]
+    conds = t["conditions"][: len(rows) - CALIBRATION]
+    tests, calibration = rows[: len(conds)], rows[len(conds) :]
+    out = {"fell": {p: sum(r["fell"][p] for r in tests) for p in ("False", "True")},
+           "no_samples": {name(*cfg): sum(r[name(*cfg)]["payload"] is None for r in rows) for cfg in configs()}}
+    for config in configs():
+        raw = [r[name(*config)] for r in tests]
+        fits = corrected(raw, [r[name(*config)] for r in calibration])
+        out[name(*config)] = sn.finite(idf.analysed(robot, conds, fits, torque, strict=True) | flags(conds, fits, torque)
+                                       | {"without_baseline": {k: v for k, v in idf.analysed(robot, conds, raw, torque, strict=True).items()
+                                                               if k in ("strength_found", "friction_found", "clean_joints", "doubles_found", "payload_found", "no_false_payload", "faulted_right")}})
+    return out
+
+
 def run(workers: int) -> None:
-    result = {}
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
         conds = idf.conditions(torque, BASE[robot])
         everyone = conds + [{"kind": "healthy", "joint": None, "level": 1.0}] * CALIBRATION
         rows = Checkpoint(st.ROOT / f"identify-sensed2-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": everyone, "walks": idf.WALKS}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(everyone)], identified, workers)
-        tests, calibration = rows[: len(conds)], rows[len(conds) :]
-        result[robot] = {"fell": {p: sum(r["fell"][p] for r in tests) for p in ("False", "True")},
-                         "no_samples": {name(*cfg): sum(r[name(*cfg)]["payload"] is None for r in rows) for cfg in configs()}}
-        for config in configs():
-            raw = [r[name(*config)] for r in tests]
-            fits = corrected(raw, [r[name(*config)] for r in calibration])
-            result[robot][name(*config)] = sn.finite(idf.analysed(robot, conds, fits, torque, strict=True) | flags(conds, fits, torque)
-                                                     | {"without_baseline": {k: v for k, v in idf.analysed(robot, conds, raw, torque, strict=True).items()
-                                                                             if k in ("strength_found", "friction_found", "clean_joints", "doubles_found", "payload_found", "no_false_payload", "faulted_right")}})
+        trials[robot] = {"conditions": everyone, "rows": rows, "torque": torque}
+        result[robot] = summarised(robot, trials[robot])
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         for k, v in result[robot].items():
             print(robot, k, v if k in ("fell", "no_samples") else {m: v[m] for m in ("samples", "strength_found", "friction_found", "clean_joints", "doubles_found",
                                                                                     "payload_found", "no_false_payload", "faulted_right", "flags_on_healthy_joints", "kind_found")}, flush=True)

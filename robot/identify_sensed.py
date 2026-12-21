@@ -22,13 +22,13 @@ from scipy.sparse import coo_matrix, eye, hstack, vstack
 
 from robot import identify as idf
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.identify_free import LIMIT_GAP
 from robot.paths import RESULTS
 from robot.walker import CTRL_HZ, DECIMATION, fallen
 
-OUT = RESULTS / "identify-sensed.json"
+OUT, TRIALS = RESULTS / "identify-sensed.json", RESULTS / "identify-sensed-trials.json.gz"
 BASE = {"h1": 8_700_000, "g1": 9_000_000}         # conditions +0, quiet walks +100,000 + 100 per condition, probed walks +50 more
 EVERY, SIGMA, GAP, SLACK = 5, 10, 0.02, 0.02     # fit every 5th step; smoothing width (steps); stance foot this much lower (m); share outside c
 NOISE = {"real": {"angle": 0.001, "gyro": 0.02, "accel": 0.05, "tilt": 0.01}, "worst": {"angle": 0.01, "gyro": 0.2, "accel": 0.5, "tilt": 0.05}}
@@ -227,18 +227,27 @@ def finite(x: Any) -> Any:
     return None if isinstance(x, float) and not np.isfinite(x) else x
 
 
+def summarised(robot: str, t: dict[str, Any]) -> dict[str, Any]:
+    conds, rows, torque = t["conditions"], t["rows"], t["torque"]
+    out = {"fell": {p: sum(r["fell"][p] for r in rows) for p in ("False", "True")},
+           "no_samples": {name(*cfg): sum(r[name(*cfg)]["payload"] is None for r in rows) for cfg in configs()}}
+    for config in configs():
+        out[name(*config)] = finite(idf.analysed(robot, conds, [r[name(*config)] for r in rows], torque, strict=True))
+    return out
+
+
 def run(workers: int) -> None:
-    result = {}
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
         conds = idf.conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-sensed-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": idf.WALKS}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)
-        result[robot] = {"fell": {p: sum(r["fell"][p] for r in rows) for p in ("False", "True")},
-                         "no_samples": {name(*cfg): sum(r[name(*cfg)]["payload"] is None for r in rows) for cfg in configs()}}
-        for config in configs():
-            result[robot][name(*config)] = finite(idf.analysed(robot, conds, [r[name(*config)] for r in rows], torque, strict=True))
+        trials[robot] = {"conditions": conds, "rows": rows, "torque": torque}
+        result[robot] = summarised(robot, trials[robot])
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         for k, v in result[robot].items():
             print(robot, k, v if k in ("fell", "no_samples") else {m: v[m] for m in ("samples", "strength_found", "friction_found", "clean_joints", "doubles_found", "payload_found", "no_false_payload", "faulted_right")}, flush=True)
     quiet, probe = name("contact", "real", False), name("contact", "real", True)

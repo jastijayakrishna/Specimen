@@ -19,12 +19,12 @@ from scipy.sparse import coo_matrix, vstack
 
 from robot import identify as idf
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import RESULTS
 from robot.walker import fallen
 
-OUT = RESULTS / "identify-free.json"
+OUT, TRIALS = RESULTS / "identify-free.json", RESULTS / "identify-free-trials.json.gz"
 BASE = {"h1": 8_100_000, "g1": 8_400_000}         # conditions +0, quiet walks +100,000 + 100 per condition
 LIMIT_GAP = 0.01                                  # rad: samples with any leg joint this close to its range's end are left out
 nominal: dict[str, Any] = {}
@@ -110,14 +110,17 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
 
 
 def run(workers: int) -> None:
-    result = {}
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
         conds = idf.conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-free-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": idf.WALKS}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)
+        trials[robot] = {"conditions": conds, "rows": rows, "torque": torque}
         result[robot] = idf.analysed(robot, conds, rows, torque)
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         print(robot, {k: v for k, v in result[robot].items() if k != "by_joint"}, flush=True)
     write_json(OUT, result | {"verdicts": {k: all(r[k] for r in result.values()) for k in ("id1", "id2", "id3", "id4", "id5")}})
 

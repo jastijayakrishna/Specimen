@@ -13,13 +13,13 @@ from scipy.stats import spearmanr
 
 from robot import healthy_baseline as hb
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import build_episode
 from robot.fault_library import first_windows, nearest, scale
 from robot.paths import RESULTS
 from robot.walker import CTRL_HZ, fallen
 
-OUT = RESULTS / "margin.json"
+OUT, TRIALS = RESULTS / "margin.json", RESULTS / "margin-trials.json.gz"
 BASE = {"h1": 10_000_000, "g1": 10_300_000}       # sample stream (BASE, 2); probe runs BASE + 100 × condition + 16 × (3 × arm + size) + k
 ARMS = {"command": (0.5, 1.0, 1.5), "push": (0.2, 0.3, 0.4)}   # m/s: a command step held 1 s; a 200 ms pelvis force's impulse per kg
 PROBES, REFERENCE, HEALTHY = 16, 36, 24           # runs per arm and size; healthy robots that set the scale and line; healthy test robots
@@ -116,13 +116,11 @@ def rho(x: np.ndarray, y: np.ndarray) -> float:
     return float(spearmanr(x, y).statistic)  # type: ignore[attr-defined]
 
 
-def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], stages: dict[str, Any]) -> dict[str, Any]:
+def measured(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]], stages: dict[str, Any]) -> dict[str, Any]:
+    """Everything the verdicts are read from, small enough to publish: the robots, their probe runs, each test robot's Stage HB danger,
+    and the look-up's predictions for the test robots and for Stage ST's healthy robots (made from the stages' full walks)."""
     test = list(range(REFERENCE + HEALTHY, len(conds)))
     per = [stages[conds[c]["stage"]][1][conds[c]["index"]] for c in test]
-    delta, dangerous = np.array([p["delta"] for p in per]), np.array([p["dangerous"] for p in per])
-    kind = [conds[c]["kind"] for c in test]
-    safe_changed = np.array([k in ("floor", "slope", "payload", "all", "masses") for k in kind]) & ~dangerous
-
     mu, sd, _ = scale(read_json(st.ROOT / f"{robot}-reference.json")["rows"]["rows"])
     z_lib, d_lib, k_lib, id_lib = library(stages, mu, sd)
     where = {x: i for i, x in enumerate(id_lib)}
@@ -138,6 +136,18 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     st_rows = stages["{}"][0]["rows"]["rows"]
     st_healthy = [i for i, c in enumerate(stages["{}"][0]["plan"]["conditions"]) if c["kind"] == "healthy"]
     healthy_lookup = [nearest(np.delete(z_lib, where[("{}", i)], 0), np.delete(d_lib, where[("{}", i)]), first_windows([st_rows[i]], 32, mu, sd))[0] for i in st_healthy]
+    return {"conditions": conds, "rows": rows, "labels": [{"delta": p["delta"], "dangerous": p["dangerous"]} for p in per],
+            "lookup": {k: [None if np.isnan(x) else float(x) for x in v] for k, v in lookups.items()}, "healthy_lookup": [None if np.isnan(x) else float(x) for x in healthy_lookup]}
+
+
+def analysed(t: dict[str, Any]) -> dict[str, Any]:
+    conds, rows = t["conditions"], t["rows"]
+    test = list(range(REFERENCE + HEALTHY, len(conds)))
+    delta, dangerous = np.array([p["delta"] for p in t["labels"]]), np.array([p["dangerous"] for p in t["labels"]])
+    kind = [conds[c]["kind"] for c in test]
+    safe_changed = np.array([k in ("floor", "slope", "payload", "all", "masses") for k in kind]) & ~dangerous
+    lookups = {k: np.array(v, float) for k, v in t["lookup"].items()}
+    healthy_lookup = np.array(t["healthy_lookup"], float)
 
     of = {k: np.array([x == k for x in kind]) for k in dict.fromkeys(kind)}
 
@@ -176,14 +186,17 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
 
 
 def run(workers: int) -> None:
-    result = {}
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         stages = judged(robot)
         conds = sample(robot, stages)
         plan = {"robot": robot, "base": BASE[robot], "arms": ARMS, "probes": PROBES, "conditions": conds}
         rows = Checkpoint(st.ROOT / f"margin-{robot}.json", plan).collect_in("rows", [(robot, c, cond) for c, cond in enumerate(conds)], record, workers)
-        result[robot] = analysed(robot, conds, rows, stages)
+        trials[robot] = measured(robot, conds, rows, stages)
+        result[robot] = analysed(trials[robot])
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         print(robot, result[robot]["lookup"]["unseen"]["spearman"], {a: (r["all"]["spearman"], r["verdicts"]) for a, r in result[robot]["arms"].items()}, flush=True)
     verdicts = {arm: {v: all(result[r]["arms"][arm]["verdicts"][v] for r in result) for v in ("mg1", "mg2", "mg3", "mg4")} for arm in ARMS}
     write_json(OUT, result | {"verdicts": verdicts, "continue": any(v["mg1"] and v["mg2"] for v in verdicts.values())})

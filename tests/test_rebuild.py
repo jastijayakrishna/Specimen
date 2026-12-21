@@ -1,4 +1,5 @@
-"""The verdicts of Stages P, T1-T4, DV, Q2 and Q3 rebuild from their saved test rows: every count and verdict exactly, every p value to 1e-9."""
+"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG and TW rebuild from their saved test rows: every count and verdict
+exactly, every p value to 1e-9."""
 
 import json
 import math
@@ -6,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from robot import hidden_damage, new_moves, playground, ppo, ppo_moves
+from robot import hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin
 from robot.checkpoint import read_json, read_trials
 
 
@@ -57,3 +58,12 @@ def test_stage_dv() -> None:
         assert all([r["seed"] for r in rows] == seeds for rows in pushes[robot].values())
         levels = hidden_damage.judged(pushes[robot], result["walks"])
         assert same(levels, result["levels"]) and same(levels["healthy 1.0"]["falls"], result["healthy_falls"])
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stages_id_to_tw(robot: str) -> None:
+    for stage, rebuilt in ((identify, lambda t: identify.analysed(robot, t["conditions"], t["rows"], t["torque"])),
+                           (identify_free, lambda t: identify.analysed(robot, t["conditions"], t["rows"], t["torque"])),
+                           (identify_sensed, lambda t: identify_sensed.summarised(robot, t)), (identify_sensed2, lambda t: identify_sensed2.summarised(robot, t)),
+                           (margin, margin.analysed), (twin, twin.analysed)):
+        assert same(rebuilt(read_trials(stage.TRIALS)[robot]), read_json(stage.OUT)[robot]), stage.__name__
