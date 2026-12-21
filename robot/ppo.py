@@ -10,6 +10,7 @@ return is Stage Q's score: 0.5 / HORIZON for each row upright, and 1 more if the
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -32,6 +33,26 @@ EPOCHS, MINIBATCH, CLIP, LR, CRITIC_LR, LAMBDA = 5, 8_192, 0.2, 3e-4, 1e-3, 0.95
 INIT_STD = 0.12                 # action units; × the 0.25 action scale, 0.03 rad of joint-target noise, as Stage Q's ES explored
 TEST_SEED, TEST_N = 1_030_000, 1_024
 ALPHA = 0.05
+
+
+def save(path: Path, policy: Any, critic: Any, optimiser: Any, log_std: Any, rng: np.random.Generator, history: list[Any]) -> None:
+    """Everything training needs to continue exactly, both random generators and the history included, in one atomic file."""
+    with atomic_output(path) as temporary:
+        torch.save({"policy": policy.state_dict(), "critic": critic.state_dict(), "optimiser": optimiser.state_dict(), "log_std": log_std.data,
+                    "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(), "history": history}, temporary)
+
+
+def restore(path: Path, policy: Any, critic: Any, optimiser: Any, log_std: Any, rng: np.random.Generator, history: list[Any]) -> None:
+    """Load what save wrote; a state from before the history was kept restores what it holds."""
+    saved = torch.load(path, weights_only=False)
+    policy.load_state_dict(saved["policy"])
+    critic.load_state_dict(saved["critic"])
+    optimiser.load_state_dict(saved["optimiser"])
+    log_std.data.copy_(saved["log_std"])
+    rng.bit_generator.state = saved["rng"]
+    if "history" in saved:
+        torch.set_rng_state(saved["torch_rng"])
+        history[:] = saved["history"]
 
 
 class Sampled:
@@ -113,15 +134,7 @@ def train(workers: int) -> dict[str, Any]:
     history = progress.rows.setdefault("iterations", [])
     rng = np.random.default_rng([TEST_SEED, 7])
     if state_path.is_file():
-        saved = torch.load(state_path, weights_only=False)
-        policy.load_state_dict(saved["policy"])
-        critic.load_state_dict(saved["critic"])
-        optimiser.load_state_dict(saved["optimiser"])
-        log_std.data.copy_(saved["log_std"])
-        rng.bit_generator.state = saved["rng"]
-        if "history" in saved:                          # one file holds the state and its history, so a crash cannot part them
-            torch.set_rng_state(saved["torch_rng"])
-            history[:] = saved["history"]
+        restore(state_path, policy, critic, optimiser, log_std, rng, history)
     train_ids, validation = np.arange(VALIDATION_N, len(worker["seeds"])), list(range(VALIDATION_N))
 
     def delta() -> np.ndarray:
@@ -177,9 +190,7 @@ def train(workers: int) -> dict[str, Any]:
             if (it + 1) % CHECK == 0:
                 row["validation"] = check()
             history.append(row)
-            with atomic_output(state_path) as temporary:
-                torch.save({"policy": policy.state_dict(), "critic": critic.state_dict(), "optimiser": optimiser.state_dict(), "log_std": log_std.data,
-                            "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(), "history": history}, temporary)
+            save(state_path, policy, critic, optimiser, log_std, rng, history)
             progress.save()
             print(it, row["mean_return"], row["std"], row.get("validation"), flush=True)
     original_row = {"iteration": -1, "validation": progress.rows["original_validation"][0], "delta": [0.0] * len(delta())}

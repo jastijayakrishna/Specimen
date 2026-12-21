@@ -241,7 +241,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": false,
         "quiet_falls": 1,
         "group": "hip_roll_joint"
@@ -465,7 +465,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_roll_joint"
@@ -836,7 +836,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_pitch_joint"
@@ -1683,8 +1683,8 @@
       }
     ],
     "masking": {
-      "dangerous": 29,
-      "silent_dangerous": 14
+      "dangerous": 32,
+      "silent_dangerous": 16
     },
     "32": {
       "nearest": {
@@ -1695,8 +1695,8 @@
         ],
         "mae_points": 2.98,
         "silent_dangerous_found": 1.0,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.2333,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.2247,
         "healthy_flagged": 0.0
       },
       "signature": {
@@ -1707,8 +1707,8 @@
         ],
         "mae_points": 3.93,
         "silent_dangerous_found": 1.0,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.2778,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.2697,
         "healthy_flagged": 0.0,
         "fault_found": 0.7454,
         "joint_kind_found": 0.787
@@ -1721,8 +1721,8 @@
         ],
         "mae_points": 3.97,
         "silent_dangerous_found": 1.0,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.2889,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.2809,
         "healthy_flagged": 0.0,
         "fault_found": 0.7593,
         "joint_kind_found": 0.8056
@@ -1740,9 +1740,9 @@
           0.7828
         ],
         "mae_points": 3.0,
-        "silent_dangerous_found": 0.9286,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.3,
+        "silent_dangerous_found": 0.9375,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.2921,
         "healthy_flagged": 0.0
       },
       "signature": {
@@ -1753,8 +1753,8 @@
         ],
         "mae_points": 3.88,
         "silent_dangerous_found": 1.0,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.3,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.2921,
         "healthy_flagged": 0.0,
         "fault_found": 0.7685,
         "joint_kind_found": 0.7917
@@ -1767,8 +1767,8 @@
         ],
         "mae_points": 4.14,
         "silent_dangerous_found": 1.0,
-        "silent_dangerous": 14,
-        "harmless_faults_flagged": 0.3111,
+        "silent_dangerous": 16,
+        "harmless_faults_flagged": 0.3034,
         "healthy_flagged": 0.0,
         "fault_found": 0.7963,
         "joint_kind_found": 0.8102
@@ -3481,7 +3481,7 @@
         "mae_points": 4.11,
         "silent_dangerous_found": 0.9,
         "silent_dangerous": 60,
-        "harmless_faults_flagged": 0.2917,
+        "harmless_faults_flagged": 0.2847,
         "healthy_flagged": 0.0
       },
       "signature": {
@@ -3527,7 +3527,7 @@
         "mae_points": 3.9,
         "silent_dangerous_found": 0.9667,
         "silent_dangerous": 60,
-        "harmless_faults_flagged": 0.4028,
+        "harmless_faults_flagged": 0.3958,
         "healthy_flagged": 0.0
       },
       "signature": {

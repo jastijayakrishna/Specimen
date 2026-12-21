@@ -42,6 +42,22 @@ To include the long Monte Carlo calibration checks as well, run `uv run --no-syn
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke` to the pytest command.
 
+## Rerun the safety study
+
+The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. Rerunning the simulations needs every earlier stage's runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:
+
+| Step | Command | Stages |
+|---|---|---|
+| 1 | `python -m robot.stethoscope` | ST: faults, quiet walks, pushes, the healthy reference |
+| 2 | `python -m robot.fault_library`, `fresh_faults`, `calibration`, `mixed_faults`, `fault_pairs`, `benign`, `benign_masses`, `benign_library` | ST-L, ST-F, CO, MX, MP, BV, BM, BL: the look-up library and its tests |
+| 3 | `python -m robot.healthy_baseline` | HB: the healthy fall chance averaged over 9 noise streams |
+| 4 | `python -m robot.margin` | MG: the look-up baselines over every stage's robots |
+| 5 | `python -m robot.identify_sensed`, then `identify_sensed2` | SN, SN2: the test robots, their quiet walks and fits |
+| 6 | `python -m robot.twin` | TW2: the twin |
+| 7 | `python -m robot.twin_mismatch --stage tm2` (then `tp2`, `tx-fit`, `tx-sim`) | the twin on a wrong model and wrong physics |
+
+Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6 and 7 a few hours each.
+
 ## Run the experiments
 
 Use `uv run --no-sync python -I robot/<script>.py` from the repository root. The [experiment log](notes.md) gives the inputs, run order, and seed ranges. Run `run.py` to collect walking and disturbance data. The early recovery stages use `branch.py`, `learn.py`, `levers.py`, and `decide.py`. The earlier demo uses `video.py` after recording the `h1.py` and `practice.py` test runs. For Stage I practice, testing, and the ten-second follow-up, use the commands in [self_found.py](../robot/self_found.py).

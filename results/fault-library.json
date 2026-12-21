@@ -36,7 +36,7 @@
         "mae_points": 3.02,
         "silent_dangerous_found": 0.9875,
         "silent_dangerous": 80,
-        "harmless_faults_flagged": 0.2764,
+        "harmless_faults_flagged": 0.252,
         "healthy_flagged": 0.0
       },
       "unseen_joint_kind": {
@@ -46,7 +46,7 @@
           0.8011
         ],
         "mae_points": 6.53,
-        "silent_dangerous_found": 0.6,
+        "silent_dangerous_found": 0.575,
         "silent_dangerous": 80,
         "harmless_faults_flagged": 0.0894,
         "healthy_flagged": 0.0
@@ -66,9 +66,9 @@
           0.7563
         ],
         "mae_points": 3.42,
-        "silent_dangerous_found": 0.8333,
-        "silent_dangerous": 36,
-        "harmless_faults_flagged": 0.0921,
+        "silent_dangerous_found": 0.7949,
+        "silent_dangerous": 39,
+        "harmless_faults_flagged": 0.0872,
         "healthy_flagged": 0.0
       },
       "unseen_joint_kind": {
@@ -78,9 +78,9 @@
           0.3092
         ],
         "mae_points": 5.69,
-        "silent_dangerous_found": 0.1111,
-        "silent_dangerous": 36,
-        "harmless_faults_flagged": 0.0461,
+        "silent_dangerous_found": 0.1026,
+        "silent_dangerous": 39,
+        "harmless_faults_flagged": 0.047,
         "healthy_flagged": 0.0
       }
     },
@@ -92,9 +92,9 @@
           0.8364
         ],
         "mae_points": 2.71,
-        "silent_dangerous_found": 0.8333,
-        "silent_dangerous": 36,
-        "harmless_faults_flagged": 0.1776,
+        "silent_dangerous_found": 0.8205,
+        "silent_dangerous": 39,
+        "harmless_faults_flagged": 0.1678,
         "healthy_flagged": 0.0
       },
       "unseen_joint_kind": {
@@ -104,15 +104,15 @@
           0.2898
         ],
         "mae_points": 5.66,
-        "silent_dangerous_found": 0.1111,
-        "silent_dangerous": 36,
-        "harmless_faults_flagged": 0.0592,
+        "silent_dangerous_found": 0.1026,
+        "silent_dangerous": 39,
+        "harmless_faults_flagged": 0.0604,
         "healthy_flagged": 0.0
       }
     },
     "verdicts": {
       "l1": true,
-      "l2": true
+      "l2": false
     }
   }
 }

@@ -458,7 +458,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_pitch_joint"
@@ -638,12 +638,12 @@
       },
       "twin": {
         "n": 24,
-        "dangerous": 9,
+        "dangerous": 10,
         "mean_delta": 0.0581,
-        "lookup_flags_safe": 0.1333,
-        "lookup_flags_dangerous": 0.5556,
-        "asymmetry_flags_safe": 0.7333,
-        "asymmetry_flags_dangerous": 0.6667
+        "lookup_flags_safe": 0.1429,
+        "lookup_flags_dangerous": 0.5,
+        "asymmetry_flags_safe": 0.7143,
+        "asymmetry_flags_dangerous": 0.7
       }
     },
     "benign": {
@@ -657,11 +657,11 @@
     },
     "twins": {
       "n": 24,
-      "fault_dangerous_on_own_robot": 10,
+      "fault_dangerous_on_own_robot": 11,
       "spearman_raw": 0.9019,
       "spearman_own_baseline": 0.8515,
-      "found_raw": 0.7,
-      "found_own_baseline": 0.6
+      "found_raw": 0.6364,
+      "found_own_baseline": 0.5455
     },
     "bv1": true
   },
@@ -1323,11 +1323,11 @@
     },
     "twins": {
       "n": 24,
-      "fault_dangerous_on_own_robot": 7,
+      "fault_dangerous_on_own_robot": 8,
       "spearman_raw": 0.7083,
       "spearman_own_baseline": 0.6987,
-      "found_raw": 0.8571,
-      "found_own_baseline": 0.8571
+      "found_raw": 0.875,
+      "found_own_baseline": 0.875
     },
     "bv1": true
   },

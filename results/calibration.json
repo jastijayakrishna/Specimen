@@ -248,7 +248,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_pitch_joint"
@@ -1235,7 +1235,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_pitch_joint"
@@ -1543,7 +1543,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_roll_joint"
@@ -1683,12 +1683,12 @@
       }
     ],
     "masking": {
-      "dangerous": 70,
-      "silent": 47,
-      "share": 0.6714,
+      "dangerous": 73,
+      "silent": 50,
+      "share": 0.6849,
       "ci95": [
-        0.5488,
-        0.7791
+        0.5656,
+        0.7887
       ]
     },
     "32": {
@@ -1699,9 +1699,9 @@
           0.8747
         ],
         "mae_points": 2.46,
-        "silent_dangerous_found": 0.9574,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.2028,
+        "silent_dangerous_found": 0.96,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.1857,
         "healthy_flagged": 0.0
       },
       "stage_st_library": {
@@ -1711,9 +1711,9 @@
           0.464
         ],
         "mae_points": 6.21,
-        "silent_dangerous_found": 0.6596,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.3147,
+        "silent_dangerous_found": 0.66,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.3071,
         "healthy_flagged": 0.0
       },
       "both_libraries": {
@@ -1723,9 +1723,9 @@
           0.8587
         ],
         "mae_points": 2.53,
-        "silent_dangerous_found": 0.9574,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.1958,
+        "silent_dangerous_found": 0.96,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.1786,
         "healthy_flagged": 0.0
       }
     },
@@ -1737,9 +1737,9 @@
           0.9015
         ],
         "mae_points": 2.21,
-        "silent_dangerous_found": 0.9574,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.2168,
+        "silent_dangerous_found": 0.94,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.2071,
         "healthy_flagged": 0.0
       },
       "stage_st_library": {
@@ -1749,9 +1749,9 @@
           0.5207
         ],
         "mae_points": 5.37,
-        "silent_dangerous_found": 0.766,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.3357,
+        "silent_dangerous_found": 0.76,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.3286,
         "healthy_flagged": 0.0
       },
       "both_libraries": {
@@ -1761,9 +1761,9 @@
           0.8977
         ],
         "mae_points": 2.27,
-        "silent_dangerous_found": 0.9574,
-        "silent_dangerous": 47,
-        "harmless_faults_flagged": 0.2168,
+        "silent_dangerous_found": 0.94,
+        "silent_dangerous": 50,
+        "harmless_faults_flagged": 0.2071,
         "healthy_flagged": 0.0
       }
     },
@@ -1942,7 +1942,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_yaw_joint"
@@ -2418,7 +2418,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "knee_joint"
@@ -2572,7 +2572,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_yaw_joint"
@@ -2964,7 +2964,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "knee_joint"
@@ -3454,12 +3454,12 @@
       }
     ],
     "masking": {
-      "dangerous": 38,
-      "silent": 20,
-      "share": 0.5263,
+      "dangerous": 42,
+      "silent": 24,
+      "share": 0.5714,
       "ci95": [
-        0.3582,
-        0.6902
+        0.4096,
+        0.7228
       ]
     },
     "32": {
@@ -3470,9 +3470,9 @@
           0.8064
         ],
         "mae_points": 2.87,
-        "silent_dangerous_found": 0.8,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.1067,
+        "silent_dangerous_found": 0.8333,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.0862,
         "healthy_flagged": 0.0
       },
       "stage_st_library": {
@@ -3482,9 +3482,9 @@
           0.4568
         ],
         "mae_points": 6.77,
-        "silent_dangerous_found": 0.9,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.2753,
+        "silent_dangerous_found": 0.875,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.2644,
         "healthy_flagged": 0.0
       },
       "both_libraries": {
@@ -3494,9 +3494,9 @@
           0.8008
         ],
         "mae_points": 3.19,
-        "silent_dangerous_found": 0.85,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.1348,
+        "silent_dangerous_found": 0.875,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.1149,
         "healthy_flagged": 0.0
       }
     },
@@ -3508,9 +3508,9 @@
           0.853
         ],
         "mae_points": 2.65,
-        "silent_dangerous_found": 0.85,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.1011,
+        "silent_dangerous_found": 0.875,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.0805,
         "healthy_flagged": 0.0
       },
       "stage_st_library": {
@@ -3520,9 +3520,9 @@
           0.3968
         ],
         "mae_points": 7.56,
-        "silent_dangerous_found": 0.9,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.4326,
+        "silent_dangerous_found": 0.9167,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.4195,
         "healthy_flagged": 0.0
       },
       "both_libraries": {
@@ -3532,9 +3532,9 @@
           0.8337
         ],
         "mae_points": 2.78,
-        "silent_dangerous_found": 0.85,
-        "silent_dangerous": 20,
-        "harmless_faults_flagged": 0.1292,
+        "silent_dangerous_found": 0.875,
+        "silent_dangerous": 24,
+        "harmless_faults_flagged": 0.1092,
         "healthy_flagged": 0.0
       }
     },

@@ -675,168 +675,168 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "healthy"
@@ -1102,7 +1102,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_yaw_joint"
@@ -1137,7 +1137,7 @@
       },
       {
         "delta": 0.09999999999999998,
-        "dangerous": false,
+        "dangerous": true,
         "silent": true,
         "quiet_falls": 0,
         "group": "hip_pitch_joint"
@@ -1388,12 +1388,12 @@
       },
       "masses": {
         "n": 24,
-        "dangerous": 0,
+        "dangerous": 24,
         "mean_delta": 0.1,
-        "lookup_flags_safe": 0.0,
-        "lookup_flags_dangerous": null,
-        "asymmetry_flags_safe": 0.125,
-        "asymmetry_flags_dangerous": null
+        "lookup_flags_safe": null,
+        "lookup_flags_dangerous": 0.0,
+        "asymmetry_flags_safe": null,
+        "asymmetry_flags_dangerous": 0.125
       },
       "all": {
         "n": 24,
@@ -1406,22 +1406,22 @@
       },
       "twin": {
         "n": 22,
-        "dangerous": 12,
+        "dangerous": 14,
         "mean_delta": 0.131,
         "lookup_flags_safe": 0.0,
-        "lookup_flags_dangerous": 0.3333,
-        "asymmetry_flags_safe": 0.8,
-        "asymmetry_flags_dangerous": 0.8333
+        "lookup_flags_dangerous": 0.2857,
+        "asymmetry_flags_safe": 0.75,
+        "asymmetry_flags_dangerous": 0.8571
       }
     },
     "benign": {
       "n": 120,
-      "dangerous": 0,
+      "dangerous": 24,
       "mean_delta": -0.0149,
       "lookup_flags_safe": 0.0,
-      "lookup_flags_dangerous": null,
-      "asymmetry_flags_safe": 0.1083,
-      "asymmetry_flags_dangerous": null
+      "lookup_flags_dangerous": 0.0,
+      "asymmetry_flags_safe": 0.1042,
+      "asymmetry_flags_dangerous": 0.125
     },
     "twins": {
       "n": 22,

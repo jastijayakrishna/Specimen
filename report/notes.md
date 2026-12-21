@@ -1613,6 +1613,8 @@ Written 2026-12-18 after reading Stage ST's H1 result (ST1 met; ST2 and ST3 not 
 
 ## Stage ST-L results (`results/fault-library.json`): G1 read once
 
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): H1 now has 39 silent dangerous faults, 79% found, so H1's L2 would miss; G1 unchanged.*
+
 | G1, 32 s | 5-nearest look-up | Bar |
 |---|---|---|
 | Spearman over 160 silent conditions | **0.818** [0.764, 0.857] | ≥ 0.5, lower bound > 0.3: **L1 met** |
@@ -1702,6 +1704,8 @@ The knob response, coin-flip share (pushes falling on 2–18 of 20 noise replays
 
 ## Stage ST results (`results/stethoscope.json`): fresh seeds, read once
 
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): H1 66 dangerous, 39 silent (59%).*
+
 | | H1 | G1 |
 |---|---|---|
 | Dangerous conditions (Δ ≥ 10 points, p < 0.05) | 63 of 216 | 93 of 216 |
@@ -1712,6 +1716,8 @@ The knob response, coin-flip share (pushes falling on 2–18 of 20 noise replays
 Hidden danger is common: most faults that make the robot fall more often under pushes never show a quiet fall. The H1's ST2 failure was diagnosed and fixed in Stage ST-L.
 
 ## Stage ST-F results (`results/fresh-faults.json`): fresh faults, read once
+
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): H1 16 silent dangerous, all found.*
 
 240 fresh conditions per robot. The H1 has 29 dangerous faults, 14 of them silent; the G1 has 72 dangerous, 60 silent. Grid: 150 (H1) and 180 (G1) faults, walking only.
 
@@ -1754,6 +1760,8 @@ Written 2026-12-19 while Stage CO was still running. Exploratory, on Stage ST an
 
 ## Stage CO results (`results/calibration.json`): fresh seeds, read once
 
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): silent dangerous H1 50 (48 found), G1 24 (20 found); verdicts unchanged.*
+
 | | H1 | G1 |
 |---|---|---|
 | Dangerous offsets (Δ ≥ 10 points, p < 0.05) | 70 of 216 | 38 of 216 |
@@ -1771,6 +1779,8 @@ Written 2026-12-19 while Stage CO was still running. Exploratory, on Stage ST an
 - **The G1 met the 80% bar with no margin** (16 of 20; interval about ±18 points).
 
 ## Stage MX results (`results/mixed-faults.json`): fresh faults, read once
+
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): H1 single faults 13 of 17 found (76%), so **MX1 is not met** on the H1.*
 
 Full library (720 conditions), 32 s, 5-nearest:
 
@@ -1814,6 +1824,8 @@ Written 2026-12-19 after Stage MX and the diagnosis above.
 5. **Known before the run.** The diagnosis above, and that the pair count (10,000) was chosen on Stage MX's read data. A stand-in run on Stage MX's own conditions checked the code.
 
 ## Stage MP results (`results/fault-pairs.json`): fresh faults, read once
+
+*Corrected 2026-12-21 by [the threshold fix](#the-threshold-fixs-effect-on-recorded-results-c2-regenerated-2026-12-21-from-saved-runs-nothing-simulated): H1 doubles 26 of 33 with synthetic pairs, still missed by one; verdicts unchanged.*
 
 32 s, 5-nearest. With synthetic pairs, and in brackets the same recorded library without them:
 
@@ -2575,3 +2587,31 @@ Written 2026-12-21, after an outside audit of the repository. Each claim was che
 **Also reported for every stage, from the same trials:** the full confusion matrix over the scored robots (dangerous flagged or missed; the others flagged or cleared) and the precision of a flag, at flag lines 0, 0.025, 0.05, 0.075 and 0.10; a three-way decision per twin (flagged if its Δ's 95% interval lies above 0.05, cleared if below, inconclusive between); and the label reliability over 500 random half splits, which replaces "best possible" in the text.
 
 **Expected:** the corrections move fits a little and a few pushes of loaded robots, so TW2 should be within 0.03 of TW's Spearman on each walker, with all four verdicts met again; TM2 and TP2 as TM and TP, G1's TP2-2 missed again; TX-SIM should carry most of G1's loss (Stage TP's diagnosis), TX-FIT little. **Honest flag:** same robots and seeds as Stage TW, deliberately, so the difference is the corrections' alone; not a fresh cohort, and still one draw of model error per walker. Cost: about 8 hours on 18 workers.
+
+### The threshold fix's effect on recorded results (C2), regenerated 2026-12-21 from saved runs, nothing simulated
+
+Every stage that thresholds danger was rerun from its complete checkpoints (a guard refused any missing row): ST, ST-L, ST-F, CO, MX, MP, BV, BM, BL, HB, MG, CF, TW, TM, TP. Robots exactly at Δ = 0.10 now count as dangerous. Changes (old → new); every other recorded value is unchanged:
+
+| Stage | Change |
+|---|---|
+| ST, H1 | dangerous 63 → 66, silent 36 → 39, hidden share 57.1% → 59.1% (95% interval 0.46–0.71) |
+| ST-L, H1 (exploratory; the test was G1) | silent dangerous 36 → 39; found at 32 s 83% → 79%, so H1's L2 would now miss. G1's L2 unchanged, met |
+| ST-F, H1 | silent dangerous 14 → 16, all found; verdicts unchanged, met |
+| CO | silent dangerous H1 47 → 50 (96% found), G1 20 → 24 (83%); CO1, CO2 still met |
+| **MX, H1** | **silent dangerous singles 16 → 17, found 13 of 16 (81%) → 13 of 17 (76%): MX1 is no longer met.** Doubles 12 of 16 → 12 of 17. G1 singles 29 of 31 → 29 of 32, doubles 20 of 21 → 20 of 23 |
+| MP, H1 | silent dangerous doubles 32 → 33, found with synthetic pairs 25 → 26 (79%), still missed by one; singles 7 of 9 → 8 of 11. MP1, MP2 still missed |
+| BV, H1 | the 24 masses robots, which share one mass draw, sit exactly at Δ = 0.10 (p = 0.0025) and now count as dangerous; the look-up flags none of them. BV1 unchanged (missed on the G1) |
+| BM | fault twins dangerous on their own robot: H1 10 → 11, G1 7 → 8. BM1 unchanged, met |
+| HB | H1's dangerous before averaging 63 → 66. HB1 unchanged, met |
+| MG, CF, BL, TW, TM, TP | no change. Coin flips use at_least and moved no push |
+
+**Wording corrected in the README, the write-up and the hidden-fragility report, from the same audit:**
+- finding 1 is now 59% (39 of 66) on the H1.
+- **Coin flips.** The text quoted the knob response's coin-flip share (14% H1, 18% G1). The danger measure pushes the walker with no response, Stage CF's "nothing" arm: 33.5% (H1, 95% interval 27–40%) and 23.2% (G1, 18–29%) of alarmed pushes at strength 1.25. A coin flip is a push whose 20 replays from its alarm state, differing only in sensor noise, fall on 10–90% of them.
+- **"Best possible."** This was the even-against-odd split, stepped up. It is now the label reliability: the median over 500 random half splits, stepped up (H1 0.93, 0.90–0.94; G1 0.92, 0.89–0.94). It is a guide, not a bound.
+- **Precision and three-way decisions** are given beside "found". Of the robots the twin flags, 59% (H1) and 51% (G1) meet the strict danger rule. Of the rest, 90% and 85% have Δ > 0, with median Δ +0.077 and +0.059.
+- **Pre-registration** is narrowed: the twin stages reuse Stage SN2's robots, walks and fits, which had been read.
+- **Push convention.** The push is a fixed force per walker: the unloaded robot's mass × 1.25 m/s over 0.2 s.
+- **Rerun commands** are made honest. A rerun needs the earlier stages' runs in `data/`; the order is now in reproduce.md.
+- **Truncated walk.** One G1 robot's identification walk ended early. Of the scored robots, only G1 condition 38 is affected, in one of its four walks; 14 unscored robots per walker are also affected. The saved fits keep only the count of such walks, not their length. Stage TW2 records every walk's length.
+- **Mismatch draws.** Stages TM and TP each test one draw of model error.

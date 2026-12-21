@@ -45,9 +45,9 @@ def main() -> None:
     for ax, robot, name in zip(axes, ("h1", "g1"), ("Unitree H1", "Unitree G1"), strict=True):
         data = rows(robot)
         ceiling = read_trials(tw.TRIALS)[robot]
-        split = tw.analysed(ceiling)["label_ceiling"]
+        split = tw.analysed(ceiling)["label_reliability"]["median"]
         ax.axvline(split, color=MUTED, lw=1, ls=(0, (4, 3)))
-        ax.text(split - 0.02, len(data) - 0.45, f"best possible ({split:.2f})", ha="right", va="center", fontsize=8, color=MUTED)
+        ax.text(split - 0.02, len(data) - 0.45, f"label reliability ({split:.2f})", ha="right", va="center", fontsize=8, color=MUTED)
         for i, (_, color, (r, lo, hi)) in enumerate(data):
             y = len(data) - 1 - i
             ax.plot([lo, hi], [y, y], color=color, lw=2, solid_capstyle="round")
