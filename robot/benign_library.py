@@ -16,6 +16,7 @@ from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.fault_library import first_windows, nearest, scale, scored
 from robot.paths import RESULTS
+from robot.stats import above
 
 OUT = RESULTS / "benign-library.json"
 BASE = {"h1": 6_900_000, "g1": 7_200_000}         # conditions +0, pushes +10,000, quiet walks +100,000 + 100 per condition
@@ -65,9 +66,9 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     out: dict[str, Any] = {"conditions": per, "changed_dangerous": int(dangerous[changed].sum())}
     for name, pred in looks.items():
         safe = [i for i in changed if not dangerous[i]]
-        out[name] = {"changed_safe_flagged": round(float(np.mean(pred[safe] > bv.LINE)), 4),
-                     "changed_dangerous_flagged": round(float(np.mean(pred[[i for i in changed if dangerous[i]]] > bv.LINE)), 4) if dangerous[changed].any() else None,
-                     "by_kind": {k: round(float(np.mean([pred[i] > bv.LINE for i in safe if kind[i] == k])), 4) if any(kind[i] == k for i in safe) else None for k in bv.KINDS},
+        out[name] = {"changed_safe_flagged": round(float(np.mean(above(pred[safe], bv.LINE))), 4),
+                     "changed_dangerous_flagged": round(float(np.mean(above(pred[[i for i in changed if dangerous[i]]], bv.LINE))), 4) if dangerous[changed].any() else None,
+                     "by_kind": {k: round(float(np.mean([above(pred[i], bv.LINE) for i in safe if kind[i] == k])), 4) if any(kind[i] == k for i in safe) else None for k in bv.KINDS},
                      "faults": scored(pred[healthy + faults], delta[healthy + faults], [per[i] for i in healthy + faults])}
     at = out["with_harmless"]
     return out | {"bl1": at["changed_safe_flagged"] <= 0.10, "bl2": mx.passes(at["faults"])}

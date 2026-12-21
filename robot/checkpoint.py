@@ -27,8 +27,10 @@ def read_trials(path: Path) -> Any:
 
 
 def write_trials(path: Path, trials: Any) -> None:
-    """Write a gzipped JSON archive of trials: the same trials give the same bytes."""
-    path.write_bytes(gzip.compress(json.dumps(trials).encode(), mtime=0))
+    """Atomically write a gzipped JSON archive of trials (rejecting NaN/Infinity): the same trials give the same bytes."""
+    data = gzip.compress(json.dumps(trials, allow_nan=False).encode(), mtime=0)
+    with atomic_output(path) as temporary:
+        temporary.write_bytes(data)
 
 
 def write_json(path: Path, result: Any) -> None:

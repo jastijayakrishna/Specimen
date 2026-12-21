@@ -16,7 +16,7 @@ import numpy as np
 import torch
 
 from robot.baselines import actor, quiet, retrain, whole
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, atomic_output, read_json, write_json
 from robot.core import HORIZON, TEST_STRENGTH, alarm, network, realistic_walker, recover
 from robot.evolve import VALIDATION_N
 from robot.new_moves import OUT as STAGE_P
@@ -112,13 +112,16 @@ def train(workers: int) -> dict[str, Any]:
     state_path, progress = ROOT / "state.pt", Checkpoint(ROOT / "train.json", {"iterations": ITERATIONS, "episodes": EPISODES, "lr": LR, "init_std": INIT_STD})
     history = progress.rows.setdefault("iterations", [])
     rng = np.random.default_rng([TEST_SEED, 7])
-    if history:
+    if state_path.is_file():
         saved = torch.load(state_path, weights_only=False)
         policy.load_state_dict(saved["policy"])
         critic.load_state_dict(saved["critic"])
         optimiser.load_state_dict(saved["optimiser"])
         log_std.data.copy_(saved["log_std"])
         rng.bit_generator.state = saved["rng"]
+        if "history" in saved:                          # one file holds the state and its history, so a crash cannot part them
+            torch.set_rng_state(saved["torch_rng"])
+            history[:] = saved["history"]
     train_ids, validation = np.arange(VALIDATION_N, len(worker["seeds"])), list(range(VALIDATION_N))
 
     def delta() -> np.ndarray:
@@ -174,7 +177,9 @@ def train(workers: int) -> dict[str, Any]:
             if (it + 1) % CHECK == 0:
                 row["validation"] = check()
             history.append(row)
-            torch.save({"policy": policy.state_dict(), "critic": critic.state_dict(), "optimiser": optimiser.state_dict(), "log_std": log_std.data, "rng": rng.bit_generator.state}, state_path)
+            with atomic_output(state_path) as temporary:
+                torch.save({"policy": policy.state_dict(), "critic": critic.state_dict(), "optimiser": optimiser.state_dict(), "log_std": log_std.data,
+                            "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(), "history": history}, temporary)
             progress.save()
             print(it, row["mean_return"], row["std"], row.get("validation"), flush=True)
     original_row = {"iteration": -1, "validation": progress.rows["original_validation"][0], "delta": [0.0] * len(delta())}

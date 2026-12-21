@@ -76,8 +76,8 @@ def observation(
 
 
 def fallen(height: np.ndarray | float, tilt: np.ndarray | float, fall_height: float = FALL_HEIGHT) -> Any:
-    """Return boolean mask/scalar indicating whether height or tilt exceeds fall bounds."""
-    return (height < fall_height) | (tilt > FALL_TILT)
+    """Return boolean mask/scalar indicating whether height or tilt exceeds fall bounds; a non-finite state counts as a fall, never as standing."""
+    return (height < fall_height) | (tilt > FALL_TILT) | ~np.isfinite(height) | ~np.isfinite(tilt)
 
 
 def body_inertia(m: Any, d: Any, bodies: list[int]) -> tuple[float, np.ndarray, np.ndarray]:
@@ -154,6 +154,7 @@ class Walker:
         self.legs = len(self.default)                                   # the walker's joints come first; any after them are arms
         self.model.opt.timestep = SIM_DT
         self.data, self.scratch = mujoco.MjData(self.model), mujoco.MjData(self.model)  # type: ignore[attr-defined]
+        self.push_mass = float(self.model.body_subtreemass[0])         # a force push's kg: the unloaded robot's, so a load meets the same force
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=FutureWarning, message=r".*torch\.jit\.load.*")
             self.policy = torch.jit.load(cfg["policy_path"].format(LEGGED_GYM_ROOT_DIR=GYM), map_location="cpu")

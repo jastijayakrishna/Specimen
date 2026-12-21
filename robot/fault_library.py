@@ -11,6 +11,7 @@ from scipy.stats import spearmanr
 
 from robot.checkpoint import read_json, write_json
 from robot.paths import RESULTS
+from robot.stats import above
 from robot.stethoscope import OUT as STAGE_ST
 from robot.stethoscope import REFERENCE, ROOT, joint_type, windows
 
@@ -103,7 +104,7 @@ def scored(pred: np.ndarray, delta: np.ndarray, per: list[dict[str, Any]], line:
     m = silent & ~np.isnan(pred)
     rng, ids = np.random.default_rng(0), np.flatnonzero(m)
     boot = [spearmanr(pred[b], delta[b]).statistic for b in (rng.choice(ids, len(ids)) for _ in range(500))]  # type: ignore[attr-defined]
-    flag = pred > line
+    flag = above(pred, line)
     return {"spearman_silent": round(float(spearmanr(pred[m], delta[m]).statistic), 4), "ci95": np.quantile(boot, [0.025, 0.975]).round(4).tolist(),  # type: ignore[attr-defined]
             "mae_points": round(float(np.mean(np.abs(pred[m] - delta[m]))) * 100, 2),
             "silent_dangerous_found": round(float(flag[m & dangerous].mean()), 4), "silent_dangerous": int((m & dangerous).sum()),

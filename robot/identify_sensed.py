@@ -38,8 +38,8 @@ nominal: dict[str, Any] = {}
 
 
 def walked(walker: Any, seed: int, probe: bool) -> dict[str, np.ndarray]:
-    """One walk at the physics rate: true position, speed, acceleration and command, the touching body when it is the only contact
-    (else −1), and the model's dry-friction force on the floating base."""
+    """One walk at the physics rate: true position, speed, acceleration and command, and the touching body when it is the only contact
+    (else −1). Nothing a real robot could not sense: the simulator's own constraint forces are never read."""
     true, log = mujoco.MjData(walker.model), []  # type: ignore[attr-defined]
 
     def keep(w: Any) -> None:
@@ -48,11 +48,7 @@ def walked(walker: Any, seed: int, probe: bool) -> dict[str, np.ndarray]:
         contacts = true.contact[: true.ncon]
         touching = {int(w.model.geom_bodyid[g]) for c in contacts for g in (c.geom1, c.geom2) if g != w.floor}
         alone = len(touching) == 1 and all(w.floor in (c.geom1, c.geom2) for c in contacts)
-        base = np.zeros(6)
-        for k in range(true.nefc):
-            if true.efc_type[k] == mujoco.mjtConstraint.mjCNSTR_FRICTION_DOF and true.efc_id[k] < 6:  # type: ignore[attr-defined]
-                base[true.efc_id[k]] = true.efc_force[k]
-        log.append((true.qpos.copy(), true.qvel.copy(), true.qacc.copy(), true.ctrl.copy(), touching.pop() if alone else -1, base))
+        log.append((true.qpos.copy(), true.qvel.copy(), true.qacc.copy(), true.ctrl.copy(), touching.pop() if alone else -1))
 
     walker.observer = keep
     run = build_episode(walker, seed, None, True)
@@ -63,7 +59,7 @@ def walked(walker: Any, seed: int, probe: bool) -> dict[str, np.ndarray]:
         if fallen(now["height"], now["tilt"], walker.fall_height):
             break
     walker.observer = None
-    return {k: np.array([x[i] for x in log]) for i, k in enumerate(("qpos", "qvel", "qacc", "ctrl", "body", "base"))}
+    return {k: np.array([x[i] for x in log]) for i, k in enumerate(("qpos", "qvel", "qacc", "ctrl", "body"))}
 
 
 def tilted(quat: np.ndarray, roll: float, pitch: float) -> np.ndarray:
@@ -82,7 +78,7 @@ def sensed(rec: dict[str, np.ndarray], level: str, noise: dict[str, float], rng:
     command = np.clip(rec["ctrl"][:, :n], limit[:, 0], limit[:, 1])
     free, steps = command == rec["ctrl"][:, :n], len(qpos)
     if level == "true":
-        return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": body, "command": command, "free": free, "base": rec["base"]}
+        return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": body, "command": command, "free": free}
     dt, reach = nominal["plain"].opt.timestep, 3 * SIGMA
 
     def smooth(x: np.ndarray, order: int = 0) -> np.ndarray:
@@ -111,7 +107,7 @@ def sensed(rec: dict[str, np.ndarray], level: str, noise: dict[str, float], rng:
                 body[t] = low
     steady = [reach <= t < steps - reach and body[t] >= 0 and np.all(body[t - reach : t + reach + 1] == body[t]) for t in range(steps)]
     free = np.array([free[max(0, t - reach) : t + reach + 1].all(0) for t in range(steps)])
-    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
+    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free}
 
 
 def q2m(quat: np.ndarray) -> np.ndarray:
@@ -146,7 +142,6 @@ def rows_of(state: dict[str, np.ndarray], n: int, every: int = EVERY) -> list[tu
         command = state["command"][t]
         plain = r[0].copy()
         plain[6 : 6 + n] -= command
-        plain[:6] -= state["base"][t]                   # the model's dry friction on the floating base, which no real pelvis has
         jacp, jacr = np.zeros((3, nominal["plain"].nv)), np.zeros((3, nominal["plain"].nv))
         mujoco.mj_jacBody(nominal["plain"], nominal["dp"], jacp, jacr, b)  # type: ignore[attr-defined]
         jac = np.r_[jacp, jacr]
@@ -184,6 +179,8 @@ def fitted(rows: np.ndarray, legs: int, torque: np.ndarray) -> dict[str, Any]:
     cost = np.r_[np.zeros(legs), 1 / torque, 0.0, 1 / (SLACK * counts[j] * torque[j])]
     fit = linprog(cost, A_ub=vstack([hstack([upper, slack]), hstack([lower, slack])]).tocsr(), b_ub=np.r_[-missing[t, j], missing[t, j]],
                   bounds=[(-0.5, 1.0)] * legs + [(0, None)] * legs + [(-5.0, 20.0)] + [(0, None)] * len(t), method="highs")
+    if not fit.success:                                  # no fit is no evidence: the robot gets no twin, never a healthy one
+        return {"lambda": [None] * legs, "friction": [None] * legs, "payload": None}
     x = fit.x
     return {"lambda": np.round(x[:legs], 5).tolist(), "friction": np.round(x[legs : 2 * legs] - st.worker["friction"], 5).tolist(), "payload": round(float(x[2 * legs]), 5)}
 
@@ -200,11 +197,13 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     robot, c, condition, base = task
     walker = st.damaged(robot, condition)
     n = walker.legs
-    if nominal.get("robot") != robot:
+    if nominal.get("key") != ("sn", robot):
         plain, heavy = realistic_walker(robot)[0].model, realistic_walker(robot)[0].model
         heavy.body_mass[heavy.body("pelvis").id] += 1.0
+        mujoco.mj_setConst(heavy, mujoco.MjData(heavy))  # type: ignore[attr-defined]
         joints = plain.actuator_trnid[:n, 0]
-        nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),  # type: ignore[attr-defined]
+        nominal.clear()
+        nominal.update(key=("sn", robot), robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy),  # type: ignore[attr-defined]
                        limit=plain.jnt_actfrcrange[joints].copy(), range=plain.jnt_range[joints].copy())
     for m in (nominal["plain"], nominal["heavy"]):
         m.opt.gravity[:] = walker.model.opt.gravity     # the gravity sensor reads the slope

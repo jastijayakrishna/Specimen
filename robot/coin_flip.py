@@ -18,6 +18,7 @@ from robot.new_moves import OUT as STAGE_P
 from robot.new_moves import unpack
 from robot.paths import DATA, RESULTS
 from robot.selector import menu
+from robot.stats import at_least
 
 ROOT, OUT, TRIALS = DATA / "coin_flip", RESULTS / "coin-flip.json", RESULTS / "coin-flip-trials.json.gz"
 STRENGTHS, N, K, NUDGE = (1.0, 1.25, 1.5, 1.75, 2.0), 200, 20, 1e-4      # m/s of pelvis velocity: far below what any sensor reads
@@ -86,7 +87,7 @@ def spread(outcomes: np.ndarray, rng: np.random.Generator) -> dict[str, Any]:
     """outcomes [push, replay]: the fall rate, the coin-flip share, the chance two replays disagree, and its share of all variance."""
     p = outcomes.mean(1)
     flip = lambda x: float(np.mean(2 * x.mean(1) * (1 - x.mean(1)) * K / (K - 1)))  # noqa: E731
-    coin = lambda x: float(np.mean((x.mean(1) >= 0.1) & (x.mean(1) <= 0.9)))  # noqa: E731
+    coin = lambda x: float(np.mean(at_least(x.mean(1), 0.1) & at_least(0.9, x.mean(1))))  # noqa: E731
     rate = float(p.mean())
     return {"fall_rate": round(rate, 4), "coin_flip_share": round(coin(outcomes), 4), "coin_flip_ci95": bootstrap(outcomes, coin, rng),
             "flip_chance": round(flip(outcomes), 4), "flip_ci95": bootstrap(outcomes, flip, rng),

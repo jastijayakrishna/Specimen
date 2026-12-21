@@ -16,6 +16,56 @@
       "dangerous_found": 0.8824,
       "healthy_flagged": 0.0417,
       "safe_changed_flagged": 0.0208,
+      "confusion": {
+        "dangerous_flagged": 30,
+        "dangerous_missed": 4,
+        "other_flagged": 23,
+        "other_cleared": 136,
+        "precision": 0.566,
+        "found": 0.8824
+      },
+      "by_line": {
+        "0.0": {
+          "dangerous_flagged": 31,
+          "dangerous_missed": 3,
+          "other_flagged": 79,
+          "other_cleared": 80,
+          "precision": 0.2818,
+          "found": 0.9118
+        },
+        "0.025": {
+          "dangerous_flagged": 31,
+          "dangerous_missed": 3,
+          "other_flagged": 46,
+          "other_cleared": 113,
+          "precision": 0.4026,
+          "found": 0.9118
+        },
+        "0.05": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 4,
+          "other_flagged": 23,
+          "other_cleared": 136,
+          "precision": 0.566,
+          "found": 0.8824
+        },
+        "0.075": {
+          "dangerous_flagged": 28,
+          "dangerous_missed": 6,
+          "other_flagged": 16,
+          "other_cleared": 143,
+          "precision": 0.6364,
+          "found": 0.8235
+        },
+        "0.1": {
+          "dangerous_flagged": 25,
+          "dangerous_missed": 9,
+          "other_flagged": 11,
+          "other_cleared": 148,
+          "precision": 0.6944,
+          "found": 0.7353
+        }
+      },
       "by_kind": {
         "strength": {
           "n": 42,
@@ -66,6 +116,56 @@
       "dangerous_found": 0.8529,
       "healthy_flagged": 0.0,
       "safe_changed_flagged": 0.0,
+      "confusion": {
+        "dangerous_flagged": 29,
+        "dangerous_missed": 5,
+        "other_flagged": 20,
+        "other_cleared": 139,
+        "precision": 0.5918,
+        "found": 0.8529
+      },
+      "by_line": {
+        "0.0": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 4,
+          "other_flagged": 66,
+          "other_cleared": 93,
+          "precision": 0.3125,
+          "found": 0.8824
+        },
+        "0.025": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 4,
+          "other_flagged": 30,
+          "other_cleared": 129,
+          "precision": 0.5,
+          "found": 0.8824
+        },
+        "0.05": {
+          "dangerous_flagged": 29,
+          "dangerous_missed": 5,
+          "other_flagged": 20,
+          "other_cleared": 139,
+          "precision": 0.5918,
+          "found": 0.8529
+        },
+        "0.075": {
+          "dangerous_flagged": 27,
+          "dangerous_missed": 7,
+          "other_flagged": 12,
+          "other_cleared": 147,
+          "precision": 0.6923,
+          "found": 0.7941
+        },
+        "0.1": {
+          "dangerous_flagged": 22,
+          "dangerous_missed": 12,
+          "other_flagged": 5,
+          "other_cleared": 154,
+          "precision": 0.8148,
+          "found": 0.6471
+        }
+      },
       "by_kind": {
         "strength": {
           "n": 42,
@@ -109,6 +209,18 @@
           "spearman": 0.2123,
           "found": null
         }
+      }
+    },
+    "decisions": {
+      "dangerous": {
+        "flagged": 22,
+        "cleared": 3,
+        "inconclusive": 9
+      },
+      "other": {
+        "flagged": 7,
+        "cleared": 67,
+        "inconclusive": 85
       }
     },
     "minus_unseen_lookup": {
@@ -390,6 +502,56 @@
       "dangerous_found": 0.975,
       "healthy_flagged": 0.0,
       "safe_changed_flagged": 0.0,
+      "confusion": {
+        "dangerous_flagged": 39,
+        "dangerous_missed": 1,
+        "other_flagged": 33,
+        "other_cleared": 129,
+        "precision": 0.5417,
+        "found": 0.975
+      },
+      "by_line": {
+        "0.0": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 81,
+          "other_cleared": 81,
+          "precision": 0.3306,
+          "found": 1.0
+        },
+        "0.025": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 53,
+          "other_cleared": 109,
+          "precision": 0.4301,
+          "found": 1.0
+        },
+        "0.05": {
+          "dangerous_flagged": 39,
+          "dangerous_missed": 1,
+          "other_flagged": 33,
+          "other_cleared": 129,
+          "precision": 0.5417,
+          "found": 0.975
+        },
+        "0.075": {
+          "dangerous_flagged": 39,
+          "dangerous_missed": 1,
+          "other_flagged": 20,
+          "other_cleared": 142,
+          "precision": 0.661,
+          "found": 0.975
+        },
+        "0.1": {
+          "dangerous_flagged": 38,
+          "dangerous_missed": 2,
+          "other_flagged": 16,
+          "other_cleared": 146,
+          "precision": 0.7037,
+          "found": 0.95
+        }
+      },
       "by_kind": {
         "strength": {
           "n": 41,
@@ -440,6 +602,56 @@
       "dangerous_found": 1.0,
       "healthy_flagged": 0.0,
       "safe_changed_flagged": 0.0417,
+      "confusion": {
+        "dangerous_flagged": 40,
+        "dangerous_missed": 0,
+        "other_flagged": 39,
+        "other_cleared": 123,
+        "precision": 0.5063,
+        "found": 1.0
+      },
+      "by_line": {
+        "0.0": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 108,
+          "other_cleared": 54,
+          "precision": 0.2703,
+          "found": 1.0
+        },
+        "0.025": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 77,
+          "other_cleared": 85,
+          "precision": 0.3419,
+          "found": 1.0
+        },
+        "0.05": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 39,
+          "other_cleared": 123,
+          "precision": 0.5063,
+          "found": 1.0
+        },
+        "0.075": {
+          "dangerous_flagged": 38,
+          "dangerous_missed": 2,
+          "other_flagged": 23,
+          "other_cleared": 139,
+          "precision": 0.623,
+          "found": 0.95
+        },
+        "0.1": {
+          "dangerous_flagged": 37,
+          "dangerous_missed": 3,
+          "other_flagged": 16,
+          "other_cleared": 146,
+          "precision": 0.6981,
+          "found": 0.925
+        }
+      },
       "by_kind": {
         "strength": {
           "n": 41,
@@ -483,6 +695,18 @@
           "spearman": 0.539,
           "found": null
         }
+      }
+    },
+    "decisions": {
+      "dangerous": {
+        "flagged": 36,
+        "cleared": 0,
+        "inconclusive": 4
+      },
+      "other": {
+        "flagged": 13,
+        "cleared": 85,
+        "inconclusive": 64
       }
     },
     "minus_unseen_lookup": {

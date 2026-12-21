@@ -17,6 +17,7 @@ from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.fault_library import first_windows, nearest, scale
 from robot.paths import RESULTS
+from robot.stats import above, at_least
 
 OUT = RESULTS / "benign.json"
 BASE = {"h1": 5_700_000, "g1": 6_000_000}         # conditions +0, pushes +10,000, quiet walks +100,000 + 100 per condition
@@ -90,7 +91,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
             return round(float(np.mean(x[ii])), 4) if ii else None
 
         return {"n": len(ids), "dangerous": len(risky), "mean_delta": round(float(delta[ids].mean()), 4) if ids else None,
-                "lookup_flags_safe": share(pred > LINE, safe), "lookup_flags_dangerous": share(pred > LINE, risky),
+                "lookup_flags_safe": share(above(pred, LINE), safe), "lookup_flags_dangerous": share(above(pred, LINE), risky),
                 "asymmetry_flags_safe": share(asym > asym_line, safe), "asymmetry_flags_dangerous": share(asym > asym_line, risky)}
 
     out: dict[str, Any] = {"conditions": per, "predicted": [None if np.isnan(x) else round(float(x), 4) for x in pred], "asymmetry_line": round(asym_line, 4),
@@ -101,11 +102,11 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
     healthy_mean = z[[i for i, x in enumerate(kind) if x == "healthy" and ok[i]]].mean(0)
     own = nearest(z_lib, d_lib, z[twins] - z[base] + healthy_mean)     # the twin's change from its own first healthy walk
     gain = delta[twins] - delta[base]
-    out["twins"] = {"n": len(twins), "fault_dangerous_on_own_robot": int(np.sum(gain >= st.DANGER)),
+    out["twins"] = {"n": len(twins), "fault_dangerous_on_own_robot": int(np.sum(at_least(gain, st.DANGER))),
                     "spearman_raw": round(float(spearmanr(pred[twins], gain).statistic), 4),  # type: ignore[attr-defined]
                     "spearman_own_baseline": round(float(spearmanr(own, gain).statistic), 4),  # type: ignore[attr-defined]
-                    "found_raw": round(float(np.mean(pred[twins][gain >= st.DANGER] > LINE)), 4) if np.any(gain >= st.DANGER) else None,
-                    "found_own_baseline": round(float(np.mean(own[gain >= st.DANGER] > LINE)), 4) if np.any(gain >= st.DANGER) else None}
+                    "found_raw": round(float(np.mean(above(pred[twins][at_least(gain, st.DANGER)], LINE))), 4) if np.any(at_least(gain, st.DANGER)) else None,
+                    "found_own_baseline": round(float(np.mean(above(own[at_least(gain, st.DANGER)], LINE))), 4) if np.any(at_least(gain, st.DANGER)) else None}
     return out | {"bv1": out["benign"]["lookup_flags_safe"] is not None and out["benign"]["lookup_flags_safe"] <= 0.10}
 
 

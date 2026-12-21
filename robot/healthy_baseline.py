@@ -22,6 +22,7 @@ from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import HORIZON, build_episode
 from robot.fault_library import first_windows, nearest, scale, scored
 from robot.paths import RESULTS
+from robot.stats import above, at_least
 from robot.walker import fallen
 
 OUT, REPLAYS, FLIPS = RESULTS / "healthy-baseline.json", 8, 10_000
@@ -57,7 +58,7 @@ def rejudged(saved: dict[str, Any], chance: np.ndarray, old: list[dict[str, Any]
             continue
         d = np.array(row["falls"]) - chance
         pval = (np.sum(np.abs(signs @ d) >= abs(d.sum()) - 1e-9) + 1) / (FLIPS + 1)
-        out.append(p | {"delta": round(float(d.mean()), 6), "dangerous": bool(d.mean() >= st.DANGER and pval < 0.05)})
+        out.append(p | {"delta": round(float(d.mean()), 6), "dangerous": bool(at_least(d.mean(), st.DANGER) and pval < 0.05)})
     return out
 
 
@@ -84,7 +85,7 @@ def rescored(robot: str, judged: dict[str, list[dict[str, Any]]]) -> dict[str, A
     faults = [i for i, k in enumerate(kind) if k not in ("healthy", *bv.KINDS)]
     delta = np.array([p["delta"] for p in per])
     out = {"changed_dangerous": int(sum(dangerous[i] for i, k in enumerate(kind) if k in bv.KINDS)),
-           "changed_safe_flagged": round(float(np.mean(pred[safe] > bv.LINE)), 4),
+           "changed_safe_flagged": round(float(np.mean(above(pred[safe], bv.LINE))), 4),
            "faults": scored(pred[healthy + faults], delta[healthy + faults], [per[i] for i in healthy + faults])}
     return out | {"bl1": out["changed_safe_flagged"] <= 0.10, "bl2": mx.passes(out["faults"])}
 

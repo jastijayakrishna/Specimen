@@ -5,6 +5,7 @@ from concurrent.futures import Executor
 from typing import Any
 
 import numpy as np
+from scipy.stats import rankdata
 
 from robot.checkpoint import Checkpoint
 
@@ -45,7 +46,7 @@ def evolve(
         batch = rng.choice(train, BATCH, replace=False).tolist()
         noise = rng.normal(size=(POPULATION // 2, len(theta)))
         fitness = score([theta + sigma * e for e in noise] + [theta - sigma * e for e in noise], batch).mean(1)
-        ranks = np.argsort(np.argsort(fitness)) / (len(fitness) - 1) - 0.5
+        ranks = (rankdata(fitness) - 1) / (len(fitness) - 1) - 0.5    # tied fitness, tied rank: equal scores teach nothing
         theta = theta + rate / (POPULATION * sigma) * ((ranks[: POPULATION // 2] - ranks[POPULATION // 2 :]) @ noise)
         row = {"generation": g, "batch_fitness": float(fitness.mean()), key: theta.tolist()}
         if (g + 1) % CHECK == 0:

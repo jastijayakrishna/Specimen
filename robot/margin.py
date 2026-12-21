@@ -17,6 +17,7 @@ from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import build_episode
 from robot.fault_library import first_windows, nearest, scale
 from robot.paths import RESULTS
+from robot.stats import above, flag_rule
 from robot.walker import CTRL_HZ, fallen
 
 OUT, TRIALS = RESULTS / "margin.json", RESULTS / "margin-trials.json.gz"
@@ -161,7 +162,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     rng = np.random.default_rng(0)
     boots = [rng.integers(len(test), size=len(test)) for _ in range(BOOT)]
     out: dict[str, Any] = {"n": len(test), "dangerous": int(dangerous.sum()), "kinds": {k: int(m.sum()) for k, m in of.items()},
-                           "lookup": {name: {"spearman": round(rho(p, delta), 4)} | rates(p > 0.05, np.array(healthy_lookup) > 0.05) for name, p in lookups.items()},
+                           "lookup": {name: {"spearman": round(rho(p, delta), 4)} | rates(above(p, 0.05), above(np.array(healthy_lookup), 0.05)) for name, p in lookups.items()},
                            "arms": {}}
     for arm, sizes in ARMS.items():
         res: dict[str, Any] = {}
@@ -179,7 +180,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
         res["healthy_probe_falls_by_size"] = np.round(healthy_runs.mean((0, 2)), 4).tolist()
         a = res["all"]
         res["verdicts"] = {"mg1": a["minus_unseen_ci95"][0] > 0, "mg2": a["spearman"] >= 0.5,
-                           "mg3": (a["dangerous_found"] or 0) >= 0.8 and a["healthy_flagged"] <= 0.10 and (a["safe_changed_flagged"] or 0) <= 0.10,
+                           "mg3": flag_rule(a["dangerous_found"], a["healthy_flagged"], a["safe_changed_flagged"]),
                            "mg4": max(res["healthy_probe_falls_by_size"]) <= 0.01}
         out["arms"][arm] = res
     return out

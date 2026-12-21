@@ -16,6 +16,7 @@ from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.fault_library import SECONDS, first_windows, nearest, scale, scored
 from robot.paths import RESULTS
+from robot.stats import above
 
 OUT = RESULTS / "mixed-faults.json"
 BASE = {"h1": 4_500_000, "g1": 4_800_000}         # conditions +0, pushes +10,000, quiet walks +100,000 + 100 per condition
@@ -64,7 +65,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
         looks = {"full": nearest(np.vstack(zl), np.concatenate(dl), z), "without_offsets": nearest(np.vstack(zl[:2]), np.concatenate(dl[:2]), z)}
         out[str(s)] = {name: {sub: scored(pred[healthy + ids], delta[healthy + ids], [per[i] for i in healthy + ids]) for sub, ids in subsets.items()}
                        for name, pred in looks.items()}
-        out[str(s)]["full"]["single_found_by_kind"] = {k: round(float(np.mean([looks["full"][i] > 0.05 for i in subsets["single"]
+        out[str(s)]["full"]["single_found_by_kind"] = {k: round(float(np.mean([above(looks["full"][i], 0.05) for i in subsets["single"]
                                                                                 if kind[i] == k and per[i]["silent"] and per[i]["dangerous"]])), 4)
                                                       for k in ("strength", "friction", "offset")}
     at = out["32"]["full"]

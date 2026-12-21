@@ -14,6 +14,7 @@ report/notes.md.
 """
 
 import argparse
+from collections.abc import Callable
 from typing import Any
 
 import mujoco
@@ -46,14 +47,22 @@ def name(noise: str, probe: bool) -> str:
     return f"{'probe' if probe else 'quiet'}-{noise}"
 
 
-def prepared(robot: str, walker: Any) -> None:
-    if sn.nominal.get("robot") != robot:
+def prepared(robot: str, walker: Any, variant: tuple[str, Callable[[Any, Any], None]] | None = None) -> None:
+    """The identification models: the nominal one and the +1 kg probe one, both changed once by `variant` (name, change) if given.
+    Another robot or variant reloads them, so no earlier variant's change can survive into this one."""
+    key = (robot, variant[0] if variant else None)
+    if sn.nominal.get("key") != key:
         n = walker.legs
         plain, heavy = realistic_walker(robot)[0].model, realistic_walker(robot)[0].model
         heavy.body_mass[heavy.body("pelvis").id] += 1.0
+        if variant:
+            variant[1](plain, heavy)
+        for m in (plain, heavy):
+            mujoco.mj_setConst(m, mujoco.MjData(m))  # type: ignore[attr-defined]  # constants derived from the masses, as changed
         joints = plain.actuator_trnid[:n, 0]
         soles = {f: [g for g in range(plain.ngeom) if plain.geom_bodyid[g] == f and (plain.geom_contype[g] or plain.geom_conaffinity[g])] for f in walker.feet}
-        sn.nominal.update(robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy), soles=soles, floor=walker.floor,  # type: ignore[attr-defined]
+        sn.nominal.clear()
+        sn.nominal.update(key=key, robot=robot, plain=plain, heavy=heavy, dp=mujoco.MjData(plain), dh=mujoco.MjData(heavy), soles=soles, floor=walker.floor,  # type: ignore[attr-defined]
                           limit=plain.jnt_actfrcrange[joints].copy(), range=plain.jnt_range[joints].copy())
     for m in (sn.nominal["plain"], sn.nominal["heavy"]):
         m.opt.gravity[:] = walker.model.opt.gravity     # the gravity sensor reads the slope
@@ -97,7 +106,7 @@ def sensed(rec: dict[str, np.ndarray], noise: dict[str, float], rng: np.random.G
     steady = [reach <= t < steps - reach and body[t] >= 0 and np.all(body[t - reach : t + reach + 1] == body[t]) for t in range(steps)]
     free = command == rec["ctrl"][:, :n]
     free = np.array([free[max(0, t - reach) : t + reach + 1].all(0) for t in range(steps)])
-    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free, "base": smooth(rec["base"])}
+    return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free}
 
 
 def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
@@ -120,6 +129,8 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
 def corrected(rows: list[dict[str, Any]], calibration: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every fit less the calibration robots' mean fit."""
     usable = [r for r in calibration if r["payload"] is not None]
+    if not usable:
+        raise ValueError("no calibration robot gave a fit: the fits cannot be calibrated")
     lam, fri, kg = (np.mean([np.array(r[k], float) for r in usable], 0) for k in ("lambda", "friction", "payload"))
     return [r if r["payload"] is None else r | {"lambda": (np.array(r["lambda"]) - lam).tolist(), "friction": (np.array(r["friction"]) - fri).tolist(),
                                                 "payload": float(r["payload"] - kg)} for r in rows]

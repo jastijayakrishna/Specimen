@@ -51,6 +51,7 @@ class Body:
         w = self.walker
         w.model.body_mass[self.pelvis] = self.base + truth["load"]
         mujoco.mj_setConst(w.model, w.data)  # type: ignore[attr-defined]
+        w.push_mass = float(w.model.body_subtreemass[0])  # Stage SF scaled its pushes with the loaded robot's mass
         w.friction = truth["floor"]
         w.model.actuator_gainprm[:, 0] = 1.0
         if truth["weak"] is not None:

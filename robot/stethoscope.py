@@ -19,7 +19,7 @@ from scipy.stats import binomtest, spearmanr
 from robot.checkpoint import Checkpoint, write_json
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import DATA, RESULTS
-from robot.stats import compare
+from robot.stats import at_least, compare, flag_rule
 from robot.walker import CTRL_HZ, fallen
 
 ROOT, OUT = DATA / "stethoscope", RESULTS / "stethoscope.json"
@@ -73,6 +73,7 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
             w.model.dof_frictionloss[dofs[f["joint"]]] += f["friction_nm"]
         elif f["kind"] == "offset":                     # the joint's encoder reads `level` rad too high: the policy and the PD loop both see it
             w.default[f["joint"]] -= f["level"]
+    mujoco.mj_setConst(w.model, w.data)  # type: ignore[attr-defined]  # MuJoCo's constants derived from the masses, as changed (the data is reset after)
     return w
 
 
@@ -189,7 +190,7 @@ def judged(names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, A
         c = compare(falls.astype(bool), healthy.astype(bool), np.random.default_rng(0))
         delta = float(c["difference_in_fall_rate"])
         quiet_falls = sum(w["fell"] for w in row["walks"])
-        per.append({"delta": delta, "dangerous": delta >= DANGER and c["mcnemar_p"] < 0.05, "silent": quiet_falls == 0, "quiet_falls": quiet_falls,
+        per.append({"delta": delta, "dangerous": bool(at_least(delta, DANGER)) and c["mcnemar_p"] < 0.05, "silent": quiet_falls == 0, "quiet_falls": quiet_falls,
                     "group": "healthy" if cond["joint"] is None else joint_type(names[cond["joint"]])})
     return per
 
@@ -246,7 +247,7 @@ def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: li
             cells[name] = {"silent_dangerous_found": round(float(np.mean(hit[target])), 4) if target.any() else None,
                            "healthy_false_alarm": round(float(np.mean(hit[is_healthy])), 4) if is_healthy.any() else None}
         out[str(seconds)] = cells
-    first = next((s for s, c in out.items() if (c["model"]["silent_dangerous_found"] or 0) >= 0.8 and (c["model"]["healthy_false_alarm"] or 1) <= 0.10), None)
+    first = next((s for s, c in out.items() if flag_rule(c["model"]["silent_dangerous_found"], c["model"]["healthy_false_alarm"])), None)
     top = out[str(WINDOWS[-1])]["spearman_silent"] if str(WINDOWS[-1]) in out else None
     return {"conditions": per, "masking": masking, "by_window": out,
             "verdicts": {"st1": masking["ci95"] is not None and masking["ci95"][0] > 0.10,

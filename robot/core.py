@@ -105,12 +105,12 @@ def branch(
 
 
 class ForceEpisode(Episode):
-    """A 200 ms horizontal force on the pelvis, giving the run's strength in m/s of impulse per kg."""
+    """A 200 ms horizontal force on the pelvis of `strength` m/s of impulse per kg of `walker.push_mass` (the unloaded robot's mass): the
+    same force whatever the robot carries, so a loaded robot is pushed as hard as an unloaded one, and moved less."""
 
     def __init__(self, walker: Walker, seed: int, strength: float) -> None:
         super().__init__(walker, seed, "force", strength)
-        total_mass = walker.model.body_subtreemass[0]
-        self.force = total_mass * strength * CTRL_HZ / FORCE_ROWS * np.array([np.cos(self.angle), np.sin(self.angle)])
+        self.force = walker.push_mass * strength * CTRL_HZ / FORCE_ROWS * np.array([np.cos(self.angle), np.sin(self.angle)])
 
     def step(self, *, observe: bool = True) -> dict[str, Any]:
         """Advance one control step while applying the 200 ms horizontal force."""
