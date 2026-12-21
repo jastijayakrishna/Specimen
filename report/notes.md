@@ -2675,3 +2675,51 @@ The raw rows reproduce Stage ST's and Stage TW2's recorded counts exactly.
 | Robots with a truncated identification walk | not recorded → 0 | 1 (G1 condition 38) → 1; without it Spearman 0.87, all found |
 
 Only the loaded robots' pushes changed (45 of 240 per walker, all payload or payload-and-fault; the other 195 are bit for bit as in Stage TW). The H1's one lost dangerous robot is one of them: a payload-and-fault robot whose Δ fell from 0.106 to 0.081. The H1's missed dangerous robots are still big knee and ankle frictions (7 of 12 friction robots found), Stage TW's known information limit. With the simulator force out of the identification, no robot's linear program fails, so the no-fit rule fixed for Stage TW2 is never used. Precision at the other flag lines: H1 30%, 45%, 55%, 68%, 82% at 0, 0.025, 0.05, 0.075, 0.10 (found 88%, 88%, 85%, 82%, 70%); G1 26%, 34%, 52%, 63%, 69% (found 100%, 100%, 100%, 95%, 90%).
+
+### Stages TM2 and TP2 results (`results/twin-mismatch2.json`, `results/twin-physics2.json`): read once, 2026-12-21
+
+**TM2: all three verdicts met on both walkers. TP2: G1 misses TP2-2 again, as expected; the H1 now misses TP2-3, which Stage TP met.** No robot is left without a fit, so the no-fit rule is never used.
+
+| | H1: TM → TM2 | G1: TM → TM2 | H1: TP → TP2 | G1: TP → TP2 |
+|---|---|---|---|---|
+| Spearman with Δ | 0.84 → 0.83 | 0.89 → 0.87 | 0.81 → 0.81 | 0.76 → 0.78 |
+| Less the exact twin (95% interval; verdict 2 needs > −0.10) | −0.01 (−0.04–0.02) → −0.00 (−0.04–0.03) | −0.00 (−0.04–0.03) → +0.00 (−0.03–0.04) | −0.04 (−0.09–0.01) → −0.03 (−0.08–0.03) | −0.13 (−0.19 to −0.07) → **−0.09 (−0.15 to −0.03): missed** |
+| Less the unseen look-up (verdict 1 needs > 0) | +0.46 → +0.45 (0.32–0.58) | +0.65 → +0.63 (0.48–0.79) | +0.43 → +0.42 (0.29–0.56) | +0.52 → +0.54 (0.37–0.71) |
+| Dangerous found; healthy flagged; safe changed flagged | 88%; 4%; 2% → 91%; 0%; 4% | 98%; 0%; 0% → 100%; 0%; 0% | 88%; 4%; 4% → 91%; 4%; **15%: missed** | 100%; 0%; 0% → 98%; 0%; 0% |
+| Precision of a flag | 57% → 55% | 54% → 52% | 45% → 38% | 48% → 53% |
+| Three-way, dangerous: flagged / cleared / inconclusive | 22 / 3 / 9 → 22 / 3 / 8 | 36 / 0 / 4 → 36 / 0 / 4 | 25 / 0 / 9 → 27 / 0 / 6 | 35 / 0 / 5 → 34 / 0 / 6 |
+| Three-way, others | 7 / 67 / 85 → 6 / 75 / 80 | 13 / 85 / 64 → 13 / 78 / 71 | 16 / 72 / 71 → 19 / 64 / 78 | 15 / 48 / 99 → 11 / 68 / 83 |
+
+**Diagnosis of the H1's TP2-3 miss.** The 7 safe changed robots flagged (of 48) are all floor or slope robots, none a payload, so the mass-constant fix is not the cause: those robots' own pushes are bit for bit as in Stage TW. With the H1's wrong physics, a floor or slope robot's twin reads +0.035 on average (24 robots; true Δ about 0; the exact twin +0.004, the wrong-mass twin of TM2 +0.010), and a twin's Δ from 160 pushes carries about ±0.03 of push noise. A bias of +0.035 with that noise puts about 3 in 10 of these robots over the 0.05 line: 7 of 24 here; Stage TP's +0.024 put 2 over. All 7 read 0.056–0.093, within 0.045 of the line, and none is dangerous. So the cause is a small systematic bias of wrong physics on robots whose change is in the world, not in the robot, made visible by a bar that sits within one push-noise width of it. The G1's wrong physics shows no such bias (−0.007). It is the same cause as the G1's TP2-2 miss: wrong physics misjudges safe changed robots, never the faulted ones (dangerous found 91% and 98%, healthy robots flagged 4% and 0%). Fix, not run: calibrate the twin's offset on healthy units in the deployment's own conditions, or more twin pushes to shrink the noise; neither touches a dangerous robot's flag.
+
+A pasted outside review quoted Stage TP2's H1 precision (38%) from the stage's output before this result was read here; the verdicts were fixed in advance and no analysis changed.
+
+## Stage TF: the twin's remaining failures fixed (`twin_fix.py`), fixed before any Stage TF simulation ran
+
+Written 2026-12-22, after Stages TW2, TM2, TP2 and PB were read and before TX-FIT and TX-SIM finished. Every failure so far, and what is done about it:
+
+| Failure | Cause | Done |
+|---|---|---|
+| The twin misses big knee and ankle frictions (H1: 5 of 33 dangerous robots) | The friction reading saturates: quiet walking looks the same from about 1× to 2× a joint's working torque | **Fix 1, below** |
+| TP2-3, H1: 7 of 48 safe floor and slope robots flagged | A +0.035 bias of the wrong physics on world changes, plus ±0.03 of twin push noise, against a 0.05 line | **Fix 2, below**, for the noise. The bias is the next row |
+| TP2-2, G1: the ranking of safe changed robots under wrong physics | Wrong physics hides how a payload steadies the G1 | Not fixable here without circularity: fixing it means identifying the physics, and in simulation the true physics would sit in the search space. Needs real data |
+| PB2: the triage still needs 72 (H1) and 103 (G1) real pushes per robot | The twin's own push noise leaves 78 and 101 robots inconclusive | **Fix 2**, rescored as PB2 was |
+| PB1: a sequential test saves only 25% of real pushes | Information limit: a 10-point margin at a 47% healthy fall rate | Not fixable without changing what danger means |
+| MX1 and MP, H1 (the fault-library look-up) | Too few faults of each kind in the library | Superseded by the twin, which needs no library; the look-up's lever (library size) is already measured |
+| MG (margin probe) | The probes carry less than quiet walking | Its pre-registered stop rule applied |
+
+**Fix 1, a friction range ("cannot rule out").** For each walker, in the twin's own model: twins of the healthy robot with friction on one leg joint at 0, 0.25, 0.5, 0.75, 1, 1.5, 2 and 3 times that joint's mean quiet-walking torque, each identified from 4 quiet walks exactly as the robots are (Stage SN2's quiet real-noise fit, the same 6 calibration robots), 4 times on fresh walk seeds. A robot's reading of joint j is consistent with level k if it lies within 2 pooled standard deviations (joint j's, over its levels) of level k's mean reading, and the level's 4 walks all ran to the end (the robot did not fall walking either). For every joint whose highest consistent level is at least 1× its working torque, the robot's worst-case twin takes that friction; if any joint does, the worst-case twin takes 160 pushes on the twin seeds. A robot is **flagged** if its twin's Δ is above 0.05, and **cannot be ruled out** if not but its worst-case twin's Δ is. Library-free: nothing uses a fault's danger or a fault family.
+
+**Fix 2, more twin pushes where they decide.** A twin whose Δ's 95% interval straddles 0.05 after 160 pushes takes 160 more, on new twin seeds, up to 640, until its interval clears the line. The healthy fall chance on the new seeds comes from the same 9 noise streams (Stage HB's rule), in the twin's model.
+
+**Applied to:** Stage TW2's exact twins (fixes 1 and 2), Stage TP2's wrong-physics twins (fix 2), and a **fresh cohort** per walker: 48 robots with one friction fault in a knee or ankle (H1: joints 3, 4, 8, 9; G1: 3, 4, 5, 9, 10, 11) at 1–2 times the joint's working torque, on fresh walk seeds, with their own 24 quiet walks and 160 pushes for their labels (Stage TW2's push seeds and healthy chances, so the labels are measured exactly as the others').
+
+**Verdicts**, each on both walkers:
+- **TF1** (Stage TW2's robots, fixes 1 and 2): dangerous robots flagged or not ruled out ≥ 90%; healthy and safe changed robots flagged or not ruled out ≤ 10% each.
+- **TF2** (the fresh cohort, fixes 1 and 2): Stage TW's flag rule with "flagged or not ruled out" as the flag: ≥ 80% of its dangerous silent robots.
+- **TF3** (Stage TP2's twins, fix 2): TP2-3 met with the extended twins.
+- **TF4** (Stage PB's triage with the fixed exact twins: a twin clears a robot only if its interval lies below 0.05 and it is not "cannot be ruled out"): PB2 met.
+
+Also reported: precision of a flag and of "flagged or not ruled out", the share of other robots not ruled out, pushes added, and the point twin's results on the fresh cohort for comparison.
+
+**Expected:** TF1 met (the range catches most of the H1's five stiff-joint misses at some cost in precision); TF2 uncertain, the point twin missing about half of the fresh cohort's dangerous robots; TF3 met if push noise, not bias, put most of the seven over the line; TF4 met on the H1, missed on the G1. **Honest flag:** TF1 and TF3 reuse robots whose misses motivated the fixes; only the twin seeds are fresh. TF2 is the clean test. The bars (2 standard deviations, 1× working torque, blocks of 160 up to 640) were set here, before any of it ran. Cost: about 4 hours on 18 workers.
