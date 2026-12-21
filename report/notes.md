@@ -2630,3 +2630,48 @@ Also reported, no verdict: the same with the pushes in reverse order; and a held
 **Multiple testing.** Each robot's label is its own test at p < 0.05, about 200 per walker, so a few dangerous labels are expected by chance alone among robots that are not dangerous. Reported, no verdict: the labels with Benjamini-Hochberg adjusted p-values (false discovery rate 0.05 over each walker's robots; Δ ≥ 0.10 unchanged) for Stage TW2 (sign-flip p) and Stage ST (McNemar p): the number dangerous, Stage ST's hidden share, and the twin's found and precision.
 
 **Expected:** most robots are clear-cut, so PB1 should save at least half the pushes; PB2 may miss the 80% on the H1, where the twin's interval clears a few dangerous robots (Stage TW: 4 of 34). BH should drop only borderline labels, a few per walker. **Honest flag:** Stage TW's three-way counts were known when this was written; Stage TW2's were not. The bars are the paper's flag rule and the test's own 5% error, not chosen from data. A minimal increment: standard sequential testing on saved data, the triage being the only new part.
+
+### Stage PB results (`results/certify.json`): read once, 2026-12-21
+
+**PB1 and PB2 missed on both walkers.** The decisions are right; the savings are small.
+
+| | H1 | G1 |
+|---|---|---|
+| Sequential test: mean real pushes (fixed design 160) | 119.5 (reversed order 109.6) | 120.1 (125.1) |
+| Sequential: dangerous missed / others called dangerous | 0 of 33 / 0 of 161 | 0 of 40 / 0 of 162 |
+| Triage (twin first): mean real pushes | 71.9 (74.7) | 102.6 (103.1) |
+| Triage: robots the twin clears | 92 of 194 | 53 of 202 |
+| Triage: dangerous missed / others called dangerous | 3 of 33 (91% found) / 0 | 0 of 40 / 0 |
+| Held out (pushes 1–80 against labels from 81–160): sequential | 70.7 pushes, 80% found, 6.9% others called | 70.1 pushes, 81% found, 4.4% |
+| Held out: fixed 80 pushes | 80% found, 6.9% others called | 81% found, 4.4% |
+| Labels, raw → Benjamini-Hochberg: Stage TW2 dangerous | 33 → 33 | 40 → 40 |
+| Labels, raw → BH: Stage ST dangerous, silent, hidden share | 66, 39, 59.1% → 65, 38, 58.5% | 93, 80, 86.0% → 92, 79, 85.9% |
+
+The raw rows reproduce Stage ST's and Stage TW2's recorded counts exactly.
+
+**Diagnosis.** An information limit, not a flaw of the test. The healthy robot falls on 47% (H1) and 46% (G1) of pushes, where a 0/1 outcome varies most (per-push sd of d 0.39 and 0.35). To rule out Δ ≥ 0.10 for a robot whose Δ is near 0 needs about (2.69 × 0.38 / 0.10)² ≈ 105 pushes, and most robots are not near 0: the others' Δ quartiles are −0.08 to +0.02 (H1) and −0.05 to +0.02 (G1), and the dangerous ones sit just above the 0.10 line, where no number of pushes short of the label's own decides early. About half of all robots reach 160 pushes. The fixed 160-push design is close to the least that a 10-point danger margin at a 47% base rate allows. The held-out check shows the sequential test costs no accuracy (identical calls to a fixed 80-push decision with 12% fewer pushes), so the early stops are safe; they are just rare. The triage does save real pushes (55% on the H1, 36% on the G1) at no false call; its limit is the twin's own push noise: it leaves 78 (H1) and 101 (G1) robots inconclusive.
+
+**BH.** The correction removes one Stage ST label per walker and none of Stage TW2's: a Δ of at least 0.10 over 160 pushes already carries a small p, so all labels but one per walker survive the adjustment. The hidden-fragility shares are unchanged to within one robot.
+
+**A fix to try, not run:** more twin pushes (simulation, no real push) to shrink the twin's inconclusive band; the bias between twin and robot does not shrink, so dangerous robots wrongly cleared could rise (H1: 3 now).
+
+### Stage TW2 results (`results/twin2.json`): read once, 2026-12-21
+
+**All four verdicts met again on both walkers**, inside the 0.03 expected. The corrections cost the twin 0.01 (H1) and 0.02 (G1) of Spearman.
+
+| | H1: TW → TW2 | G1: TW → TW2 |
+|---|---|---|
+| Scored robots, dangerous | 193, 34 → 194, 33 | 202, 40 → 202, 40 |
+| Spearman with Δ | 0.85 → 0.84 | 0.89 → 0.87 |
+| Twin less unseen look-up (95% interval) | +0.47 (0.34–0.60) → +0.45 (0.32–0.58): TW1 met | +0.65 (0.49–0.81) → +0.63 (0.47–0.79): TW1 met |
+| Twin less seen look-up | −0.01 (−0.08–0.05) → −0.01 (−0.08–0.05): TW2 met | +0.09 (0.03–0.16) → +0.07 (0.01–0.14): TW2 met |
+| Dangerous flagged; healthy; safe changed | 85%; 0%; 0% → 85%; 0%; 4%: TW3 met | 100%; 0%; 4% → 100%; 0%; 4%: TW3 met |
+| Combinations' Spearman (TW4, ≥ 0.5) | 0.95 → 0.93 | 0.91 → 0.90 |
+| Label reliability | 0.93 → 0.92 (0.90–0.94) | 0.92 → 0.92 (0.89–0.94) |
+| Flagged: dangerous / not (precision) | 29 / 20 (59%) → 28 / 23 (55%) | 40 / 39 (51%) → 40 / 37 (52%) |
+| Three-way, dangerous: flagged / cleared / inconclusive | 22 / 4 / 8 → 21 / 3 / 9 | 35 / 0 / 5 → 34 / 0 / 6 |
+| Three-way, others | 3 / 88 / 68 → 3 / 89 / 69 | 16 / 60 / 86 → 14 / 53 / 95 |
+| Robots with no fit | 3 (unscored) → 0 | 1 (unscored) → 0 |
+| Robots with a truncated identification walk | not recorded → 0 | 1 (G1 condition 38) → 1; without it Spearman 0.87, all found |
+
+Only the loaded robots' pushes changed (45 of 240 per walker, all payload or payload-and-fault; the other 195 are bit for bit as in Stage TW). The H1's one lost dangerous robot is one of them: a payload-and-fault robot whose Δ fell from 0.106 to 0.081. The H1's missed dangerous robots are still big knee and ankle frictions (7 of 12 friction robots found), Stage TW's known information limit. With the simulator force out of the identification, no robot's linear program fails, so the no-fit rule fixed for Stage TW2 is never used. Precision at the other flag lines: H1 30%, 45%, 55%, 68%, 82% at 0, 0.025, 0.05, 0.075, 0.10 (found 88%, 88%, 85%, 82%, 70%); G1 26%, 34%, 52%, 63%, 69% (found 100%, 100%, 100%, 95%, 90%).
