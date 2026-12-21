@@ -25,14 +25,14 @@ def ranked(p: np.ndarray, s: dict) -> tuple[float, float, float]:
 
 
 def rows(robot: str) -> list[tuple[str, str, tuple[float, float, float]]]:
-    t = read_trials(tw.TRIALS)[robot]
+    t = read_trials(tw.TRIALS2)[robot]
     s = tw.sample(t)
     out = [("Look-up, damage kind in its library", LOOKUP, ranked(np.array(t["lookup"]["seen"], float), s)),
            ("Look-up, damage kind not in its library", LOOKUP, ranked(np.array(t["lookup"]["unseen"], float), s)),
-           ("Twin, exact model", TWIN, ranked(tw.predicted(t["twin_falls"], t["twin_chance"]), s))]
-    for path, label in ((tm.TRIALS, "Twin, wrong masses (±10%) and floor grip"), (tm.P_TRIALS, "Twin, also wrong joint dynamics, contact, solver")):
+           ("Twin, exact model", TWIN, ranked(tw.predicted(t["twin_falls"], t["twin_chance"], t["no_fit"]), s))]
+    for path, label in ((tm.files("tm2")[1], "Twin, wrong masses (±10%) and floor grip"), (tm.files("tp2")[1], "Twin, also wrong joint dynamics, contact, solver")):
         m = read_trials(path)[robot]
-        out.append((label, TWIN, ranked(np.nan_to_num(tw.predicted(m["twin_falls"], m["chance"]), nan=0.0), s)))
+        out.append((label, TWIN, ranked(tw.predicted(m["twin_falls"], m["chance"], 1.0), s)))
     return out
 
 
@@ -44,7 +44,7 @@ def main() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True, layout="constrained")
     for ax, robot, name in zip(axes, ("h1", "g1"), ("Unitree H1", "Unitree G1"), strict=True):
         data = rows(robot)
-        ceiling = read_trials(tw.TRIALS)[robot]
+        ceiling = read_trials(tw.TRIALS2)[robot]
         split = tw.analysed(ceiling)["label_reliability"]["median"]
         ax.axvline(split, color=MUTED, lw=1, ls=(0, (4, 3)))
         ax.text(split - 0.02, len(data) - 0.45, f"label reliability ({split:.2f})", ha="right", va="center", fontsize=8, color=MUTED)

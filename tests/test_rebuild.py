@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from robot import hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_mismatch
+from robot import certify, hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 
 
@@ -69,3 +69,12 @@ def test_stages_id_to_tw(robot: str) -> None:
         assert same(rebuilt(read_trials(stage.TRIALS)[robot]), read_json(stage.OUT)[robot]), stage.__name__
     for stage, out, trials in (("tm", twin_mismatch.OUT, twin_mismatch.TRIALS), ("tp", twin_mismatch.P_OUT, twin_mismatch.P_TRIALS)):
         assert same(twin_mismatch.analysed(read_trials(twin.TRIALS)[robot], read_trials(trials)[robot], stage), read_json(out)[robot]), stage
+    t2 = read_trials(twin.TRIALS2)[robot]
+    assert same(twin.analysed(t2), read_json(twin.OUT2)[robot]), "twin2"
+    for stage in ("tm2", "tp2"):
+        out, trials = twin_mismatch.files(stage)
+        assert same(twin_mismatch.analysed(t2, read_trials(trials)[robot], stage), read_json(out)[robot]), stage
+    s, saved = twin.sample(t2), read_json(certify.OUT)[robot]            # Stage PB; its Stage ST correction reads data/, not rebuilt here
+    rebuilt = {"recorded_order": certify.budget(t2, s, slice(None)), "reverse_order": certify.budget(t2, s, slice(None, None, -1)),
+               "held_out": certify.held_out(t2, s), "corrected_twin": certify.corrected_twin(t2, s)}
+    assert same(rebuilt, {k: saved[k] for k in rebuilt}), "certify"
