@@ -1,4 +1,4 @@
-"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG, TW and TM rebuild from their saved test rows: every count and verdict
+"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG, TW, TM and TP rebuild from their saved test rows: every count and verdict
 exactly, every p value to 1e-9."""
 
 import json
@@ -67,4 +67,5 @@ def test_stages_id_to_tw(robot: str) -> None:
                            (identify_sensed, lambda t: identify_sensed.summarised(robot, t)), (identify_sensed2, lambda t: identify_sensed2.summarised(robot, t)),
                            (margin, margin.analysed), (twin, twin.analysed)):
         assert same(rebuilt(read_trials(stage.TRIALS)[robot]), read_json(stage.OUT)[robot]), stage.__name__
-    assert same(twin_mismatch.analysed(read_trials(twin.TRIALS)[robot], read_trials(twin_mismatch.TRIALS)[robot]), read_json(twin_mismatch.OUT)[robot])
+    for stage, out, trials in (("tm", twin_mismatch.OUT, twin_mismatch.TRIALS), ("tp", twin_mismatch.P_OUT, twin_mismatch.P_TRIALS)):
+        assert same(twin_mismatch.analysed(read_trials(twin.TRIALS)[robot], read_trials(trials)[robot], stage), read_json(out)[robot]), stage

@@ -31,9 +31,8 @@ def rows(robot: str) -> list[tuple[str, str, tuple[float, float, float]]]:
            ("Look-up, damage kind not in its library", LOOKUP, ranked(np.array(t["lookup"]["unseen"], float), s)),
            ("Twin, exact model", TWIN, ranked(tw.predicted(t["twin_falls"], t["twin_chance"]), s))]
     for path, label in ((tm.TRIALS, "Twin, wrong masses (±10%) and floor grip"), (tm.P_TRIALS, "Twin, also wrong joint dynamics, contact, solver")):
-        if path.is_file():
-            m = read_trials(path)[robot]
-            out.append((label, TWIN, ranked(np.nan_to_num(tw.predicted(m["twin_falls"], m["chance"]), nan=0.0), s)))
+        m = read_trials(path)[robot]
+        out.append((label, TWIN, ranked(np.nan_to_num(tw.predicted(m["twin_falls"], m["chance"]), nan=0.0), s)))
     return out
 
 

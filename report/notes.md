@@ -2538,3 +2538,21 @@ Written 2026-12-21. Stage TM's model is wrong only in its masses and floor; its 
 3. **Twins, danger and scoring:** Stage TM's, with the twins and the model's healthy robot simulated under the wrong physics, on the same seeds.
 4. **Verdicts, fixed now, on both walkers:** **TP1**, **TP2** and **TP3** are Stage TM's TM1–TM3 on the wrong-physics twin: minus unseen look-up above 0; minus Stage TW's exact twin above −0.10; TW3's flag rule.
 5. **Expected:** the healthy baseline from the same wrong physics should cancel much of the shift (the screen moved healthy push falls by 9–12 of 72), but faults now act on different joint dynamics, so the ranking should fall more than in Stage TM. Guess: Spearman drops by 0.05–0.20; TP1 met; TP2 and TP3 uncertain, H1 the likelier miss. **Honest flag:** the robot and the model still share the MuJoCo engine; these are errors in MuJoCo's parameters and solver settings, not a different contact model. A different engine (the walkers were trained in Isaac Gym) needs a GPU simulator this laptop cannot run. Cost: about 2.5 hours on 18 workers.
+
+## Stage TP results (`results/twin-physics.json`): read once, 2026-12-21
+
+TP1 and TP3 met on both walkers; **TP2 met on H1 and missed on G1.**
+
+| | H1 | G1 |
+|---|---|---|
+| Wrong-physics twin, Spearman | 0.81 | 0.76 |
+| Stage TM's wrong-model twin / Stage TW's exact twin | 0.84 / 0.85 | 0.89 / 0.89 |
+| **TP2:** wrong-physics minus exact, 95% interval | −0.04 (−0.09, +0.01), met | **−0.13 (−0.19, −0.07), missed** |
+| **TP1:** wrong-physics minus unseen look-up | +0.43 (+0.30, +0.57) | +0.52 (+0.35, +0.70) |
+| **TP3:** dangerous found; healthy, safe changed flagged | 88%; 4%, 4% | 100%; 0%, 0% |
+| Model's healthy fall chance, true physics → wrong | 0.54 → 0.49 | 0.40 → 0.56 |
+| Mean fit change: strength, friction, payload | 0.02, 0.48 N m, 0.76 kg | 0.02, 0.31 N m, 0.16 kg |
+
+**Diagnosis of the G1 miss.** The identification is not the cause: after calibration the fits moved little (strength 0.02, friction 0.3 N m). The twin's simulation is: its predictions keep only 0.78 Spearman with the exact twin's (Stage TM's: 0.90). Split by what the robots carry, the loss is almost all in the safe changed robots. Among the faulted robots (weaker, stiffer, both, fault plus payload) the ranking goes 0.87 → 0.81 (−0.06, inside the 0.10 allowed). Among the 48 safe changed robots (payload, floor, slope) it goes 0.89 → 0.13. The cause is the payload: on the true G1 a 1–3 kg payload makes it steadier (danger −0.12 on average), the exact twin reproduces that (−0.07), and under the wrong physics the twin loses it (−0.01; its predictions keep 0.23 of the exact twin's slope). With those safe robots placed near zero, among mildly faulted ones, the pooled ranking falls. On H1, whose healthy fall chance moved less (−5 points against G1's +15), each kind's predictions keep the exact twin's slope (0.84–1.17 on all but slope robots). No twin saturated (none falls on 95% of its pushes).
+
+**What it means.** The flag decision survives wrong physics on both walkers (TP3): every dangerous G1 robot is found, and none healthy or safe is flagged. What does not survive on the G1 is the ordering among safe robots, which depends on how a payload changes the walker's dynamics, and that is exactly what the wrong contact and joint dynamics change. A fix would have to make the model's physics right (calibrating it against a real healthy unit's pushes, for example); it would reorder only robots that are not dangerous, so it was not run.

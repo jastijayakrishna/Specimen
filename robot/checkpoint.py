@@ -166,10 +166,13 @@ def unthrottled() -> None:
     which cores run the work, never its numbers."""
     if sys.platform == "win32":
         import ctypes
+        import warnings
 
         kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p   # a 64-bit handle; the default int cuts it to an invalid one
         state = (ctypes.c_ulong * 3)(1, 0x1 | 0x4, 0)   # version 1; execution speed and timer resolution controlled, neither throttled
-        kernel.SetProcessInformation(kernel.GetCurrentProcess(), 4, ctypes.byref(state), ctypes.sizeof(state))   # 4: ProcessPowerThrottling
+        if not kernel.SetProcessInformation(ctypes.c_void_p(kernel.GetCurrentProcess()), 4, ctypes.byref(state), ctypes.sizeof(state)):
+            warnings.warn("could not turn off power throttling: this pool may run on the efficiency cores only", stacklevel=1)
 
 
 class Checkpoint:

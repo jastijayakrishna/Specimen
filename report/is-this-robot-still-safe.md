@@ -4,7 +4,7 @@
 
 ## Abstract
 
-A legged robot with a worn or damaged joint can walk normally and still fall far more often when it is pushed. We measure this *hidden fragility* on two humanoids (Unitree H1 and G1) running their manufacturer's learned walking policies, unchanged, in simulation. Across hundreds of single-joint faults, 57% (H1) and 86% (G1) of the faults that make a robot significantly more likely to fall under a push never cause a fall in 24 quiet walks. A walk test does not reveal them. Comparing a robot's walking with a library of simulated faults predicts its danger well when the library already holds that kind of damage (Spearman 0.86 and 0.80), but poorly when it does not (0.38 and 0.24). We borrow a practice from bridge engineering instead: estimate the robot's physical changes from what it senses during 40 s of quiet walking, build a simulated *twin* with exactly those changes, and push the twin rather than the robot. With no fault library, the twin ranks danger at 0.85 (H1) and 0.89 (G1), close to the 0.93 and 0.92 that the measurement noise allows, finds 85% and 100% of the dangerous robots, and flags no healthy robot. Built on a model whose masses are off by up to 10% and whose floor grip is wrong, the twin ranks danger at 0.84 and 0.89. All experiments were pre-registered and every result, including the failures, is recorded with the code that rebuilds it.
+A legged robot with a worn or damaged joint can walk normally and still fall far more often when it is pushed. We measure this *hidden fragility* on two humanoids (Unitree H1 and G1) running their manufacturer's learned walking policies, unchanged, in simulation. Across hundreds of single-joint faults, 57% (H1) and 86% (G1) of the faults that make a robot significantly more likely to fall under a push never cause a fall in 24 quiet walks. A walk test does not reveal them. Comparing a robot's walking with a library of simulated faults predicts its danger well when the library already holds that kind of damage (Spearman 0.86 and 0.80), but poorly when it does not (0.38 and 0.24). We borrow a practice from bridge engineering instead: estimate the robot's physical changes from what it senses during 40 s of quiet walking, build a simulated *twin* with exactly those changes, and push the twin rather than the robot. With no fault library, the twin ranks danger at 0.85 (H1) and 0.89 (G1), close to the 0.93 and 0.92 that the measurement noise allows, finds 85% and 100% of the dangerous robots, and flags no healthy robot. Built on a model whose masses are off by up to 10% and whose floor grip is wrong, the twin ranks danger at 0.84 and 0.89. With wrong joint dynamics, contact stiffness and solver as well, it still flags 88% and 100% of the dangerous robots with at most 4% false alarms, but its ranking falls to 0.81 and 0.76, on the G1 by more than the 0.10 we allowed. All experiments were pre-registered and every result, including the failures, is recorded with the code that rebuilds it.
 
 ## 1. The problem: danger that a walk test cannot see
 
@@ -94,6 +94,17 @@ A maker never has the robot's exact model. Stage TM gives the whole pipeline a w
 
 All three pre-registered verdicts were met ([results](notes.md#stage-tm-results-resultstwin-mismatchjson-read-once-2026-12-21)). The model error barely reaches the ranking because it cancels twice. Calibrating on healthy robots that were identified with the same wrong model removes its shared offset from the fits: strengths moved by 0.004 on average, frictions by 0.05 N m. And the danger is a difference from the same model's healthy robot, whose fall chance moved by 6 points, as the twins' did. Every robot whose flag changed sits within 0.04 of the flag line on both models, which is the twin's own 160-push noise.
 
+**Wrong physics as well (Stage TP).** A simulator also gets the joints' reflected inertia and damping, the contact stiffness and the solver wrong. Stage TP adds those errors to Stage TM's model: leg armature ×3, leg damping 1.0 N m s/rad (true 0.001), contact time constant 0.005 s (true 0.02), the implicit-fast integrator and the elliptic friction cone. This was the harshest of three screened levels under which the healthy walker still walks; it moves the healthy fall chance by −5 (H1) and +15 (G1) points. The robot's own walks stay in the true physics.
+
+| | H1 | G1 |
+|---|---|---|
+| Twin, wrong physics (Spearman) | 0.81 | 0.76 |
+| Wrong physics minus exact, 95% interval | −0.04 (−0.09, +0.01) | **−0.13 (−0.19, −0.07)** |
+| Wrong physics minus unseen look-up | +0.43 (+0.30, +0.57) | +0.52 (+0.35, +0.70) |
+| Dangerous found; healthy, safe changed flagged | 88%; 4%, 4% | 100%; 0%, 0% |
+
+Two of three verdicts were met on both robots; the third (within 0.10 of the exact twin) was met on the H1 and missed on the G1 ([results](notes.md#stage-tp-results-resultstwin-physicsjson-read-once-2026-12-21)). The diagnosis is specific. The fits barely moved (strength 0.02, friction 0.3 N m), so identification is not the cause; the twin's simulation is. Among the faulted G1 robots the ranking held (0.87 → 0.81). Among its 48 safe changed robots it collapsed (0.89 → 0.13), because on the true G1 a payload makes the robot steadier and under the wrong physics the twin no longer shows it. The flag decision survived: every dangerous robot found, no healthy or safe robot flagged. Ordering robots that are not dangerous needs the model's dynamics to be right.
+
 ## 7. Where it fails, and why
 
 - **Heavy friction in H1's knees and ankles.** All five dangerous robots the H1 twin missed have a stiff knee or ankle (danger +13 to +19 points; twin −7 to +3). The estimate puts the friction on the right joint every time but reads 48–55 N m as 10–16. Throwaway checks show why: past about 20 N m the estimate stops rising, at every smoothing width tried (σ = 1–5 steps), and the joint's tracking lag stays flat from 30 to 60 N m while the danger climbs from 0 to +15 points. With perfect, unsmoothed sensors the estimate still rises (32–47 N m at 50–60). This is an information limit of quiet walking with realistic sensors, not a bug, and it says how much better the encoders would have to be.
@@ -103,7 +114,7 @@ All three pre-registered verdicts were met ([results](notes.md#stage-tm-results-
 
 ## 8. Limitations
 
-- **Simulation only.** No real robot was used. The twin and the robot are simulated by the same engine; Section 6 makes the twin's masses and floor grip wrong, but not the engine itself.
+- **Simulation only.** No real robot was used. The twin and the robot are simulated by the same engine; Section 6 makes the twin's masses, floor grip, joint inertia and damping, contact stiffness and solver wrong, but not the engine itself.
 - **Three kinds of change.** Weaker motors, dry friction and payload. Backlash, encoder offsets, heat, cable damage and sensor faults are not in the twin's parameters.
 - **One push strength (1.25)** and flat ground; one walking policy per robot.
 - **The labels come from simulation** too. Whether simulated danger matches real danger is the open question that only hardware answers.
