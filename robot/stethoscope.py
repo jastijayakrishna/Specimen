@@ -12,6 +12,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
+import mujoco
 import numpy as np
 from scipy.stats import binomtest, spearmanr
 
@@ -55,13 +56,15 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
         m = walker.model
         dofs = m.jnt_dofadr[m.actuator_trnid[: walker.legs, 0]]
         worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy(), mu=walker.friction,
-                      mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy())
+                      mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy(),
+                      physics=(m.dof_armature.copy(), m.dof_damping.copy(), m.geom_solref.copy(), int(m.opt.integrator), int(m.opt.cone)))
     w, dofs = worker["walker"], worker["dofs"]
     w.model.actuator_gainprm[: w.legs, 0] = 1.0
     w.model.dof_frictionloss[dofs] = worker["friction"]
     w.default = worker["default"].copy()
     w.friction, w.down = worker["mu"], None
     w.model.body_mass[:], w.model.body_inertia[:], w.model.opt.gravity[:] = worker["mass"], worker["inertia"], worker["gravity"]
+    w.model.dof_armature[:], w.model.dof_damping[:], w.model.geom_solref[:], w.model.opt.integrator, w.model.opt.cone = worker["physics"]
     benign(w, condition.get("benign", {}))
     for f in condition.get("faults", [condition]):     # one fault, or several in different joints
         if f["kind"] == "strength":
@@ -75,7 +78,8 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
 
 def benign(w: Any, b: dict[str, Any]) -> None:
     """Changes a healthy robot meets: floor friction scaled; a slope (degrees, uphill direction), as tilted gravity read truly by the
-    gravity sensor; a payload (kg) on the pelvis, which carries the upper body; every body's mass and inertia scaled by 0.9-1.1 from a seed."""
+    gravity sensor; a payload (kg) on the pelvis, which carries the upper body; every body's mass and inertia scaled by 0.9-1.1 from a seed;
+    a wrong physics model (`physics`)."""
     m = w.model
     w.friction *= b.get("floor", 1.0)
     if "slope" in b:
@@ -88,6 +92,18 @@ def benign(w: Any, b: dict[str, Any]) -> None:
         scale = np.random.default_rng(b["masses"]).uniform(0.9, 1.1, m.nbody)
         m.body_mass[:] *= scale
         m.body_inertia[:] *= scale[:, None]
+    if "physics" in b:
+        physics(m, w.legs, b["physics"])
+
+
+def physics(m: Any, legs: int, p: dict[str, float]) -> None:
+    """Leg armature scaled, leg damping set (N m s/rad), every contact's time constant set (s), the implicit-fast integrator and the
+    elliptic friction cone in place of Euler and the pyramid."""
+    dofs = m.jnt_dofadr[m.actuator_trnid[:legs, 0]]
+    m.dof_armature[dofs] *= p["armature"]
+    m.dof_damping[dofs] = p["damping"]
+    m.geom_solref[:, 0] = p["contact"]
+    m.opt.integrator, m.opt.cone = mujoco.mjtIntegrator.mjINT_IMPLICITFAST, mujoco.mjtCone.mjCONE_ELLIPTIC  # type: ignore[attr-defined]
 
 
 def quiet_torque(task: tuple[str, int]) -> np.ndarray:

@@ -3,6 +3,7 @@
 import gzip
 import json
 import os
+import sys
 import tempfile
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -160,6 +161,17 @@ def digest(paths: Iterable[Path | str]) -> str:
     return hashed.hexdigest()
 
 
+def unthrottled() -> None:
+    """Windows 11 runs windowless processes in efficiency mode, on its efficiency cores only: a pool ran 3.7x slower. Opt out. Changes
+    which cores run the work, never its numbers."""
+    if sys.platform == "win32":
+        import ctypes
+
+        kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        state = (ctypes.c_ulong * 3)(1, 0x1 | 0x4, 0)   # version 1; execution speed and timer resolution controlled, neither throttled
+        kernel.SetProcessInformation(kernel.GetCurrentProcess(), 4, ctypes.byref(state), ctypes.sizeof(state))   # 4: ProcessPowerThrottling
+
+
 class Checkpoint:
     """Resumable JSON checkpoint storing a frozen protocol plan and per-cohort row lists."""
 
@@ -192,7 +204,7 @@ class Checkpoint:
 
     def collect_in(self, part: str, tasks: Sequence[Any], record: Callable[[Any], Any], workers: int) -> list[Any]:
         """collect, with the remaining tasks run by `record` in a pool of `workers` processes."""
-        with ProcessPoolExecutor(workers) as pool:
+        with ProcessPoolExecutor(workers, initializer=unthrottled) as pool:
             results = iter(pool.map(record, tasks[len(self.rows.get(part, [])):]))
             return self.collect(part, tasks, lambda _: next(results))
 
