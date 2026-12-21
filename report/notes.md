@@ -495,7 +495,7 @@ The rule left out 16 of the G1's 450 runs (12 with the alarm before the push, 4 
 
 **What the first render got wrong,** found by looking at frames of it: every H1 panel was black, because the G1's renderer was closed after the H1's had been made. The renderer is now closed first, and a black picture stops the program. The camera was also raised so that the dark H1 stands against the floor and not the black sky.
 
-The video is 66 s, 1280 × 720, 25 frames a second, real time. `report/push_pair.gif` is its first clip at half size and a third of the frames.
+The video is 66 s, 1280 × 720, 25 frames a second, real time. `report/push_pair.gif` is its first clip at half size and a third of the frames. Neither file is kept in the repository: `python -m robot.video` writes both.
 
 ## Stage H: sideways pushes (`sideways.py`), fixed before any outcome was seen
 

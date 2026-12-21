@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/ruff-action@v3
         with:
-          args: "check robot report tests paper replay.py"
+          args: "check robot report tests replay.py"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

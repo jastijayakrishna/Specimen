@@ -13,3 +13,6 @@ application/
 .coverage
 htmlcov/
 .claude/
+paper/
+report/push_pair.gif
+report/push_pairs.mp4
