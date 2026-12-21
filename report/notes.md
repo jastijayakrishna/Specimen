@@ -2723,3 +2723,46 @@ Written 2026-12-22, after Stages TW2, TM2, TP2 and PB were read and before TX-FI
 Also reported: precision of a flag and of "flagged or not ruled out", the share of other robots not ruled out, pushes added, and the point twin's results on the fresh cohort for comparison.
 
 **Expected:** TF1 met (the range catches most of the H1's five stiff-joint misses at some cost in precision); TF2 uncertain, the point twin missing about half of the fresh cohort's dangerous robots; TF3 met if push noise, not bias, put most of the seven over the line; TF4 met on the H1, missed on the G1. **Honest flag:** TF1 and TF3 reuse robots whose misses motivated the fixes; only the twin seeds are fresh. TF2 is the clean test. The bars (2 standard deviations, 1× working torque, blocks of 160 up to 640) were set here, before any of it ran. Cost: about 4 hours on 18 workers.
+
+## Stages TX-FIT and TX-SIM results (`results/twin-physics-fit.json`, `results/twin-physics-sim.json`), read once 2026-12-22
+
+No verdicts were fixed for these two (they say where Stage TP2's loss comes from); the flag-rule booleans the script prints are the shared code's and are not verdicts. Every robot had a fit. Spearman with Δ, against the exact twin (95% interval of the difference), and the flag rule's three shares:
+
+| Walker | Arm | Spearman | minus exact twin | found | healthy flagged | safe changed flagged |
+|---|---|---|---|---|---|---|
+| H1 | exact (TW2) | 0.835 | — | 85% | 0% | 4% |
+| H1 | both wrong (TP2) | 0.806 | −0.03 (−0.08 to +0.03) | 91% | 4% | **15%** |
+| H1 | identification wrong (TX-FIT) | 0.833 | −0.00 (−0.04 to +0.03) | 91% | **17%** (4 of 24) | **10%** |
+| H1 | simulation wrong (TX-SIM) | 0.837 | +0.00 (−0.04 to +0.05) | 91% | 0% | 2% |
+| G1 | exact (TW2) | 0.868 | — | 100% | 0% | 4% |
+| G1 | both wrong (TP2) | 0.783 | **−0.09 (−0.15 to −0.03)** | 98% | 0% | 0% |
+| G1 | identification wrong (TX-FIT) | 0.853 | −0.01 (−0.05 to +0.02) | 100% | **13%** (3 of 24) | 4% |
+| G1 | simulation wrong (TX-SIM) | 0.739 | **−0.13 (−0.20 to −0.06)** | 95% | 0% | 0% |
+
+Mean predicted Δ of the 24 floor and slope robots (all safe) and of the 24 healthy robots:
+
+| Walker | | exact | TP2 | TX-FIT | TX-SIM |
+|---|---|---|---|---|---|
+| H1 | floor and slope | +0.004 | +0.035 (7 over 0.05) | +0.029 (5 over) | +0.014 (1 over) |
+| H1 | healthy | −0.006 | +0.027 | +0.018 | +0.010 |
+| G1 | floor and slope | +0.029 | −0.007 | +0.030 | −0.030 |
+| G1 | healthy | +0.020 | −0.014 | +0.025 | −0.030 |
+
+**Diagnosis.**
+- **G1's ranking loss is the simulator's** (TX-SIM −0.13, TX-FIT −0.01), as Stage TP's diagnosis said. The payload kind carries it: Spearman over the 24 loaded robots is 0.88 exact, 0.56 TX-FIT, −0.16 TX-SIM. This is the circular row of Stage TF's table and stays there.
+- **H1's false flags are the identification's, not push noise.** The wrong physics in the inverse dynamics spreads the fits (the flagged healthy robots read strength losses of 0.02–0.06 on some joint against 0.004–0.014 in the exact model). The twin keeps only the positive part of each fit (`tw.twin`: no joint stronger than healthy, no negative friction), so a wider spread around zero becomes more simulated damage and more falls. The +0.029 shift of the floor and slope robots under TX-FIT is that; the simulator adds +0.014 on top. On the G1, the two errors pull opposite ways and nearly cancel under TP2, so the G1 flags were right for the wrong reason.
+- **Consequence for Stage TF (pre-registered before this was read):** its Fix 2 (more twin pushes) removes push noise, not this shift, so TF3 is expected to miss. Stage TC, below, is the fix for the shift.
+
+## Stage TC: the twin calibrated against twins of known-healthy robots (`twin_calibrate.py`), fixed before any Stage TC simulation ran
+
+Written 2026-12-22, after Stages TX-FIT and TX-SIM were read and before any Stage TF result was read. Stage SN2 already removes the mean fit of 6 known-healthy robots from every fit. Stage TC does the same one step later, on what is actually decided: the twin's Δ.
+
+**Rule.** Per walker and per configuration (exact, as Stage TW2; wrong physics in both identification and simulation, as Stage TP2): 24 new healthy robots (condition indices 2000–2023, fresh walk seeds), each fitted from its own 4 quiet walks with the configuration's identification model, corrected by the configuration's own 6 calibration robots (the robots' correction), turned into a twin exactly as a robot's is, and pushed 160 times on the twin seeds against the configuration's healthy fall chance. The **shift** is the mean of their 24 Δ. A robot's **calibrated** Δ is its twin's Δ minus the shift; a robot with no fit stays flagged. A constant shift leaves every Spearman unchanged. Library-free: it uses only robots known to be healthy, as a new robot is on delivery.
+
+**Verdicts**, each on both walkers:
+- **TC1** (Stage TP2's twins): Stage TW's flag rule (≥ 80% of dangerous flagged, ≤ 10% of healthy and of safe changed) met with the calibrated Δ.
+- **TC2** (Stage TW2's exact twins): the flag rule still met with the calibrated Δ.
+
+Also reported: each shift with its 95% interval over the 24, the three-way decisions with the shift applied, and precision.
+
+**Expected:** H1 wrong-physics shift about +0.02 to +0.03, removing most of the seven safe flags (TC1 met on the H1, narrowly); G1 wrong-physics shift slightly negative, which adds flags (TC1 on the G1 uncertain); exact shifts near 0 on the H1 and about +0.02 on the G1 (TC2 met on both). **Honest flag:** the expected shifts come from the 24 scored healthy robots read above; the 24 calibration robots are new, so the shift itself is measured independently of every scored robot. The scored robots are the same ones whose flags motivated the fix. Cost: 48 fits and about 7,700 twin pushes per walker, about 1 hour on 18 workers, after Stage TF.

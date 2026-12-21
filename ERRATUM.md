@@ -24,7 +24,7 @@ Stages TW, TM and TP were rerun with all three fixes, on the same robots and see
 | Twin, wrong physics as well: Spearman | 0.81 / 0.76 | 0.81 / 0.78 |
 | Twin, wrong physics: verdicts | G1 ranking missed | G1 ranking missed again; **H1 flag verdict now missed**: 7 of 48 safe robots on a different floor or slope flagged (15%, against 10% allowed), none dangerous |
 
-The H1's new miss is a bias that was there before: the wrong physics reads floor and slope robots too dangerous (+0.024 before, 2 robots over the line; +0.035 after, with refitted twins, 7 over). Those robots' own pushes are unchanged, and none carries a load. Twin push noise decides which of them cross ([diagnosis](report/notes.md#stages-tm2-and-tp2-results-resultstwin-mismatch2json-resultstwin-physics2json-read-once-2026-12-21)).
+The H1's new miss is a bias that was there before: the wrong physics reads floor and slope robots too dangerous (+0.024 before, 2 robots over the line; +0.035 after, with refitted twins, 7 over). Those robots' own pushes are unchanged, and none carries a load. Most of the bias comes from identifying with the wrong physics, not from simulating with it ([split](report/notes.md#stages-tx-fit-and-tx-sim-results-resultstwin-physics-fitjson-resultstwin-physics-simjson-read-once-2026-12-22)); twin push noise decides which robots cross ([diagnosis](report/notes.md#stages-tm2-and-tp2-results-resultstwin-mismatch2json-resultstwin-physics2json-read-once-2026-12-21)).
 
 ## Wording corrected
 

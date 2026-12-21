@@ -71,7 +71,7 @@ def test_stages_id_to_tw(robot: str) -> None:
         assert same(twin_mismatch.analysed(read_trials(twin.TRIALS)[robot], read_trials(trials)[robot], stage), read_json(out)[robot]), stage
     t2 = read_trials(twin.TRIALS2)[robot]
     assert same(twin.analysed(t2), read_json(twin.OUT2)[robot]), "twin2"
-    for stage in ("tm2", "tp2"):
+    for stage in ("tm2", "tp2", "tx-fit", "tx-sim"):
         out, trials = twin_mismatch.files(stage)
         assert same(twin_mismatch.analysed(t2, read_trials(trials)[robot], stage), read_json(out)[robot]), stage
     s, saved = twin.sample(t2), read_json(certify.OUT)[robot]            # Stage PB; its Stage ST correction reads data/, not rebuilt here
