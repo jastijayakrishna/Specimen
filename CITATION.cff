@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Specimen: a frozen humanoid walker that learns to recover from its own falls"
+title: "Is this robot still safe? Predicting a humanoid's hidden fall risk from its own quiet walking"
 authors:
   - given-names: "Jaya Krishna"
     family-names: "J"
-date-released: 2026-12-12
+date-released: 2026-12-21
 license: MIT
 repository-code: "https://github.com/jastijayakrishna/Specimen"

@@ -1,19 +1,21 @@
 """Keep all research report tables and headline claims synchronized with saved result JSONs."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from report import rebuild_recovery_figure, rebuild_speed_transfer_figure
+from report import rebuild_safety_figure
+from report.recovery import rebuild_recovery_figure, rebuild_speed_transfer_figure
 
 ROOT = Path(__file__).parents[1]
-REPORT_DIR = ROOT / "report"
+REPORT_DIR = ROOT / "report" / "recovery"
 RESULTS = ROOT / "results"
 
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+LEARNED_RECOVERY = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
 RECOVERY = json.loads((RESULTS / "self_found.json").read_text(encoding="utf-8"))
 VALIDATION_PILOT = json.loads((RESULTS / "validation-pilot.json").read_text(encoding="utf-8"))
 VALIDATION_FRESH = json.loads((RESULTS / "validation-fresh.json").read_text(encoding="utf-8"))
@@ -31,7 +33,7 @@ def pct(n: int) -> str:
 
 
 @pytest.mark.parametrize(("robot", "hand"), [("g1", "quicker"), ("h1", "with_it_quick")])
-def test_readme_matches_the_ten_second_results(robot: str, hand: str) -> None:
+def test_learned_recovery_report_matches_the_ten_second_results(robot: str, hand: str) -> None:
     watch = RECOVERY[robot]["watched_10_s"]
     assert watch["alarm_states"] == watch["runs"] == 600
     assert all(practice["adopted"] for practice in RECOVERY[robot]["practices"].values())
@@ -39,7 +41,7 @@ def test_readme_matches_the_ten_second_results(robot: str, hand: str) -> None:
     falls = sorted(watch["falls"][name] for name in RECOVERY[robot]["practices"])
     row = (f"| 600 | {pct(before)} ({before}) | {pct(falls[0])[:-1]}–{pct(falls[-1])} ({falls[0]}–{falls[-1]}) | "
            f"| Met; hand-written best {pct(watch['falls'][hand])}")
-    assert row in README
+    assert row in LEARNED_RECOVERY
 
 
 def test_validation_report_matches_saved_pilot_fresh_and_search_results() -> None:
@@ -175,6 +177,7 @@ def test_lateral_recovery_report_matches_saved_results() -> None:
 
 def test_figure_rebuild_scripts_respect_output_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for mod, filename in (
+        (rebuild_safety_figure, "safety.png"),
         (rebuild_recovery_figure, "recovery.png"),
         (rebuild_speed_transfer_figure, "speed.png"),
     ):
@@ -182,3 +185,28 @@ def test_figure_rebuild_scripts_respect_output_path(tmp_path: Path, monkeypatch:
         monkeypatch.setattr(sys, "argv", ["prog", "--output", str(out)])
         mod.main()
         assert out.is_file() and out.stat().st_size > 1000
+
+
+def anchors(path: Path) -> set[str]:
+    """GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens, repeats numbered."""
+    text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+    seen: dict[str, int] = {}
+    out = set()
+    for heading in re.findall(r"^#{1,6} (.+)$", text, flags=re.M):
+        slug = re.sub(r"[^\w\- ]", "", heading.replace("`", "").replace("*", "").strip().lower()).replace(" ", "-")
+        n = seen[slug] = seen.get(slug, -1) + 1
+        out.add(f"{slug}-{n}" if n else slug)
+    return out
+
+
+@pytest.mark.parametrize("doc", [ROOT / "README.md", *sorted((ROOT / "report").rglob("*.md"))], ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_every_relative_link_and_anchor_resolves(doc: Path) -> None:
+    text = re.sub(r"```.*?```", "", doc.read_text(encoding="utf-8"), flags=re.S)
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        path, _, anchor = target.partition("#")
+        linked = (doc.parent / path).resolve() if path else doc
+        assert linked.exists(), f"{doc.name}: {target}"
+        if anchor and linked.suffix == ".md":
+            assert anchor in anchors(linked), f"{doc.name}: {target}"

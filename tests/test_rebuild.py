@@ -1,4 +1,4 @@
-"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG and TW rebuild from their saved test rows: every count and verdict
+"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG, TW and TM rebuild from their saved test rows: every count and verdict
 exactly, every p value to 1e-9."""
 
 import json
@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from robot import hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin
+from robot import hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 
 
@@ -67,3 +67,4 @@ def test_stages_id_to_tw(robot: str) -> None:
                            (identify_sensed, lambda t: identify_sensed.summarised(robot, t)), (identify_sensed2, lambda t: identify_sensed2.summarised(robot, t)),
                            (margin, margin.analysed), (twin, twin.analysed)):
         assert same(rebuilt(read_trials(stage.TRIALS)[robot]), read_json(stage.OUT)[robot]), stage.__name__
+    assert same(twin_mismatch.analysed(read_trials(twin.TRIALS)[robot], read_trials(twin_mismatch.TRIALS)[robot]), read_json(twin_mismatch.OUT)[robot])

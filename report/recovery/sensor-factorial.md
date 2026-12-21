@@ -66,10 +66,10 @@ Noise reduced Specimen's advantage over gyro by 10.2 points on G1 (exploratory p
 
 On the primary holdout, a hindsight choice across carry on, gyro, and Specimen could save at most seven extra G1 cases (2.7 points) and 18 H1 cases (7.0 points) versus gyro. This is a descriptive ceiling for these three evaluated options on these episodes. For G1, improving beyond the five-point target on these cases would require another action or timing option.
 
-The bundled [1,312 episode records](../results/sensor-factorial-trials.csv) include feasibility, disturbed, and quiet cases. The [frozen plan and result bundle](../results/sensor-factorial.json) includes paired intervals, misses, fall counts, and tracking costs. Check the paired counts and factorial point estimates with the Python standard library:
+The bundled [1,312 episode records](../../results/sensor-factorial-trials.csv) include feasibility, disturbed, and quiet cases. The [frozen plan and result bundle](../../results/sensor-factorial.json) includes paired intervals, misses, fall counts, and tracking costs. Check the paired counts and factorial point estimates with the Python standard library:
 
 ```bash
-python report/check_sensor_factorial.py
+python report/recovery/check_sensor_factorial.py
 ```
 
 ## Next experiment for a research portfolio

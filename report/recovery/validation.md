@@ -58,7 +58,7 @@ Each cell lists falls for carry on / gyro / Specimen out of 12. These cases were
 | Exact contact, full noise | 8 / 5 / 4 | 4 / 4 / 4 |
 | Estimated contact, full noise | 8 / 5 / 5 | 4 / 5 / 4 |
 
-On G1, estimated contact alone erased the two-fall advantage over gyro. On H1, noise alone erased the three-fall advantage. These are descriptive findings from 12 paired cases per robot. [Pilot summary](../results/validation-pilot.json)
+On G1, estimated contact alone erased the two-fall advantage over gyro. On H1, noise alone erased the three-fall advantage. These are descriptive findings from 12 paired cases per robot. [Pilot summary](../../results/validation-pilot.json)
 
 ### Fresh finite-duration forces with estimated contact and noise
 
@@ -76,7 +76,7 @@ Both triggers fired on 3 of 60 calibration episodes per robot. The disturbed tes
 | H1 gyro | 9 / 1 | 0 | 1 | 5 | 0.011 / 0.091 |
 | H1 Specimen | 10 / 4 | 9 | 0 | 2 | 0.005 / 0.099 |
 
-No quiet episode fell, and none of the nine H1 cases where Specimen missed fell under carry on. Neither robot passed the predeclared Specimen-versus-gyro rule. The numerical gap between the triggers came entirely from the weakest tested force on each robot. The 20 strongest G1 cases all fell under every rule. The fresh study changes sensing and disturbance together, so it cannot isolate the cause of the lost trigger advantage. [Fresh-test summary](../results/validation-fresh.json)
+No quiet episode fell, and none of the nine H1 cases where Specimen missed fell under carry on. Neither robot passed the predeclared Specimen-versus-gyro rule. The numerical gap between the triggers came entirely from the weakest tested force on each robot. The 20 strongest G1 cases all fell under every rule. The fresh study changes sensing and disturbance together, so it cannot isolate the cause of the lost trigger advantage. [Fresh-test summary](../../results/validation-fresh.json)
 
 ### G1 matched-budget search pilot
 
@@ -88,6 +88,6 @@ Each of the two seed blocks used 144 practice episodes per method. Each confirma
 | Static | 134 / 128 | 22 / 23 and 21 / 24 | 0 / 2 | 36 / 36 |
 | Contextual | 135 / 127 | 23 / 23 and 21 / 24 | 0 / 2 | 36 / 36 |
 
-All six runs used the carry-on fallback at test. The identical holdout counts measure that fallback in a high-fall setting. The experiment gives practice costs and confirmation results at this budget. It leaves the relative effectiveness of the unadopted finalists open. [Search comparison data](../results/search-comparison.json)
+All six runs used the carry-on fallback at test. The identical holdout counts measure that fallback in a high-fall setting. The experiment gives practice costs and confirmation results at this budget. It leaves the relative effectiveness of the unadopted finalists open. [Search comparison data](../../results/search-comparison.json)
 
 The reproducibility rerun reproduced every archived search result and also evaluated each rejected finalist on the same 36 holdout cases. Thompson finalists fell 33 and 33 times, static finalists fell 31 and 30 times, and contextual finalists fell 33 and 33 times. These are diagnostic comparisons on the shared, high-fall holdout. The adopted-policy result and the original confirmation rule are unchanged.

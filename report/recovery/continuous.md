@@ -1,6 +1,6 @@
 # Recovery during unannounced changes (exploratory pilot)
 
-This pilot was not pre-registered in the [experiment log](notes.md), and two confounds limit it. The shared gyro threshold was calibrated at the original gain; at 1.25 it fired before the push on 144 of 298 runs, against 39 adaptive, and on the 151 pushes where no arm alarmed early the falls were 45 adaptive against 47 fixed. No fixed 1.0 arm was run, although the adaptive gain sits at 1.0 when unloaded. [Stage M](notes.md#stage-m-results-resultscontinuous-mjson-fresh-seeds-read-once) reran the comparison on fresh seeds with fixed 1.0, fixed 1.25 with its own calibrated alarm, and a pre-registered win rule. Adaptation beat the original gains (189 vs 240 falls of 588) and did not beat fixed 1.25 (189 vs 184). The result below does not hold once the alarm is calibrated for each gain.
+This pilot was not pre-registered in the [experiment log](../notes.md), and two confounds limit it. The shared gyro threshold was calibrated at the original gain; at 1.25 it fired before the push on 144 of 298 runs, against 39 adaptive, and on the 151 pushes where no arm alarmed early the falls were 45 adaptive against 47 fixed. No fixed 1.0 arm was run, although the adaptive gain sits at 1.0 when unloaded. [Stage M](../notes.md#stage-m-results-resultscontinuous-mjson-fresh-seeds-read-once) reran the comparison on fresh seeds with fixed 1.0, fixed 1.25 with its own calibrated alarm, and a pre-registered win rule. Adaptation beat the original gains (189 vs 240 falls of 588) and did not beat fixed 1.25 (189 vs 184). The result below does not hold once the alarm is calibrated for each gain.
 
 The adaptive controller fell 85 times on 298 pushes, compared with 108 for the fixed 1.25 gain. It won in all six sequences and met both parts of the frozen comparison rule. The 23 fewer falls amount to 7.7 fewer per 100 pushes. These are six histories with the same condition order. The 298 pushes are correlated within histories.
 
@@ -45,13 +45,13 @@ The protocol was frozen before the runs. A win requires fewer adaptive falls ove
 
 **Uninterrupted walking.** Six further paired runs change the physical model mid-stride at irregular intervals of seven to nine seconds. Physics and walking-controller state persist. The gain updates every second after the first second. There are no pushes or recovery interventions here. This tests posture regulation during uninterrupted walking. The first partial window crossing a switch can influence the learner. Only the evaluator excludes it when counting the next six complete windows.
 
-Neither method fell during uninterrupted walking. The learner was within tolerance on 35 of 36 sixth windows, the fixed setting on 6 of 36. Average absolute knee error across full measured windows was 0.0488 vs 0.1158 radians. Average forward-command tracking error was 0.1018 vs 0.1062 m/s. The one adaptive miss was seed 679001 when 14 kg was added on the lower-friction floor. Error reached +0.0446 rad in the sixth window and returned to −0.0155 rad in the seventh. [Continuous sensor summaries](../results/continuous-walk.json)
+Neither method fell during uninterrupted walking. The learner was within tolerance on 35 of 36 sixth windows, the fixed setting on 6 of 36. Average absolute knee error across full measured windows was 0.0488 vs 0.1158 radians. Average forward-command tracking error was 0.1018 vs 0.1062 m/s. The one adaptive miss was seed 679001 when 14 kg was added on the lower-friction floor. Error reached +0.0446 rad in the sixth window and returned to −0.0155 rad in the seventh. [Continuous sensor summaries](../../results/continuous-walk.json)
 
 ## Reproduction
 
 This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
 
-Use the [local simulator setup](reproduce.md) and run from the repository root.
+Use the [local simulator setup](../reproduce.md) and run from the repository root.
 
 ```sh
 python -m robot.continuous --stage pilot --workers 3
@@ -60,4 +60,4 @@ python -m report.check_continuous
 python -m pytest tests/test_continuous.py -q
 ```
 
-The first command checkpoints each sequence in `data/humanoid/validation/continuous/`. Compare its result.json with the [archived trials](../results/continuous.json). The second command writes the uninterrupted trace. The checker reconstructs the archived decisions and counts. The tests also compare the entire [fall ledger](continuous-failures.md) to the saved replays.
+The first command checkpoints each sequence in `data/humanoid/validation/continuous/`. Compare its result.json with the [archived trials](../../results/continuous.json). The second command writes the uninterrupted trace. The checker reconstructs the archived decisions and counts. The tests also compare the entire [fall ledger](continuous-failures.md) to the saved replays.

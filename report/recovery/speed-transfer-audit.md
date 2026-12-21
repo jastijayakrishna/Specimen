@@ -1,6 +1,6 @@
 # G1 transfer failure audit
 
-The [individual fall ledger](../results/speed-transfer-failures.csv) accounts for all **194** recorded falls in the original pilot. Each row identifies the trial, action, force direction, alarm, first threshold crossing and which alternatives survived that same push. The optimized rerun matched every published seed, onset, alarm, fall and quiet tracking measurement. The [follow-up records](../results/speed-transfer-audit.json) include two separate candidate decisions and their fresh evaluation cases.
+The [individual fall ledger](../../results/speed-transfer-failures.csv) accounts for all **194** recorded falls in the original pilot. Each row identifies the trial, action, force direction, alarm, first threshold crossing and which alternatives survived that same push. The optimized rerun matched every published seed, onset, alarm, fall and quiet tracking measurement. The [follow-up records](../../results/speed-transfer-audit.json) include two separate candidate decisions and their fresh evaluation cases.
 
 ## Where recovery failed
 
@@ -82,7 +82,7 @@ From the checkout root, run the simulator with the pinned G1 assets. The audit c
 .\.venv\Scripts\python.exe -B report/audit_speed_transfer.py --run-dir data/humanoid/validation/audit-followup --export-from-rerun data/humanoid/validation/audit-replay
 ```
 
-The regression tests cover both quiet conditions (an alarm and no alarm), shared trial accounting, restoration on resume and ledger coverage. The previously published [pilot data](../results/speed-transfer.json) retain SHA-256 `4418ae98b5571e2f14a92be7205cfb90893718ce6661ee7ec3ee666fa2bd2093`.
+The regression tests cover both quiet conditions (an alarm and no alarm), shared trial accounting, restoration on resume and ledger coverage. The previously published [pilot data](../../results/speed-transfer.json) retain SHA-256 `4418ae98b5571e2f14a92be7205cfb90893718ce6661ee7ec3ee666fa2bd2093`.
 
 ## Questions fixed before the new test runs
 

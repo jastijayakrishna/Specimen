@@ -17,7 +17,7 @@ None of the three methods fell or triggered an alarm on the 32 quiet walks. At 6
 
 The learned controller fell on 10 of the 55 pushes within 45 degrees of world -Y, compared with 7 of the other 153. This is an exploratory association. Each of the 17 failures had a gyro alarm after onset. Six pushes defeated all three gain settings.
 
-Every learned failure reproduced at the same alarm and fall tick. From each alarm state I replayed carrying on, capping recovery stiffness at the original absolute 1.5 multiplier, and keeping the trained gain with a normal gait clock during recovery. At least one alternative rescued eight of the 17 cases. Nine defeated all alternatives. Selecting cases because the original fell hides the cost of changing actions, so I used 64 additional pushes (32 per load) for a separate check. [Failure ledger](../results/payload-failures.json) · [Fresh checks](../results/payload-confirm.json)
+Every learned failure reproduced at the same alarm and fall tick. From each alarm state I replayed carrying on, capping recovery stiffness at the original absolute 1.5 multiplier, and keeping the trained gain with a normal gait clock during recovery. At least one alternative rescued eight of the 17 cases. Nine defeated all alternatives. Selecting cases because the original fell hides the cost of changing actions, so I used 64 additional pushes (32 per load) for a separate check. [Failure ledger](../../results/payload-failures.json) · [Fresh checks](../../results/payload-confirm.json)
 
 On the 64 fresh cases the learned response fell 9 times. Capping stiffness fell 8 times (3 saves, 2 harms), changing the clock fell 13 times (2 saves, 6 harms), and carrying on fell 21 times (1 save, 13 harms). A one-case improvement with two new harms gives too little evidence to adopt a universal cap. Both candidate changes remain diagnostic only.
 
@@ -37,13 +37,13 @@ The frozen engineering rule requires at least five fewer falls per 100 versus th
 
 ## Calibration repeatability
 
-Eight additional sequences per condition each used five practice walks followed by a separate paired measurement. Mean absolute knee-angle error on those new walks fell from 0.2055 to 0.0106 radians at 6 kg and from 0.4682 to 0.0139 at 14 kg. All 16 loaded pairs improved. At zero load all eight sequences retained 1.0. The repeats measure posture only. [Repeated measurements](../results/payload-repeat.json)
+Eight additional sequences per condition each used five practice walks followed by a separate paired measurement. Mean absolute knee-angle error on those new walks fell from 0.2055 to 0.0106 radians at 6 kg and from 0.4682 to 0.0139 at 14 kg. All 16 loaded pairs improved. At zero load all eight sequences retained 1.0. The repeats measure posture only. [Repeated measurements](../../results/payload-repeat.json)
 
 ## Reproduction
 
 This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
 
-From the checkout root with the [simulator assets](reproduce.md) installed, run the following commands.
+From the checkout root with the [simulator assets](../reproduce.md) installed, run the following commands.
 
 ```sh
 python -m robot.payload --workers 3
@@ -52,4 +52,4 @@ python -m report.check_payload --replay-failures --confirm
 python -m pytest -o addopts= tests/test_payload.py -q
 ```
 
-The first command checkpoints in `data/humanoid/validation/blind-payload/`. Compare its `result.json` with the [archived trials](../results/payload.json). The audit reads the archive and verifies the decision history, timing, seed coverage and summary. Running the audit without flags skips the simulator.
+The first command checkpoints in `data/humanoid/validation/blind-payload/`. Compare its `result.json` with the [archived trials](../../results/payload.json). The audit reads the archive and verifies the decision history, timing, seed coverage and summary. Running the audit without flags skips the simulator.

@@ -13,7 +13,7 @@ Entries are mean **falls out of 96**. Fractional counts come from averaging four
 
 ![Falls per 100 fresh pushes at each practice checkpoint](speed-transfer.png)
 
-The [bundled trial data](../results/speed-transfer.json) contain the frozen choices, costs and individual outcomes. Rebuild the figure from those records with `python report/rebuild_speed_transfer_figure.py`.
+The [bundled trial data](../../results/speed-transfer.json) contain the frozen choices, costs and individual outcomes. Rebuild the figure from those records with `python report/recovery/rebuild_speed_transfer_figure.py`.
 
 ## What the result cost
 

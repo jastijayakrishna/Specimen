@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 REPORT = Path(__file__).resolve().parent
-RESULTS = REPORT.parent / "results"
+RESULTS = REPORT.parents[1] / "results"
 PRACTICES = ("self_found_0", "self_found_1", "self_found_2")
 REFERENCES = {"G1": "quicker", "H1": "with_it_quick"}
 

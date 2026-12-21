@@ -1,6 +1,6 @@
 # Stage K: the search rerun under realistic sensing
 
-Stage I's search, box and adoption rule, unchanged, with estimated foot contact, the policy's full training sensor noise, 200 ms forces and the calibrated gyro trigger. Protocol fixed beforehand in [notes.md](notes.md#stage-k-the-search-under-realistic-sensing-realistic_searchpy-fixed-before-any-outcome-was-seen).
+Stage I's search, box and adoption rule, unchanged, with estimated foot contact, the policy's full training sensor noise, 200 ms forces and the calibrated gyro trigger. Protocol fixed beforehand in [notes.md](../notes.md#stage-k-the-search-under-realistic-sensing-realistic_searchpy-fixed-before-any-outcome-was-seen).
 
 ## Practices
 

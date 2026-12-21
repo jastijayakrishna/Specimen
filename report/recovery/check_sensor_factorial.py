@@ -7,7 +7,7 @@ from math import isclose
 from pathlib import Path
 from typing import Any
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
+RESULTS = Path(__file__).resolve().parents[2] / "results"
 SUMMARY = RESULTS / "sensor-factorial.json"
 MODES = ("exact", "contact", "noise", "both")
 ARMS = ("carry_on", "gyro", "velocity")

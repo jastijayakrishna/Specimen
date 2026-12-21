@@ -18,7 +18,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=HERE / "speed-transfer.png")
     args = parser.parse_args()
-    data = json.loads((HERE.parent / "results/speed-transfer.json").read_text(encoding="utf-8"))
+    data = json.loads((HERE.parents[1] / "results/speed-transfer.json").read_text(encoding="utf-8"))
     plan, trials = data["plan"], data["trials"]["holdout"]
     if [r["seed"] for r in trials] != list(range(410000, 410000 + plan["test_n"])):
         raise ValueError("Missing or repeated holdout seed")

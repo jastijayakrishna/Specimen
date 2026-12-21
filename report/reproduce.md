@@ -4,7 +4,7 @@
 
 ## Rebuild the Stage I figure from saved results
 
-`python report/rebuild_recovery_figure.py` recomputes the fall counts from the [1,200 bundled test outcomes](../results/humanoid_recovery_trials.csv), checks them against `results/self_found.json` and redraws [the figure](humanoid_recovery.png). No simulator is needed. [Column definitions](humanoid_recovery_data.md)
+`python report/recovery/rebuild_recovery_figure.py` recomputes the fall counts from the [1,200 bundled test outcomes](../results/humanoid_recovery_trials.csv), checks them against `results/self_found.json` and redraws [the figure](recovery/humanoid_recovery.png). No simulator is needed. [Column definitions](recovery/humanoid_recovery_data.md)
 
 ## Replay one published pair on a CPU
 
@@ -14,7 +14,7 @@ Run these commands from the checkout root with Python 3.11 and uv. The replay us
 uv sync --locked
 git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym
 git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658bac64f254b7d2d4b
-uv run --no-sync python report/rebuild_recovery_figure.py
+uv run --no-sync python report/recovery/rebuild_recovery_figure.py
 uv run --no-sync python replay.py
 uv run --no-sync python replay.py h1
 ```
@@ -26,7 +26,7 @@ Replay checks the push and alarm rows, both fall times, and the relevant checkpo
 | `deploy/pre_train/g1/motion.pt` | `cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d` |
 | `deploy/pre_train/h1/motion.pt` | `44a0fbceb81f3877833ae9a398d039bea1759cb0d3c8188181013885f70589eb` |
 
-The [intervention validation protocol](validation.md) gives the CPU commands for the later sensor pilot, fresh force tests, and matched-budget search comparison.
+The [intervention validation protocol](recovery/validation.md) gives the CPU commands for the later sensor pilot, fresh force tests, and matched-budget search comparison.
 
 ## Run the test suite
 
@@ -35,7 +35,7 @@ From the repository root after installing the pinned assets, run the unit and re
 ```bash
 uv run --no-sync python -m pytest -q
 uv run --no-sync python -m pytest -m "not slow" -q
-uv run --no-sync python report/check_sensor_factorial.py
+uv run --no-sync python report/recovery/check_sensor_factorial.py
 ```
 
 To include the long Monte Carlo calibration checks as well, run `uv run --no-sync python -m pytest -m "" -q`. Note that `test_branch` and `test_levers` simulation tests retain or regenerate `data/humanoid/runs/normal.npz` via `run.py`.
@@ -53,7 +53,7 @@ uv run --no-sync python -I robot/claim.py g1 triggers 1.5
 uv run --no-sync python -I robot/claim.py
 ```
 
-The same entry point takes `h1`, the other test strengths, and the parts `knobs`, `quiet`, `residual`, `contact-quiet` and `contact`. With no arguments it writes `results/claim.json` and `report/claim.md`. It does not resimulate.
+The same entry point takes `h1`, the other test strengths, and the parts `knobs`, `quiet`, `residual`, `contact-quiet` and `contact`. With no arguments it writes `results/claim.json` and `report/recovery/claim.md`. It does not resimulate.
 
 Local simulator recordings and Unitree assets live in `data/humanoid/`. The bundled trial exports and experiment summaries live in `results/`.
 

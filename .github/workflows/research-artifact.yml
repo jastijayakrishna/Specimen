@@ -49,8 +49,9 @@ jobs:
       - run: uv sync --locked
       - uses: jakebailey/pyright-action@v2
       - run: uv run --no-sync python -m pytest -m "not slow" -q
-      - run: uv run --no-sync python report/rebuild_recovery_figure.py --output "${RUNNER_TEMP}/humanoid_recovery.png"
-      - run: uv run --no-sync python report/rebuild_speed_transfer_figure.py --output "${RUNNER_TEMP}/speed-transfer.png"
-      - run: uv run --no-sync python report/check_sensor_factorial.py
+      - run: uv run --no-sync python report/rebuild_safety_figure.py --output "${RUNNER_TEMP}/safety.png"
+      - run: uv run --no-sync python report/recovery/rebuild_recovery_figure.py --output "${RUNNER_TEMP}/humanoid_recovery.png"
+      - run: uv run --no-sync python report/recovery/rebuild_speed_transfer_figure.py --output "${RUNNER_TEMP}/speed-transfer.png"
+      - run: uv run --no-sync python report/recovery/check_sensor_factorial.py
       - run: uv run --no-sync python replay.py
       - run: uv run --no-sync python replay.py h1

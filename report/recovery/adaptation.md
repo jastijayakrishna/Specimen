@@ -49,7 +49,7 @@ This is self-supervised calibration. The known straight-ahead command provides t
 
 This study's simulation code is kept at git tag `archive-v1`, not on `main`: run `git checkout archive-v1` before the commands below. Its results and this page stay on `main`.
 
-Run from the checkout root with the [simulator assets installed](reproduce.md).
+Run from the checkout root with the [simulator assets installed](../reproduce.md).
 
 ```sh
 python -m robot.adapt --degrees 180
@@ -57,4 +57,4 @@ python -m robot.adapt --degrees 90
 python -m pytest -o addopts= tests/test_adapt.py -q
 ```
 
-Each simulation writes its protocol, frozen policies, checkpoints and result under `data/humanoid/validation/frame-adaptation/<degrees>/`. The tests reconstruct the decisions and scores in the [180° archive](../results/adapt-180.json) and [90° archive](../results/adapt-90.json). CPU times may vary.
+Each simulation writes its protocol, frozen policies, checkpoints and result under `data/humanoid/validation/frame-adaptation/<degrees>/`. The tests reconstruct the decisions and scores in the [180° archive](../../results/adapt-180.json) and [90° archive](../../results/adapt-90.json). CPU times may vary.

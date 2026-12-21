@@ -1,4 +1,4 @@
-"""Paired two-factor sensor study. Protocol in report/sensor-factorial.md."""
+"""Paired two-factor sensor study. Protocol in report/recovery/sensor-factorial.md."""
 
 import argparse
 import csv

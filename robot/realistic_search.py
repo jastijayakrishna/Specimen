@@ -29,7 +29,7 @@ from robot.validation import require_run_directory
 from robot.walker import CTRL_HZ, Episode, Walker
 
 ROOT = DATA / "realistic_search"
-OUT_JSON, OUT_MD = RESULTS / "realistic-search.json", REPORT / "realistic-search.md"
+OUT_JSON, OUT_MD = RESULTS / "realistic-search.json", REPORT / "recovery" / "realistic-search.md"
 PRACTICE_SEED = {"g1": 500_000, "h1": 520_000}  # practice n starts at seed + 2,000 n
 TEST_SEED = {"g1": 530_000, "h1": 531_000}  # 256 forced runs, then 40 quiet runs from seed + 500
 TEST_N, QUIET_N = 256, 40
@@ -201,11 +201,11 @@ def tables(root: Path) -> dict[str, Any]:
 
 
 def write_report(result: dict[str, Any]) -> None:
-    """Write `report/realistic-search.md` from `results/realistic-search.json`."""
+    """Write `report/recovery/realistic-search.md` from `results/realistic-search.json`."""
     lines = [
         "# Stage K: the search rerun under realistic sensing",
         "",
-        "Stage I's search, box and adoption rule, unchanged, with estimated foot contact, the policy's full training sensor noise, 200 ms forces and the calibrated gyro trigger. Protocol fixed beforehand in [notes.md](notes.md#stage-k-the-search-under-realistic-sensing-realistic_searchpy-fixed-before-any-outcome-was-seen).",
+        "Stage I's search, box and adoption rule, unchanged, with estimated foot contact, the policy's full training sensor noise, 200 ms forces and the calibrated gyro trigger. Protocol fixed beforehand in [notes.md](../notes.md#stage-k-the-search-under-realistic-sensing-realistic_searchpy-fixed-before-any-outcome-was-seen).",
         "",
         "## Practices",
         "",
