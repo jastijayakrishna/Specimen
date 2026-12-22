@@ -3064,3 +3064,14 @@ A swinging foot touches nothing, so what its ankle needs is small and known, and
 - **RG10**: the correction removes at least half of the falls wear adds (lower end of the interval over robots ≥ 0.5). This is the third try at this verdict on the same simulated robots and pushes, so it is weaker evidence than a first try.
 
 **Expected:** RG9 met; RG10 likely met.
+
+### Stage RG3 results (`results/real-g1.json`, "rg3"; read once, 2026-12-23): RG9 met, RG10 missed narrowly
+
+- **RG9 met.** The ankles' false friction is 0.11 (at most 0.15 allowed), against 0.59 read the old way, and added friction reads back at a correlation of 0.90 (0.43 before). It reads 1.27 times too large.
+- **RG10 missed.** The correction removes 0.49 of wear's falls (0.44–0.56; with the luck of the pushes 0.39–0.61), and the lower end had to be 0.5. Falls per 100 pushes when new and at 0.5 / 1 / 1.5 design lives: 14 / 22 / 36 / 52, against 14 / 30 / 61 / 88 with no correction.
+
+**Diagnosis:** single 40 s checks of a real robot are noisier than simulated ones (friction off by 0.17 of the quiet torque at hips and knees at the design life). The room was small from the start: knowing the wear perfectly removes 0.61 on this walker. **Not tried again:** a fourth try on the same robots and pushes would prove nothing.
+
+**More walking helps, up to a point (exploratory, same recordings).** Reading several checks together: false loss / friction at hips and knees fall from 0.09 / 0.11 with 40 s to 0.05 / 0.06 with 5 minutes, and stay there up to 21 minutes. What is left is the robot model's error, not noise.
+
+**The same robot 25 days later (exploratory).** Its recordings of 14 June are dancing, not walking; only four 40 s checks are in step and usable. They read losses of up to 0.4 and frictions of up to ±0.5, scattered from clip to clip. A different motion shifts the reading by more than wear would, so nothing can be said about real wear over those weeks. A robot should compare walking with walking.
