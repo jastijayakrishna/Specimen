@@ -1,90 +1,211 @@
 {
-  "checks": 46,
-  "false_wear": {
-    "own": {
-      "hips_knees": [
-        0.249,
-        0.3668
-      ],
-      "ankles": [
-        1.8348,
-        2.0581
-      ]
-    },
-    "of 10708": {
-      "hips_knees": [
-        0.3597,
-        0.1727
-      ],
-      "ankles": [
-        1.0573,
-        1.5015
-      ]
-    },
-    "of 11083": {
-      "hips_knees": [
-        0.2587,
-        0.1347
-      ],
-      "ankles": [
-        0.7023,
-        0.6255
-      ]
-    }
-  },
-  "read_back": {
-    "hips_knees": {
-      "loss": {
-        "corr": 0.4139,
-        "slope": 0.8356
+  "rg": {
+    "checks": 46,
+    "false_wear": {
+      "own": {
+        "hips_knees": [
+          0.249,
+          0.3668
+        ],
+        "ankles": [
+          1.8348,
+          2.0581
+        ]
       },
-      "friction": {
-        "corr": 0.8103,
-        "slope": 0.8899
+      "of 10708": {
+        "hips_knees": [
+          0.3597,
+          0.1727
+        ],
+        "ankles": [
+          1.0573,
+          1.5015
+        ]
+      },
+      "of 11083": {
+        "hips_knees": [
+          0.2587,
+          0.1347
+        ],
+        "ankles": [
+          0.7023,
+          0.6255
+        ]
       }
     },
-    "ankles": {
-      "loss": {
-        "corr": -0.0548,
-        "slope": -0.6358
+    "read_back": {
+      "hips_knees": {
+        "loss": {
+          "corr": 0.4139,
+          "slope": 0.8356
+        },
+        "friction": {
+          "corr": 0.8103,
+          "slope": 0.8899
+        }
       },
-      "friction": {
-        "corr": 0.0315,
-        "slope": 0.1594
+      "ankles": {
+        "loss": {
+          "corr": -0.0548,
+          "slope": -0.6358
+        },
+        "friction": {
+          "corr": 0.0315,
+          "slope": 0.1594
+        }
       }
+    },
+    "fall_rate": {
+      "reflex": [
+        0.1363,
+        0.2951,
+        0.605,
+        0.8845
+      ],
+      "simulated": [
+        0.1354,
+        0.184,
+        0.2595,
+        0.3672
+      ],
+      "all joints": [
+        0.1363,
+        0.4575,
+        0.5156,
+        0.5373
+      ]
+    },
+    "removed": {
+      "all joints": {
+        "value": 0.1994,
+        "ci95": [
+          0.0846,
+          0.2923
+        ],
+        "ci95_with_pushes": [
+          0.0028,
+          0.3749
+        ]
+      }
+    },
+    "verdicts": {
+      "rg1": false,
+      "rg2": false,
+      "rg3": false,
+      "rg4": false
     }
   },
-  "fall_rate": {
-    "no_correction": [
-      0.1363,
-      0.2951,
-      0.605,
-      0.8845
-    ],
-    "real_readings": [
-      null,
-      0.4575,
-      0.5156,
-      0.5373
-    ],
-    "simulated_readings": [
-      0.1354,
-      0.184,
-      0.2595,
-      0.3672
-    ]
-  },
-  "removed": {
-    "value": 0.1994,
-    "ci95": [
-      0.0846,
-      0.2923
-    ]
-  },
-  "verdicts": {
-    "rg1": false,
-    "rg2": false,
-    "rg3": false,
-    "rg4": false
+  "rg2": {
+    "checks": 43,
+    "false_wear": {
+      "own": {
+        "hips_knees": [
+          0.0865,
+          0.0998
+        ],
+        "ankles": [
+          0.4515,
+          0.5936
+        ]
+      },
+      "of 10708": {
+        "hips_knees": [
+          0.3613,
+          0.1708
+        ],
+        "ankles": [
+          1.0763,
+          1.5138
+        ]
+      },
+      "of 11083": {
+        "hips_knees": [
+          0.2603,
+          0.1349
+        ],
+        "ankles": [
+          0.7155,
+          0.6132
+        ]
+      }
+    },
+    "read_back": {
+      "hips_knees": {
+        "loss": {
+          "corr": 0.735,
+          "slope": 0.7765
+        },
+        "friction": {
+          "corr": 0.963,
+          "slope": 0.848
+        }
+      },
+      "ankles": {
+        "loss": {
+          "corr": 0.1783,
+          "slope": 0.6263
+        },
+        "friction": {
+          "corr": 0.4295,
+          "slope": 0.4496
+        }
+      }
+    },
+    "fall_rate": {
+      "reflex": [
+        0.1363,
+        0.2951,
+        0.605,
+        0.8845
+      ],
+      "simulated": [
+        0.1354,
+        0.184,
+        0.2595,
+        0.3672
+      ],
+      "hips and knees": [
+        0.1363,
+        0.1988,
+        0.3759,
+        0.553
+      ],
+      "all joints": [
+        0.1363,
+        0.3585,
+        0.4505,
+        0.5278
+      ]
+    },
+    "removed": {
+      "hips and knees": {
+        "value": 0.4776,
+        "ci95": [
+          0.4268,
+          0.5318
+        ],
+        "ci95_with_pushes": [
+          0.3757,
+          0.5899
+        ]
+      },
+      "all joints": {
+        "value": 0.3256,
+        "ci95": [
+          0.2377,
+          0.4056
+        ],
+        "ci95_with_pushes": [
+          0.1902,
+          0.4479
+        ]
+      }
+    },
+    "verdicts": {
+      "rg1": true,
+      "rg2": true,
+      "rg3": true,
+      "rg4": false
+    }
   }
 }

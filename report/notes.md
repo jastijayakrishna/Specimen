@@ -3039,3 +3039,28 @@ In the heat world the heat is that of two extra walks with the correction in for
 **Seen before this was fixed** (8 throwaway robots a cell, 24 pushes, no reading): with twice Stage AG's wear and more, even a perfect correction left the G1 falling on about half the pushes, so *weak motors* and *stiff joints* were eased to twice Stage AG's mean. No reading and no heat was simulated.
 
 **Expected:** AH1 met, closest on the G1 with weak motors; AH2 met except perhaps in the mildest cells, with 16 robots; AH3 met; AH4 met, since a corrected robot as a whole ran cooler in Stage AG.
+
+### Stage RG2 results (`results/real-g1.json`, "rg2"; read once, 2026-12-23): three of four met, RG8 missed narrowly
+
+| | Test robot 10871, 43 later checks | Needed | |
+|---|---|---|---|
+| RG5: false wear at hips and knees, loss / friction | 0.09 / 0.10 | ≤ 0.10 / 0.15 | met |
+| RG6: added wear read back there, correlation, loss / friction | 0.74 / 0.96 | ≥ 0.5 / 0.8 | met |
+| RG7: false loss from another robot's first reading, against its own | 0.36 and 0.26 against 0.09 | ≥ 1.5 times | met |
+| RG8: share of wear's falls removed, hips and knees corrected | 0.48 (0.43–0.53; with the luck of the pushes 0.38–0.59) | lower end ≥ 0.5 | **missed** |
+
+Correcting all joints, the unreadable ankles included, removes less: 0.33. Hips and knees alone take the G1 from 61 to 38 falls per 100 pushes at the design life, against 26 with the simulated sensors' readings of all joints, and no longer do harm at half of it (20 against 30).
+
+**Diagnosis of RG8:** the ankles wear and are left alone. Their reading fails because in stance the ground's push on the foot, whose exact place is unknown, dwarfs the friction.
+
+## Stage RG3: read the ankles while the foot is in the air. Fixed before the test robot's ankles were read this way
+
+A swinging foot touches nothing, so what its ankle needs is small and known, and what the motor is asked for beyond that is friction. So the ankles are read only in the samples where their own foot is off the ground, and only for friction: they carry too little there to show a loss of strength, which is taken as none. Hips and knees are read as in RG2. All joints are corrected.
+
+**On the practice robots** this took the ankles' false friction from 0.3–1.0 to 0.00–0.08, and the correlation of read with added friction from 0.63 and 0.31 to 0.92 and 0.91. It reads about 1.3 times what was added, since an ankle's lost strength is taken for friction too.
+
+**Verdicts**, on robot 10871, whose ankles have not been read in the air:
+- **RG9**: the ankles' false friction is at most 0.15, and their read-back friction correlates at least 0.8.
+- **RG10**: the correction removes at least half of the falls wear adds (lower end of the interval over robots ≥ 0.5). This is the third try at this verdict on the same simulated robots and pushes, so it is weaker evidence than a first try.
+
+**Expected:** RG9 met; RG10 likely met.

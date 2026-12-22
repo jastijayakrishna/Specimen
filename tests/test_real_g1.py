@@ -11,11 +11,14 @@ def test_wear_added_to_a_perfect_recording_is_read_back() -> None:
     phase = 2 * np.pi * t[:, None] * np.linspace(0.6, 1.4, rg.N)
     speed, needed, torque = 3 * np.sin(phase), 20 * np.cos(0.7 * phase), np.full(rg.N, 10.0)
     at = np.arange(10, len(t) - 10, rg.EVERY)
-    clip = {"time": t, "speed": speed, "torque": needed, "width": np.array(0.01), "at": at, "needed": needed[at]}
+    clip = {"time": t, "speed": speed, "torque": needed, "width": np.array(0.01), "at": at, "needed": needed[at], "stance": np.arange(len(at)) // 200 % 2}
     new = ag.read(rg.felt(clip, 0.0, torque), None, None)
     loss, friction = np.linspace(0, 0.4, rg.N), np.linspace(1.5, 0, rg.N)
     assert np.allclose(rg.change(clip, 0.0, torque, new), 0, atol=1e-3)
     assert np.allclose(rg.change(clip, 0.0, torque, new, loss, friction), [loss, friction], atol=0.03)
+    new = ag.read(rg.felt(clip, 0.0, torque, air=rg.ANKLES), None, None)          # the ankles in the air: friction only
+    read = np.array(rg.change(clip, 0.0, torque, new, 0.0, friction, rg.ANKLES))
+    assert np.allclose(read[1], friction, atol=0.03) and np.all(read[0][rg.ANKLES] == 0)
 
 
 def test_a_recording_out_of_step_is_caught() -> None:

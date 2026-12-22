@@ -24,10 +24,10 @@ def main() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), sharey=True, layout="constrained")
     trials, ages = read_trials(ag.TRIALS), 100 * np.array([0, *ag.PUSHED])
     for ax, robot, name in zip(axes, ("g1", "h1"), ("Unitree G1", "Unitree H1"), strict=True):
-        picks = np.random.default_rng(0).integers(0, ag.ROBOTS, (ag.BOOT, ag.ROBOTS))
+        interval = ag.intervals(trials[robot]["falls"])
         for arm, label, color, dash in LINES:
-            rate = 100 * np.array(trials[robot]["falls"][arm], float).mean(2)
-            mean, (lo, hi) = rate.mean(0), np.quantile(rate[picks].mean(1), [0.025, 0.975], axis=0)
+            at = [interval(lambda x, p, arm=arm, k=k: 100 * x[arm][p, k].mean()) for k in range(len(ages))]
+            mean, (lo, hi) = [x["value"] for x in at], np.transpose([x["ci95_with_pushes"] for x in at])
             ax.fill_between(ages, lo, hi, color=color, alpha=0.14, lw=0)
             ax.plot(ages, mean, color=color, lw=2, ls=dash, marker="o", ms=7, mec="white", mew=1.5)
             ax.text(155, mean[-1], f"{mean[-1]:.0f}  {label}", va="center", fontsize=9, color=INK, linespacing=1.15)
