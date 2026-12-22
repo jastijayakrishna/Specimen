@@ -2783,3 +2783,39 @@ A second audit asked what the twin adds over simpler readings of the same fits. 
 At the 0.05 line the ridge trained on pushed robots flags 32 of 33 (H1) and 37 of 40 (G1) dangerous robots and 33 and 30 others; the twin 28 and 40, and 23 and 37. Of the twin's 5 H1 misses the ridge flags 4.
 
 **Reading.** The twin is not the best ranker once damaged robots of the same kinds have been pushed. Its case is that it needs none. Stage TW's "known information limit" was put too strongly: the size of a large friction cannot be read, but its joint can, and that ranks most of these robots. All 33 and 40 dangerous robots also have a larger fitted loss or friction than any of the 24 healthy ones (largest 0.020 and 0.043), so the damage is detectable from quiet walking; its danger is what needs a model.
+
+## Stage TF results (`results/twin-fix.json`), read once 2026-12-22
+
+**TF1 and TF3 met on both walkers; TF2 missed on the H1; TF4 missed on both.**
+
+| | H1 | G1 |
+|---|---|---|
+| **TF1**, Stage TW2's robots: dangerous flagged or not ruled out (flagged alone) | 97% (82%): met | 100% (100%): met |
+| ...healthy; safe changed | 0%; 0% | 0%; 0% |
+| ...precision of a flag; of "flagged or not ruled out" | 61%; 53% | 55%; 49% |
+| **TF2**, fresh stiff knees and ankles: dangerous silent robots found (the point twin alone) | **18 of 28, 64% (50%): missed** | 2 of 2 (2 of 2): met, on two robots |
+| ...others flagged or not ruled out | 75% of 20 | 54% of 46 |
+| **TF3**, wrong-physics twins with more pushes: dangerous; healthy; safe changed | 94%; 4%; 6%: met | 98%; 0%; 0%: met |
+| ...Spearman (before) | 0.83 (0.81) | 0.81 (0.78) |
+| **TF4**, triage: mean real pushes per robot (needs ≤ 40) | **54: missed** | **65: missed** |
+| ...dangerous found; others called | 97%; 0% | 100%; 0% |
+
+TF3 was expected to miss after TX-FIT and TX-SIM; it was met because the seven flagged robots sat close enough to the line for push noise to have put most of them over it.
+
+**Diagnosis of TF2 (H1).** The range works by comparing a robot's friction reading with the readings of twins of known friction. The H1's knee reading stops at 0.40–0.45 of the joint's torque from 0.5× to 2× (the right knee's at 0.32–0.54 from 0.5× up, the right ankle's at 0.7–0.95 from 1× up). Eight of the ten missed robots have a reading outside two standard deviations of every plateau level: seven below it, at 0.15–0.35, and one above. So the four repeats per level understate how much new robots scatter. The other two misses have a worst-case twin that falls no more than a healthy robot. TF1's 97% on the H1 came from robots whose readings happened to sit on the plateau, and is the optimistic number; 64% is the honest one.
+
+**Not fixed here, one line each.** TF2: a wider range would already call 75% of the harmless stiff joints, so the reading cannot carry this rule; Stage XF tries a different signal, whether the robot walks like its twin. TF4: Stage PB1's information limit, a 10-point margin at a 47% healthy fall rate.
+
+## Stage TC results (`results/twin-calibrate.json`), read once 2026-12-22
+
+**TC1 and TC2 met on both walkers.** All 24 calibration robots gave a fit in every configuration.
+
+| | H1 exact | H1 wrong physics | G1 exact | G1 wrong physics |
+|---|---|---|---|---|
+| Shift: mean Δ of twins of new healthy robots (95% interval) | +0.001 (−0.008 to +0.010) | **+0.037 (+0.029 to +0.045)** | **+0.031 (+0.026 to +0.036)** | −0.008 (−0.017 to +0.000) |
+| Dangerous found, before → after | 85% → 85% | 91% → 85% | 100% → 95% | 98% → 100% |
+| Healthy flagged | 0% → 0% | 4% → 0% | 0% → 0% | 0% → 0% |
+| Safe changed flagged | 4% → 2% | **15% → 4%** | 4% → 0% | 0% → 2% |
+| Precision of a flag | 55% → 57% | 38% → 55% | 52% → 66% | 53% → 46% |
+
+**Reading.** The H1's failed flag verdict under wrong physics (TP2-3) is fixed by calibrating on healthy robots, with no fault example and no knowledge of the true physics. The cost is two dangerous robots on the H1 and two on the G1. A twin of a healthy G1 falls 3 points more often than the healthy G1 even with the exact model, because the twin keeps only the positive part of each fitted change; Stage TX-FIT's table already showed it on the scored healthy robots (+0.020). The scored robots are the ones that motivated the fix, so this is a repair, not an independent test; Stage XF applies the same calibration to new robots.

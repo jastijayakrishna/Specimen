@@ -1,0 +1,126 @@
+{
+  "h1": {
+    "tw2": {
+      "shift": 0.0014,
+      "shift_ci95": [
+        -0.0076,
+        0.0104
+      ],
+      "calibration_fits": 24,
+      "twin": {
+        "dangerous_found": 0.8485,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0208
+      },
+      "precision": 0.5714,
+      "decisions": {
+        "dangerous": {
+          "flagged": 21,
+          "cleared": 3,
+          "inconclusive": 9
+        },
+        "other": {
+          "flagged": 3,
+          "cleared": 91,
+          "inconclusive": 67
+        }
+      },
+      "met": true
+    },
+    "tp2": {
+      "shift": 0.0373,
+      "shift_ci95": [
+        0.0293,
+        0.0454
+      ],
+      "calibration_fits": 24,
+      "twin": {
+        "dangerous_found": 0.8485,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0417
+      },
+      "precision": 0.549,
+      "decisions": {
+        "dangerous": {
+          "flagged": 21,
+          "cleared": 1,
+          "inconclusive": 11
+        },
+        "other": {
+          "flagged": 11,
+          "cleared": 98,
+          "inconclusive": 52
+        }
+      },
+      "met": true
+    },
+    "verdicts": {
+      "tc1": true,
+      "tc2": true
+    }
+  },
+  "g1": {
+    "tw2": {
+      "shift": 0.0313,
+      "shift_ci95": [
+        0.0263,
+        0.0362
+      ],
+      "calibration_fits": 24,
+      "twin": {
+        "dangerous_found": 0.95,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0
+      },
+      "precision": 0.6552,
+      "decisions": {
+        "dangerous": {
+          "flagged": 32,
+          "cleared": 0,
+          "inconclusive": 8
+        },
+        "other": {
+          "flagged": 11,
+          "cleared": 96,
+          "inconclusive": 55
+        }
+      },
+      "met": true
+    },
+    "tp2": {
+      "shift": -0.0082,
+      "shift_ci95": [
+        -0.0167,
+        0.0002
+      ],
+      "calibration_fits": 24,
+      "twin": {
+        "dangerous_found": 1.0,
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0208
+      },
+      "precision": 0.4598,
+      "decisions": {
+        "dangerous": {
+          "flagged": 34,
+          "cleared": 0,
+          "inconclusive": 6
+        },
+        "other": {
+          "flagged": 15,
+          "cleared": 53,
+          "inconclusive": 94
+        }
+      },
+      "met": true
+    },
+    "verdicts": {
+      "tc1": true,
+      "tc2": true
+    }
+  },
+  "verdicts": {
+    "tc1": true,
+    "tc2": true
+  }
+}

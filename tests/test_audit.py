@@ -56,7 +56,7 @@ def test_a_restored_ppo_state_carries_on_exactly(tmp_path: Path) -> None:
         log_std = torch.nn.Parameter(torch.zeros(2))
         return net, critic, torch.optim.Adam([*net.parameters(), log_std, *critic.parameters()]), log_std, np.random.default_rng(1), []
 
-    net, critic, optimiser, log_std, rng, history = parts()
+    net, critic, optimiser, log_std, rng, _ = parts()
     rng.random(3)
     torch.rand(3)
     ppo.save(tmp_path / "state.pt", net, critic, optimiser, log_std, rng, [{"iteration": 0}])

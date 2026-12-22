@@ -195,7 +195,7 @@ def judged(names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, A
     return per
 
 
-def analysed(robot: str, names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, Any]], reference: list[dict[str, Any]]) -> dict[str, Any]:
+def analysed(names: list[str], conds: list[dict[str, Any]], rows: list[dict[str, Any]], reference: list[dict[str, Any]]) -> dict[str, Any]:
     per = judged(names, conds, rows)
     dangerous = [p for p in per if p["dangerous"]]
     silent_dangerous = sum(p["silent"] for p in dangerous)
@@ -269,7 +269,7 @@ def run(workers: int) -> None:
         rows = progress.collect_in("rows", tasks, record, workers)
         reference = Checkpoint(ROOT / f"{robot}-reference.json", {"robot": robot, "n": REFERENCE}).collect_in(
             "rows", [(robot, {"kind": "healthy"}, SEED[robot] + 50_000 + i) for i in range(REFERENCE)], walk, workers)
-        result[robot] = {"plan": plan, "joints": names} | analysed(robot, names, conds, rows, reference)
+        result[robot] = {"plan": plan, "joints": names} | analysed(names, conds, rows, reference)
         write_json(OUT, result)
         print(robot, result[robot]["masking"], result[robot]["verdicts"], flush=True)
 

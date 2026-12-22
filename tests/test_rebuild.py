@@ -22,6 +22,8 @@ from robot import (
     ppo_moves,
     twin,
     twin_baselines,
+    twin_calibrate,
+    twin_fix,
     twin_mismatch,
 )
 from robot.checkpoint import read_json, read_trials
@@ -90,6 +92,9 @@ def test_stages_id_to_tw(robot: str) -> None:
     for stage in ("tm2", "tp2", "tx-fit", "tx-sim"):
         out, trials = twin_mismatch.files(stage)
         assert same(twin_mismatch.analysed(t2, read_trials(trials)[robot], stage), read_json(out)[robot]), stage
+    assert same(twin_fix.analysed(t2, read_trials(twin_fix.TRIALS)[robot]), read_json(twin_fix.OUT)[robot]), "twin_fix"
+    tp2 = read_trials(twin_mismatch.files("tp2")[1])[robot]
+    assert same(twin_calibrate.analysed(t2, tp2, read_trials(twin_calibrate.TRIALS)[robot]), read_json(twin_calibrate.OUT)[robot]), "twin_calibrate"
     fits = read_trials(identify_sensed2.TRIALS)[robot]
     assert same(twin_baselines.analysed(t2, fits["conditions"][: twin.TEST], np.array(fits["torque"])), read_json(twin_baselines.OUT)[robot]), "twin_baselines"
     s, saved = twin.sample(t2), read_json(certify.OUT)[robot]            # Stage PB; its Stage ST correction reads data/, not rebuilt here

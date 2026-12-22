@@ -5,15 +5,19 @@ import json
 import os
 import sys
 import tempfile
+import warnings
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from hashlib import file_digest, sha256
+from importlib.metadata import version
 from pathlib import Path
 from time import sleep
 from typing import Any
 
 import numpy as np
+
+SIMULATION = 2   # raised by hand when a code fix changes simulated numbers (2: the 2026-12-21 audit's C1-C3)
 
 
 def read_json(path: Path) -> Any:
@@ -184,11 +188,19 @@ class Checkpoint:
         self.path = path
         self.plan = json.loads(json.dumps(plan, allow_nan=False))
         self.rows: dict[str, list[Any]] = {}
+        self.made: dict[str, Any] | None = {"simulation": SIMULATION, "mujoco": version("mujoco"), "numpy": np.__version__}
         if path.exists():
             saved = read_json(path)
             if saved["plan"] != self.plan:
                 raise ValueError(f"The plan for {path} changed. Choose a new --run-dir.")
-            self.rows = saved["rows"]
+            made = saved.get("made")
+            if made is None:
+                warnings.warn(f"{path} predates recorded code versions: its rows are used as saved", stacklevel=2)
+            elif made["simulation"] != SIMULATION:
+                raise ValueError(f"{path} was simulated by code version {made['simulation']}, not {SIMULATION}: its rows are stale. Choose a new --run-dir.")
+            elif made != self.made:
+                warnings.warn(f"{path} was written with {made}, this run has {self.made}", stacklevel=2)
+            self.made, self.rows = made, saved["rows"]
 
     def collect(self, part: str, cases: Sequence[Any] | Iterable[Any], record: Callable[[Any], Any]) -> list[Any]:
         """Collect `record(case)` for remaining items in `cases`, flushing to disk every 8 rows."""
@@ -214,5 +226,5 @@ class Checkpoint:
             return self.collect(part, tasks, lambda _: next(results))
 
     def save(self) -> None:
-        """Persist the frozen plan and collected rows atomically."""
-        write_json(self.path, {"plan": self.plan, "rows": self.rows})
+        """Persist the frozen plan, collected rows and the versions that made them, atomically; a legacy file stays unstamped."""
+        write_json(self.path, {"plan": self.plan, "rows": self.rows} | ({} if self.made is None else {"made": self.made}))

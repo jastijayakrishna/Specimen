@@ -156,3 +156,23 @@ def test_simultaneous_publications_leave_one_complete_archive(tmp_path):
     seeds = load_npz(path)["seed"]
     assert seeds.shape == (500,) and 0 <= seeds[0] < 64 and np.all(seeds == seeds[0])
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_checkpoints_record_their_code_version_and_refuse_stale_rows(tmp_path: Path) -> None:
+    import json
+
+    from robot import checkpoint
+
+    path = tmp_path / "run.json"
+    Checkpoint(path, {"protocol": 1}).collect("rows", range(3), abs)
+    assert json.loads(path.read_text())["made"]["simulation"] == checkpoint.SIMULATION
+    stale = json.loads(path.read_text())
+    stale["made"]["simulation"] -= 1
+    path.write_text(json.dumps(stale))
+    with pytest.raises(ValueError, match="stale"):
+        Checkpoint(path, {"protocol": 1})
+    legacy = {"plan": {"protocol": 1}, "rows": {"rows": [0, 1]}}
+    path.write_text(json.dumps(legacy))
+    with pytest.warns(UserWarning, match="predates"):
+        rows = Checkpoint(path, {"protocol": 1}).collect("rows", range(3), abs)
+    assert rows == [0, 1, 2] and "made" not in json.loads(path.read_text())

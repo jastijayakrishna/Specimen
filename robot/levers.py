@@ -27,8 +27,6 @@ from robot.stats import compare, share
 from robot.walker import CTRL_HZ, SECONDS, Episode, Walker
 
 DATA_DIR, OUT = DATA / "levers", RESULTS / "levers.json"
-# Preserve legacy module attribute `DATA` expected by external callers if any
-
 
 LEVERS = {
     "carry_on": lever(),

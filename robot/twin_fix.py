@@ -119,7 +119,7 @@ def share(x: np.ndarray, m: np.ndarray) -> float | None:
     return round(float(x[m].mean()), 4) if m.any() else None
 
 
-def analysed(t_tw: dict[str, Any], t_tp: dict[str, Any], t: dict[str, Any]) -> dict[str, Any]:
+def analysed(t_tw: dict[str, Any], t: dict[str, Any]) -> dict[str, Any]:
     s, chance, tp_chance = tw.sample(t_tw), np.array(t["chance"]), np.array(t["tp_chance"])
     kind, dangerous, test = s["kind"], s["dangerous"], s["test"]
     point = np.array([delta(f, chance) for f in t["twin_falls"]])
@@ -197,7 +197,7 @@ def run(workers: int) -> None:
         trials[robot] = {"curve": c, "chance": chance.tolist(), "twin_falls": twin_falls, "worst_falls": worst_rows, "tp_chance": tp_chance.tolist(),
                          "tp_falls": tp_falls, "fresh": {"conditions": conds, "fits": ffits, "falls": [r["falls"] for r in rows], "silent": silent,
                                                           "twin_falls": fext, "worst_falls": fworst_rows}}
-        result[robot] = analysed(t_tw[robot], t_tp[robot], trials[robot])
+        result[robot] = analysed(t_tw[robot], trials[robot])
         write_json(OUT, result)
         write_trials(TRIALS, trials)
         print(robot, result[robot], flush=True)
