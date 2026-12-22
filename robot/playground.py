@@ -80,6 +80,7 @@ class PlaygroundWalker(Walker):
         self.noise, self.fall_height, self.crouch_pose, self.action_scale = noise, FALL_SHARE * spec["height"], 0 * self.default, spec["scale"]
         self.q_noise = np.broadcast_to(np.asarray(spec["q_noise"], float), self.legs)
         self.data, self.scratch = mujoco.MjData(m), mujoco.MjData(m)  # type: ignore[attr-defined]
+        self.push_mass = float(m.body_subtreemass[0])
         options = rt.SessionOptions()
         options.intra_op_num_threads = options.inter_op_num_threads = 1
         self.policy = rt.InferenceSession(str(PLAYGROUND / "experimental/sim2sim/onnx" / spec["policy"]), options, providers=["CPUExecutionProvider"])
