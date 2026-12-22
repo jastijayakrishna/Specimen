@@ -25,8 +25,8 @@ CHECKS = (0.25, 0.5, 0.75, 1.0)                   # ages of the checks; the push
 NONE = (1.0, 0.0)
 WORLDS: dict[str, dict[str, tuple[float, float]]] = {       # by the design life, per joint: mean and most of Stage AG's exponential
     "mixed": ag.WEAR,
-    "weak motors": {"strength": (0.25, 0.6), "friction": NONE, "play": NONE},
-    "stiff joints": {"strength": NONE, "friction": (1.2, 3.0), "play": NONE},
+    "weak motors": {"strength": (0.2, 0.5), "friction": NONE, "play": NONE},
+    "stiff joints": {"strength": NONE, "friction": (1.0, 2.0), "play": NONE},
     "loose gears": ag.WEAR | {"play": (0.02, 0.06)},
     "one bad joint": {"strength": (0.5, 0.5), "friction": (2.0, 2.0), "play": NONE},
     "heat": ag.WEAR,                              # as mixed, but each joint wears faster the hotter it runs

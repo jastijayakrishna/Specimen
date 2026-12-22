@@ -3010,3 +3010,32 @@ All 24 robots of a walker got the same 48 pushes, and the intervals resampled ro
 ### The retirement check, tried again on Stage AG's robots (exploratory): not fixed
 
 At mild wear the twins of Stage AG hardly tell robots apart (correlation with the robots' own fall rates about 0.1 at half the design life), so I tried twins built from each robot's own absolute reading instead of the maker's model plus wear, with 128 pushes each and the robots' own push tests lengthened to 128. No better: over the first two worn ages the correlation is 0.30 on the G1 (0.54 with the old twins) and 0.41 on the H1 (0.13), and of 17 dangerous G1 robot-ages both kinds keep 10 in service. A MuJoCo twin told the robot's true body, floor, temperature-free wear and encoder errors, everything but gear play, reaches 0.71 and 0.61 and still keeps 10 of 17. So the limit is a simulator that is not the robot, plus robots that lie close to the line, not the reading. No new stage: nothing tried is worth testing on fresh robots.
+
+## Stage AH: does Stage AG's result depend on how joints are assumed to wear? (`ageing_worlds.py`), fixed before any of its seeds ran
+
+Written 2026-12-23. **Not a small increment:** Stage AG's weakest point is that its wear is chosen. Nobody seems to have published how fast legged robots' joints wear, so instead of defending one choice, this stage tries six, one of which feeds on itself.
+
+**Robots.** In each world 16 fresh PhysX units per walker, checked at 0.25, 0.5, 0.75 and 1 design life, pushed 48 times when new and at 1. Each robot has its own pushes, the same in all its arms, so an interval over robots covers the luck of the pushes too.
+
+| World | Every leg joint, by the design life |
+|---|---|
+| mixed | as Stage AG: loss mean 0.10, friction mean 0.5 of the quiet torque, gear play mean 0.005 rad. A replication |
+| weak motors | loss only, mean 0.20 (at most 0.5) |
+| stiff joints | friction only, mean 1 quiet torque (at most 2) |
+| loose gears | as mixed, but play mean 0.02 rad (at most 0.06), which the reader does not know and the correction cannot fix |
+| one bad joint | one joint loses half its strength and gains 2 quiet torques of friction; the others do not wear |
+| heat | as mixed, but each joint wears in proportion to its motor's heat over its heat when new. A correction makes a worn joint work harder, so it could wear it out sooner |
+
+In the heat world the heat is that of two extra walks with the correction in force, and a walk that falls does not count. Robots with and without the correction wear at their own pace. Stage AG found joints running up to 1.8 times hotter with the correction than without.
+
+**Arms**, all with the reflex: *none*, *self*, and *fleet* (the mean of the 16 robots' readings; in the heat world on the *self* robots' wear).
+
+**Verdicts**, each in every world named, on both walkers:
+- **AH1** (all but loose gears): *self* falls less than *none* (95% interval below 0) and removes at least half of wear's extra falls.
+- **AH2** (all but loose gears): *self* falls less than *fleet* (interval below 0).
+- **AH3** (loose gears): *self* still falls less than *none*.
+- **AH4** (heat): the correction does not run away: *self* robots' joints get at most 0.1 design lives more wear than *none* robots' (upper end).
+
+**Seen before this was fixed** (8 throwaway robots a cell, 24 pushes, no reading): with twice Stage AG's wear and more, even a perfect correction left the G1 falling on about half the pushes, so *weak motors* and *stiff joints* were eased to twice Stage AG's mean. No reading and no heat was simulated.
+
+**Expected:** AH1 met, closest on the G1 with weak motors; AH2 met except perhaps in the mildest cells, with 16 robots; AH3 met; AH4 met, since a corrected robot as a whole ran cooler in Stage AG.
