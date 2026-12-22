@@ -2880,3 +2880,33 @@ A verdict needs both walkers, so **XF1, XF3 and XF4 are met; XF2 and XF5 are not
 **Diagnosis of XF5 (G1; exploratory).** "I don't know" measures how unlike its twin a robot is, not how dangerous (Spearman with Δ on foreign damage 0.21). Harmless encoder offsets and bent links are as unlike it as dangerous ones: 4 of their 52 are cleared. The second answer keeps dangerous strangers from passing (12 of 13), at the price of holding most harmless ones.
 
 **Not fixed here, one line each.** XF2: any other line picked now would be fitted to these robots; the diagnosis points to comparing a robot with its own twin from when it was new, which needs each robot simulated before and after its damage, so new data. XF5: it follows from not modelling the damage; estimating offsets and bends would move them to the known group, not teach the unlikeness score about danger.
+
+## Stage AG: robots that wear out and correct for their own wear (`ageing.py`), fixed before any Stage AG seed was run
+
+Written 2026-12-22, after Stage XF was read. **Not a small increment:** every earlier stage asks whether a changed robot is dangerous. This one asks whether a robot can stay safe by itself as it wears, with nobody checking it.
+
+**The question.** Over a robot's working life, does reading its own wear in ordinary walking and correcting its motor commands for it keep it from falling more? And is reading it needed, or does the same average correction for every robot of that age do as well?
+
+**The robots.** 24 per walker, each its own PhysX unit (Stage XF's spread). Every leg joint wears, in proportion to age: motor strength lost, exponential with mean 10% at the design life (at most 50%); friction added, mean 0.5 of the joint's quiet torque (at most 2); gear play, mean 0.005 rad (at most 0.02), which nothing in the method models. Temperature shifts all of a robot's motors (× 0.95–1) and all its friction (× 0.8–1.2), drawn anew for each check and for each age's pushes, so a robot is never pushed at the temperature it was checked at. Age 1 is the design life; the pushes go to 1.5 to find where the method breaks. **No wear rates of legged robots' joints were found in the literature: the rates and their spread are chosen, and an age is a share of life, not a number of years.**
+
+**Reading the wear.** Friction pushes against the motion; a weak motor falls short in proportion to its effort. So at each joint: missing torque = −loss × torque asked − friction × direction of motion + offset. When new, 12 quiet walks give all three by least squares. The offset is the maker's model being wrong about this robot and is kept for life. At each check, 4 quiet walks (40 s) update the two wear numbers, starting from the last reading, so a joint that gives no evidence keeps it. A joint that hardly moves has at least the friction it withstands. Wear is always the change since the same robot was new. Checks at 0.25, 0.5, … 1.5, with the correction active while it walks. This replaces Stage SN2's linear program, which read a stiff knee as a weak one.
+
+**Correcting it.** At every physics step: 0.7 of the added friction is fed forward in the direction the joint moves, and the command is divided by what is left of the motor, never beyond the current that gave its peak torque when new. Noisy motor speeds.
+
+**Arms**, on the same 48 pushes per robot and age (new, 0.5, 1, 1.5), all with the push-recovery reflex, which had never been run in PhysX: *reflex* (no correction); *average* (the fleet's true mean wear at that age, the same for every robot: what a scheduled software update could do); *self* (its own reading); *perfect* (its true wear). *Alone* is the maker's robot, with neither.
+
+**Staying in service.** After each of those checks a MuJoCo twin worn as read is pushed 64 times with the reflex, corrected as the robot is. A robot leaves service for good at the first age its twin falls at least 10 points more often than the twins of new robots. *Stop when worn* is the same rule for a robot that never corrects itself.
+
+**Verdicts**, each on both walkers, with 95% bootstrap intervals over robots:
+- **AG1**: *self* removes at least half of the falls wear adds to *reflex*, over the three ages (interval's lower end ≥ 0.5).
+- **AG2**: *self* falls less than *average* (interval below 0). If not, reading one's own wear is not worth it.
+- **AG3**: *self* is within 5 points of *perfect* (upper end ≤ 0.05).
+- **AG4**: no harm when new: correcting for a reading of no wear adds at most 5 points (upper end ≤ 0.05).
+- **AG5**: *self* robots serve at least 1.5 times as many ages as *stop when worn*, falling at most 5 points more per push while in service.
+- **AG6**: at 1.5 design lives *self* falls less than *alone* does when new (interval below 0). The reflex carries part of this.
+
+Also reported: every arm's fall rate by age; the reading's error by age, correcting and not; falls in the quiet walks; the motors' heat (mean squared torque), which the correction raises; the twins' ranking.
+
+**Expected:** AG1, AG2 and AG4 met; AG3 met on the G1, uncertain on the H1, whose stiff left knee was still partly read as weak; AG5 uncertain, because the H1's twins ranked poorly in the rehearsal; AG6 met on the G1, uncertain on the H1.
+
+**What was seen before this was fixed (throwaway seeds 43,000,000–47,999,999, 18 robots per walker for the reading, 6 for the pushes, 6 more in a rehearsal of the whole stage).** The reading's settings (direction blur 0.1 rad/s, moving above 0.3, still below 0.5, quantile 0.95, trust 1) were chosen there; the errors hardly depended on them. With the old program, *self* left the H1 at 44% falls at the design life, against 26% for *perfect*; with the new reading 32% against 29%. The rehearsal moved the service line from 5 to 10 points, the study's own definition of dangerous, and the average over new robots' twins replaced one healthy twin. **Honest flag:** a correction can only give back what a motor still has, and it costs heat, which could itself speed up wear; that loop is not simulated. Cost: about 4.5 hours on 17 workers.
