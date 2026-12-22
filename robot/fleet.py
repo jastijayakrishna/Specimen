@@ -112,7 +112,8 @@ def identified(task: tuple[str, int, dict[str, Any], list[float], list[int], int
     if fit["payload"] is not None:
         missing, command, per_kg, free = (np.array(rows)[:, k * n : (k + 1) * n] for k in range(4))
         beyond = np.abs(missing + np.array(fit["lambda"]) * command - fit["payload"] * per_kg) - np.array(fit["friction"]) - st.worker["friction"]
-        fit["left"] = (np.nanmean(np.where(free > 0, np.maximum(beyond, 0), np.nan), 0) / torque).round(6).tolist()
+        used = (free > 0).sum(0)                                                          # a joint never below its limit cannot be read: no evidence
+        fit["left"] = (np.where(free > 0, np.maximum(beyond, 0), 0).sum(0) / used / torque).round(6).tolist() if used.all() else None
     return out | fit
 
 
@@ -136,9 +137,9 @@ def limit(healthy: np.ndarray) -> float:
 
 def strangeness(fits: list[dict[str, Any]], twins: list[dict[str, Any] | None], cal: np.ndarray) -> tuple[np.ndarray, float]:
     """How unlike its twin each robot is: the largest standardised difference from the healthy calibration units `cal` over the torque its
-    fit leaves unexplained and its walk's readings less its twin's; infinite without a fit or a walk. And its limit, each calibration
+    fit leaves unexplained and its walk's readings less its twin's; infinite without a fit, a walk or a reading of every joint. And its limit, each calibration
     unit scored against the others."""
-    x = [np.r_[f["left"], np.array(f["gait"]) - np.array(t["gait"])] if t is not None and t["gait"] is not None and f["gait"] is not None else None
+    x = [np.r_[f["left"], np.array(f["gait"]) - np.array(t["gait"])] if t is not None and None not in (t["gait"], f["gait"], f["left"]) else None
          for f, t in zip(fits, twins, strict=True)]
     healthy = np.array([x[i] for i in cal])
 
@@ -161,7 +162,7 @@ def analysed(t: dict[str, Any], library: tuple[np.ndarray, np.ndarray]) -> dict[
     delta, dangerous = (np.array([truth[i][k] if i in truth else 0 for i in range(len(kind))]) for k in (0, 1))
     dangerous = dangerous.astype(bool)
 
-    cal = np.array([i for i in range(CALIBRATION) if silent[i] and twins[i] is not None and twins[i]["gait"] is not None])
+    cal = np.array([i for i in range(CALIBRATION) if silent[i] and twins[i] is not None and twins[i]["gait"] is not None and fits[i]["left"] is not None])
     twin = tw.predicted([None if x is None else x["falls"] for x in twins], t["twin_chance"], np.inf)
     line = limit(twin[cal])
     strange, far = strangeness(fits, twins, cal)
