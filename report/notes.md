@@ -2926,3 +2926,32 @@ Falls per 100 pushes, new / 0.5 / 1 / 1.5 design lives:
 - **AG7**: *self* falls less than *fleet* over the three worn ages (95% bootstrap interval over robots below 0), on both walkers. If not, AG2 is withdrawn as evidence that a robot needs its own reading.
 
 **Expected:** met on both, by less than AG2 on the G1.
+
+### Stage AG results (`results/ageing.json`; AG1–AG6 and AG7 each read once, 2026-12-22): all seven verdicts met
+
+95% bootstrap intervals over the 24 robots of each walker; differences in falls per 100 pushes over the three worn ages.
+
+| Verdict | G1 | H1 | |
+|---|---|---|---|
+| AG1: share of wear's extra falls *self* removes (lower end ≥ 0.5) | 0.71 (0.64–0.77) | 0.89 (0.83–0.97) | met |
+| AG2: *self* − *average* (below 0) | −13.2 (−16.6 to −9.7) | −15.1 (−19.8 to −10.7) | met |
+| AG3: *self* − *perfect* (upper end ≤ 5) | −4.4 (−7.2 to −2.1) | +2.2 (0.1–4.3) | met |
+| AG4: *self* − *reflex* when new (upper end ≤ 5) | −0.1 (−2.3 to 2.1) | +0.1 (−1.6 to 1.9) | met |
+| AG5: share of ages served, *self* against *stop when worn* (≥ 1.5×) | 0.51 against 0.15 | 0.60 against 0.25 | met |
+| AG5: falls per 100 pushes in service, same order | 21 against 25 | 21 against 27 | met |
+| AG6: *self* at 1.5 lives − *alone* when new (below 0) | −13.3 (−19.0 to −5.7) | −13.3 (−19.1 to −6.8) | met |
+| AG7: *self* − *fleet* (below 0) | −10.9 (−14.4 to −7.1) | −13.5 (−17.7 to −9.3) | met |
+
+*Fleet* falls on 14 / 22 / 37 / 55 (G1) and 22 / 24 / 34 / 59 (H1) of 100 pushes when new and at 0.5 / 1 / 1.5 lives. The larger dose explains little of AG2 (2.3 of its 13.2 points on the G1, 1.6 of 15.1 on the H1); the rest is each robot knowing its own joints. 21 of 24 G1s and 22 of 24 H1s fall less with their own reading than with the fleet's.
+
+**Against the expectations:** AG1, AG2, AG4 and AG7 as expected; AG3, AG5 and AG6 were uncertain on the H1 or on both, and came out met.
+
+**Quiet walks that fell**, of 96 at 1.5 lives: *self* 0 (G1) and 5 (H1), never corrected 61 and 55.
+
+**Heat.** I expected the correction to cost heat. At half the design life, before any walk fell, a robot that corrects itself runs at 1.32 (G1) and 1.31 (H1) times its heat when new; one that never does at 1.37 and 1.42. At the design life 1.82 and 1.64 against 2.20 and 2.24, but falls add to the second pair. So the heat comes from the wear, not from the correction. The motors still run hotter, and whether that speeds up wear is not simulated.
+
+**Diagnoses (exploratory, on the saved runs).**
+- *Weakness is over-read* because about 5–9 points of loss are read for each quiet torque of friction. Not fixed: *self* is within 5 points of *perfect* as it is, and friction itself is read well (correlation with the truth 0.95 on both walkers at the design life; weakness 0.84 and 0.71).
+- *The retirement check is weak on the G1.* Of the 37 robot-ages it keeps in service, 13 fall at least 10 points more often than new G1s (H1: 3 of 43). They are just over the line, not far beyond it: chosen on half of the pushes, they fall 12 points more often on the other half. At the design life the average corrected G1 sits at +12, so the check has to split robots that nearly all lie near its line, and its twins rank them at 0.60. A stricter line does not help: at +4 it keeps 29 robot-ages, 8 of them dangerous. Not fixed: a limit of ranking robots this close together. More twin pushes would cut some of its noise; not tested.
+
+**What this does not show.** The wear rates, their spread and the shape of each kind of wear are chosen. Wear here grows in a straight line, does not speed up with heat, and never breaks anything suddenly.

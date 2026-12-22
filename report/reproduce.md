@@ -41,8 +41,9 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 6 | `python -m robot.twin` | TW2: the twin |
 | 7 | `python -m robot.twin_mismatch --stage tm2` (then `tp2`, `tx-fit`, `tx-sim`) | the twin on a wrong model and wrong physics |
 | 8 | `python -m robot.fleet` | XF: a fleet of differing robots in PhysX (needs `uv sync --group physx`) |
+| 9 | `python -m robot.ageing` | AG: PhysX robots that wear out and correct for it (needs step 1 and the `physx` group) |
 
-Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6 and 7 a few hours each.
+Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7 and 9 a few hours each.
 
 ## The earlier push-recovery study
 

@@ -1,4 +1,4 @@
-"""The verdicts of Stages CF, DV, ID, IB, SN, SN2, MG, TW, TM, TP and XF rebuild from their saved test rows: every count and verdict
+"""The verdicts of Stages CF, DV, ID, IB, SN, SN2, MG, TW, TM, TP, XF and AG rebuild from their saved test rows: every count and verdict
 exactly, every p value to 1e-9."""
 
 import json
@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import fleet, identify_sensed, identify_sensed2, twin, twin_baselines, twin_mismatch
+from robot import ageing, fleet, identify_sensed, identify_sensed2, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 from robot.stages import certify, coin_flip, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
@@ -69,3 +69,8 @@ def test_stages_id_to_tw(robot: str) -> None:
 @pytest.mark.parametrize("robot", ["h1", "g1"])
 def test_stage_xf(robot: str) -> None:
     assert same(fleet.analysed(read_trials(fleet.TRIALS)[robot], fleet.library(robot)), read_json(fleet.OUT)[robot])
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stage_ag(robot: str) -> None:
+    assert same(ageing.analysed(read_trials(ageing.TRIALS)[robot]), read_json(ageing.OUT)[robot])

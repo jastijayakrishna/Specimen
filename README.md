@@ -19,6 +19,7 @@ A humanoid with a worn or damaged leg joint can walk perfectly normally and stil
 3. **A twin identified from quiet walking needs no library of failures.** It ranks danger at **0.84 (H1) and 0.87 (G1)**, against a label reliability of about 0.92. It finds 85% and 100% of the dangerous robots and flags none of the 24 healthy ones. About half the robots it flags are dangerous by the strict rule; nearly all the rest are damaged robots whose risk rose by less (median +7 and +6 points). Built on a deliberately wrong model of the robot (every mass off by up to 10%, the floor's grip wrong), it still ranks danger at 0.83 and 0.87. With the physics wrong as well, it still finds 91% (H1) and 98% (G1) of the dangerous robots and ranks at 0.81 and 0.78, but it misjudges some safe robots: see the limits below.
 4. **The ranking survives a different physics engine and a fleet of differing robots; the yes/no answer survives only in part.** With the "real" robots in PhysX, each with its own masses, motors, encoder zeros and floor, a MuJoCo twin still ranks danger at **0.81 (H1) and 0.73 (G1)**. Given a third answer, "I don't know", it clears 24 of 24 and 21 of 23 healthy robots and holds back 88% and 92% of the dangerous robots whose damage it cannot represent. But it clears 10 of the 28 dangerous H1s with damage it can represent, and on the G1 it holds back most harmless robots with unfamiliar damage.
 5. **The twin is not the best ranker when push-tested damaged robots exist.** A linear model of danger on the same estimated changes, trained on other damaged robots' pushes, ranks at 0.91 (H1) and 0.86 (G1): better than the twin on the H1, level on the G1. Without training robots that share the kind of damage it collapses to 0.16 and −0.09. The twin's advantage is that it needs no damaged robot at all.
+6. **A robot that reads its own wear can correct for it, and stay safer for longer.** Simulated robots whose every leg joint weakens, stiffens and loosens over a working life read the lost strength and added friction from 40 s of ordinary walking and ask their motors for what it takes away. At the end of the design life they fall on **26% (G1) and 24% (H1)** of hard pushes instead of 61% and 61%; new robots fall on 14% and 22%. Giving every robot the fleet's average correction does clearly worse, so each robot needs its own reading. How fast real joints wear is not known; the rates here are chosen.
 
 ## How it works
 
@@ -59,6 +60,22 @@ Robots that never fell while walking quietly: 194 (H1) and 202 (G1), of which 33
 | Flagged robots that are dangerous (precision) | 55% (28 of 51) | 52% (40 of 77) |
 | Ranking robots with two changes at once (two faults, or a fault and a payload) | 0.93 | 0.90 |
 
+### Robots that wear out (Stage AG)
+
+24 robots per walker, each its own PhysX unit, pushed 48 times at each age. Every row but the first includes the [push-recovery reflex](#earlier-work). Falls per 100 pushes, by share of the design life:
+
+| | G1: new | 0.5 | 1 | 1.5 | H1: new | 0.5 | 1 | 1.5 |
+|---|---|---|---|---|---|---|---|---|
+| The maker's robot, no reflex | 50 | 63 | 84 | 96 | 46 | 52 | 78 | 92 |
+| No correction | 14 | 30 | 61 | 88 | 22 | 21 | 61 | 82 |
+| The fleet's average reading, the same for every robot | 14 | 22 | 37 | 55 | 22 | 24 | 34 | 59 |
+| **Its own reading** | 14 | **18** | **26** | **37** | 22 | **20** | **24** | **33** |
+| Its true wear (motor strength and friction) | 14 | 20 | 32 | 43 | 22 | 19 | 21 | 30 |
+
+Correcting for its own reading removes 71% (G1, 95% interval 64–77%) and 89% (H1, 83–97%) of the falls that wear adds. All seven verdicts were met; the seventh, against the fleet's average reading, was added and fixed after the first six were read, because the first "same for everyone" rival corrected less strongly. On the G1 the robot's own reading beats its true wear because it over-reads weakness and so corrects harder.
+
+### How the verdicts were fixed
+
 All verdicts were fixed before the tests ran, except that the linear and total-size rows were added afterwards and are exploratory. A healthy robot falls on 47% (H1) and 46% (G1) of these pushes, so the push is a hard one and danger is what damage adds to that. The full write-up, with method details, every number by kind of damage and the diagnosis of each miss: **[Is this robot still safe? (write-up)](report/is-this-robot-still-safe.md)**.
 
 ## What it cannot do
@@ -69,6 +86,8 @@ All verdicts were fixed before the tests ran, except that the linear and total-s
 - **Very stiff knees and ankles are missed.** All five dangerous H1 robots the twin missed have heavy knee or ankle friction (four knees at 48–55 N m, one ankle at 19 N m). Quiet walking barely changes as that friction grows from 30 to 60 N m, while the danger climbs from 0 to +15 points. A rule that says "this stiffness cannot be ruled out" catches 97% of the dangerous robots in the original test but only 64% (18 of 28) of a fresh set of H1 robots with stiff knees and ankles, so it is not a fix.
 - **Three code errors were found and fixed.** An outside audit found stale mass constants after a load was added, one simulator-only input in the identification, and a rounding error at the danger line. Every number here is from the corrected reruns; what changed is listed in the [erratum](ERRATUM.md).
 - **Three kinds of change only:** weaker motors, joint friction and payload. Encoder offsets, bent links, gear play and delay are outside the twin: it ranks robots with them poorly (0.55 and 0.35) and relies on "I don't know" for them. Heat and sensor faults are untested.
+- **The wear is chosen, not measured.** No published wear rates of legged robots' joints were found, so an age is a share of life, not a number of years. Wear grows in a straight line and nothing breaks suddenly. Worn motors run hotter (1.6–1.8 times the heat of a new robot at the design life, corrected; more without the correction), and heat does not speed up the wear here.
+- **The retirement check lets some worn G1s through.** After each reading, a twin decides whether the robot may stay in service. Robots that correct themselves serve 3.4 (G1) and 2.4 (H1) times as many ages as robots that stop when worn, but 13 of the 37 times it keeps a G1 in service, that robot falls at least 10 points more often than a new one (H1: 3 of 43).
 - **Luck makes danger a rate.** With no response, 34% (H1) and 23% (G1) of pushes are coin flips: replayed 20 times from the moment the fall alarm fires, changing only the sensor noise, the robot falls on 10–90% of the replays. So danger is a fall rate over many pushes, and 160 pushes measure it with a reliability of about 0.92.
 - **In the main test the healthy robots are one robot.** All 24 are the same model on different walks, so "0 of 24 flagged" (95% interval 0–14%) covers sensor and walk noise, not the spread of a real fleet. With wrong physics in the identification alone, 17% (H1) and 13% (G1) of them are flagged.
 - **Not every flag is a dangerous robot.** Half the flagged robots fall short of the strict danger rule (at least +10 points, p < 0.05), and a twin's own 160 pushes leave many robots too close to the line to call either way. A flag means "push-test this robot".
@@ -98,6 +117,7 @@ uv run python -m robot.twin                     # rerun an experiment: needs ear
 | [`robot/twin.py`](robot/twin.py), [`robot/twin_mismatch.py`](robot/twin_mismatch.py) | The twin test and its robustness test |
 | [`robot/twin_baselines.py`](robot/twin_baselines.py) | The twin against rankings made from the same estimates without pushing a twin |
 | [`robot/fleet.py`](robot/fleet.py), [`robot/physx.py`](robot/physx.py) | The fleet of differing robots in PhysX, with damage the twin cannot represent and the "I don't know" answer |
+| [`robot/ageing.py`](robot/ageing.py) | Robots that wear out, read their own wear and correct for it |
 | [`robot/stages/`](robot/stages/) | Supporting and superseded safety stages: the library look-up, the first identifications, the twin's repairs |
 | [`results/`](results/) | Every result and the saved trials it is rebuilt from |
 | [`report/`](report/) | The write-up, the lab notebook and the earlier hidden-fragility report |
