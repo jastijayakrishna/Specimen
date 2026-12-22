@@ -1,0 +1,720 @@
+{
+  "h1": {
+    "mixed": {
+      "fall_rate": {
+        "new": 0.168,
+        "none": 0.6641,
+        "fleet": 0.3542,
+        "self": 0.2161
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.6247,
+          "ci95": [
+            0.4724,
+            0.7664
+          ]
+        },
+        "self": {
+          "value": 0.9029,
+          "ci95": [
+            0.8009,
+            0.9831
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.4479,
+        "ci95": [
+          -0.5885,
+          -0.2968
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.138,
+        "ci95": [
+          -0.2422,
+          -0.0469
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 1,
+        "never": 1
+      }
+    },
+    "weak motors": {
+      "fall_rate": {
+        "new": 0.1758,
+        "none": 0.5651,
+        "fleet": 0.3958,
+        "self": 0.2122
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.4348,
+          "ci95": [
+            0.0842,
+            0.695
+          ]
+        },
+        "self": {
+          "value": 0.9064,
+          "ci95": [
+            0.8295,
+            0.9571
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.3529,
+        "ci95": [
+          -0.5352,
+          -0.1757
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1836,
+        "ci95": [
+          -0.3151,
+          -0.0716
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "stiff joints": {
+      "fall_rate": {
+        "new": 0.1628,
+        "none": 0.7656,
+        "fleet": 0.4206,
+        "self": 0.2565
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.5724,
+          "ci95": [
+            0.4823,
+            0.675
+          ]
+        },
+        "self": {
+          "value": 0.8445,
+          "ci95": [
+            0.7782,
+            0.9066
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.5091,
+        "ci95": [
+          -0.6172,
+          -0.401
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1641,
+        "ci95": [
+          -0.2383,
+          -0.0977
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "loose gears": {
+      "fall_rate": {
+        "new": 0.1732,
+        "none": 0.5885,
+        "fleet": 0.3607,
+        "self": 0.2318
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.5486,
+          "ci95": [
+            0.3939,
+            0.6787
+          ]
+        },
+        "self": {
+          "value": 0.8589,
+          "ci95": [
+            0.7375,
+            0.9514
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.3568,
+        "ci95": [
+          -0.4766,
+          -0.237
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1289,
+        "ci95": [
+          -0.194,
+          -0.0625
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "one bad joint": {
+      "fall_rate": {
+        "new": 0.2161,
+        "none": 0.5703,
+        "fleet": 0.4883,
+        "self": 0.2943
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.2316,
+          "ci95": [
+            0.1188,
+            0.3516
+          ]
+        },
+        "self": {
+          "value": 0.7794,
+          "ci95": [
+            0.6316,
+            0.9271
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.276,
+        "ci95": [
+          -0.3724,
+          -0.1797
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.194,
+        "ci95": [
+          -0.2708,
+          -0.1198
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 1,
+        "never": 1
+      }
+    },
+    "heat": {
+      "fall_rate": {
+        "new": 0.1602,
+        "none": 0.8477,
+        "fleet": 0.6445,
+        "self": 0.4557
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.2955,
+          "ci95": [
+            0.0947,
+            0.4816
+          ]
+        },
+        "self": {
+          "value": 0.5701,
+          "ci95": [
+            0.3722,
+            0.7463
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.3919,
+        "ci95": [
+          -0.5365,
+          -0.2291
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1888,
+        "ci95": [
+          -0.2565,
+          -0.1302
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.3363,
+          "most": 8.6662
+        },
+        "never": {
+          "mean": 1.1959,
+          "most": 2.898
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.1404,
+        "ci95": [
+          0.0544,
+          0.2476
+        ]
+      },
+      "walks_fell": {
+        "self": 14,
+        "never": 35
+      }
+    }
+  },
+  "g1": {
+    "mixed": {
+      "fall_rate": {
+        "new": 0.25,
+        "none": 0.6068,
+        "fleet": 0.4036,
+        "self": 0.3307
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.5693,
+          "ci95": [
+            0.4248,
+            0.7132
+          ]
+        },
+        "self": {
+          "value": 0.7737,
+          "ci95": [
+            0.6545,
+            0.8786
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.276,
+        "ci95": [
+          -0.3698,
+          -0.1836
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.0729,
+        "ci95": [
+          -0.1341,
+          -0.0195
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "weak motors": {
+      "fall_rate": {
+        "new": 0.2318,
+        "none": 0.6875,
+        "fleet": 0.4779,
+        "self": 0.401
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.46,
+          "ci95": [
+            0.3419,
+            0.576
+          ]
+        },
+        "self": {
+          "value": 0.6286,
+          "ci95": [
+            0.5422,
+            0.7147
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.2865,
+        "ci95": [
+          -0.3763,
+          -0.207
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.0768,
+        "ci95": [
+          -0.1198,
+          -0.0338
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "stiff joints": {
+      "fall_rate": {
+        "new": 0.2526,
+        "none": 0.6914,
+        "fleet": 0.4023,
+        "self": 0.3021
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.6588,
+          "ci95": [
+            0.5494,
+            0.7879
+          ]
+        },
+        "self": {
+          "value": 0.8872,
+          "ci95": [
+            0.8,
+            0.9668
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.3893,
+        "ci95": [
+          -0.4766,
+          -0.3073
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1003,
+        "ci95": [
+          -0.1654,
+          -0.0352
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 3,
+        "never": 3
+      }
+    },
+    "loose gears": {
+      "fall_rate": {
+        "new": 0.2383,
+        "none": 0.6966,
+        "fleet": 0.4271,
+        "self": 0.362
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.5881,
+          "ci95": [
+            0.4803,
+            0.7015
+          ]
+        },
+        "self": {
+          "value": 0.7301,
+          "ci95": [
+            0.6676,
+            0.8125
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.3346,
+        "ci95": [
+          -0.3932,
+          -0.2812
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.0651,
+        "ci95": [
+          -0.1367,
+          -0.0065
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "one bad joint": {
+      "fall_rate": {
+        "new": 0.2435,
+        "none": 0.4727,
+        "fleet": 0.4674,
+        "self": 0.3607
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.0227,
+          "ci95": [
+            -0.142,
+            0.1436
+          ]
+        },
+        "self": {
+          "value": 0.4886,
+          "ci95": [
+            0.3049,
+            0.6683
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.112,
+        "ci95": [
+          -0.1706,
+          -0.0573
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1068,
+        "ci95": [
+          -0.1497,
+          -0.0651
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.0,
+          "most": 1.0
+        },
+        "never": {
+          "mean": 1.0,
+          "most": 1.0
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "walks_fell": {
+        "self": 0,
+        "never": 0
+      }
+    },
+    "heat": {
+      "fall_rate": {
+        "new": 0.237,
+        "none": 0.8802,
+        "fleet": 0.7018,
+        "self": 0.5872
+      },
+      "removed": {
+        "fleet": {
+          "value": 0.2773,
+          "ci95": [
+            0.1615,
+            0.405
+          ]
+        },
+        "self": {
+          "value": 0.4555,
+          "ci95": [
+            0.298,
+            0.6171
+          ]
+        }
+      },
+      "self_minus_none": {
+        "value": -0.293,
+        "ci95": [
+          -0.3945,
+          -0.1979
+        ]
+      },
+      "self_minus_fleet": {
+        "value": -0.1146,
+        "ci95": [
+          -0.1641,
+          -0.0638
+        ]
+      },
+      "dose": {
+        "self": {
+          "mean": 1.59,
+          "most": 53.9957
+        },
+        "never": {
+          "mean": 1.4004,
+          "most": 5.8944
+        }
+      },
+      "dose_self_minus_never": {
+        "value": 0.1896,
+        "ci95": [
+          -0.1195,
+          0.7234
+        ]
+      },
+      "walks_fell": {
+        "self": 11,
+        "never": 41
+      }
+    }
+  },
+  "verdicts": {
+    "ah1": false,
+    "ah2": true,
+    "ah3": true,
+    "ah4": false
+  }
+}
