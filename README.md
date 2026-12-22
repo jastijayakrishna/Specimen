@@ -10,13 +10,14 @@ A humanoid with a worn or damaged leg joint can walk perfectly normally and stil
 
 ![How well each method ranks the danger of robots that walk normally](report/safety.png)
 
-*Each dot is how well a method orders robots from most to least dangerous (Spearman, with 95% intervals), on robots that never fell while walking. The dashed line is how reliable the danger labels themselves are: two independent halves of each robot's 160 pushes, stepped up to 160, agree at about this level. A method near the line ranks about as well as the labels allow.*
+*Each dot is how well a method orders robots from most to least dangerous (Spearman, with 95% intervals), on robots that never fell while walking. The dashed line is how reliable the danger labels themselves are: two independent halves of each robot's 160 pushes, stepped up to 160, agree at about this level. A perfect twin, which also takes 160 pushes, would score about there; a method with no push noise of its own could reach about 0.96.*
 
 ## The findings in one minute
 
-1. **Damage that raises fall risk usually cannot be seen in normal walking.** Of the single-joint faults that made a robot significantly more likely to fall when pushed, 59% (H1, 39 of 66) and 86% (G1, 80 of 93) never caused a fall in 24 quiet walks. A walk test passes most dangerous robots.
-2. **Comparing with known failures only works for failures you already know.** Matching a robot's walking against a library of 1,632 simulated robots ranks its danger well (Spearman 0.86 H1, 0.80 G1), but only when the library holds that kind of damage. Without it, the ranking drops to 0.38 and 0.24.
-3. **A twin identified from quiet walking needs no library of failures.** It ranks danger at **0.84 (H1) and 0.87 (G1)**, close to the labels' own reliability of about 0.92. It finds 85% and 100% of the dangerous robots and flags no healthy one. About half the robots it flags are dangerous by the strict rule; nearly all the rest are damaged robots whose risk rose by less (median +7 and +6 points). Built on a deliberately wrong model of the robot (every mass off by up to 10%, the floor's grip wrong), it still ranks danger at 0.83 and 0.87. With the physics wrong as well, it still finds 91% (H1) and 98% (G1) of the dangerous robots and ranks at 0.81 and 0.78, but it misjudges some safe robots: see the limits below.
+1. **Damage that raises fall risk usually passes a walk test.** Of the single-joint faults that made a robot significantly more likely to fall when pushed, 59% (H1, 39 of 66) and 86% (G1, 80 of 93) never caused a fall in 24 quiet walks. A robot can walk without falling and still be dangerous.
+2. **Comparing with known failures only works for failures you already know.** Matching a robot's walking against a library of 1,632 simulated robots ranks its danger well (Spearman 0.85 H1, 0.80 G1), but only when the library holds that kind of damage. Without it, the ranking drops to 0.39 and 0.24.
+3. **A twin identified from quiet walking needs no library of failures.** It ranks danger at **0.84 (H1) and 0.87 (G1)**, against a label reliability of about 0.92. It finds 85% and 100% of the dangerous robots and flags none of the 24 healthy ones. About half the robots it flags are dangerous by the strict rule; nearly all the rest are damaged robots whose risk rose by less (median +7 and +6 points). Built on a deliberately wrong model of the robot (every mass off by up to 10%, the floor's grip wrong), it still ranks danger at 0.83 and 0.87. With the physics wrong as well, it still finds 91% (H1) and 98% (G1) of the dangerous robots and ranks at 0.81 and 0.78, but it misjudges some safe robots: see the limits below.
+4. **The twin is not the best ranker when push-tested damaged robots exist.** A linear model of danger on the same estimated changes, trained on other damaged robots' pushes, ranks at 0.91 (H1) and 0.86 (G1): better than the twin on the H1, level on the G1. Without training robots that share the kind of damage it collapses to 0.16 and −0.09. The twin's advantage is that it needs no damaged robot at all.
 
 ## How it works
 
@@ -46,13 +47,17 @@ Robots that never fell while walking quietly: 194 (H1) and 202 (G1), of which 33
 | Twin with wrong physics as well (joint inertia ×3, damping, stiffer contact, another solver) | 0.81 | 0.78 |
 | Library look-up, damage kind in the library | 0.85 | 0.80 |
 | Library look-up, damage kind not in the library | 0.39 | 0.24 |
+| Linear model on the same estimates, trained on other damaged robots' pushes | 0.91 | 0.86 |
+| ...trained without the robot's kind of damage | 0.16 | −0.09 |
+| ...trained only on twins (no damaged robot needed) | 0.81 | 0.87 |
+| Total size of the estimated changes, no model of danger | 0.55 | 0.35 |
 | Reliability of the danger labels (split halves of the 160 pushes) | 0.92 (0.90–0.94) | 0.92 (0.89–0.94) |
 | Dangerous robots found by the twin | 85% (28 of 33) | 100% (40 of 40) |
-| Healthy robots flagged by the twin | 0% | 0% |
+| Healthy robots flagged by the twin | 0 of 24 | 0 of 24 |
 | Flagged robots that are dangerous (precision) | 55% (28 of 51) | 52% (40 of 77) |
 | Ranking robots with two changes at once (two faults, or a fault and a payload) | 0.93 | 0.90 |
 
-All verdicts were fixed before the tests ran. The full write-up, with method details, every number by kind of damage and the diagnosis of each miss: **[Is this robot still safe? (write-up)](report/is-this-robot-still-safe.md)**.
+All verdicts were fixed before the tests ran, except that the linear and total-size rows were added afterwards and are exploratory. A healthy robot falls on 47% (H1) and 46% (G1) of these pushes, so the push is a hard one and danger is what damage adds to that. The full write-up, with method details, every number by kind of damage and the diagnosis of each miss: **[Is this robot still safe? (write-up)](report/is-this-robot-still-safe.md)**.
 
 ## What it cannot do
 
@@ -61,7 +66,8 @@ All verdicts were fixed before the tests ran. The full write-up, with method det
 - **Very stiff knees and ankles are missed.** All five dangerous H1 robots the twin missed have heavy knee or ankle friction (four knees at 48–55 N m, one ankle at 19 N m). Quiet walking barely changes as that friction grows from 30 to 60 N m, while the danger climbs from 0 to +15 points. This is a limit of what quiet walking reveals with realistic sensors, not a bug.
 - **Three code errors were found and fixed.** An outside audit found stale mass constants after a load was added, one simulator-only input in the identification, and a rounding error at the danger line. Every number here is from the corrected reruns; what changed is listed in the [erratum](ERRATUM.md).
 - **Three kinds of change only:** weaker motors, joint friction and payload. Backlash, encoder offsets, heat and sensor faults are outside the twin.
-- **Luck makes danger a rate.** With no response, 34% (H1) and 23% (G1) of pushes are coin flips: replayed 20 times from the moment the fall alarm fires, changing only the sensor noise, the robot falls on 10–90% of the replays. So danger is a fall rate over many pushes, and measuring it from 160 pushes limits any ranking to about 0.92.
+- **Luck makes danger a rate.** With no response, 34% (H1) and 23% (G1) of pushes are coin flips: replayed 20 times from the moment the fall alarm fires, changing only the sensor noise, the robot falls on 10–90% of the replays. So danger is a fall rate over many pushes, and 160 pushes measure it with a reliability of about 0.92.
+- **The healthy robots are one robot.** All 24 are the same model on different walks, so "0 of 24 flagged" (95% interval 0–14%) covers sensor and walk noise, not the spread of a real fleet. With wrong physics in the identification alone, 17% (H1) and 13% (G1) of them are flagged.
 - **Not every flag is a dangerous robot.** Half the flagged robots fall short of the strict danger rule (at least +10 points, p < 0.05), and a twin's own 160 pushes leave many robots too close to the line to call either way. A flag means "push-test this robot".
 
 ## How the results were produced
@@ -87,6 +93,7 @@ uv run python -m robot.twin                     # rerun an experiment: needs ear
 | [`robot/stethoscope.py`](robot/stethoscope.py) | Faults, quiet walks, pushes and the danger measure |
 | [`robot/identify_sensed2.py`](robot/identify_sensed2.py) | Estimating a robot's changes from its sensed quiet walking |
 | [`robot/twin.py`](robot/twin.py), [`robot/twin_mismatch.py`](robot/twin_mismatch.py) | The twin test and its robustness test |
+| [`robot/twin_baselines.py`](robot/twin_baselines.py) | The twin against rankings made from the same estimates without pushing a twin |
 | `robot/<stage>.py` | One file per experiment, each fixed beforehand in [`report/notes.md`](report/notes.md) |
 | [`results/`](results/) | Every result and the saved trials it is rebuilt from |
 | [`report/`](report/) | The write-up, the lab notebook and earlier reports |

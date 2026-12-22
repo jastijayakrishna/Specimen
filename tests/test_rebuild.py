@@ -5,9 +5,10 @@ import json
 import math
 from typing import Any
 
+import numpy as np
 import pytest
 
-from robot import certify, hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_mismatch
+from robot import certify, hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 
 
@@ -74,6 +75,8 @@ def test_stages_id_to_tw(robot: str) -> None:
     for stage in ("tm2", "tp2", "tx-fit", "tx-sim"):
         out, trials = twin_mismatch.files(stage)
         assert same(twin_mismatch.analysed(t2, read_trials(trials)[robot], stage), read_json(out)[robot]), stage
+    fits = read_trials(identify_sensed2.TRIALS)[robot]
+    assert same(twin_baselines.analysed(t2, fits["conditions"][: twin.TEST], np.array(fits["torque"])), read_json(twin_baselines.OUT)[robot]), "twin_baselines"
     s, saved = twin.sample(t2), read_json(certify.OUT)[robot]            # Stage PB; its Stage ST correction reads data/, not rebuilt here
     rebuilt = {"recorded_order": certify.budget(t2, s, slice(None)), "reverse_order": certify.budget(t2, s, slice(None, None, -1)),
                "held_out": certify.held_out(t2, s), "corrected_twin": certify.corrected_twin(t2, s)}

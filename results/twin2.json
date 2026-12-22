@@ -3,7 +3,7 @@
     "n": 194,
     "dangerous": 33,
     "silent": 218,
-    "no_fit": 0,
+    "no_fit": 3,
     "label_split_half_spearman": 0.8601,
     "label_ceiling": 0.9248,
     "label_reliability": {
@@ -2139,7 +2139,7 @@
     "n": 202,
     "dangerous": 40,
     "silent": 226,
-    "no_fit": 0,
+    "no_fit": 1,
     "label_split_half_spearman": 0.8594,
     "label_ceiling": 0.9244,
     "label_reliability": {

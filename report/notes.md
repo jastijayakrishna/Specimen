@@ -2671,14 +2671,14 @@ The raw rows reproduce Stage ST's and Stage TW2's recorded counts exactly.
 | Flagged: dangerous / not (precision) | 29 / 20 (59%) → 28 / 23 (55%) | 40 / 39 (51%) → 40 / 37 (52%) |
 | Three-way, dangerous: flagged / cleared / inconclusive | 22 / 4 / 8 → 21 / 3 / 9 | 35 / 0 / 5 → 34 / 0 / 6 |
 | Three-way, others | 3 / 88 / 68 → 3 / 89 / 69 | 16 / 60 / 86 → 14 / 53 / 95 |
-| Robots with no fit | 3 (unscored) → 0 | 1 (unscored) → 0 |
+| Robots with no fit | 3 (unscored) → 3 (unscored) | 1 (unscored) → 1 (unscored) |
 | Robots with a truncated identification walk | not recorded → 0 | 1 (G1 condition 38) → 1; without it Spearman 0.87, all found |
 
-Only the loaded robots' pushes changed (45 of 240 per walker, all payload or payload-and-fault; the other 195 are bit for bit as in Stage TW). The H1's one lost dangerous robot is one of them: a payload-and-fault robot whose Δ fell from 0.106 to 0.081. The H1's missed dangerous robots are still big knee and ankle frictions (7 of 12 friction robots found), Stage TW's known information limit. With the simulator force out of the identification, no robot's linear program fails, so the no-fit rule fixed for Stage TW2 is never used. Precision at the other flag lines: H1 30%, 45%, 55%, 68%, 82% at 0, 0.025, 0.05, 0.075, 0.10 (found 88%, 88%, 85%, 82%, 70%); G1 26%, 34%, 52%, 63%, 69% (found 100%, 100%, 100%, 95%, 90%).
+Only the loaded robots' pushes changed (45 of 240 per walker, all payload or payload-and-fault; the other 195 are bit for bit as in Stage TW). The H1's one lost dangerous robot is one of them: a payload-and-fault robot whose Δ fell from 0.106 to 0.081. The H1's missed dangerous robots are still big knee and ankle frictions (7 of 12 friction robots found), Stage TW's known information limit. *Corrected 2026-12-22:* the same robots as in Stage TW have no fit (H1 61, 63 and 167; G1 144): each of their identification walks fell within 0.8 to 2.6 s. All fell in quiet walking, so none is scored and the no-fit rule changes no scored number. This text first said none was left; the counter `no_fit` counted missing predictions after the rule had filled them in. Precision at the other flag lines: H1 30%, 45%, 55%, 68%, 82% at 0, 0.025, 0.05, 0.075, 0.10 (found 88%, 88%, 85%, 82%, 70%); G1 26%, 34%, 52%, 63%, 69% (found 100%, 100%, 100%, 95%, 90%).
 
 ### Stages TM2 and TP2 results (`results/twin-mismatch2.json`, `results/twin-physics2.json`): read once, 2026-12-21
 
-**TM2: all three verdicts met on both walkers. TP2: G1 misses TP2-2 again, as expected; the H1 now misses TP2-3, which Stage TP met.** No robot is left without a fit, so the no-fit rule is never used.
+**TM2: all three verdicts met on both walkers. TP2: G1 misses TP2-2 again, as expected; the H1 now misses TP2-3, which Stage TP met.** *Corrected 2026-12-22:* every scored robot has a fit; the four unscored robots of Stage TW2 have none here either.
 
 | | H1: TM → TM2 | G1: TM → TM2 | H1: TP → TP2 | G1: TP → TP2 |
 |---|---|---|---|---|
@@ -2726,7 +2726,7 @@ Also reported: precision of a flag and of "flagged or not ruled out", the share 
 
 ## Stages TX-FIT and TX-SIM results (`results/twin-physics-fit.json`, `results/twin-physics-sim.json`), read once 2026-12-22
 
-No verdicts were fixed for these two (they say where Stage TP2's loss comes from); the flag-rule booleans the script prints are the shared code's and are not verdicts. Every robot had a fit. Spearman with Δ, against the exact twin (95% interval of the difference), and the flag rule's three shares:
+No verdicts were fixed for these two (they say where Stage TP2's loss comes from); the flag-rule booleans the script prints are the shared code's and are not verdicts. Every scored robot had a fit. Spearman with Δ, against the exact twin (95% interval of the difference), and the flag rule's three shares:
 
 | Walker | Arm | Spearman | minus exact twin | found | healthy flagged | safe changed flagged |
 |---|---|---|---|---|---|---|
@@ -2766,3 +2766,20 @@ Written 2026-12-22, after Stages TX-FIT and TX-SIM were read and before any Stag
 Also reported: each shift with its 95% interval over the 24, the three-way decisions with the shift applied, and precision.
 
 **Expected:** H1 wrong-physics shift about +0.02 to +0.03, removing most of the seven safe flags (TC1 met on the H1, narrowly); G1 wrong-physics shift slightly negative, which adds flags (TC1 on the G1 uncertain); exact shifts near 0 on the H1 and about +0.02 on the G1 (TC2 met on both). **Honest flag:** the expected shifts come from the 24 scored healthy robots read above; the 24 calibration robots are new, so the shift itself is measured independently of every scored robot. The scored robots are the same ones whose flags motivated the fix. Cost: 48 fits and about 7,700 twin pushes per walker, about 1 hour on 18 workers, after Stage TF.
+
+## Baselines for the twin (`twin_baselines.py`), exploratory, 2026-12-22
+
+A second audit asked what the twin adds over simpler readings of the same fits. **Not pre-registered:** the numbers were seen while auditing, before this was written, and the linear model's penalty (3) was set by hand; from 0.1 to 100 its Spearman stays at 0.90–0.91 (H1) and 0.86–0.88 (G1). Computed from Stage TW2's saved trials; nothing was simulated. Same scored robots, labels and bootstrap as Stage TW2. "Twin minus" is the twin's Spearman less the baseline's, with its 95% interval.
+
+| | H1 | twin minus | G1 | twin minus |
+|---|---|---|---|---|
+| Twin | 0.835 | | 0.868 | |
+| Sum of the fitted losses and frictions | 0.546 | +0.29 (0.18 to 0.40) | 0.349 | +0.52 (0.42 to 0.62) |
+| Ridge on the fits, other robots' pushes as labels, 10-fold | **0.910** | **−0.08 (−0.14 to −0.02)** | 0.858 | +0.01 (−0.04 to 0.06) |
+| ...no training robot sharing a kind of change | 0.162 | +0.67 (0.52 to 0.82) | −0.092 | +0.96 (0.81 to 1.11) |
+| Ridge on the fits, trained on twins' Δ only | 0.808 | +0.03 (−0.05 to 0.10) | 0.871 | −0.00 (−0.05 to 0.05) |
+| Mean of the twin and that ridge | 0.848 | −0.01 (−0.05 to 0.02) | **0.909** | **−0.04 (−0.07 to −0.02)** |
+
+At the 0.05 line the ridge trained on pushed robots flags 32 of 33 (H1) and 37 of 40 (G1) dangerous robots and 33 and 30 others; the twin 28 and 40, and 23 and 37. Of the twin's 5 H1 misses the ridge flags 4.
+
+**Reading.** The twin is not the best ranker once damaged robots of the same kinds have been pushed. Its case is that it needs none. Stage TW's "known information limit" was put too strongly: the size of a large friction cannot be read, but its joint can, and that ranks most of these robots. All 33 and 40 dangerous robots also have a larger fitted loss or friction than any of the 24 healthy ones (largest 0.020 and 0.043), so the damage is detectable from quiet walking; its danger is what needs a model.

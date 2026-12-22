@@ -34,6 +34,17 @@ The H1's new miss is a bias that was there before: the wrong physics reads floor
 - **Pre-registration** is narrowed: the twin stages reuse Stage SN2's robots and fits, which had been read.
 - **Model error** is one draw per walker, not a distribution.
 
+## Second audit, 2026-12-22
+
+| Error | What it did | What it changed |
+|---|---|---|
+| **Robots without a twin were counted as zero.** From Stage TW2 on, a robot with no fit is given the prediction 1.0, and `no_fit` counted missing predictions after that. | `twin2.json` and the text said every robot had a fit. Four had none (H1 3, G1 1). | No scored number: all four fell in quiet walking, so none is scored. `no_fit` is now 3 and 1. |
+| **Old numbers in the write-up.** It gave 193 scored and 34 dangerous H1 robots, and the look-up as 0.86 and 0.38. | They were Stage TW's. | Stage TW2's: 194 and 33; 0.85 and 0.39. |
+
+Wording: "cannot be seen in normal walking" is now "passes a walk test", because every dangerous robot scored has a larger estimated change than any healthy one. The label reliability no longer "limits any ranking": a prediction with no push noise could reach about 0.96. The missed stiff joints are a limit on reading the *size* of a friction, not on ranking its danger: a linear model trained on other robots' pushes flags 4 of the 5.
+
+Added: the healthy fall rate (47% and 46%), that the 24 healthy robots are one model, and the [baselines](report/notes.md#baselines-for-the-twin-twin_baselinespy-exploratory-2026-12-22) the twin should have been compared with from the start.
+
 ## Checked and unchanged
 
 Benjamini-Hochberg correction over each walker's robots removes one hidden-fragility label per walker (59.1% → 58.5% on the H1, 86.0% → 85.9% on the G1) and none of the twin's.

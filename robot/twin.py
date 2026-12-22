@@ -170,7 +170,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     look = {k: np.array(v, float) for k, v in t["lookup"].items()}
     half = [danger(f[k::2], chance[k::2], signs[:, : len(chance[k::2])])[0] if f else 0.0 for k in (0, 1) for f in t["falls"]]
     ceiling = rho(np.array(half[: len(kind)])[ids], np.array(half[len(kind) :])[ids])
-    out: dict[str, Any] = {"n": int(test.sum()), "dangerous": int((test & dangerous).sum()), "silent": int(s["silent"].sum()), "no_fit": int(np.isnan(pred).sum()),
+    out: dict[str, Any] = {"n": int(test.sum()), "dangerous": int((test & dangerous).sum()), "silent": int(s["silent"].sum()), "no_fit": sum(f is None for f in t["twin_falls"]),
                            "label_split_half_spearman": round(ceiling, 4), "label_ceiling": round(2 * ceiling / (1 + ceiling), 4),
                            "label_reliability": reliability(t, ids), "decisions": decided(t["twin_falls"], t["twin_chance"], s, no_fit),
                            "conditions": [{"kind": str(k), "delta": round(float(d), 4), "dangerous": bool(x), "silent": bool(q),

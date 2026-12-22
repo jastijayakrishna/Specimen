@@ -67,6 +67,11 @@ def test_a_restored_ppo_state_carries_on_exactly(tmp_path: Path) -> None:
     assert all(torch.equal(a, b) for a, b in zip(net.state_dict().values(), again[0].state_dict().values(), strict=True))
 
 
+def test_robots_without_a_twin_are_counted() -> None:
+    result = json.loads((RESULTS / "twin2.json").read_text(encoding="utf-8"))
+    assert [result[r]["no_fit"] for r in ("h1", "g1")] == [3, 1]
+
+
 @pytest.mark.parametrize("stage", ["twin", "twin-mismatch", "twin-physics"])
 def test_each_twin_confusion_matrix_is_rebuilt_from_its_per_robot_predictions(stage: str) -> None:
     exact = json.loads((RESULTS / "twin.json").read_text(encoding="utf-8"))
