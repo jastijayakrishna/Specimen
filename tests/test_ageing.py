@@ -44,3 +44,8 @@ def test_a_push_run_falls_as_the_study_s_alarm_and_response_do() -> None:
             assert ag.pushed(("g1", healthy, None, False, seed))[0] == (respond(stopped, lever()) is not None)
         seen.add((fell, fired))
     assert any(fired for _, fired in seen)
+
+
+def test_the_fleet_s_correction_is_as_strong_as_its_robots_own_are_on_average() -> None:
+    lives = [{"self": [{"age": 0.5, "loss": [9.0], "friction": [9.0]}, {"age": 1.0, "loss": [loss], "friction": [friction]}]} for loss, friction in ((0.3, 4.0), (-0.1, 0.0))]
+    assert ag.fleet_reading(lives, 1.0) == ag.Correction((0.15,), (2.0,))       # a reading below zero corrects nothing, so it counts as none

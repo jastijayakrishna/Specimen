@@ -1,0 +1,428 @@
+{
+  "g1": {
+    "fall_rate": {
+      "alone": [
+        0.5,
+        0.6311,
+        0.8368,
+        0.9627
+      ],
+      "reflex": [
+        0.1363,
+        0.2951,
+        0.605,
+        0.8845
+      ],
+      "average": [
+        0.1363,
+        0.217,
+        0.3793,
+        0.6102
+      ],
+      "self": [
+        0.1354,
+        0.184,
+        0.2595,
+        0.3672
+      ],
+      "perfect": [
+        0.1363,
+        0.1953,
+        0.3203,
+        0.4262
+      ]
+    },
+    "removed": {
+      "average": {
+        "value": 0.4202,
+        "ci95": [
+          0.3523,
+          0.4906
+        ]
+      },
+      "self": {
+        "value": 0.7079,
+        "ci95": [
+          0.6407,
+          0.7685
+        ]
+      },
+      "perfect": {
+        "value": 0.6126,
+        "ci95": [
+          0.5369,
+          0.6823
+        ]
+      }
+    },
+    "self_minus_average": {
+      "value": -0.1319,
+      "ci95": [
+        -0.1658,
+        -0.0969
+      ]
+    },
+    "self_minus_perfect": {
+      "value": -0.0437,
+      "ci95": [
+        -0.0718,
+        -0.0211
+      ]
+    },
+    "self_minus_reflex_new": {
+      "value": -0.0009,
+      "ci95": [
+        -0.0226,
+        0.0208
+      ]
+    },
+    "oldest_self_minus_new_alone": {
+      "value": -0.1328,
+      "ci95": [
+        -0.1901,
+        -0.0755
+      ]
+    },
+    "service": {
+      "self": {
+        "served": 0.5139,
+        "falls": 0.2117
+      },
+      "stop_when_worn": {
+        "served": 0.1528,
+        "falls": 0.25
+      }
+    },
+    "twin_spearman": {
+      "self": 0.6029,
+      "never": 0.8797
+    },
+    "checks_self": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0202,
+        "friction_rmse": 0.0446,
+        "walks_fell": 0,
+        "heat": 1.0171
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0259,
+        "friction_rmse": 0.0507,
+        "walks_fell": 0,
+        "heat": 1.1554
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.03,
+        "friction_rmse": 0.0698,
+        "walks_fell": 0,
+        "heat": 1.3181
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.046,
+        "friction_rmse": 0.1004,
+        "walks_fell": 0,
+        "heat": 1.4932
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.0659,
+        "friction_rmse": 0.1423,
+        "walks_fell": 0,
+        "heat": 1.8218
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.0597,
+        "friction_rmse": 0.1833,
+        "walks_fell": 0,
+        "heat": 2.1228
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.0843,
+        "friction_rmse": 0.2769,
+        "walks_fell": 0,
+        "heat": 2.6278
+      }
+    ],
+    "checks_never": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0202,
+        "friction_rmse": 0.0446,
+        "walks_fell": 0,
+        "heat": 1.0171
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0252,
+        "friction_rmse": 0.0529,
+        "walks_fell": 0,
+        "heat": 1.1756
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0337,
+        "friction_rmse": 0.0746,
+        "walks_fell": 0,
+        "heat": 1.3684
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.057,
+        "friction_rmse": 0.1215,
+        "walks_fell": 2,
+        "heat": 1.6284
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.0818,
+        "friction_rmse": 0.1781,
+        "walks_fell": 16,
+        "heat": 2.1998
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.0839,
+        "friction_rmse": 0.2257,
+        "walks_fell": 29,
+        "heat": 2.5996
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.1334,
+        "friction_rmse": 0.2797,
+        "walks_fell": 61,
+        "heat": 3.3174
+      }
+    ],
+    "verdicts": {
+      "ag1": true,
+      "ag2": true,
+      "ag3": true,
+      "ag4": true,
+      "ag5": true,
+      "ag6": true
+    }
+  },
+  "h1": {
+    "fall_rate": {
+      "alone": [
+        0.4618,
+        0.5217,
+        0.7812,
+        0.9193
+      ],
+      "reflex": [
+        0.2179,
+        0.2127,
+        0.6068,
+        0.8229
+      ],
+      "average": [
+        0.2179,
+        0.2231,
+        0.3707,
+        0.6198
+      ],
+      "self": [
+        0.2187,
+        0.1953,
+        0.2361,
+        0.329
+      ],
+      "perfect": [
+        0.2179,
+        0.1901,
+        0.2083,
+        0.2951
+      ]
+    },
+    "removed": {
+      "average": {
+        "value": 0.4337,
+        "ci95": [
+          0.3153,
+          0.56
+        ]
+      },
+      "self": {
+        "value": 0.892,
+        "ci95": [
+          0.8306,
+          0.9658
+        ]
+      },
+      "perfect": {
+        "value": 0.9596,
+        "ci95": [
+          0.8694,
+          1.055
+        ]
+      }
+    },
+    "self_minus_average": {
+      "value": -0.151,
+      "ci95": [
+        -0.1976,
+        -0.1065
+      ]
+    },
+    "self_minus_perfect": {
+      "value": 0.0223,
+      "ci95": [
+        0.0012,
+        0.0425
+      ]
+    },
+    "self_minus_reflex_new": {
+      "value": 0.0009,
+      "ci95": [
+        -0.0156,
+        0.0191
+      ]
+    },
+    "oldest_self_minus_new_alone": {
+      "value": -0.1328,
+      "ci95": [
+        -0.191,
+        -0.0677
+      ]
+    },
+    "service": {
+      "self": {
+        "served": 0.5972,
+        "falls": 0.2117
+      },
+      "stop_when_worn": {
+        "served": 0.25,
+        "falls": 0.2743
+      }
+    },
+    "twin_spearman": {
+      "self": 0.5414,
+      "never": 0.7061
+    },
+    "checks_self": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0229,
+        "friction_rmse": 0.0212,
+        "walks_fell": 0,
+        "heat": 0.9924
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0311,
+        "friction_rmse": 0.045,
+        "walks_fell": 0,
+        "heat": 1.158
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0356,
+        "friction_rmse": 0.0706,
+        "walks_fell": 0,
+        "heat": 1.3146
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.0651,
+        "friction_rmse": 0.1051,
+        "walks_fell": 0,
+        "heat": 1.5078
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.0928,
+        "friction_rmse": 0.1591,
+        "walks_fell": 0,
+        "heat": 1.64
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.0949,
+        "friction_rmse": 0.2334,
+        "walks_fell": 1,
+        "heat": 2.1382
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.1172,
+        "friction_rmse": 0.278,
+        "walks_fell": 5,
+        "heat": 2.7464
+      }
+    ],
+    "checks_never": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0229,
+        "friction_rmse": 0.0212,
+        "walks_fell": 0,
+        "heat": 0.9924
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0289,
+        "friction_rmse": 0.0404,
+        "walks_fell": 0,
+        "heat": 1.1716
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.046,
+        "friction_rmse": 0.0786,
+        "walks_fell": 0,
+        "heat": 1.4166
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.0771,
+        "friction_rmse": 0.1072,
+        "walks_fell": 8,
+        "heat": 1.8405
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.0857,
+        "friction_rmse": 0.1702,
+        "walks_fell": 26,
+        "heat": 2.2387
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.1338,
+        "friction_rmse": 0.2586,
+        "walks_fell": 47,
+        "heat": 2.6855
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.1549,
+        "friction_rmse": 0.3448,
+        "walks_fell": 55,
+        "heat": 2.8938
+      }
+    ],
+    "verdicts": {
+      "ag1": true,
+      "ag2": true,
+      "ag3": true,
+      "ag4": true,
+      "ag5": true,
+      "ag6": true
+    }
+  },
+  "verdicts": {
+    "ag1": true,
+    "ag2": true,
+    "ag3": true,
+    "ag4": true,
+    "ag5": true,
+    "ag6": true
+  }
+}

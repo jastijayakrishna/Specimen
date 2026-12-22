@@ -2910,3 +2910,19 @@ Also reported: every arm's fall rate by age; the reading's error by age, correct
 **Expected:** AG1, AG2 and AG4 met; AG3 met on the G1, uncertain on the H1, whose stiff left knee was still partly read as weak; AG5 uncertain, because the H1's twins ranked poorly in the rehearsal; AG6 met on the G1, uncertain on the H1.
 
 **What was seen before this was fixed (throwaway seeds 43,000,000–47,999,999, 18 robots per walker for the reading, 6 for the pushes, 6 more in a rehearsal of the whole stage).** The reading's settings (direction blur 0.1 rad/s, moving above 0.3, still below 0.5, quantile 0.95, trust 1) were chosen there; the errors hardly depended on them. With the old program, *self* left the H1 at 44% falls at the design life, against 26% for *perfect*; with the new reading 32% against 29%. The rehearsal moved the service line from 5 to 10 points, the study's own definition of dangerous, and the average over new robots' twins replaced one healthy twin. **Honest flag:** a correction can only give back what a motor still has, and it costs heat, which could itself speed up wear; that loop is not simulated. Cost: about 4.5 hours on 17 workers.
+
+### Stage AG, read 2026-12-22: all six verdicts met; one rival was too weak, so AG7 is fixed here before it runs
+
+Falls per 100 pushes, new / 0.5 / 1 / 1.5 design lives:
+
+| | *alone* | *reflex* | *average* | *self* | *perfect* |
+|---|---|---|---|---|---|
+| G1 | 50 / 63 / 84 / 96 | 14 / 30 / 61 / 88 | 14 / 22 / 38 / 61 | 14 / 18 / 26 / 37 | 14 / 20 / 32 / 43 |
+| H1 | 46 / 52 / 78 / 92 | 22 / 21 / 61 / 82 | 22 / 22 / 37 / 62 | 22 / 20 / 24 / 33 | 22 / 19 / 21 / 30 |
+
+**The doubt.** On the G1 *self* beat *perfect*, by 4.4 points. The robots over-read their weakness (at the design life they read a loss of 0.13 on both walkers; 0.10 on the G1 and 0.09 on the H1 was true): some friction is taken for weakness. So *self* also corrects harder than *average* does, and AG2 could be partly the dose. *Perfect* against *average*, the same dose on average, still falls less (G1 −9 points, 95% interval −12 to −5; H1 −17, −22 to −13), but that is not the robot's own reading.
+
+**The fair rival, *fleet*:** at each age, the mean of all 24 robots' own readings, joint by joint, given to every one of them. The same dose as *self*, joint by joint, and the best single update a maker could send out. Same robots, ages, temperatures and pushes; the saved runs are kept.
+- **AG7**: *self* falls less than *fleet* over the three worn ages (95% bootstrap interval over robots below 0), on both walkers. If not, AG2 is withdrawn as evidence that a robot needs its own reading.
+
+**Expected:** met on both, by less than AG2 on the G1.
