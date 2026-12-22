@@ -55,6 +55,10 @@ The twin needs no examples of failures. Any combination of weaker motors, stiffe
 
 ## 5. Results
 
+![How well each method ranks the danger of robots that walk normally](safety.png)
+
+*Each dot is how well a method orders robots from most to least dangerous (Spearman, 95% intervals), on robots that never fell while walking. The dashed line is how well two halves of the danger labels agree with each other.*
+
 | | H1 | G1 |
 |---|---|---|
 | **Twin:** ranks danger (Spearman) | **0.84** | **0.87** |
@@ -159,6 +163,8 @@ Knowing that a robot has become dangerous helps only if something can be done ab
 
 **Reading and correcting.** Friction pushes against the motion, while a weak motor falls short in proportion to its effort, so two numbers per joint follow by least squares from the torque each joint needed, the torque it asked for and its direction, always against the same robot when new. Each check takes 40 s of ordinary walking and starts from the last reading. The robot then feeds forward 0.7 of the added friction and divides its command by what is left of the motor, never beyond the motor's original current limit. The push-recovery reflex of the earlier study works on top in every arm.
 
+![Falls per 100 pushes over a robot's life](ageing.png)
+
 | Falls per 100 pushes at 0 / 0.5 / 1 / 1.5 design lives | G1 | H1 |
 |---|---|---|
 | No correction | 14 / 30 / 61 / 88 | 22 / 21 / 61 / 82 |
@@ -170,7 +176,7 @@ Knowing that a robot has become dangerous helps only if something can be done ab
 
 All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results-resultsageingjson-ag1ag6-and-ag7-each-read-once-2026-12-22-all-seven-verdicts-met)). The seventh was added after the first six were read. The robots over-read their weakness, because some friction is taken for it, so they also corrected harder than the first "same for everyone" rival; that is why the G1's own reading beats its true wear. The rival in the table has the same strength joint by joint, and it still loses: what helps is each robot knowing which of its joints have worn.
 
-**Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though less so than without the correction, and heat does not speed up wear here. Wear grows in a straight line and nothing breaks suddenly.
+**Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though as a whole robot less than without the correction. The heat moves to the worn joints, though: at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. Heat does not speed up wear here, so whether that could wear a corrected joint out sooner is untested. Wear grows in a straight line and nothing breaks suddenly.
 
 ## 10. Related work
 

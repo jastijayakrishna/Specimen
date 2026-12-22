@@ -1,20 +1,22 @@
-"""The figure rebuilds from the saved results, and every link in the documents resolves."""
+"""The figures rebuild from the saved results, and every link in the documents resolves."""
 
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from report import rebuild_safety_figure
+from report import rebuild_ageing_figure, rebuild_safety_figure
 
 ROOT = Path(__file__).parents[1]
 
 
-def test_the_figure_rebuilds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    out = tmp_path / "safety.png"
+@pytest.mark.parametrize("figure", [rebuild_safety_figure, rebuild_ageing_figure])
+def test_the_figures_rebuild(figure: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "figure.png"
     monkeypatch.setattr(sys, "argv", ["prog", "--output", str(out)])
-    rebuild_safety_figure.main()
+    figure.main()
     assert out.stat().st_size > 1000
 
 

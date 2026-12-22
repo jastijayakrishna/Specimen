@@ -27,6 +27,8 @@ uv run --no-sync python -m pytest -m slow              # saved pushes simulated 
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke`.
 
+The README's charts and video rebuild from the same saved trials: `python report/rebuild_safety_figure.py`, `python report/rebuild_ageing_figure.py` and `python report/render_video.py` (the video simulates its three runs again and needs the `physx` group).
+
 ## Rerun the safety study
 
 The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. Rerunning the simulations needs every earlier stage's runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:

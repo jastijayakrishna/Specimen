@@ -2948,7 +2948,7 @@ Falls per 100 pushes, new / 0.5 / 1 / 1.5 design lives:
 
 **Quiet walks that fell**, of 96 at 1.5 lives: *self* 0 (G1) and 5 (H1), never corrected 61 and 55.
 
-**Heat.** I expected the correction to cost heat. At half the design life, before any walk fell, a robot that corrects itself runs at 1.32 (G1) and 1.31 (H1) times its heat when new; one that never does at 1.37 and 1.42. At the design life 1.82 and 1.64 against 2.20 and 2.24, but falls add to the second pair. So the heat comes from the wear, not from the correction. The motors still run hotter, and whether that speeds up wear is not simulated.
+**Heat.** I expected the correction to cost heat. At half the design life, before any walk fell, a robot that corrects itself runs at 1.32 (G1) and 1.31 (H1) times its heat when new; one that never does at 1.37 and 1.42. At the design life 1.82 and 1.64 against 2.20 and 2.24, but falls add to the second pair. So the heat of the whole robot comes from the wear, not from the correction. **Joint by joint that is not true** (added 2026-12-23): at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. If heat speeds up wear, those joints could wear out sooner; that is not simulated in Stage AG.
 
 **Diagnoses (exploratory, on the saved runs).**
 - *Weakness is over-read* because about 5–9 points of loss are read for each quiet torque of friction. Not fixed: *self* is within 5 points of *perfect* as it is, and friction itself is read well (correlation with the truth 0.95 on both walkers at the design life; weakness 0.84 and 0.71).
