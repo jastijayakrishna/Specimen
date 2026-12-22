@@ -2,9 +2,10 @@
 
 Nobody has published how fast the joints of legged robots wear, so Stage AG's rates are a choice. Here fresh robots wear in six different
 ways, one of them feeding on its own heat, and each time a robot that corrects its own wear is set against one that does not and one that
-is given its fleet's average correction.
+is given its fleet's average correction. Where heat speeds up wear a correction can feed on itself, so Stage AH2 caps it on fresh robots.
 
     python -m robot.ageing_worlds --workers 17
+    python -m robot.ageing_worlds --capped --workers 17
 """
 
 import argparse
@@ -19,10 +20,13 @@ from robot.paths import RESULTS
 from robot.stats import at_least
 
 OUT, TRIALS = RESULTS / "ageing-worlds.json", RESULTS / "ageing-worlds-trials.json.gz"
+OUT2, TRIALS2 = RESULTS / "ageing-capped.json", RESULTS / "ageing-capped-trials.json.gz"
 BASE = {"h1": 60_000_000, "g1": 70_000_000}      # world w: + 1,000,000 w; in it, robots + 0, pushes + 10,000 + 100 per robot, quiet walks from + 100,000
 ROBOTS, PUSHES = 16, 48
+ROBOTS2, CAPPED = 32, 0.5                         # Stage AH2, seeds as a seventh world: robots per walker; the most lost strength that is corrected
 CHECKS = (0.25, 0.5, 0.75, 1.0)                   # ages of the checks; the pushes come when new and at the design life
 NONE = (1.0, 0.0)
+HISTORIES: dict[str, float | None] = {"self": 1.0, "capped": CAPPED, "never": None}       # Stage AH2
 WORLDS: dict[str, dict[str, tuple[float, float]]] = {       # by the design life, per joint: mean and most of Stage AG's exponential
     "mixed": ag.WEAR,
     "weak motors": {"strength": (0.2, 0.5), "friction": NONE, "play": NONE},
@@ -43,11 +47,16 @@ def life(rng: np.random.Generator, robot: str, torque: list[float], seed: int, w
     return body | {"wear": {k: np.round(v, 5).tolist() for k, v in wear.items()}}
 
 
-def lived(task: tuple[str, int, dict[str, Any], list[float], str, int]) -> dict[str, Any]:
-    """A robot's checks as in Stage AG, once correcting itself and once never. `dose`: the wear each joint has had by each age, in design
+def asked(z: ag.Correction, most: float | None) -> ag.Correction | None:
+    """The correction for at most `most` of lost strength; with None, no correction."""
+    return None if most is None else ag.Correction(tuple(min(x, most) for x in z.loss), z.friction)
+
+
+def lived(task: tuple[str, int, dict[str, Any], list[float], str, int, dict[str, float | None]]) -> dict[str, Any]:
+    """A robot's checks as in Stage AG, once for each history: the most lost strength it corrects, None for no correction. `dose`: the wear each joint has had by each age, in design
     lives. In the heat world a joint wears in proportion to its motor's heat over its heat when new, measured in two walks that stayed up
     with the correction in force; elsewhere the dose is the age."""
-    robot, c, body, torque, world, base = task
+    robot, c, body, torque, world, base, histories = task
 
     def walks(k: int, count: int, dose: np.ndarray, correction: ag.Correction | None) -> dict[str, Any]:
         worn = body | {"wear": {key: (dose * np.array(v)).tolist() for key, v in body["wear"].items()}}
@@ -57,19 +66,18 @@ def lived(task: tuple[str, int, dict[str, Any], list[float], str, int]) -> dict[
     x = walks(0, ag.FIRST, np.zeros(n), None)
     new, cool = ag.read(x, None, None), x["heat"]
     out: dict[str, Any] = {"robot": c}
-    for history, correcting in (("self", True), ("never", False)):
+    for history, most in histories.items():
         dose, now, rate, out[history] = np.zeros(n), new, np.ones(n), []
         for k, age in enumerate(CHECKS):
             dose = dose + (age - (0.0, *CHECKS)[k]) * rate
-            z = ag.corrected(new, now, torque) if correcting else None
-            x = walks(1 + k, ag.EACH, dose, z)
+            x = walks(1 + k, ag.EACH, dose, asked(ag.corrected(new, now, torque), most))
             now = ag.read(x, new, now)
             z = ag.corrected(new, now, torque)
             if world == "heat":
-                hot = walks(11 + k, 2, dose, z if correcting else None)
+                hot = walks(11 + k, 2, dose, asked(z, most))
                 rate = np.asarray(hot["heat"]) / cool if hot["fell"] == 0 else rate          # a fall's struggle is not the heat of walking
             out[history].append({"age": age, "loss": z.loss, "friction": z.friction, "fell": x["fell"], "dose": dose.round(5).tolist()})
-        if world != "heat" and correcting:                       # without heat the other history is never used
+        if world != "heat":                       # without heat the other history is never used
             out["never"] = out["self"]
             break
     return out
@@ -117,7 +125,7 @@ def run(workers: int) -> None:
             rng = np.random.default_rng([base, 1])
             bodies = [life(rng, robot, torque, base + c, world) for c in range(ROBOTS)]
             kept = Checkpoint(st.ROOT / f"ageing-worlds-{robot}-{w}.json", {"robot": robot, "world": world, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES})
-            lives = kept.collect_in("lives", [(robot, c, b, torque, world, base) for c, b in enumerate(bodies)], lived, workers)
+            lives = kept.collect_in("lives", [(robot, c, b, torque, world, base, {"self": 1.0, "never": None}) for c, b in enumerate(bodies)], lived, workers)
             fleet, tasks = ag.fleet_reading(lives, 1.0), []
             for c, (b, x) in enumerate(zip(bodies, lives, strict=True)):
                 worn = {k: ag.aged(b | {"wear": {key: (np.array(x[k][-1]["dose"]) * np.array(v)).tolist() for key, v in b["wear"].items()}}, 1.0, torque, np.random.default_rng([base, c, 101])) for k in ("self", "never")}
@@ -132,7 +140,53 @@ def run(workers: int) -> None:
     write_json(OUT, result | {"verdicts": verdicts(result)})
 
 
+def analysed_capped(t: dict[str, Any]) -> dict[str, Any]:
+    """Stage AH2: fall rates and wear by history, and the verdicts, with 95% bootstrap intervals over robots."""
+    falls = {arm: np.array(f, float).mean(1) for arm, f in t["falls"].items()}
+    dose = {h: np.array([x[h][-1]["dose"] for x in t["lives"]]) for h in HISTORIES}
+    picks = np.random.default_rng(0).integers(0, len(t["bodies"]), (ag.BOOT, len(t["bodies"])))
+
+    def interval(value: Any) -> dict[str, Any]:
+        return {"value": round(float(value(np.arange(len(t["bodies"])))), 4), "ci95": np.quantile([value(p) for p in picks], [0.025, 0.975]).round(4).tolist()}
+
+    out: dict[str, Any] = {"fall_rate": {arm: round(float(f.mean()), 4) for arm, f in falls.items()},
+                           "dose": {h: {"mean": round(float(d.mean()), 4), "most": round(float(d.max()), 4)} for h, d in dose.items()}}
+    for h in ("self", "capped"):
+        out[h] = {"removed": interval(lambda p, h=h: 1 - (falls[h][p].mean() - falls["new"][p].mean()) / (falls["never"][p].mean() - falls["new"][p].mean())),
+                  "worst_joint_minus_never": interval(lambda p, h=h: (dose[h][p].max(1) - dose["never"][p].max(1)).mean()), "dose_minus_never": interval(lambda p, h=h: (dose[h][p] - dose["never"][p]).mean())}
+    out["capped_minus_self"] = interval(lambda p: (falls["capped"][p] - falls["self"][p]).mean())
+    c = out["capped"]
+    return out | {"verdicts": {"hc1": c["worst_joint_minus_never"]["ci95"][1] <= 0.5, "hc2": out["capped_minus_self"]["ci95"][1] <= 0.05,
+                               "hc3": bool(at_least(c["removed"]["value"], 0.5)), "hc4": c["dose_minus_never"]["ci95"][1] <= 0.1}}
+
+
+def run_capped(workers: int) -> None:
+    result: dict[str, Any] = {}
+    trials: dict[str, Any] = {}
+    for robot in BASE:
+        torque, base = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"], BASE[robot] + 1_000_000 * len(WORLDS)
+        rng = np.random.default_rng([base, 1])
+        bodies = [life(rng, robot, torque, base + c, "heat") for c in range(ROBOTS2)]
+        kept = Checkpoint(st.ROOT / f"ageing-capped-{robot}.json", {"robot": robot, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES, "capped": CAPPED})
+        lives = kept.collect_in("lives", [(robot, c, b, torque, "heat", base, HISTORIES) for c, b in enumerate(bodies)], lived, workers)
+        tasks = []
+        for c, (b, x) in enumerate(zip(bodies, lives, strict=True)):
+            tasks.append((robot, ag.aged(b, 0.0, torque, np.random.default_rng([base, c, 100])), None, base + 10_000 + 100 * c))
+            for h, most in HISTORIES.items():
+                worn = b | {"wear": {key: (np.array(x[h][-1]["dose"]) * np.array(v)).tolist() for key, v in b["wear"].items()}}
+                z = ag.Correction(tuple(x[h][-1]["loss"]), tuple(x[h][-1]["friction"]))
+                tasks.append((robot, ag.aged(worn, 1.0, torque, np.random.default_rng([base, c, 101])), asked(z, most), base + 10_000 + 100 * c))
+        rows, arms = kept.collect_in("pushes", tasks, pushed, workers), ("new", *HISTORIES)
+        trials[robot] = {"bodies": bodies, "lives": lives, "falls": {arm: rows[i :: len(arms)] for i, arm in enumerate(arms)}}
+        result[robot] = analysed_capped(trials[robot])
+        write_trials(TRIALS2, trials)
+        write_json(OUT2, result)
+        print(robot, "done", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=17)
-    run(parser.parse_args().workers)
+    parser.add_argument("--capped", action="store_true", help="Stage AH2")
+    args = parser.parse_args()
+    (run_capped if args.capped else run)(args.workers)

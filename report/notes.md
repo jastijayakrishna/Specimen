@@ -3119,3 +3119,28 @@ A small control, not a new idea. In every corrected arm of Stage AG the robot al
 | Wear's falls removed (95% interval over robots and pushes) | 78% (64–97%) | 78% (63–101%) |
 
 So the two parts do different jobs: the reflex makes a robot better at catching itself, the correction keeps it as good as it was. Every earlier number of Stage AG is unchanged.
+
+## Stage AH2: cap the correction where heat speeds up wear. Fixed before any of its seeds ran, 2026-12-23
+
+**What was tried first** (10 throwaway robots a walker, heat world, seeds 160,000,000 and 170,000,000 on):
+
+| Rule | Falls at the design life, G1 / H1 | Design lives of wear of the worst joint, G1 / H1 |
+|---|---|---|
+| no correction | 0.91 / 0.88 | 3.4 / 3.0 |
+| corrected as in Stage AH | 0.55 / 0.40 | 3.4 / 6.0 |
+| lost strength corrected up to 0.3 | 0.62 / 0.40 | 3.4 / 2.1 |
+| **up to 0.5** | **0.55 / 0.39** | **3.4 / 3.1** |
+| held back when a motor runs 2 times as hot as when new | 0.79 / 0.68 | 2.9 / 2.6 |
+| 3 times as hot | 0.71 / 0.53 | 2.9 / 2.0 |
+
+Holding back by heat, the obvious rule, takes help from the joints that need it and costs many falls. A plain cap costs none: **no motor is asked for more than twice the torque**, however weak it reads (Stage AH allowed 3.3 times). Most of what lies above a reading of one half was friction misread as weakness.
+
+**Robots.** 32 fresh ones per walker in the heat world, everything else as in Stage AH. **Arms:** *never* (no correction), *self* (as in Stage AH), *capped*; each robot wears by its own heat in each.
+
+**Verdicts**, on both walkers, 95% intervals over robots:
+- **HC1, no runaway:** a *capped* robot's most worn joint gets on average at most 0.5 design lives more than the same robot's without a correction (upper end).
+- **HC2, no price:** *capped* falls at most 5 points more often than *self* (upper end).
+- **HC3:** *capped* removes at least half of wear's falls (point value, as AH1).
+- **HC4:** AH4 again: on average over joints, at most 0.1 design lives more wear than without a correction (upper end).
+
+**Expected:** HC1 and HC2 met. HC3 met on the H1, uncertain on the G1 (0.46 in Stage AH, 0.60 in the pilot). HC4 uncertain on the H1, where a correction keeps the robot walking on joints that then work harder.

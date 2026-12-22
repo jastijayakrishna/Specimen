@@ -23,5 +23,10 @@ def test_a_joint_twice_as_hot_wears_twice_as_fast(world: str, last: float, monke
 
     monkeypatch.setattr(ag, "felt", felt)
     body = {"unit": {"faults": []}, "wear": {"strength": [0.1, 0.1], "friction": [0.5, 0.5], "play": [0.0, 0.0]}}
-    lives = aw.lived(("g1", 0, body, [5.0, 5.0], world, 0))
+    lives = aw.lived(("g1", 0, body, [5.0, 5.0], world, 0, {"self": 1.0, "never": None}))
     assert np.allclose(lives["never"][-1]["dose"], [last, 1.0])
+
+
+def test_the_cap_limits_the_lost_strength_that_is_corrected_but_not_the_friction() -> None:
+    z = ag.Correction((0.9, 0.2), (3.0, 1.0))
+    assert aw.asked(z, 0.5) == ag.Correction((0.5, 0.2), (3.0, 1.0)) and aw.asked(z, None) is None
