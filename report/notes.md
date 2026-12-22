@@ -3075,3 +3075,11 @@ A swinging foot touches nothing, so what its ankle needs is small and known, and
 **More walking helps, up to a point (exploratory, same recordings).** Reading several checks together: false loss / friction at hips and knees fall from 0.09 / 0.11 with 40 s to 0.05 / 0.06 with 5 minutes, and stay there up to 21 minutes. What is left is the robot model's error, not noise.
 
 **The same robot 25 days later (exploratory).** Its recordings of 14 June are dancing, not walking; only four 40 s checks are in step and usable. They read losses of up to 0.4 and frictions of up to ±0.5, scattered from clip to clip. A different motion shifts the reading by more than wear would, so nothing can be said about real wear over those weeks. A robot should compare walking with walking.
+
+## Stage AG, one more arm: the correction without the reflex. Fixed before it ran, 2026-12-23
+
+A small control, not a new idea. In every corrected arm of Stage AG the robot also had its push-recovery reflex, so a reader cannot tell how much each part gives. The robots, wear, readings and pushes are those of Stage AG; the new arm corrects each robot's own wear and has no reflex. Its reference is the robot alone (no reflex, no correction), whose falls are known: 50 / 63 / 84 / 96 per 100 on the G1 and 46 / 52 / 78 / 92 on the H1. The readings are the same in both cases, since the reflex never acts in quiet walking.
+
+- **AG8.** Without the reflex, correcting its own wear removes at least half of the falls that wear adds to the robot alone: the lower end of the 95% interval over robots and pushes is at least 0.5, on both robots.
+
+**Expected:** met on both. The correction gives the motors back what they lost whether a reflex runs or not. If it is missed, the correction mostly helps the reflex, and the README must say that it needs one.
