@@ -1,0 +1,18 @@
+"""The real recordings' path to the wear reader: wear added to a recording that fits the model exactly is read back exactly."""
+
+import numpy as np
+
+from robot import ageing as ag
+from robot import real_g1 as rg
+
+
+def test_wear_added_to_a_perfect_recording_is_read_back() -> None:
+    t = np.arange(0, 60, 0.005)
+    phase = 2 * np.pi * t[:, None] * np.linspace(0.6, 1.4, rg.N)
+    speed, needed, torque = 3 * np.sin(phase), 20 * np.cos(0.7 * phase), np.full(rg.N, 10.0)
+    at = np.arange(10, len(t) - 10, rg.EVERY)
+    clip = {"time": t, "speed": speed, "torque": needed, "width": np.array(0.01), "at": at, "needed": needed[at]}
+    new = ag.read(rg.felt(clip, 0.0, torque), None, None)
+    loss, friction = np.linspace(0, 0.4, rg.N), np.linspace(1.5, 0, rg.N)
+    assert np.allclose(rg.change(clip, 0.0, torque, new), 0, atol=1e-3)
+    assert np.allclose(rg.change(clip, 0.0, torque, new, loss, friction), [loss, friction], atol=0.03)

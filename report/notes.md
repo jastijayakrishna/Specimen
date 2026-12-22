@@ -2955,3 +2955,27 @@ Falls per 100 pushes, new / 0.5 / 1 / 1.5 design lives:
 - *The retirement check is weak on the G1.* Of the 37 robot-ages it keeps in service, 13 fall at least 10 points more often than new G1s (H1: 3 of 43). They are just over the line, not far beyond it: chosen on half of the pushes, they fall 12 points more often on the other half. At the design life the average corrected G1 sits at +12, so the check has to split robots that nearly all lie near its line, and its twins rank them at 0.60. A stricter line does not help: at +4 it keeps 29 robot-ages, 8 of them dangerous. Not fixed: a limit of ranking robots this close together. More twin pushes would cut some of its noise; not tested.
 
 **What this does not show.** The wear rates, their spread and the shape of each kind of wear are chosen. Wear here grows in a straight line, does not speed up with heat, and never breaks anything suddenly.
+
+## Stage RG: the wear reader on real G1 recordings (`real_g1.py`), fixed before the test robot was read
+
+Written 2026-12-23. **Not a small increment:** the first real-robot data in this study. Every earlier signal was simulated.
+
+**The recordings.** Open-IO/humanoid-g1-odometry (CC BY 4.0, revision db621c5; Qiu et al., arXiv 2610.25988): joint angles, speeds and estimated motor torques of three real G1s at 200 Hz, the pelvis IMU, and the pose from LiDAR. No faults, no falls, no known wear, other controllers than ours. So nothing here can test danger. It can test whether the reader's signal exists on a real robot, and how large its errors are.
+
+**Method.** Stage AG's reader (`ageing.read`), its settings unchanged. The torque each leg joint needed comes from a public G1 model (MuJoCo Menagerie, 29 joints, commit 1b86ece) in single-foot stance; the torque asked for is the robot's own motor-torque estimate. As in Stage AG: a first reading from three 40 s checks, then every later 40 s check read against it. The pelvis's tilt comes from the recording's pose. **One rule is off:** the friction bound for a joint that stands still, because on the practice robots it took sensor error for friction (false friction 0.21–0.24 of the quiet torque with it, 0.06–0.11 without).
+
+**Practice and test.** Everything was tried on robots 10708 and 11083. The test is robot 10871's walking session of 20 May (its recordings from 22:17 on), of which only lengths, speeds and mean torques have been looked at.
+
+1. **False wear.** The robot does not age in 45 minutes, so whatever wear is read is error.
+2. **Known wear, added to real signals.** The wear of Stage AG's 24 G1s at 0.5, 1 and 1.5 lives is added to a random later check: the motors of a robot worn that way, making the same motion, would have been asked for (torque + friction × direction) / (1 − loss). It is then read. This assumes the motion would have been the same.
+3. **Real readings, simulated falls.** Stage AG's simulated G1s are pushed again (same pushes, ages, temperatures) while correcting for what was read from the real signals in step 2, errors and all.
+
+**Verdicts:**
+- **RG1**: at hips and knees, false wear is at most 0.10 loss and 0.15 of the quiet torque in friction (root mean square); the means Stage AG assumes at the design life are 0.10 and 0.5.
+- **RG2**: at hips and knees, wear read back correlates with the wear added: friction at least 0.8, loss at least 0.5.
+- **RG3**: a robot needs its own first reading: starting from either other robot's gives at least 1.5 times the false loss.
+- **RG4**: with real readings, the correction still removes at least half of the falls wear adds (lower end of the 95% interval over robots ≥ 0.5, AG1's rule).
+
+**Seen on the practice robots:** false loss 0.07–0.08, friction 0.06–0.11; read back 0.74 (loss) and 0.92–0.93 (friction), both about a third too small; another robot's first reading 1.9–2.0 times the false loss. The ankles are far worse (false friction 0.5–0.7, read back 0.1–0.6): on a real G1 two motors move each ankle through rods, and the foot's exact contact point is unknown.
+
+**Expected:** RG1–RG3 met; RG4 uncertain, because of the ankles.

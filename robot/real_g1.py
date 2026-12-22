@@ -1,0 +1,170 @@
+"""Stage RG: Stage AG's wear reader, unchanged, on the joint and IMU recordings of three real Unitree G1s. Protocol in report/notes.md.
+
+No recording comes with known wear, so three questions are asked. Does the reader see wear where there is none, minutes after its first
+reading? If the same motion had been made by a robot worn as Stage AG's robots are, so that its motors had been asked for more, would it
+read that wear from the real signals? And do Stage AG's simulated robots still fall less when they correct for what was read this way?
+
+    python -m robot.real_g1 --workers 17        (recordings and robot model: report/reproduce.md)
+"""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import mujoco
+import numpy as np
+from scipy.ndimage import gaussian_filter1d
+
+from robot import ageing as ag
+from robot import identify_sensed as sn
+from robot import identify_sensed2 as sn2
+from robot import stethoscope as st
+from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.paths import DATA, RESULTS
+from robot.stats import above, at_least
+from robot.walker import SIM_DT
+
+LOGS, MODEL = DATA.parent / "real-g1", DATA / "menagerie" / "unitree_g1" / "scene.xml"
+OUT, TRIALS = RESULTS / "real-g1.json", RESULTS / "real-g1-trials.json.gz"
+WALKING = {"10871": "10871_humanoid_20260520_2", "10708": "10708_navigation", "11083": "11083_walking"}        # each robot's walking session; the first is the test
+N, EVERY, CHECK, FIRST, ENOUGH = 12, 2, 40.0, 3, 300       # leg joints; every 2nd sample (100 a second); a check's seconds; checks that make the first reading; samples a check needs
+FIRM = [0, 1, 2, 3, 6, 7, 8, 9]                             # hips and knees; the others are the ankles
+
+
+@lru_cache(maxsize=1)
+def body() -> tuple[Any, Any, list[int], dict[int, list[int]]]:
+    model = mujoco.MjModel.from_xml_path(str(MODEL))        # type: ignore[attr-defined]
+    feet = [model.body(f"{side}_ankle_roll_link").id for side in ("left", "right")]
+    return model, mujoco.MjData(model), feet, {f: [g for g in range(model.ngeom) if model.geom_bodyid[g] == f and model.geom_contype[g]] for f in feet}        # type: ignore[attr-defined]
+
+
+def recorded(clip: Path) -> dict[str, np.ndarray]:
+    """One recording: time, the legs' speeds and motor torques as logged, and, at each usable sample, the torque the motion needed at each
+    joint. Usable: one foot clearly lower than the other for the whole smoothing width. The torques balance on that foot, so the force on
+    it need not be measured. All of it is smoothed as Stage SN2 smooths its sensors."""
+    m, d, feet, soles = body()
+    joints, t = np.load(clip / "joints.npy").astype(float), np.load(clip / "time_ns.npy") / 1e9
+    imu, pose = (np.array(np.load(clip / f"{k}.npy", mmap_mode="r")[0], float) for k in ("imus", "pose"))
+    width = sn2.SIGMA * SIM_DT / float(np.median(np.diff(t)))
+    q, dq, accel, gyro = (gaussian_filter1d(x, width, axis=0, mode="nearest") for x in (joints[:, :, 0], joints[:, :, 1], imu[:, :3], imu[:, 3:6]))
+    ddq, turn = np.gradient(dq, t, axis=0), np.gradient(gyro, t, axis=0)
+    qpos, height = np.c_[np.zeros((len(t), 3)), pose[:, [6, 3, 4, 5]], q], np.zeros((len(t), 2))
+    for k in range(len(t)):
+        d.qpos[:] = qpos[k]
+        mujoco.mj_kinematics(m, d)        # type: ignore[attr-defined]
+        height[k] = [min(d.geom_xpos[g][2] - m.geom_size[g][0] for g in soles[f]) for f in feet]
+    foot = np.where(np.abs(height[:, 0] - height[:, 1]) > sn.GAP, height.argmin(1), -1)
+    foot[1:][np.diff(t) > 0.02] = -1                         # a gap in the recording
+    edge, reach = m.jnt_range[1 : N + 1], int(np.ceil(3 * width))
+    foot[np.any((q[:, :N] < edge[:, 0] + sn.LIMIT_GAP) | (q[:, :N] > edge[:, 1] - sn.LIMIT_GAP), axis=1)] = -1
+    at = [k for k in range(reach, len(t) - reach, EVERY) if foot[k] >= 0 and np.all(foot[k - reach : k + reach + 1] == foot[k])]
+    needed, inertia, turned = [], np.zeros((m.nv, m.nv)), np.zeros(9)
+    for k in at:
+        d.qpos[:], d.qvel[:] = qpos[k], np.r_[0, 0, 0, gyro[k], dq[k]]
+        mujoco.mj_fwdPosition(m, d)        # type: ignore[attr-defined]
+        mujoco.mj_fwdVelocity(m, d)        # type: ignore[attr-defined]
+        mujoco.mj_fullM(m, inertia, d.qM)        # type: ignore[attr-defined]
+        mujoco.mju_quat2Mat(turned, qpos[k, 3:7])        # type: ignore[attr-defined]
+        force = inertia @ np.r_[turned.reshape(3, 3) @ accel[k] + m.opt.gravity, turn[k], ddq[k]] + d.qfrc_bias
+        jacp, jacr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
+        mujoco.mj_jacBody(m, d, jacp, jacr, feet[foot[k]])        # type: ignore[attr-defined]
+        jac = np.r_[jacp, jacr]
+        needed.append(force[6 : 6 + N] - jac[:, 6 : 6 + N].T @ np.linalg.solve(jac[:, :6].T, force[:6]))
+    return {"time": t - t[0], "speed": joints[:, :N, 1], "torque": joints[:, :N, 2], "width": np.array(width), "at": np.array(at, int), "needed": np.array(needed).reshape(-1, N)}
+
+
+def checks(clips: list[dict[str, np.ndarray]]) -> list[tuple[int, float]]:
+    """The recordings cut into checks of CHECK seconds, those with too little single-foot stance left out: (clip, start)."""
+    return [(i, float(a)) for i, x in enumerate(clips) for a in np.arange(0, x["time"][-1] - CHECK / 2, CHECK)
+            if np.sum((x["time"][x["at"]] >= a) & (x["time"][x["at"]] < a + CHECK)) >= ENOUGH]
+
+
+def felt(clip: dict[str, np.ndarray], start: float, torque: np.ndarray, loss: Any = 0.0, friction: Any = 0.0) -> dict[str, np.ndarray]:
+    """What `ageing.read` is given, from one check. With wear (loss; friction in quiet torques): the same motion, the motors asked for what
+    that wear would have cost them. Slow samples are left out, which turns off the reader's rule for still joints: on the two practice
+    robots it took sensor error for friction."""
+    asked = (clip["torque"] + np.asarray(friction) * torque * np.tanh(clip["speed"] / ag.SPEED_NOISE)) / (1 - np.asarray(loss))
+    asked, way = (gaussian_filter1d(x, float(clip["width"]), axis=0, mode="nearest") for x in (asked, np.tanh(clip["speed"] / ag.TURN)))
+    now = (clip["time"][clip["at"]] >= start) & (clip["time"][clip["at"]] < start + CHECK)
+    asked, way = asked[clip["at"][now]] / torque, way[clip["at"][now]]
+    return {"missing": clip["needed"][now] / torque - asked, "asked": asked, "way": way, "free": np.abs(way) >= ag.STILL}
+
+
+def change(clip: dict[str, np.ndarray], start: float, torque: np.ndarray, new: dict[str, Any], loss: Any = 0.0, friction: Any = 0.0) -> list[list[float]]:
+    """The wear read in one check since `new`: loss and friction (quiet torques) of each joint."""
+    now = ag.read(felt(clip, start, torque, loss, friction), new, new)
+    return [np.subtract(now[k], new[k]).round(5).tolist() for k in ("loss", "friction")]
+
+
+def first(clips: list[dict[str, np.ndarray]], torque: np.ndarray) -> dict[str, Any]:
+    """The first reading, from a robot's first FIRST checks."""
+    parts = [felt(clips[i], a, torque) for i, a in checks(clips)[:FIRST]]
+    return ag.read({k: np.concatenate([p[k] for p in parts]) for k in parts[0]}, None, None)
+
+
+def rms(x: Any, joints: list[int]) -> list[float]:
+    return [round(float(np.sqrt(np.mean(np.array(x)[:, k][:, joints] ** 2))), 4) for k in (0, 1)]
+
+
+def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
+    """False wear, wear added to the real signals read back, and the falls of Stage AG's robots correcting for those readings."""
+    ankles = [j for j in range(N) if j not in FIRM]
+    true, got = np.array(t["worn"]["true"]), np.array(t["worn"]["read"])
+    out: dict[str, Any] = {"checks": len(t["quiet"]["own"]), "false_wear": {k: {"hips_knees": rms(v, FIRM), "ankles": rms(v, ankles)} for k, v in t["quiet"].items()}}
+    out["read_back"] = {name: {k: {"corr": round(float(np.corrcoef(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel())[0, 1]), 4),
+                                   "slope": round(float(np.polyfit(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel(), 1)[0]), 4)} for i, k in enumerate(("loss", "friction"))}
+                        for name, joints in (("hips_knees", FIRM), ("ankles", ankles))}
+    worn, own = np.array(aged["falls"]["reflex"], float).mean(2), np.array(aged["falls"]["self"], float).mean(2)
+    real = np.array(t["falls"], float).mean(2)
+    picks = np.random.default_rng(0).integers(0, len(real), (ag.BOOT, len(real)))
+
+    def removed(p: Any) -> float:
+        return float(1 - (real[p].mean() - worn[p, 0].mean()) / (worn[p, 1:].mean() - worn[p, 0].mean()))
+
+    out["fall_rate"] = {"no_correction": worn.mean(0).round(4).tolist(), "real_readings": [None, *real.mean(0).round(4).tolist()], "simulated_readings": own.mean(0).round(4).tolist()}
+    out["removed"] = {"value": round(removed(np.arange(len(real))), 4), "ci95": np.quantile([removed(p) for p in picks], [0.025, 0.975]).round(4).tolist()}
+    loss, friction = out["false_wear"]["own"]["hips_knees"]
+    others = [v["hips_knees"][0] for k, v in out["false_wear"].items() if k != "own"]
+    back = out["read_back"]["hips_knees"]
+    out["verdicts"] = {"rg1": not above(loss, 0.1) and not above(friction, 0.15), "rg2": bool(at_least(back["friction"]["corr"], 0.8) and at_least(back["loss"]["corr"], 0.5)),
+                       "rg3": bool(at_least(min(others), 1.5 * loss)), "rg4": bool(at_least(out["removed"]["ci95"][0], 0.5))}
+    return out
+
+
+def clip_paths(robot: str) -> list[Path]:
+    return sorted(p for p in LOGS.glob(f"{WALKING[robot]}*") if p.is_dir())
+
+
+def main(workers: int) -> None:
+    test, *others = WALKING
+    torque, aged = np.array(read_json(st.ROOT / "g1.json")["plan"]["torque"]), read_trials(ag.TRIALS)["g1"]
+    kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
+    paths = [p for robot in WALKING for p in clip_paths(robot)]
+    with ProcessPoolExecutor(min(workers, len(paths))) as pool:
+        clips = dict(zip(paths, pool.map(recorded, paths), strict=True))
+    of = {robot: [clips[p] for p in clip_paths(robot)] for robot in WALKING}
+    news = {robot: first(of[robot], torque) for robot in WALKING}
+    later = checks(of[test])[FIRST:]
+    trials: dict[str, Any] = {"quiet": {name: [change(of[test][i], a, torque, news[robot]) for i, a in later] for name, robot in (("own", test), *((f"of {r}", r) for r in others))}}
+    rng, true, got = np.random.default_rng(0), [], []
+    for b in aged["bodies"]:
+        for age in ag.PUSHED:
+            wear = [(age * np.array(b["wear"][k])).tolist() for k in ("strength", "friction")]
+            i, a = later[rng.integers(len(later))]
+            true.append(wear)
+            got.append(change(of[test][i], a, torque, news[test], *wear))
+    trials["worn"] = {"true": true, "read": got}
+    tasks = [("g1", c, ag.aged(b, age, torque.tolist(), np.random.default_rng([ag.BASE["g1"], c, 101 + k])), age, "real",
+              ag.Correction(tuple(got[3 * c + k][0]), tuple((np.array(got[3 * c + k][1]) * torque).tolist()))) for c, b in enumerate(aged["bodies"]) for k, age in enumerate(ag.PUSHED)]
+    rows = [r["real"] for r in kept.collect_in("pushes", tasks, ag.tried, workers)]
+    trials["falls"] = [rows[i : i + len(ag.PUSHED)] for i in range(0, len(rows), len(ag.PUSHED))]
+    write_trials(TRIALS, trials)
+    write_json(OUT, analysed(trials, aged))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, default=17)
+    main(parser.parse_args().workers)
