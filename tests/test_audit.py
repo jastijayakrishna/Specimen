@@ -10,6 +10,7 @@ import torch
 
 from robot import evolve, ppo
 from robot.checkpoint import Checkpoint, write_trials
+from robot.core import realistic_walker
 from robot.paths import RESULTS
 from robot.stats import above, at_least, flag_rule
 from robot.stethoscope import DANGER
@@ -70,6 +71,14 @@ def test_a_restored_ppo_state_carries_on_exactly(tmp_path: Path) -> None:
 def test_robots_without_a_twin_are_counted() -> None:
     result = json.loads((RESULTS / "twin2.json").read_text(encoding="utf-8"))
     assert [result[r]["no_fit"] for r in ("h1", "g1")] == [3, 1]
+
+
+@pytest.mark.sim
+def test_an_upright_robot_whose_orientation_is_rounded_has_no_tilt() -> None:
+    walker = realistic_walker("h1")[0]
+    walker.reset(np.zeros(3, np.float32))
+    walker.advance = lambda m, d: d.qpos.__setitem__(slice(3, 7), [1.0000001, 0, 0, 0])
+    assert walker.step(observe=False)["tilt"] == 0
 
 
 @pytest.mark.parametrize("stage", ["twin", "twin-mismatch", "twin-physics"])

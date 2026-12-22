@@ -28,7 +28,7 @@ BASE = {"h1": 20_000_000, "g1": 20_300_000}       # units +0; pushes +10,000; qu
 CALIBRATION, HEALTHY = 40, 24                     # healthy units that calibrate, and that are tested
 KNOWN = {"strength": 32, "friction": 32, "double": 32}              # damaged units: kinds the twin can represent
 FOREIGN = {"offset": 36, "bend": 36, "play": 12, "delay": 12}       # and kinds it cannot
-WALKS, FITTED, SCREEN, ALLOWED = 12, 4, 3, 1      # quiet walks; those the fit reads; extra noise streams a walk must survive to be used; falls a walk test allows
+WALKS, FITTED, SCREEN = 12, 4, 3      # quiet walks; those the fit reads; extra noise streams a walk must survive to be used
 UNIT = {"strength": 0.05, "friction": 0.1, "offset": 0.01, "floor": 0.2}    # a unit's own spread: ± share, share of quiet torque, ± rad, ± share
 RANGE = {"offset": (0.03, 0.2), "play": (0.01, 0.06), "delay": (2, 10), "bend": (0.05, 0.25)}      # rad, rad, physics steps, rad
 MISS = 0.05                                       # share of healthy units each of the two limits may turn away
@@ -150,7 +150,7 @@ def strangeness(fits: list[dict[str, Any]], twins: list[dict[str, Any] | None], 
 def analysed(t: dict[str, Any], library: tuple[np.ndarray, np.ndarray]) -> dict[str, Any]:
     """`library`: the features and dangers of Stage TW2's scored MuJoCo robots, on which the linear baseline is trained."""
     fits, twins, torque = t["fits"], t["twins"], np.array(t["torque"])
-    kind, silent = np.array(t["kind"]), np.array([f["fell"] <= ALLOWED for f in fits])
+    kind, silent = np.array(t["kind"]), np.array([f["fell"] == 0 for f in fits])
     test = np.arange(len(kind)) >= CALIBRATION
     fine = np.flatnonzero(test & (kind == "healthy") & silent).tolist()
     falls = {i: np.array(f, float) for i, f in enumerate(t["falls"]) if f is not None}
@@ -214,7 +214,7 @@ def run(workers: int) -> None:
         seeds = [s for s, good in zip(screen, ok, strict=True) if good][:WALKS]
         raw = Checkpoint(st.ROOT / f"fleet-fits-{robot}.json", plan | {"seeds": seeds}).collect_in(
             "rows", [(robot, i, u, torque, seeds, base) for i, u in enumerate(units)], identified, workers)
-        passed = [f["fell"] <= ALLOWED for f in raw]
+        passed = [f["fell"] == 0 for f in raw]
         fits = sn2.corrected(raw, [f for f, good in zip(raw[:CALIBRATION], passed, strict=False) if good])
         twins = [tw.twin(f) if good and f["payload"] is not None else None for f, good in zip(fits, passed, strict=True)]
         judged = Checkpoint(st.ROOT / f"fleet-twins-{robot}.json", {"robot": robot, "twins": twins, "seeds": seeds}).collect_in("rows", [(robot, x, seeds) for x in twins], twinned, workers)

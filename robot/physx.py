@@ -133,7 +133,7 @@ class PhysX:
             self.links[1].add_force_torque(push.astype(np.float32), np.zeros(3, np.float32))
         self.scene.step()
         root = self.robot.get_root_pose()
-        quat = root.q
+        quat = np.asarray(root.q, float)                        # normalised in double precision: in single, an upright robot's tilt was not a number
         d.qpos[:3], d.qpos[3:7] = root.p, quat / np.sqrt(quat.dot(quat))
         rot, (x, y, z) = rotation(d.qpos[3:7]), (spin := self.robot.get_root_angular_velocity())
         a, b, c = rot @ self.com                                # PhysX gives the centre of mass's velocity: less spin × com, the pelvis's

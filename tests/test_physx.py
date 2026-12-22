@@ -26,7 +26,7 @@ def test_a_physx_robot_walks_repeats_exactly_and_stands_where_mujoco_puts_its_li
     walker, first = walked(robot)
     links = walker.advance.__self__.links
     mujoco.mj_kinematics(walker.model, walker.data)  # type: ignore[attr-defined]
-    assert first[2] > walker.fall_height
+    assert first[2] > walker.fall_height and abs(np.linalg.norm(first[3:7]) - 1) < 1e-12
     assert np.abs(np.array([x.entity_pose.p for x in links[1:]]) - walker.data.xpos[1:]).max() < 1e-3
     assert np.array_equal(first, walked(robot)[1])
 

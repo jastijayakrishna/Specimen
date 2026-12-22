@@ -217,7 +217,7 @@ class Walker:
             rot = np.zeros(9)
             mujoco.mju_quat2Mat(rot, qpos[3:7])  # type: ignore[attr-defined]
             obs[3:6] = rot.reshape(3, 3).T @ self.down
-        tilt = np.arccos(-obs[5])                                   # the truth, for the fall rule: read before the gravity reading gets its noise
+        tilt = np.arccos(np.clip(-obs[5], -1, 1))                                   # the truth, for the fall rule: read before the gravity reading gets its noise
         if self.noise:
             obs[3:6] += np.float32(self.noise * NOISE[3]) * self.rng.uniform(-1, 1, 3).astype(np.float32)
         self.obs = obs                                              # what the policy read, noise included
