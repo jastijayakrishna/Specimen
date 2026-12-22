@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from robot.checkpoint import read_json, read_trials
-from robot.gate import DEFAULT, OUT, TEST_N, TEST_SEED, TRIALS, gated, tables
-from robot.selector import menu
+from robot.recovery.gate import DEFAULT, OUT, TEST_N, TEST_SEED, TRIALS, gated, tables
+from robot.recovery.selector import menu
 
 
 def test_the_gate_switches_only_when_the_best_beats_the_default_by_more_than_the_margin() -> None:

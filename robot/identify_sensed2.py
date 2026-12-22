@@ -21,13 +21,13 @@ import mujoco
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from robot import identify as idf
 from robot import identify_sensed as sn
 from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, realistic_walker
-from robot.identify_free import LIMIT_GAP
 from robot.paths import RESULTS
+from robot.stages import identify as idf
+from robot.stages.identify_free import LIMIT_GAP
 from robot.walker import DECIMATION
 
 OUT, TRIALS = RESULTS / "identify-sensed2.json", RESULTS / "identify-sensed2-trials.json.gz"

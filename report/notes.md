@@ -151,7 +151,7 @@ Intervals are paired bootstrap, p-values exact McNemar. The learned rule chose "
 
 **Reading.** The learned rule does not beat never intervening on any set, does not beat the hand rule or the best fixed rule on pushes, and is worse than always stopping on the slippery floor. It left the robot alone in only 14–22% of alarm states, so it did not learn when to leave itself alone; it learned roughly "go with it", which is what the practice pushes reward on average. That habit does not carry to the slippery floor, where stopping is the better fixed choice. The oracle shows room (21, 35 and 11 falls fewer than carry on), but with these inputs, this learner and 266 practice states none of that room was reached, and part of it may be chance sensitivity rather than anything a rule could know in advance.
 
-## Stage C: why so few falls change (`robot/levers.py`), fixed before any outcome was seen
+## Stage C: why so few falls change (`robot/recovery/levers.py`), fixed before any outcome was seen
 
 Read from the saved stage A and B states first, with no new simulation:
 
@@ -244,7 +244,7 @@ What this answers:
 
 These are a second look at the stage A states. Stage D tests what was learned here on fresh seeds.
 
-## Stage D: the pipeline with its faults fixed (`robot/decide.py`), fixed before any outcome was seen
+## Stage D: the pipeline with its faults fixed (`robot/recovery/decide.py`), fixed before any outcome was seen
 
 - **Alarm:** the velocity alarm, threshold 0.190 m/s from the stage 2 mishap-free runs.
 - **Levers at every alarm state:** carry on; one dummy; stop; with it at half; with it with clock × 1.5; torques × 1.5; torques × 2; with it with torques × 1.5; with it at half with torques × 1.5. All held 1 s. The levers read the velocity the legs feel, not the simulator's.
@@ -495,7 +495,7 @@ The rule left out 16 of the G1's 450 runs (12 with the alarm before the push, 4 
 
 **What the first render got wrong,** found by looking at frames of it: every H1 panel was black, because the G1's renderer was closed after the H1's had been made. The renderer is now closed first, and a black picture stops the program. The camera was also raised so that the dark H1 stands against the floor and not the black sky.
 
-The video is 66 s, 1280 × 720, 25 frames a second, real time. `report/push_pair.gif` is its first clip at half size and a third of the frames. Neither file is kept in the repository: `python -m robot.video` writes both.
+The video is 66 s, 1280 × 720, 25 frames a second, real time. `report/push_pair.gif` is its first clip at half size and a third of the frames. Neither file is kept in the repository: `python -m robot.recovery.video` writes both.
 
 ## Stage H: sideways pushes (`sideways.py`), fixed before any outcome was seen
 
@@ -1050,7 +1050,7 @@ Recorded 2026-12-12. All 512 test pushes alarmed. Evolution strategies on the wa
 
 **Reading.** The add-on tied retraining the walker with the same algorithm and budget (82 vs 82), so the README may not say it beats retraining. The tie came with different costs: the add-on leaves quiet walking untouched by construction, while the retrained walker's quiet-walk velocity tracking error more than doubled. The two fell on mostly different pushes (65 each way, 17 shared). The moves react to the push: replayed as a fixed trajectory they kept little of their gain (139 vs 146 for the knob alone). The tuned feedback rival is weak: its gains were picked by random search on 300 practice states, and on the test it fell more often than the knob response alone (169 vs 146). The win over it says a six-gain linear hip-and-ankle law tuned this way does not help, not that no classical controller would.
 
-**Reproducing the retrained walker.** Its training stopped after generation 36 and resumed from the checkpoint. The training loop of that time drew fresh noise on resuming instead of the noise an uninterrupted run would have drawn, so generations 37 to 79 used a different random stream. The run is still a valid run of the same algorithm, and its weights at every generation are saved in `data/humanoid/baselines/finetune.json`, from which every reported number rebuilds. A rerun from scratch, with the loop now in `robot/evolve.py` (which redraws the saved generations' noise on resuming), would follow the uninterrupted stream and so differ from generation 37 on. Stage P's training ran in one go.
+**Reproducing the retrained walker.** Its training stopped after generation 36 and resumed from the checkpoint. The training loop of that time drew fresh noise on resuming instead of the noise an uninterrupted run would have drawn, so generations 37 to 79 used a different random stream. The run is still a valid run of the same algorithm, and its weights at every generation are saved in `data/humanoid/baselines/finetune.json`, from which every reported number rebuilds. A rerun from scratch, with the loop now in `robot/recovery/evolve.py` (which redraws the saved generations' noise on resuming), would follow the uninterrupted stream and so differ from generation 37 on. Stage P's training ran in one go.
 
 ## Stage S: do the H1 results survive a 20 ms actuation delay as well? (`limits.py --stage s`), fixed before any outcome was seen
 

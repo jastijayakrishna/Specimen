@@ -49,12 +49,12 @@ flowchart LR
 ```
 
 - **Alarm.** A gyro threshold, calibrated per robot so that 3 of 60 quiet walks cross it. Calibrating needs no falls.
-- **Recovery.** Six numbers: how much of the felt push velocity becomes the walking command (forward, sideways), the gait clock's pace, a stiffness factor on the PD gains, how long to hold, how long to ease back. Found by Thompson sampling over practice pushes, and adopted only if it beats doing nothing on 500 further pushes. [`self_found.py`](../../robot/self_found.py)
-- **Choice.** A small network ensemble trained on every recovery's practice outcomes predicts, from what the robot senses at the alarm, which recovery is least likely to fall. [`selector.py`](../../robot/selector.py)
-- **Switching only on clear evidence.** The choice leaves the default recovery only if its predicted chance of a fall is lower by more than 0.05, a margin chosen on practice. [`gate.py`](../../robot/gate.py)
-- **A second recovery.** Once the first recovery hands control back, the default recovery runs once more if the robot's sensed lean passes the level 3 of 60 quiet walks reach. [`second_recovery.py`](../../robot/second_recovery.py)
-- **New moves.** A 16-unit network reads joint angles and speeds, the IMU and the felt velocity, and adds up to ±0.25 rad to each leg joint's target for 1.5 s after the alarm. Trained by evolution strategies. The same recipe trains arm moves on the G1 and moves for a slippery floor. [`new_moves.py`](../../robot/new_moves.py)
-- **Noticing change.** After 1 s of walking, a network reads the robot's own walking signals and chooses a joint-gain correction and a recovery. [`notice.py`](../../robot/notice.py)
+- **Recovery.** Six numbers: how much of the felt push velocity becomes the walking command (forward, sideways), the gait clock's pace, a stiffness factor on the PD gains, how long to hold, how long to ease back. Found by Thompson sampling over practice pushes, and adopted only if it beats doing nothing on 500 further pushes. [`self_found.py`](../../robot/recovery/self_found.py)
+- **Choice.** A small network ensemble trained on every recovery's practice outcomes predicts, from what the robot senses at the alarm, which recovery is least likely to fall. [`selector.py`](../../robot/recovery/selector.py)
+- **Switching only on clear evidence.** The choice leaves the default recovery only if its predicted chance of a fall is lower by more than 0.05, a margin chosen on practice. [`gate.py`](../../robot/recovery/gate.py)
+- **A second recovery.** Once the first recovery hands control back, the default recovery runs once more if the robot's sensed lean passes the level 3 of 60 quiet walks reach. [`second_recovery.py`](../../robot/recovery/second_recovery.py)
+- **New moves.** A 16-unit network reads joint angles and speeds, the IMU and the felt velocity, and adds up to ±0.25 rad to each leg joint's target for 1.5 s after the alarm. Trained by evolution strategies. The same recipe trains arm moves on the G1 and moves for a slippery floor. [`new_moves.py`](../../robot/recovery/new_moves.py)
+- **Noticing change.** After 1 s of walking, a network reads the robot's own walking signals and chooses a joint-gain correction and a recovery. [`notice.py`](../../robot/recovery/notice.py)
 
 Words used below: the *knob response* is the best searched recovery (`realistic_0`); *hand-back* is the moment a recovery has fully eased off and the walker is alone in control again; *saved / caused* counts the pushes where only one of the two compared options fell; *realistic* means estimated foot contact, training-level sensor noise and the gyro alarm.
 
@@ -171,7 +171,7 @@ From the repository root with the project's Python environment active ([setup](.
 ```bash
 python replay.py               # G1; add h1 for the H1 trial
 python replay.py --watch       # open the live 3D MuJoCo viewer
-python -m robot.watch --robot h1 --seed 847000 --mishap force --strength 1.5 --noise 1 --estimated-contact --trigger gyro --action learned   # the final system on a published test push
+python -m robot.recovery.watch --robot h1 --seed 847000 --mishap force --strength 1.5 --noise 1 --estimated-contact --trigger gyro --action learned   # the final system on a published test push
 python -m pytest               # fast tests
 python -m pytest -m ""         # everything (about 20 min on a laptop CPU): also rebuilds every main result from its saved trials and re-simulates sample pushes from most stages
 ```
@@ -182,8 +182,8 @@ Each replay checks the alarm timing and both outcomes against the published tria
 |---|---|
 | [`robot/walker.py`](../../robot/walker.py) | The frozen Unitree walker in MuJoCo: sensing, noise, mishaps, the fall rule, exact save and restore |
 | [`robot/core.py`](../../robot/core.py) | What every stage shares: responses, pushes and forces, the walk to the gyro alarm, a response from it, quiet walks |
-| [`robot/alarm.py`](../../robot/alarm.py), [`robot/sensors.py`](../../robot/sensors.py) | Alarm persistence and thresholds; streaming alarms and foot contact from joint torque |
-| [`robot/stats.py`](../../robot/stats.py), [`robot/evolve.py`](../../robot/evolve.py) | Paired comparison (exact McNemar, bootstrap); evolution strategies that resume exactly |
+| [`robot/recovery/alarm.py`](../../robot/recovery/alarm.py), [`robot/recovery/sensors.py`](../../robot/recovery/sensors.py) | Alarm persistence and thresholds; streaming alarms and foot contact from joint torque |
+| [`robot/stats.py`](../../robot/stats.py), [`robot/recovery/evolve.py`](../../robot/recovery/evolve.py) | Paired comparison (exact McNemar, bootstrap); evolution strategies that resume exactly |
 | `robot/<stage>.py` | One file per stage, its protocol fixed beforehand in [`report/notes.md`](../notes.md) |
 | [`results/`](../../results/) | Saved outcomes and trial data |
 | [`report/`]() | Experiment log, write-ups, figures and video |

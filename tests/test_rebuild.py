@@ -8,25 +8,10 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import (
-    certify,
-    hidden_damage,
-    identify,
-    identify_free,
-    identify_sensed,
-    identify_sensed2,
-    margin,
-    new_moves,
-    playground,
-    ppo,
-    ppo_moves,
-    twin,
-    twin_baselines,
-    twin_calibrate,
-    twin_fix,
-    twin_mismatch,
-)
+from robot import identify_sensed, identify_sensed2, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
+from robot.recovery import new_moves, playground, ppo, ppo_moves
+from robot.stages import certify, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
 
 def same(rebuilt: Any, saved: Any) -> bool:

@@ -15,7 +15,7 @@ Keep the first Stage I response and each pretrained walker frozen. Compare carry
 Commands from the checkout root:
 
 ```bash
-python -I robot/sensor_factorial.py
+python -I robot/recovery/sensor_factorial.py
 ```
 
 The runner saves the frozen plan, per-episode rows, and results under `data/humanoid/validation/sensor-factorial/`. Restart the same command to resume. A completed run verifies the saved results against the recorded episodes. To run a separate reproduction, choose a new `--run-dir`.

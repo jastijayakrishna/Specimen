@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from robot.core import steps
-from robot.sideways import CANDIDATES, LEVERS, rules, sideways
+from robot.recovery.sideways import CANDIDATES, LEVERS, rules, sideways
 
 
 def test_each_candidate_is_the_proven_lever_with_the_one_change_the_notes_give_it() -> None:

@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 import pytest
 
-from robot.run import BINS, START, expected_contacts, scores, surprise
+from robot.recovery.run import BINS, START, expected_contacts, scores, surprise
 from robot.walker import (
     ARM_JOINTS,
     CTRL_HZ,

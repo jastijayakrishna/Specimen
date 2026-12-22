@@ -11,7 +11,6 @@ from typing import Any
 
 import numpy as np
 
-from robot import healthy_baseline as hb
 from robot import identify_sensed as sn
 from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
@@ -20,6 +19,7 @@ from robot import twin_baselines as tb
 from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
 from robot.core import HORIZON, build_episode
 from robot.paths import RESULTS
+from robot.stages import healthy_baseline as hb
 from robot.stats import above
 from robot.walker import fallen
 

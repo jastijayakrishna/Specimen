@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from robot.alarm import conformal_threshold, first_alarm, held_maxima, held_score
-from robot.run import calibration, path, stage2_alarm
+from robot.recovery.alarm import conformal_threshold, first_alarm, held_maxima, held_score
+from robot.recovery.run import calibration, path, stage2_alarm
 from robot.stats import bootstrap_ci
 
 

@@ -1,5 +1,5 @@
-from robot import realistic_search as k
-from robot.self_found import CONFIRM, PRACTICES, SEARCH
+from robot.recovery import realistic_search as k
+from robot.recovery.self_found import CONFIRM, PRACTICES, SEARCH
 
 
 def test_seed_blocks_are_disjoint_and_sweep_skips_the_test_strength():

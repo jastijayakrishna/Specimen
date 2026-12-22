@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from robot.learn import choices, hand_rule, margin_for
+from robot.recovery.learn import choices, hand_rule, margin_for
 from robot.stats import compare
 
 

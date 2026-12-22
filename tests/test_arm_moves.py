@@ -3,10 +3,10 @@ import json
 import numpy as np
 import pytest
 
-from robot.arm_moves import OUT, TEST_N, TEST_SEED, TRIALS, armed, recover, shapes, tables, unpack
 from robot.checkpoint import read_json, read_trials
 from robot.core import HORIZON, alarm, respond
-from robot.selector import menu
+from robot.recovery.arm_moves import OUT, TEST_N, TEST_SEED, TRIALS, armed, recover, shapes, tables, unpack
+from robot.recovery.selector import menu
 
 
 @pytest.mark.sim

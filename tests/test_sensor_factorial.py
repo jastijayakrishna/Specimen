@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from scipy.stats import binom, binomtest
 
-from robot.sensor_factorial import FACTOR_N, factorial_contrasts, freeze_plan, paired_power, plan_count
+from robot.recovery.sensor_factorial import FACTOR_N, factorial_contrasts, freeze_plan, paired_power, plan_count
 
 
 def test_power_agrees_with_explicit_paired_outcome_enumeration() -> None:
@@ -50,14 +50,14 @@ def test_frozen_plan_accepts_the_same_interval_after_json_round_trip(tmp_path: P
 
 @pytest.mark.parametrize("fall,fall_row", [("false", None), (False, 17), (True, None)])
 def test_summary_rejects_ambiguous_fall_records(fall, fall_row):
-    from robot.validation import summary
+    from robot.recovery.validation import summary
 
     with pytest.raises(ValueError, match="carry_on.*42"):
         summary([{"seed": 42, "carry_on": {"fall": fall, "fall_row": fall_row}}])
 
 
 def test_summary_rejects_duplicate_trials():
-    from robot.validation import summary
+    from robot.recovery.validation import summary
 
     with pytest.raises(ValueError, match="distinct seeds"):
         summary([{"seed": 2}, {"seed": 2}])

@@ -11,10 +11,10 @@ from typing import Any
 
 import numpy as np
 
-from robot.alarm import held_score, threshold_matching
 from robot.checkpoint import read_json
 from robot.paths import RESULTS
-from robot.sensors import TriggerWatch
+from robot.recovery.alarm import held_score, threshold_matching
+from robot.recovery.sensors import TriggerWatch
 from robot.walker import CTRL_HZ, DECIMATION, SECONDS, Episode, Walker, fallen
 
 HORIZON = SECONDS * CTRL_HZ         # rows of a run

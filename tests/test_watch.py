@@ -1,8 +1,8 @@
-"""Headless smoke tests covering all live viewer variations in `robot/watch.py`."""
+"""Headless smoke tests covering all live viewer variations in `robot/recovery/watch.py`."""
 
 import pytest
 
-from robot.watch import watch_episode
+from robot.recovery.watch import watch_episode
 
 
 @pytest.mark.sim
@@ -37,7 +37,7 @@ def test_watch_episode_headless_push_force_and_quiet() -> None:
 @pytest.mark.sim
 def test_the_viewer_shows_the_published_stage_p_trial() -> None:
     from robot.checkpoint import read_json
-    from robot.new_moves import OUT
+    from robot.recovery.new_moves import OUT
 
     trial = read_json(OUT)["h1"]["test"]["rows"][0]
     shown = {

@@ -6,11 +6,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from robot import core, self_found
+from robot import core
 from robot.core import response, steps
-from robot.practice import saved
-from robot.run import stage2_alarm
-from robot.self_found import BOX, CONFIRM, SEARCH, finalist, population, practise, practised, verdict
+from robot.recovery import self_found
+from robot.recovery.practice import saved
+from robot.recovery.run import stage2_alarm
+from robot.recovery.self_found import BOX, CONFIRM, SEARCH, finalist, population, practise, practised, verdict
 from robot.walker import Walker
 
 

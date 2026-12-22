@@ -19,8 +19,8 @@ After both intervention tests finish, run G1 in the same estimated-contact and s
 Commands from the repository root:
 
 ```bash
-python -I robot/validation.py pilot
-python -I robot/validation.py fresh
+python -I robot/recovery/validation.py pilot
+python -I robot/recovery/validation.py fresh
 python -I robot/compare_search.py   # at git tag archive-v1
 ```
 
@@ -28,7 +28,7 @@ The archived results below stay in `results/`. New runs save checkpoints, frozen
 
 ## Severity screen for the next study
 
-Run `python -I robot/validation.py screen` before committing an experimental budget. Screen 200 ms forces at 0.5, 0.75, 1.0, 1.25, 1.5, and 1.75 m/s impulse per unit mass on the unchanged policy with full training sensor noise. Use eight episodes per strength and robot starting at seeds 350000 and 351000. The screen accepts a candidate severity with two to six falls out of eight. These are development seeds. Follow up with independent feasibility cases before freezing a confirmatory study. The archived experiment keeps its original protocol and files.
+Run `python -I robot/recovery/validation.py screen` before committing an experimental budget. Screen 200 ms forces at 0.5, 0.75, 1.0, 1.25, 1.5, and 1.75 m/s impulse per unit mass on the unchanged policy with full training sensor noise. Use eight episodes per strength and robot starting at seeds 350000 and 351000. The screen accepts a candidate severity with two to six falls out of eight. These are development seeds. Follow up with independent feasibility cases before freezing a confirmatory study. The archived experiment keeps its original protocol and files.
 
 | Impulse per unit mass (m/s) | G1 falls / 8 | H1 falls / 8 |
 |---|---:|---:|

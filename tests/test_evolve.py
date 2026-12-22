@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from robot import evolve
 from robot.checkpoint import Checkpoint
+from robot.recovery import evolve
 
 
 def run(path: Path, stop_after: int | None = None) -> list:

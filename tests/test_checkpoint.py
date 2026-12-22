@@ -111,7 +111,7 @@ def test_oversized_partial_cannot_be_published(tmp_path):
 
 
 def test_failed_export_preserves_previous_csv(tmp_path):
-    from robot.sensor_factorial import export_trials
+    from robot.recovery.sensor_factorial import export_trials
 
     path = tmp_path / "trials.csv"
     path.write_bytes(b"previous export")
@@ -121,7 +121,7 @@ def test_failed_export_preserves_previous_csv(tmp_path):
 
 
 def test_export_rejects_raw_json_destination(tmp_path):
-    from robot.sensor_factorial import export_trials
+    from robot.recovery.sensor_factorial import export_trials
 
     path = tmp_path / "feasibility-g1.json"
     path.write_bytes(b"{}")
@@ -133,7 +133,7 @@ def test_export_rejects_raw_json_destination(tmp_path):
 def test_practice_rejects_history_from_different_seed_block(tmp_path):
     from unittest.mock import Mock
 
-    from robot.practice import practise
+    from robot.recovery.practice import practise
 
     path = tmp_path / "practice.csv"
     path.write_text("111,1.5,0,-1,0,nan\n")

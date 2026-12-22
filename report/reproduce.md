@@ -49,9 +49,9 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | Step | Command | Stages |
 |---|---|---|
 | 1 | `python -m robot.stethoscope` | ST: faults, quiet walks, pushes, the healthy reference |
-| 2 | `python -m robot.fault_library`, `fresh_faults`, `calibration`, `mixed_faults`, `fault_pairs`, `benign`, `benign_masses`, `benign_library` | ST-L, ST-F, CO, MX, MP, BV, BM, BL: the look-up library and its tests |
-| 3 | `python -m robot.healthy_baseline` | HB: the healthy fall chance averaged over 9 noise streams |
-| 4 | `python -m robot.margin` | MG: the look-up baselines over every stage's robots |
+| 2 | `python -m robot.stages.fault_library`, `fresh_faults`, `calibration`, `mixed_faults`, `fault_pairs`, `benign`, `benign_masses`, `benign_library` | ST-L, ST-F, CO, MX, MP, BV, BM, BL: the look-up library and its tests |
+| 3 | `python -m robot.stages.healthy_baseline` | HB: the healthy fall chance averaged over 9 noise streams |
+| 4 | `python -m robot.stages.margin` | MG: the look-up baselines over every stage's robots |
 | 5 | `python -m robot.identify_sensed`, then `identify_sensed2` | SN, SN2: the test robots, their quiet walks and fits |
 | 6 | `python -m robot.twin` | TW2: the twin |
 | 7 | `python -m robot.twin_mismatch --stage tm2` (then `tp2`, `tx-fit`, `tx-sim`) | the twin on a wrong model and wrong physics |
@@ -60,13 +60,13 @@ Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6 and 7 
 
 ## Run the experiments
 
-Use `uv run --no-sync python -I robot/<script>.py` from the repository root. The [experiment log](notes.md) gives the inputs, run order, and seed ranges. Run `run.py` to collect walking and disturbance data. The early recovery stages use `branch.py`, `learn.py`, `levers.py`, and `decide.py`. The earlier demo uses `video.py` after recording the `h1.py` and `practice.py` test runs. For Stage I practice, testing, and the ten-second follow-up, use the commands in [self_found.py](../robot/self_found.py).
+Use `uv run --no-sync python -I robot/recovery/<script>.py` from the repository root. The [experiment log](notes.md) gives the inputs, run order, and seed ranges. Run `run.py` to collect walking and disturbance data. The early recovery stages use `branch.py`, `learn.py`, `levers.py`, and `decide.py`. The earlier demo uses `video.py` after recording the `h1.py` and `practice.py` test runs. For Stage I practice, testing, and the ten-second follow-up, use the commands in [self_found.py](../robot/recovery/self_found.py).
 
 Stage J asks whether that result depends on the velocity trigger, on the six knobs, or on learning a residual with the same budget. The protocol is fixed in the log. One piece per process, then the note is written only from the saved trials:
 
 ```bash
-uv run --no-sync python -I robot/claim.py g1 triggers 1.5
-uv run --no-sync python -I robot/claim.py
+uv run --no-sync python -I robot/recovery/claim.py g1 triggers 1.5
+uv run --no-sync python -I robot/recovery/claim.py
 ```
 
 The same entry point takes `h1`, the other test strengths, and the parts `knobs`, `quiet`, `residual`, `contact-quiet` and `contact`. With no arguments it writes `results/claim.json` and `report/recovery/claim.md`. It does not resimulate.

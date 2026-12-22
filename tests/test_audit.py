@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 import torch
 
-from robot import evolve, ppo
 from robot.checkpoint import Checkpoint, write_trials
 from robot.core import realistic_walker
 from robot.paths import RESULTS
+from robot.recovery import evolve, ppo
 from robot.stats import above, at_least, flag_rule
 from robot.stethoscope import DANGER
 from robot.walker import fallen

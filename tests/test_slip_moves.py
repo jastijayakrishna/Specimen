@@ -3,7 +3,7 @@ import json
 import pytest
 
 from robot.checkpoint import read_json, read_trials
-from robot.slip_moves import OUT, TEST_N, TEST_SEED, TRIALS, tables
+from robot.recovery.slip_moves import OUT, TEST_N, TEST_SEED, TRIALS, tables
 
 
 @pytest.mark.slow

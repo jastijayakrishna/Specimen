@@ -6,10 +6,11 @@ import json
 import numpy as np
 import pytest
 
-from robot import baselines, core, new_moves, notice
+from robot import core
 from robot.checkpoint import read_trials
 from robot.paths import RESULTS
-from robot.selector import cases as stage_n
+from robot.recovery import baselines, new_moves, notice
+from robot.recovery.selector import cases as stage_n
 from robot.stats import compare
 
 
@@ -43,7 +44,7 @@ def test_stage_o_rebuilds_from_the_archive():
 
 
 def test_stage_q_verdicts_rebuild_from_the_rows():
-    from robot import baselines
+    from robot.recovery import baselines
 
     saved = json.loads(baselines.OUT.read_text())
     rows = saved["test"]["rows"]
@@ -69,7 +70,7 @@ def test_zero_network_is_the_knob_response():
 @pytest.mark.slow
 @pytest.mark.parametrize("key", ["r", "s", "sl"])
 def test_stages_r_s_and_sl_rebuild_from_their_archives(key: str) -> None:
-    from robot import limits
+    from robot.recovery import limits
 
     stage = limits.STAGES[key]
     archive = read_trials(stage.trials)

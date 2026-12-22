@@ -2,7 +2,7 @@
 
 The loop is that of deploy/deploy_mujoco/deploy_mujoco.py in github.com/unitreerobotics/unitree_rl_gym (read, not run),
 with the numbers of its configs/g1.yaml or h1.yaml: 500 Hz physics, PD torques at every physics step, a new action at 50 Hz.
-The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by robot/run.py.
+The clone is expected in data/humanoid/unitree_rl_gym. CPU only. Run by robot/recovery/run.py.
 """
 
 import warnings

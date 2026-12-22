@@ -1,6 +1,6 @@
 """Tests of stage F, the second robot. Run from the repo root with python -m pytest -q."""
 
-from robot.h1 import chosen
+from robot.recovery.h1 import chosen
 
 
 def test_the_pushes_chosen_are_those_with_falls_closest_to_a_half_a_quarter_and_three_quarters_of_the_30_runs() -> None:

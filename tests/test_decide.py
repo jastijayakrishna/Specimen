@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from robot.decide import gate, proven_lever
+from robot.recovery.decide import gate, proven_lever
 
 
 def states(n: int = 300, seed: int = 0) -> tuple[np.ndarray, np.ndarray, np.random.Generator]:

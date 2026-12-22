@@ -16,8 +16,6 @@ from typing import Any
 
 import numpy as np
 
-from robot import healthy_baseline as hb
-from robot import identify as idf
 from robot import identify_sensed as sn
 from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
@@ -25,6 +23,8 @@ from robot import twin as tw
 from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
 from robot.core import HORIZON, build_episode
 from robot.paths import RESULTS
+from robot.stages import healthy_baseline as hb
+from robot.stages import identify as idf
 from robot.walker import fallen
 
 MODEL = {"h1": 14_000_000, "g1": 14_300_000}   # the wrong model's mass draw, as Stage BV's masses change draws it

@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from robot.alarm import first_alarm
-from robot.branch import CORRECTIONS, LOGGED, alarm_state, matrix
-from robot.run import scores, stage2_alarm
+from robot.recovery.alarm import first_alarm
+from robot.recovery.branch import CORRECTIONS, LOGGED, alarm_state, matrix
+from robot.recovery.run import scores, stage2_alarm
 from robot.walker import CTRL_HZ, Walker, episode, fallen
 
 

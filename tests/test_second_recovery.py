@@ -4,8 +4,8 @@ import pytest
 
 from robot.checkpoint import read_json, read_trials
 from robot.core import alarm, realistic_walker, respond
-from robot.second_recovery import OUT, TEST_N, TEST_SEED, TRIALS, recover, tables
-from robot.selector import menu
+from robot.recovery.second_recovery import OUT, TEST_N, TEST_SEED, TRIALS, recover, tables
+from robot.recovery.selector import menu
 
 
 @pytest.mark.sim

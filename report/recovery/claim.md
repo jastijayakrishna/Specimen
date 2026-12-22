@@ -76,4 +76,4 @@ Mishap-free runs, cost of acting when the trigger fires:
 
 The velocity trigger is doing work only if it prevents more falls than the gyro trigger and the blind trigger at the same false-alarm rate. The six-number search is a serious baseline only if its test falls are in the same range as the residual that had the same 2,000 pushes and the same adoption rule. The published fall counts use exact simulator foot forces; the contact section is the count under an estimate and the policy's training noise.
 
-Rebuild: `python -m robot.claim` writes `results/claim.json` from the saved trials. It does not resimulate.
+Rebuild: `python -m robot.recovery.claim` writes `results/claim.json` from the saved trials. It does not resimulate.

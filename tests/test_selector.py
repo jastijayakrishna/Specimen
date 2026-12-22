@@ -8,7 +8,7 @@ import pytest
 
 from robot.checkpoint import read_trials
 from robot.paths import RESULTS
-from robot.selector import PRACTICE_N, STAGES, TEST_N, cases, cross_validated, tables
+from robot.recovery.selector import PRACTICE_N, STAGES, TEST_N, cases, cross_validated, tables
 
 
 def test_stage_n_seed_blocks_are_disjoint():

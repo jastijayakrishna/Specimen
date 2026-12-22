@@ -94,7 +94,8 @@ uv run python -m robot.twin                     # rerun an experiment: needs ear
 | [`robot/identify_sensed2.py`](robot/identify_sensed2.py) | Estimating a robot's changes from its sensed quiet walking |
 | [`robot/twin.py`](robot/twin.py), [`robot/twin_mismatch.py`](robot/twin_mismatch.py) | The twin test and its robustness test |
 | [`robot/twin_baselines.py`](robot/twin_baselines.py) | The twin against rankings made from the same estimates without pushing a twin |
-| `robot/<stage>.py` | One file per experiment, each fixed beforehand in [`report/notes.md`](report/notes.md) |
+| [`robot/stages/`](robot/stages/) | Supporting and superseded safety stages: the library look-up, the first identifications, the twin's repairs |
+| [`robot/recovery/`](robot/recovery/) | The earlier push-recovery study |
 | [`results/`](results/) | Every result and the saved trials it is rebuilt from |
 | [`report/`](report/) | The write-up, the lab notebook and earlier reports |
 | [`tests/`](tests/) | Unit tests and rebuild tests |

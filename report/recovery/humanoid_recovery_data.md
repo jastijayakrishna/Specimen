@@ -18,7 +18,7 @@ Response cells contain the first fall time in seconds after the alarm. A blank m
 ## Provenance
 
 - G1 rows came from `data/humanoid/self_found/watched_10_s/test_{1.5,2.0,2.5}.npz`. H1 rows came from `data/humanoid/h1/self_found/watched_10_s/test_{1.0,1.5,2.0}.npz`.
-- The export preserves `seed`, `strength`, `mishap_row`, `alarm_row`, and `fall_s` from those six files. Response columns follow the ordering of `ROBOTS` and the three finalists in [self_found.py](../../robot/self_found.py). The source recordings and bundled [experiment summary](../../results/self_found.json) correspond to commit `ac1176e`.
+- The export preserves `seed`, `strength`, `mishap_row`, `alarm_row`, and `fall_s` from those six files. Response columns follow the ordering of `ROBOTS` and the three finalists in [self_found.py](../../robot/recovery/self_found.py). The source recordings and bundled [experiment summary](../../results/self_found.json) correspond to commit `ac1176e`.
 - During export, seeds, strengths, push rows, and alarm rows were checked against the five-second runs, as were all fall times within the first five seconds. The [figure script](rebuild_recovery_figure.py) checks the 10-second counts and paired outcomes against the experiment summary before plotting.
 
-The CSV supports the figure and a paired outcome analysis. The [simulation entry point](../../robot/self_found.py) and [experiment log](../notes.md) document how to regenerate the trajectories, practice runs, and original recordings.
+The CSV supports the figure and a paired outcome analysis. The [simulation entry point](../../robot/recovery/self_found.py) and [experiment log](../notes.md) document how to regenerate the trajectories, practice runs, and original recordings.

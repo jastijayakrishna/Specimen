@@ -12,13 +12,13 @@ from typing import Any
 import numpy as np
 from scipy.stats import spearmanr
 
-from robot import healthy_baseline as hb
 from robot import identify_sensed2 as sn2
-from robot import margin as mg
 from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
-from robot.fault_library import first_windows, nearest, scale
 from robot.paths import RESULTS
+from robot.stages import healthy_baseline as hb
+from robot.stages import margin as mg
+from robot.stages.fault_library import first_windows, nearest, scale
 from robot.stats import above, at_least, flag_rule
 
 OUT, TRIALS = RESULTS / "twin.json", RESULTS / "twin-trials.json.gz"

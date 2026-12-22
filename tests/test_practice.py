@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from robot.practice import ARMS, pick, practise, proven, saved, tally
-from robot.run import stage2_alarm
+from robot.recovery.practice import ARMS, pick, practise, proven, saved, tally
+from robot.recovery.run import stage2_alarm
 from robot.walker import Walker
 
 

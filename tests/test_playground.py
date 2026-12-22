@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 import pytest
 
-from robot.playground import GAIT_HZ, PLAYGROUND, SPECS, PlaygroundWalker, assets, scene
+from robot.recovery.playground import GAIT_HZ, PLAYGROUND, SPECS, PlaygroundWalker, assets, scene
 from robot.walker import Episode
 
 pytestmark = pytest.mark.sim

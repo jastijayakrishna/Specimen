@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from robot.video import chosen
+from robot.recovery.video import chosen
 
 
 def test_the_clips_chosen_are_the_first_seeds_of_each_kind_in_the_order_the_sets_are_given() -> None:

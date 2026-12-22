@@ -7,15 +7,16 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from robot import claim, core
-from robot.alarm import first_alarm, threshold_matching
+from robot import core
 from robot.checkpoint import keep
-from robot.claim import OFF, _paired, ablate, episode_falls, one_walker, trigger_work
 from robot.core import KNOBS, lever, steps
-from robot.decide import feature_dim
-from robot.residual import DIM, Residual, adopted_mean, fisher_fewer, replay, residual_rows
-from robot.run import scores
-from robot.sensors import TriggerWatch, actuated_index, blind_row, fit_contact, fit_threshold
+from robot.recovery import claim
+from robot.recovery.alarm import first_alarm, threshold_matching
+from robot.recovery.claim import OFF, _paired, ablate, episode_falls, one_walker, trigger_work
+from robot.recovery.decide import feature_dim
+from robot.recovery.residual import DIM, Residual, adopted_mean, fisher_fewer, replay, residual_rows
+from robot.recovery.run import scores
+from robot.recovery.sensors import TriggerWatch, actuated_index, blind_row, fit_contact, fit_threshold
 from robot.walker import DECIMATION, Walker
 
 
@@ -325,7 +326,7 @@ def test_residual_recorder_resumes_to_identical_trials_and_policy(tmp_path: Path
 
 @pytest.mark.parametrize("dropout, expected_alarm", [(30, None), (120, 122)])
 def test_gyro_dropout_scores_only_the_affected_windows(dropout, expected_alarm):
-    from robot.run import windowed
+    from robot.recovery.run import windowed
 
     gyro = np.zeros(160)
     gyro[dropout] = np.nan

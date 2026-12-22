@@ -82,4 +82,4 @@ Adopted Stage K responses against carry on and against the main test's best hand
 | H1 `self_found_1` | 183/250 / 138/250 | 1.9e-05 | yes | 179 |
 | H1 `self_found_2` | 212/250 / 131/250 | 2.2e-15 | yes | 157 |
 
-Reproduce: `python -m robot.realistic_search --run-dir <dir>`.
+Reproduce: `python -m robot.recovery.realistic_search --run-dir <dir>`.

@@ -12,11 +12,13 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import baselines, core, handback, hidden_damage, limits, new_moves, notice, playground, ppo, ppo_moves, selector, validation
+from robot import core
 from robot.checkpoint import read_json, read_trials
 from robot.core import TEST_STRENGTH, build_episode, realistic_walker, to_alarm
 from robot.paths import DATA, RESULTS
-from robot.realistic_search import branches
+from robot.recovery import baselines, handback, limits, new_moves, notice, playground, ppo, ppo_moves, selector, validation
+from robot.recovery.realistic_search import branches
+from robot.stages import hidden_damage
 
 pytestmark = pytest.mark.slow
 

@@ -8,8 +8,8 @@ import torch
 
 from robot.checkpoint import read_trials
 from robot.core import TEST_STRENGTH, build_episode, realistic_walker, respond, steps, to_alarm
-from robot.handback import ARMS, OUT, TEST_N, TEST_SEED, TRIALS, handback, outcome, tables
-from robot.selector import menu
+from robot.recovery.handback import ARMS, OUT, TEST_N, TEST_SEED, TRIALS, handback, outcome, tables
+from robot.recovery.selector import menu
 from robot.walker import DECIMATION
 
 

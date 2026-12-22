@@ -12,8 +12,8 @@ import numpy as np
 from robot import identify_sensed2 as sn2
 from robot import twin as tw
 from robot.checkpoint import read_trials, write_json
-from robot.margin import kinds
 from robot.paths import RESULTS
+from robot.stages.margin import kinds
 from robot.stats import above
 from robot.stethoscope import ridge
 

@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
-from robot.branch import alarm_state as stage_a
 from robot.core import branch, steps
-from robot.levers import EARLY, LEVERS, alarm_state
-from robot.run import stage2_alarm
+from robot.recovery.branch import alarm_state as stage_a
+from robot.recovery.levers import EARLY, LEVERS, alarm_state
+from robot.recovery.run import stage2_alarm
 from robot.walker import CTRL_HZ, Episode, Walker, episode, fallen
 
 

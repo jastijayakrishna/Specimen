@@ -26,7 +26,7 @@ All together, on fresh H1 pushes under noisy sensing, falls went from 30.1% with
 
 ## Clips
 
-For each fix, one fresh test push is played from the same saved state at the alarm, without the fix and with it. The push shown is the first test seed, in seed order, on which only the fix stays up; this rule was fixed before any picture was seen. Every replay must reproduce the outcome recorded in the trials, or [`robot/clips.py`](../../robot/clips.py) stops. Each caption gives how often each outcome happened.
+For each fix, one fresh test push is played from the same saved state at the alarm, without the fix and with it. The push shown is the first test seed, in seed order, on which only the fix stays up; this rule was fixed before any picture was seen. Every replay must reproduce the outcome recorded in the trials, or [`robot/recovery/clips.py`](../../robot/recovery/clips.py) stops. Each caption gives how often each outcome happened.
 
 **Learning the moves with the motor delay** (Stage U)
 

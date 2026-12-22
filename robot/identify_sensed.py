@@ -20,12 +20,12 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix, eye, hstack, vstack
 
-from robot import identify as idf
 from robot import stethoscope as st
 from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, build_episode, realistic_walker
-from robot.identify_free import LIMIT_GAP
 from robot.paths import RESULTS
+from robot.stages import identify as idf
+from robot.stages.identify_free import LIMIT_GAP
 from robot.walker import CTRL_HZ, DECIMATION, fallen
 
 OUT, TRIALS = RESULTS / "identify-sensed.json", RESULTS / "identify-sensed-trials.json.gz"
