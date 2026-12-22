@@ -2854,3 +2854,29 @@ Also reported: what the twin alone finds, by kind; the rankings of the fits' tot
 **Expected:** G1: XF1–XF4 met, XF5 uncertain. H1: XF2 and XF4 met; XF1, XF3 and XF5 uncertain, because its healthy units differ more from one another and its limits will be wide. Throwaway-seed pilots (80 G1 units, an H1 set of 69 with 48 pushes each) set the number of units per kind and the fleet reference; they also showed play and delay to be mostly harmless on the G1, hence fewer of them. **Honest flag:** the unit spreads and damage ranges are chosen, not measured on real robots; PhysX is still a simulator. No threshold was tuned on a dangerous robot. Cost: about 3.5 hours on 17 workers.
 
 **Amended 2026-12-22, before any result:** the run was stopped after 2 minutes, during the choice of the H1's walk commands, by a warning that a tilt was not a number. PhysX gives orientations in single precision; when the robot was almost exactly upright, rounding put the cosine of its tilt past 1, its arccosine was not a number, and the fall rule counts that as a fall. All 4 of the healthy H1's quiet falls in a check of 96 walks were this, with the pelvis at 1.02–1.04 m; it really falls in none. The first version of this section had read those falls as real and allowed one fall in the walk test. The orientation is now normalised in double precision, the tilt's cosine is clipped, the walk test is back to none, and the run starts again from nothing. The H1 pilot had the same error, so what it suggested about the H1 is void. MuJoCo's orientations are in double precision, so no earlier stage is affected. The second start stopped after 80 fits, unread: a damaged unit had a joint with no usable sample, so its unexplained torque was undefined. Such a unit now scores as infinitely unlike its twin (missing evidence is "I don't know", never "safe"), and the run continues from those 80.
+
+## Stage XF results (`results/fleet.json`), read once 2026-12-22
+
+The run was stopped at the user's word with the H1 done and the G1 at 88 of 256 twins, and finished later the same day on the slimmed repository (a2341df), whose simulations were first checked to be byte-identical on 32 cases. The H1's rows were not read in between.
+
+| | H1 | G1 |
+|---|---|---|
+| **XF1** twin's Spearman, known damage (≥ 0.6) | **0.81** (0.67–0.90), met | **0.73** (0.59–0.83), met |
+| **XF2** dangerous, known damage, not cleared (≥ 80%) | 18 of 28, 64%, **missed** | 20 of 23, 87%, met |
+| **XF3** dangerous, foreign damage, not cleared (≥ 80%) | 15 of 17, 88%, met | 12 of 13, 92%, met |
+| **XF4** healthy units cleared (≥ 80%) | 24 of 24, met | 21 of 23, met |
+| **XF5** harmless damaged cleared, known / foreign (≥ 1/3 each) | 81% / 45%, met | 74% / 14%, **missed** |
+| Twin alone finds, known / foreign | 43% / 71% | 65% / 46% |
+| Twin's Spearman, foreign damage | 0.55 (0.37–0.71) | 0.35 (0.14–0.53) |
+| Linear model from Stage TW2's MuJoCo robots, known damage | 0.80 (0.68–0.87) | 0.58 (0.41–0.72) |
+| Flag line; "I don't know" limit | 0.120; 7.2 | 0.190; 4.1 |
+
+A verdict needs both walkers, so **XF1, XF3 and XF4 are met; XF2 and XF5 are not.** Expected: the G1 came out as written. On the H1, XF2 was expected to be met and was missed; XF1, XF3 and XF5 were uncertain and were met.
+
+**Reading.** A MuJoCo twin ranks the danger of PhysX robots, each its own unit, about as well as it ranked MuJoCo ones on the H1 (0.84) and less well on the G1 (0.87). The robots differ too, so the drop is not the engine's alone; but the ranking does not depend on a shared simulator. The linear model's lead on the H1 (0.91 against 0.84) is gone here: 0.80 against 0.81, and on the G1 it is behind. What does not carry over is the yes/no answer.
+
+**Diagnosis of XF2 (H1; exploratory).** Two causes: the line is high and the twin reads dangerous robots low. The healthy units' own twins spread by 0.100 (sd), so the limit that turns away 5% of them lands at 0.120, above the 0.10 that defines danger: a robot can be dangerous and look like an ordinary healthy unit. The ten cleared robots have twin Δ of 0.03–0.11. The line's height explains the smaller part: at 0.10 it would still clear 7 of the 10. The twin reads the dangerous robots 0.07 too low on average, and that explains the rest. Lines at 0.05 and 0.08 would hold 26 and 24 of the 28, and also 9 and 6 of the 24 healthy units. That spread is not only noise: **among the 24 healthy H1 units, which differ only in masses, motors, encoder zeros and floor, the twin's Δ ranks the true Δ at 0.82** (G1 0.43), and the label calls two of them dangerous. New robots of one model differ in fall risk, and a fixed line cannot tell a unit that was built weaker from one that has worn.
+
+**Diagnosis of XF5 (G1; exploratory).** "I don't know" measures how unlike its twin a robot is, not how dangerous (Spearman with Δ on foreign damage 0.21). Harmless encoder offsets and bent links are as unlike it as dangerous ones: 4 of their 52 are cleared. The second answer keeps dangerous strangers from passing (12 of 13), at the price of holding most harmless ones.
+
+**Not fixed here, one line each.** XF2: any other line picked now would be fitted to these robots; the diagnosis points to comparing a robot with its own twin from when it was new, which needs each robot simulated before and after its damage, so new data. XF5: it follows from not modelling the damage; estimating offsets and bends would move them to the known group, not teach the unlikeness score about danger.
