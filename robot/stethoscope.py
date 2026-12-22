@@ -56,13 +56,14 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
         m = walker.model
         dofs = m.jnt_dofadr[m.actuator_trnid[: walker.legs, 0]]
         worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy(), mu=walker.friction,
-                      mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy(),
+                      mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy(), pose=(m.body_pos.copy(), m.body_quat.copy()),
                       physics=(m.dof_armature.copy(), m.dof_damping.copy(), m.geom_solref.copy(), int(m.opt.integrator), int(m.opt.cone)))
     w, dofs = worker["walker"], worker["dofs"]
     w.model.actuator_gainprm[: w.legs, 0] = 1.0
     w.model.dof_frictionloss[dofs] = worker["friction"]
     w.default = worker["default"].copy()
-    w.friction, w.down = worker["mu"], None
+    w.friction, w.down, w.lag, w.play = worker["mu"], None, 0, {}
+    w.model.body_pos[:], w.model.body_quat[:] = worker["pose"]
     w.model.body_mass[:], w.model.body_inertia[:], w.model.opt.gravity[:] = worker["mass"], worker["inertia"], worker["gravity"]
     w.model.dof_armature[:], w.model.dof_damping[:], w.model.geom_solref[:], w.model.opt.integrator, w.model.opt.cone = worker["physics"]
     benign(w, condition.get("benign", {}))
@@ -73,8 +74,36 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
             w.model.dof_frictionloss[dofs[f["joint"]]] += f["friction_nm"]
         elif f["kind"] == "offset":                     # the joint's encoder reads `level` rad too high: the policy and the PD loop both see it
             w.default[f["joint"]] -= f["level"]
+        elif f["kind"] == "delay":                      # every joint target `level` physics steps late
+            w.lag = f["level"]
+        elif f["kind"] == "play":                       # gear play: the motor turns freely over `level` rad either way before it pulls the joint
+            w.play[f["joint"]] = f["level"]
+        elif f["kind"] == "bend":                       # the link above the joint bent halfway by `level` rad about a horizontal axis of its own
+            bend(w.model, int(w.model.jnt_bodyid[w.model.actuator_trnid[f["joint"], 0]]), f["level"], f["direction"])
+    if w.play and condition.get("engine") is None:
+        raise ValueError("gear play is simulated in PhysX only")
+    w.advance = mujoco.mj_step if condition.get("engine") is None else engine(robot)  # type: ignore[attr-defined]
     mujoco.mj_setConst(w.model, w.data)  # type: ignore[attr-defined]  # MuJoCo's constants derived from the masses, as changed (the data is reset after)
     return w
+
+
+def bend(m: Any, body: int, angle: float, direction: float) -> None:
+    """Rotate what hangs below a link's middle: the next joint's place and orientation in the link's frame."""
+    turn, new = np.zeros(4), np.zeros(4)
+    mujoco.mju_axisAngle2Quat(turn, np.array([np.cos(direction), np.sin(direction), 0.0]), angle)  # type: ignore[attr-defined]
+    moved = np.zeros(3)
+    mujoco.mju_rotVecQuat(moved, m.body_pos[body] / 2, turn)  # type: ignore[attr-defined]
+    m.body_pos[body] = m.body_pos[body] / 2 + moved
+    mujoco.mju_mulQuat(new, turn, m.body_quat[body])  # type: ignore[attr-defined]
+    m.body_quat[body] = new
+
+
+def engine(robot: str) -> Any:
+    """The PhysX robot's step function, one engine per process and robot; imported here because PhysX is an optional dependency."""
+    if worker.get("engine", (None,))[0] != robot:
+        from robot.physx import PhysX
+        worker["engine"] = (robot, PhysX(worker["walker"]).advance)
+    return worker["engine"][1]
 
 
 def benign(w: Any, b: dict[str, Any]) -> None:

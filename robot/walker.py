@@ -162,6 +162,8 @@ class Walker:
         self.feet = self.model.jnt_bodyid[[self.legs // 2, self.legs]].tolist()        # the body each leg's last joint moves, left then right
         self.model.geom_priority[self.floor] = 1            # the floor's friction decides, not the larger of floor and foot
         self.friction, self.torque_limit = self.model.geom_friction[self.floor, 0], self.model.jnt_actfrcrange.copy()
+        self.advance: Any = mujoco.mj_step  # type: ignore[attr-defined]  # one physics step: MuJoCo's, or another engine's
+        self.play: dict[int, float] = {}                                # worn gears: joint and free play (rad); PhysX only
         self.lag = 0                                                    # actuation delay, physics steps: the old targets hold this long
         self.down: np.ndarray | None = None                             # gravity's direction when tilted (a slope); None: straight down
         self.observer: Any = None                                       # called with the walker before every physics step, if set
@@ -202,7 +204,7 @@ class Walker:
             arm_ctrl[:] = (self.arm_target - arm_pos) * ARM_KP - arm_vel * ARM_KD
             if self.observer is not None:
                 self.observer(self)
-            mujoco.mj_step(self.model, d)  # type: ignore[attr-defined]
+            self.advance(self.model, d)
         self.held = self.target
         self.clock += self.tempo
         qpos, qvel = d.qpos[: 7 + n].copy(), d.qvel[: 6 + n].copy()

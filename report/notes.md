@@ -2819,3 +2819,34 @@ TF3 was expected to miss after TX-FIT and TX-SIM; it was met because the seven f
 | Precision of a flag | 55% → 57% | 38% → 55% | 52% → 66% | 53% → 46% |
 
 **Reading.** The H1's failed flag verdict under wrong physics (TP2-3) is fixed by calibrating on healthy robots, with no fault example and no knowledge of the true physics. The cost is two dangerous robots on the H1 and two on the G1. A twin of a healthy G1 falls 3 points more often than the healthy G1 even with the exact model, because the twin keeps only the positive part of each fitted change; Stage TX-FIT's table already showed it on the scored healthy robots (+0.020). The scored robots are the ones that motivated the fix, so this is a repair, not an independent test; Stage XF applies the same calibration to new robots.
+
+## Stage XF: a fleet in another physics engine, with damage the twin cannot represent (`fleet.py`), fixed before any Stage XF seed was run
+
+Written 2026-12-22, after Stages TF and TC were read. **Not a small increment:** every earlier twin was tested on robots that differ from the maker's model in one drawn way, in the engine the twin runs in, with damage from the twin's own list, against 24 copies of one healthy robot. A second audit named these four as the study's main weaknesses. Stage XF removes all four at once.
+
+**The "real" robots run in PhysX 5** (SAPIEN 3.0.3, CPU; `physx.py`), the engine family Unitree trained these walkers in. Contacts, joint limits, dry friction and integration are PhysX's; the walker, sensing and fall rule are the same code. Solver: TGS with 32 position and 4 velocity iterations. The identification, the twins and the twins' pushes stay in MuJoCo. So every robot is seen through a simulator that is wrong in kind.
+
+**Every robot is its own unit**, healthy ones included: each body's mass and inertia × 0.9–1.1; each motor's strength × 0.95–1.05; each joint's added friction 0–0.1 of its quiet torque; each encoder's zero wrong by up to ±0.01 rad; the floor's grip × 0.8–1.2. One draw per unit, so 256 wrong models per walker rather than one.
+
+**Units per walker:** 40 healthy for calibration, 24 healthy for the test; damage the twin can represent: 32 weak motors (30–100%), 32 stiff joints (up to 2× quiet torque), 32 with two of these; damage it cannot: 36 encoder offsets (0.03–0.2 rad), 36 bent links (thigh or shank, 0.05–0.25 rad, any horizontal direction), 12 with gear play (±0.01–0.06 rad), 12 with delay (4–20 ms on every joint).
+
+**Walk test.** 12 quiet walks on commands the maker's healthy PhysX robot completes on 4 noise streams. A unit passes with at most 1 fall in 12, not 0 as before: the healthy H1 falls in 4–11% of quiet walks in PhysX at every solver setting tried (the G1 in 0–2%). Only units that pass are scored.
+
+**The twin.** Stage SN2's fit from the first 4 walks, corrected by the calibration units' mean fit, built and pushed 160 times in MuJoCo (Stage TW's twin seeds and healthy chance). **Two limits, set on the calibration units alone**, each the value that turns away at most 5% of new healthy units (split-conformal):
+- *flag line*: on the twin's Δ. It replaces the fixed 0.05, as Stage TC's shift did;
+- *"I don't know"*: on how unlike its twin the robot is, the largest standardised difference over the torque the fit leaves unexplained at each joint and the walk's readings less the twin's on the same commands (felt-velocity error; each joint's mean gap and |gap|).
+
+A robot is **flagged** if its twin's Δ is above the line (or it has no twin), else **unsure** if above the second limit, else **cleared**.
+
+**Truth.** 160 PhysX pushes per unit, the same for all. Δ is its falls less the mean of the healthy test units' on each push (a healthy unit against the others). Dangerous: Δ ≥ 0.10 with sign-flip p < 0.05, as before.
+
+**Verdicts**, each on both walkers:
+- **XF1**: over the known damage, the twin's Spearman with Δ ≥ 0.6.
+- **XF2**: known damage: at least 80% of dangerous robots not cleared.
+- **XF3**: damage the twin cannot represent: at least 80% of dangerous robots not cleared.
+- **XF4**: at least 80% of healthy units cleared.
+- **XF5**: the answer is not always "check it": of the harmless damaged robots, at least a third cleared in both groups.
+
+Also reported: what the twin alone finds, by kind; the rankings of the fits' total size, of the linear model trained on Stage TW2's MuJoCo robots, and of the unlikeness score itself; how many healthy units the label calls dangerous.
+
+**Expected:** G1: XF1–XF4 met, XF5 uncertain. H1: XF2 and XF4 met; XF1, XF3 and XF5 uncertain, because its healthy units differ more from one another and its limits will be wide. Throwaway-seed pilots (80 G1 units, an H1 set of 69 with 48 pushes each) set the number of units per kind, the walk-test rule and the fleet reference; they also showed play and delay to be mostly harmless on the G1, hence fewer of them. **Honest flag:** the unit spreads and damage ranges are chosen, not measured on real robots; PhysX is still a simulator. No threshold was tuned on a dangerous robot. Cost: about 3.5 hours on 17 workers.

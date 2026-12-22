@@ -46,7 +46,7 @@ jobs:
             berkeley_humanoid
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked
+      - run: uv sync --locked --group physx
       - uses: jakebailey/pyright-action@v2
       - run: uv run --no-sync python -m pytest -m "not slow" -q
       - run: uv run --no-sync python report/rebuild_safety_figure.py --output "${RUNNER_TEMP}/safety.png"
