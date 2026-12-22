@@ -8,7 +8,22 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import certify, hidden_damage, identify, identify_free, identify_sensed, identify_sensed2, margin, new_moves, playground, ppo, ppo_moves, twin, twin_baselines, twin_mismatch
+from robot import (
+    certify,
+    hidden_damage,
+    identify,
+    identify_free,
+    identify_sensed,
+    identify_sensed2,
+    margin,
+    new_moves,
+    playground,
+    ppo,
+    ppo_moves,
+    twin,
+    twin_baselines,
+    twin_mismatch,
+)
 from robot.checkpoint import read_json, read_trials
 
 
