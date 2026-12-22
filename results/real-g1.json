@@ -1,0 +1,90 @@
+{
+  "checks": 46,
+  "false_wear": {
+    "own": {
+      "hips_knees": [
+        0.249,
+        0.3668
+      ],
+      "ankles": [
+        1.8348,
+        2.0581
+      ]
+    },
+    "of 10708": {
+      "hips_knees": [
+        0.3597,
+        0.1727
+      ],
+      "ankles": [
+        1.0573,
+        1.5015
+      ]
+    },
+    "of 11083": {
+      "hips_knees": [
+        0.2587,
+        0.1347
+      ],
+      "ankles": [
+        0.7023,
+        0.6255
+      ]
+    }
+  },
+  "read_back": {
+    "hips_knees": {
+      "loss": {
+        "corr": 0.4139,
+        "slope": 0.8356
+      },
+      "friction": {
+        "corr": 0.8103,
+        "slope": 0.8899
+      }
+    },
+    "ankles": {
+      "loss": {
+        "corr": -0.0548,
+        "slope": -0.6358
+      },
+      "friction": {
+        "corr": 0.0315,
+        "slope": 0.1594
+      }
+    }
+  },
+  "fall_rate": {
+    "no_correction": [
+      0.1363,
+      0.2951,
+      0.605,
+      0.8845
+    ],
+    "real_readings": [
+      null,
+      0.4575,
+      0.5156,
+      0.5373
+    ],
+    "simulated_readings": [
+      0.1354,
+      0.184,
+      0.2595,
+      0.3672
+    ]
+  },
+  "removed": {
+    "value": 0.1994,
+    "ci95": [
+      0.0846,
+      0.2923
+    ]
+  },
+  "verdicts": {
+    "rg1": false,
+    "rg2": false,
+    "rg3": false,
+    "rg4": false
+  }
+}

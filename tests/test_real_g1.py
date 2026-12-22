@@ -16,3 +16,12 @@ def test_wear_added_to_a_perfect_recording_is_read_back() -> None:
     loss, friction = np.linspace(0, 0.4, rg.N), np.linspace(1.5, 0, rg.N)
     assert np.allclose(rg.change(clip, 0.0, torque, new), 0, atol=1e-3)
     assert np.allclose(rg.change(clip, 0.0, torque, new, loss, friction), [loss, friction], atol=0.03)
+
+
+def test_a_recording_out_of_step_is_caught() -> None:
+    t = np.arange(0, 20, 0.005)
+    needed = np.random.default_rng(0).normal(size=(len(t), rg.N)).cumsum(0)
+    at = np.arange(20, len(t) - 20)
+    for shift, late in ((0, 0.0), (7, 0.035)):
+        clip = {"time": t, "torque": np.roll(needed, shift, axis=0), "at": at, "needed": needed[at]}
+        assert np.isclose(rg.lag(clip), late) and (rg.lag(clip) > rg.LATE) == (shift == 7)

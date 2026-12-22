@@ -241,25 +241,41 @@ def served(twins: np.ndarray, falls: np.ndarray) -> dict[str, Any]:
     return {"served": round(float(serving.mean()), 4), "falls": round(float(falls[serving].mean()), 4) if serving.any() else None}
 
 
-def analysed(t: dict[str, Any]) -> dict[str, Any]:
-    """Fall rates by arm and age, and the verdicts, with 95% bootstrap intervals over robots."""
-    torque, lives = np.array(t["torque"]), t["lives"]
-    rate = {arm: np.array(f, float).mean(2) for arm, f in t["falls"].items()}                           # robots x (new, PUSHED)
-    picks = np.random.default_rng(0).integers(0, len(lives), (BOOT, len(lives)))
+def intervals(falls: dict[str, Any]) -> Any:
+    """A function that gives a statistic of the fall rates (by arm: robots x ages) with two 95% bootstrap intervals: over robots, as every
+    verdict was registered, and over robots and pushes. The robots share their pushes, so only the second covers the luck of the pushes."""
+    f = {arm: np.array(x, float) for arm, x in falls.items()}
+    robots, pushes = next(iter(f.values())).shape[0], next(iter(f.values())).shape[2]
+    rate, everyone = {arm: x.mean(2) for arm, x in f.items()}, np.arange(robots)
+    picks = np.random.default_rng(0).integers(0, robots, (BOOT, robots))
+    luck = [{arm: x[:, :, q].mean(2) for arm, x in f.items()} for q in np.random.default_rng(1).integers(0, pushes, (BOOT, pushes))]
 
     def interval(value: Any) -> dict[str, Any]:
-        return {"value": round(float(value(np.arange(len(lives)))), 4), "ci95": np.quantile([value(p) for p in picks], [0.025, 0.975]).round(4).tolist()}
+        both = [value(r, p) for r, p in zip(luck, picks, strict=True)]
+        return {"value": round(float(value(rate, everyone)), 4), "ci95": np.quantile([value(rate, p) for p in picks], [0.025, 0.975]).round(4).tolist(),
+                "ci95_with_pushes": np.quantile(both, [0.025, 0.975]).round(4).tolist()}
+
+    return interval
+
+
+def removed(arm: str) -> Any:
+    """The share of the falls that wear adds, over the worn ages, that an arm takes away."""
+    return lambda r, p: 1 - (r[arm][p][:, 1:].mean() - r["reflex"][p, 0].mean()) / (r["reflex"][p][:, 1:].mean() - r["reflex"][p, 0].mean())
+
+
+def analysed(t: dict[str, Any]) -> dict[str, Any]:
+    """Fall rates by arm and age, and the verdicts, with 95% bootstrap intervals."""
+    torque, lives, interval = np.array(t["torque"]), t["lives"], intervals(t["falls"])
+    rate = {arm: np.array(f, float).mean(2) for arm, f in t["falls"].items()}                           # robots x (new, PUSHED)
 
     def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda p: (rate[a][p][:, ages] - rate[b][p][:, ages]).mean())
+        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
 
     worn, new = slice(1, None), slice(0, 1)
-    arms = (*ARMS, "fleet")
-    added = {arm: rate[arm][:, worn].mean(1) - rate["reflex"][:, 0] for arm in arms}
     out: dict[str, Any] = {"fall_rate": {arm: r.mean(0).round(4).tolist() for arm, r in rate.items()},
-                           "removed": {arm: interval(lambda p, arm=arm: 1 - added[arm][p].mean() / added["reflex"][p].mean()) for arm in arms[1:]},
+                           "removed": {arm: interval(removed(arm)) for arm in (*ARMS[1:], "fleet")},
                            "self_minus_average": gap("self", "average", worn), "self_minus_fleet": gap("self", "fleet", worn), "self_minus_perfect": gap("self", "perfect", worn), "self_minus_reflex_new": gap("self", "reflex", new),
-                           "oldest_self_minus_new_alone": interval(lambda p: (rate["self"][p, -1] - rate["alone"][p, 0]).mean())}
+                           "oldest_self_minus_new_alone": interval(lambda r, p: (r["self"][p, -1] - r["alone"][p, 0]).mean())}
     twins = {k: np.array(v, float).mean(2) - np.mean(t["twin_new"]) for k, v in t["twins"].items()}
     out["service"] = {"self": served(twins["self"], rate["self"][:, worn]), "stop_when_worn": served(twins["never"], rate["reflex"][:, worn])}
     out["twin_spearman"] = {k: round(tw.rho(twins[k].ravel(), (rate[arm][:, worn] - rate["reflex"][:, :1]).ravel()), 4) for k, arm in (("self", "self"), ("never", "reflex"))}

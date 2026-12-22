@@ -31,6 +31,7 @@ OUT, TRIALS = RESULTS / "real-g1.json", RESULTS / "real-g1-trials.json.gz"
 WALKING = {"10871": "10871_humanoid_20260520_2", "10708": "10708_navigation", "11083": "11083_walking"}        # each robot's walking session; the first is the test
 N, EVERY, CHECK, FIRST, ENOUGH = 12, 2, 40.0, 3, 300       # leg joints; every 2nd sample (100 a second); a check's seconds; checks that make the first reading; samples a check needs
 FIRM = [0, 1, 2, 3, 6, 7, 8, 9]                             # hips and knees; the others are the ankles
+LATE = 0.02                                                 # s: a recording whose motor torques lead or lag the motion by more is out of step (Stage RG2)
 
 
 @lru_cache(maxsize=1)
@@ -75,6 +76,15 @@ def recorded(clip: Path) -> dict[str, np.ndarray]:
     return {"time": t - t[0], "speed": joints[:, :N, 1], "torque": joints[:, :N, 2], "width": np.array(width), "at": np.array(at, int), "needed": np.array(needed).reshape(-1, N)}
 
 
+def lag(clip: dict[str, np.ndarray], reach: int = 12) -> float:
+    """How far (s) the hip-roll motors' torques must be shifted to match best what the motion needed; the worse of the two hips. In a
+    recording whose signals are in step it is about zero: these joints carry the body's weight in every step."""
+    inside = (clip["at"] >= reach) & (clip["at"] < len(clip["time"]) - reach)
+    at, need = clip["at"][inside], clip["needed"][inside]
+    best = [max(range(-reach, reach + 1), key=lambda k, j=j: np.corrcoef(need[:, j], clip["torque"][at + k, j])[0, 1]) for j in (1, 7)]
+    return float(max(map(abs, best)) * np.median(np.diff(clip["time"])))
+
+
 def checks(clips: list[dict[str, np.ndarray]]) -> list[tuple[int, float]]:
     """The recordings cut into checks of CHECK seconds, those with too little single-foot stance left out: (clip, start)."""
     return [(i, float(a)) for i, x in enumerate(clips) for a in np.arange(0, x["time"][-1] - CHECK / 2, CHECK)
@@ -116,52 +126,52 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
     out["read_back"] = {name: {k: {"corr": round(float(np.corrcoef(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel())[0, 1]), 4),
                                    "slope": round(float(np.polyfit(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel(), 1)[0]), 4)} for i, k in enumerate(("loss", "friction"))}
                         for name, joints in (("hips_knees", FIRM), ("ankles", ankles))}
-    worn, own = np.array(aged["falls"]["reflex"], float).mean(2), np.array(aged["falls"]["self"], float).mean(2)
-    real = np.array(t["falls"], float).mean(2)
-    picks = np.random.default_rng(0).integers(0, len(real), (ag.BOOT, len(real)))
-
-    def removed(p: Any) -> float:
-        return float(1 - (real[p].mean() - worn[p, 0].mean()) / (worn[p, 1:].mean() - worn[p, 0].mean()))
-
-    out["fall_rate"] = {"no_correction": worn.mean(0).round(4).tolist(), "real_readings": [None, *real.mean(0).round(4).tolist()], "simulated_readings": own.mean(0).round(4).tolist()}
-    out["removed"] = {"value": round(removed(np.arange(len(real))), 4), "ci95": np.quantile([removed(p) for p in picks], [0.025, 0.975]).round(4).tolist()}
+    new = [x[0] for x in aged["falls"]["reflex"]]                                        # no wear, no correction
+    falls = {"reflex": aged["falls"]["reflex"], "simulated": aged["falls"]["self"]} | {k: [[n, *x] for n, x in zip(new, v, strict=True)] for k, v in t["falls"].items()}
+    out["fall_rate"], interval = {k: np.array(v, float).mean((0, 2)).round(4).tolist() for k, v in falls.items()}, ag.intervals(falls)
+    out["removed"] = {k: interval(ag.removed(k)) for k in t["falls"]}
     loss, friction = out["false_wear"]["own"]["hips_knees"]
     others = [v["hips_knees"][0] for k, v in out["false_wear"].items() if k != "own"]
     back = out["read_back"]["hips_knees"]
     out["verdicts"] = {"rg1": not above(loss, 0.1) and not above(friction, 0.15), "rg2": bool(at_least(back["friction"]["corr"], 0.8) and at_least(back["loss"]["corr"], 0.5)),
-                       "rg3": bool(at_least(min(others), 1.5 * loss)), "rg4": bool(at_least(out["removed"]["ci95"][0], 0.5))}
+                       "rg3": bool(at_least(min(others), 1.5 * loss)), "rg4": bool(at_least(out["removed"][next(iter(t["falls"]))]["ci95"][0], 0.5))}
     return out
 
 
-def clip_paths(robot: str) -> list[Path]:
-    return sorted(p for p in LOGS.glob(f"{WALKING[robot]}*") if p.is_dir())
-
-
-def main(workers: int) -> None:
-    test, *others = WALKING
-    torque, aged = np.array(read_json(st.ROOT / "g1.json")["plan"]["torque"]), read_trials(ag.TRIALS)["g1"]
-    kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
-    paths = [p for robot in WALKING for p in clip_paths(robot)]
-    with ProcessPoolExecutor(min(workers, len(paths))) as pool:
-        clips = dict(zip(paths, pool.map(recorded, paths), strict=True))
-    of = {robot: [clips[p] for p in clip_paths(robot)] for robot in WALKING}
-    news = {robot: first(of[robot], torque) for robot in WALKING}
+def staged(kept: Checkpoint, part: str, of: dict[str, list[dict[str, np.ndarray]]], torque: np.ndarray, aged: dict[str, Any], arms: dict[str, list[int]], workers: int) -> dict[str, Any]:
+    """One pass over the recordings `of` each robot; the first robot is the test. arms: the joints each arm corrects; the first arm is judged."""
+    test, *others = of
+    news = {robot: first(clips, torque) for robot, clips in of.items()}
     later = checks(of[test])[FIRST:]
     trials: dict[str, Any] = {"quiet": {name: [change(of[test][i], a, torque, news[robot]) for i, a in later] for name, robot in (("own", test), *((f"of {r}", r) for r in others))}}
-    rng, true, got = np.random.default_rng(0), [], []
-    for b in aged["bodies"]:
-        for age in ag.PUSHED:
-            wear = [(age * np.array(b["wear"][k])).tolist() for k in ("strength", "friction")]
+    rng, true, got, tasks = np.random.default_rng(0), [], [], []
+    for c, b in enumerate(aged["bodies"]):
+        for k, age in enumerate(ag.PUSHED):
+            wear = [(age * np.array(b["wear"][key])).tolist() for key in ("strength", "friction")]
             i, a = later[rng.integers(len(later))]
             true.append(wear)
             got.append(change(of[test][i], a, torque, news[test], *wear))
-    trials["worn"] = {"true": true, "read": got}
-    tasks = [("g1", c, ag.aged(b, age, torque.tolist(), np.random.default_rng([ag.BASE["g1"], c, 101 + k])), age, "real",
-              ag.Correction(tuple(got[3 * c + k][0]), tuple((np.array(got[3 * c + k][1]) * torque).tolist()))) for c, b in enumerate(aged["bodies"]) for k, age in enumerate(ag.PUSHED)]
-    rows = [r["real"] for r in kept.collect_in("pushes", tasks, ag.tried, workers)]
-    trials["falls"] = [rows[i : i + len(ag.PUSHED)] for i in range(0, len(rows), len(ag.PUSHED))]
+            condition = ag.aged(b, age, torque.tolist(), np.random.default_rng([ag.BASE["g1"], c, 101 + k]))
+            for joints in arms.values():
+                loss, friction = (np.isin(np.arange(N), joints) * np.array(x) for x in got[-1])
+                tasks.append(("g1", c, condition, age, "real", ag.Correction(tuple(loss.tolist()), tuple((friction * torque).tolist()))))
+    rows = [r["real"] for r in kept.collect_in(part, tasks, ag.tried, workers)]
+    per = len(ag.PUSHED) * len(arms)
+    return trials | {"worn": {"true": true, "read": got}, "falls": {arm: [rows[i + n : i + per : len(arms)] for i in range(0, len(rows), per)] for n, arm in enumerate(arms)}}
+
+
+def main(workers: int) -> None:
+    torque, aged = np.array(read_json(st.ROOT / "g1.json")["plan"]["torque"]), read_trials(ag.TRIALS)["g1"]
+    kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
+    paths = {robot: sorted(p for p in LOGS.glob(f"{start}*") if p.is_dir()) for robot, start in WALKING.items()}
+    with ProcessPoolExecutor(min(workers, 14)) as pool:
+        of = {robot: list(pool.map(recorded, p)) for robot, p in paths.items()}
+    late = {robot: {p.name: round(lag(x), 4) for p, x in zip(paths[robot], of[robot], strict=True)} for robot in of}
+    in_step = {robot: [x for x, s in zip(of[robot], late[robot].values(), strict=True) if s <= LATE] for robot in of}
+    trials = {"rg": staged(kept, "pushes", of, torque, aged, {"all joints": list(range(N))}, workers),
+              "rg2": staged(kept, "pushes of rg2", in_step, torque, aged, {"hips and knees": FIRM, "all joints": list(range(N))}, workers) | {"lag": late}}
     write_trials(TRIALS, trials)
-    write_json(OUT, analysed(trials, aged))
+    write_json(OUT, {stage: analysed(t, aged) for stage, t in trials.items()})
 
 
 if __name__ == "__main__":

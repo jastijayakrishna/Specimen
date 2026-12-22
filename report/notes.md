@@ -2979,3 +2979,34 @@ Written 2026-12-23. **Not a small increment:** the first real-robot data in this
 **Seen on the practice robots:** false loss 0.07–0.08, friction 0.06–0.11; read back 0.74 (loss) and 0.92–0.93 (friction), both about a third too small; another robot's first reading 1.9–2.0 times the false loss. The ankles are far worse (false friction 0.5–0.7, read back 0.1–0.6): on a real G1 two motors move each ankle through rods, and the foot's exact contact point is unknown.
 
 **Expected:** RG1–RG3 met; RG4 uncertain, because of the ankles.
+
+### Stage RG results (`results/real-g1.json`, "rg"; read once, 2026-12-23): all four verdicts missed
+
+| | Test robot 10871, 46 later checks | Needed |
+|---|---|---|
+| RG1: false wear at hips and knees, loss / friction | 0.25 / 0.37 | ≤ 0.10 / 0.15 |
+| RG2: added wear read back at hips and knees, correlation, loss / friction | 0.41 / 0.81 | ≥ 0.5 / 0.8 |
+| RG3: false loss from another robot's first reading, against its own | 0.36 and 0.26 against 0.25 | ≥ 1.5 times |
+| RG4: share of wear's falls removed with real readings | 0.20 (0.08–0.29) | lower end ≥ 0.5 |
+
+At half the design life a correction from these readings did harm: 46 falls per 100 pushes against 30 with no correction.
+
+**Diagnosis: one recording out of step, and it was the first.** After the first recording the 43 checks agree with each other closely, but all differ from the first reading by the same amounts (left hip roll +0.15 to +0.28 of loss in nearly every one). In that first recording the hip motors' torques match the motion best when shifted by 35 ms, and it has 8 gaps; in this robot's six other recordings the shift is at most 10 ms, in the practice robots' at most 15 ms. The reader fixes its first reading for life, so one bad recording spoiled every later one.
+
+**The ankles** cannot be read from these recordings on any of the three robots, in step or not: false loss 0.3–0.5, false friction 0.5–0.7.
+
+## Stage RG2: check the evidence first, correct only what can be read. A repair, fixed before its falls were simulated
+
+Two changes. (1) A recording is used only if its hip-roll torques match the motion within 20 ms (`real_g1.lag`), which needs no knowledge of wear. (2) On the G1 only the hips and knees are corrected; the ankles are left alone, though they wear too.
+
+**This is a repair, not an independent test.** The readings of this robot have been seen: leaving out the first recording gives false loss 0.09 and friction 0.10 at hips and knees, so RG1 will be met. Not seen: the added wear read back, the other robots' first readings, and all falls. The verdicts and their limits are RG1–RG4's, now called RG5–RG8, with the correction of hips and knees judged; correcting all joints is run beside it.
+
+**Expected:** RG5 met; RG6 and RG7 likely met; RG8 uncertain, because worn ankles go uncorrected.
+
+### Stage AG's intervals: a flaw found on 2026-12-23
+
+All 24 robots of a walker got the same 48 pushes, and the intervals resampled robots only, so they left out the luck of the pushes. Resampling both (`ci95_with_pushes` in `results/ageing.json`) widens every interval. Six of the seven verdicts hold. **AG3 no longer holds on the H1:** *self* could be up to 5.4 points worse than *perfect*, against the 5 allowed. The fall rates themselves are uncertain by about ±8 points (corrected robots at the design life: G1 26, 19 to 34; H1 24, 16 to 33); the differences between arms, on the same pushes, are much firmer. The README and the write-up now give the wider intervals, and Stage AH gives every robot its own pushes.
+
+### The retirement check, tried again on Stage AG's robots (exploratory): not fixed
+
+At mild wear the twins of Stage AG hardly tell robots apart (correlation with the robots' own fall rates about 0.1 at half the design life), so I tried twins built from each robot's own absolute reading instead of the maker's model plus wear, with 128 pushes each and the robots' own push tests lengthened to 128. No better: over the first two worn ages the correlation is 0.30 on the G1 (0.54 with the old twins) and 0.41 on the H1 (0.13), and of 17 dangerous G1 robot-ages both kinds keep 10 in service. A MuJoCo twin told the robot's true body, floor, temperature-free wear and encoder errors, everything but gear play, reaches 0.71 and 0.61 and still keeps 10 of 17. So the limit is a simulator that is not the robot, plus robots that lie close to the line, not the reading. No new stage: nothing tried is worth testing on fresh robots.
