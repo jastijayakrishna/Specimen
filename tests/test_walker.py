@@ -4,7 +4,7 @@ import mujoco
 import numpy as np
 import pytest
 
-from robot.recovery.run import BINS, START, expected_contacts, scores, surprise
+from robot.core import START
 from robot.walker import (
     ARM_JOINTS,
     CTRL_HZ,
@@ -114,17 +114,6 @@ def test_a_mishap_free_run_and_a_mishap_run_of_one_seed_are_the_same_until_the_m
     assert np.array_equal(episode(walker, 3)["q"], clean["q"])      # the slippery floor and the weak joint are put right for the next run
 
 
-def test_the_mismatch_score_is_0_while_the_feet_follow_the_clock_and_climbs_to_1_when_no_foot_comes_down() -> None:
-    phase = np.tile(np.arange(BINS) / BINS, 6)[None]                    # one run of six gait cycles
-    force = 300.0 * np.stack([phase < 0.5, phase >= 0.5], axis=-1)      # left foot down for the first half of each cycle, right for the second
-    log = {"phase": phase, "foot_force": force, "gyro": np.zeros((1, 240, 3)), "tilt": np.zeros((1, 240)), "felt_v": np.zeros((1, 240, 3))}
-    expected = expected_contacts(log)
-    assert scores(log, expected)["mismatch"][0, START:].max() == 0
-    force[0, 200:] = 0
-    mismatch = scores(log, expected)["mismatch"][0]
-    assert mismatch[199] == 0 and mismatch[200] == 0.1 and mismatch[209:].min() == 1       # a mean over 10 rows
-
-
 @pytest.mark.sim
 def test_the_tempo_sets_how_fast_the_gait_clock_runs_and_the_feet_follow_it(walker: Walker) -> None:
     def left_foot_landings(tempo: int) -> int:
@@ -181,16 +170,6 @@ def test_the_legs_feel_the_pelvis_velocity_while_walking_and_a_push_in_its_own_s
     walker_inst.data.qpos[2] += 1                                            # dropped from a metre up: no foot down
     row = walker_inst.step()
     assert felt(row) is None and not row["felt_v"].any()                # in the air the row keeps the last velocity felt: none yet
-
-
-def test_the_velocity_score_is_0_while_each_stride_repeats_the_last_and_rises_when_the_velocity_jumps() -> None:
-    felt = np.zeros((1, 400, 3))
-    felt[0, :, 0] = 0.5 + 0.1 * np.sin(2 * np.pi * np.arange(400) / BINS)       # a steady walk: the same every gait cycle of 40 rows
-    score = surprise(felt)[0]
-    assert np.isneginf(score[:START]).all() and np.abs(score[START:]).max() < 1e-12
-    felt[0, 300:, 1] += 0.9                                                     # shoved sideways at row 300
-    score = surprise(felt)[0]
-    np.testing.assert_allclose(score[[299, 300, 302, 339, 340, 342]], [0, 0.3, 0.9, 0.9, 0.6, 0], atol=1e-12)      # a mean over 3 rows; a cycle later the new velocity is the expected one
 
 
 @pytest.mark.sim

@@ -13,16 +13,14 @@ from typing import Any
 import numpy as np
 
 from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
-from robot.core import Alarm, alarm, lever, network, realistic_walker, respond
+from robot.core import Alarm, alarm, knob, lever, network, realistic_walker, respond
 from robot.paths import DATA, RESULTS
-from robot.recovery.new_moves import OUT as STAGE_P
-from robot.recovery.new_moves import unpack
-from robot.recovery.selector import menu
 from robot.stats import at_least
 
 ROOT, OUT, TRIALS = DATA / "coin_flip", RESULTS / "coin-flip.json", RESULTS / "coin-flip-trials.json.gz"
 STRENGTHS, N, K, NUDGE = (1.0, 1.25, 1.5, 1.75, 2.0), 200, 20, 1e-4      # m/s of pelvis velocity: far below what any sensor reads
 SEED = {"h1": 2_000_000, "g1": 2_010_000}                                # + 1,000 per strength
+MOVES, HIDDEN = RESULTS / "new-moves.json", 16                            # the push-recovery study's learned joint moves: a network of one hidden layer
 BOUND = 0.10                                                             # the smallest coin-flip share that counts as real
 
 worker: dict[str, Any] = {}
@@ -32,10 +30,13 @@ def arms(robot: str) -> dict[str, Any]:
     """Response name -> (lever, joint moves or None)."""
     if worker.get("robot") != robot:
         walker, gyro = realistic_walker(robot)
-        knob = menu(robot)["realistic_0"]
-        out: dict[str, Any] = {"nothing": (lever(), None), "knob": (knob, None)}
+        found = knob(robot)
+        out: dict[str, Any] = {"nothing": (lever(), None), "knob": (found, None)}
         if robot == "h1":
-            out["moves"] = (knob, network(unpack(np.array(read_json(STAGE_P)["h1"]["theta"]), "h1"), walker))
+            joints = walker.model.nu
+            sizes = [(HIDDEN, 2 * joints + 12), (HIDDEN,), (joints, HIDDEN), (joints,)]
+            layers = np.split(np.array(read_json(MOVES)["h1"]["theta"]), np.cumsum([np.prod(s) for s in sizes])[:-1])
+            out["moves"] = (found, network([part.reshape(s) for part, s in zip(layers, sizes, strict=True)], walker))
         worker.update(robot=robot, walker=walker, gyro=gyro, arms=out)
     return worker["arms"]
 

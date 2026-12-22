@@ -40,14 +40,3 @@ def compare(ours: np.ndarray, theirs: np.ndarray, rng: np.random.Generator) -> d
         "falls_caused": caused,
         "mcnemar_p": float(binomtest(caused, caused + prevented).pvalue) if caused + prevented else 1.0,
     }
-
-
-def share(hits: Any) -> dict[str, Any]:
-    """With the exact (Clopper-Pearson) 95% interval."""
-    k, n = int(np.sum(hits)), len(hits)
-    return {"count": k, "of": n, "ci95": np.round(binomtest(k, n).proportion_ci(), 3).tolist() if n else None}
-
-
-def quartiles(seconds: np.ndarray) -> list[float] | None:
-    """Return [min, q25, median, q75, max] rounded to 0.01 s, or None if empty."""
-    return np.quantile(seconds, [0, 0.25, 0.5, 0.75, 1]).round(2).tolist() if len(seconds) else None

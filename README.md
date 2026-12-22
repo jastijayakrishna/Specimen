@@ -95,14 +95,13 @@ uv run python -m robot.twin                     # rerun an experiment: needs ear
 | [`robot/twin.py`](robot/twin.py), [`robot/twin_mismatch.py`](robot/twin_mismatch.py) | The twin test and its robustness test |
 | [`robot/twin_baselines.py`](robot/twin_baselines.py) | The twin against rankings made from the same estimates without pushing a twin |
 | [`robot/stages/`](robot/stages/) | Supporting and superseded safety stages: the library look-up, the first identifications, the twin's repairs |
-| [`robot/recovery/`](robot/recovery/) | The earlier push-recovery study |
 | [`results/`](results/) | Every result and the saved trials it is rebuilt from |
-| [`report/`](report/) | The write-up, the lab notebook and earlier reports |
+| [`report/`](report/) | The write-up, the lab notebook and the earlier hidden-fragility report |
 | [`tests/`](tests/) | Unit tests and rebuild tests |
 
-## Earlier work in this repository
+## Earlier work
 
-Before this question, the project taught the same frozen walkers to recover from pushes without retraining them. Learned joint moves, added on top of the walker only after a fall alarm, cut H1 falls from 29% to 14% of 512 fresh pushes under noisy sensing. They held under motor torque and speed limits, needed relearning under a 20 ms motor delay, and carried to three walkers from other teams. Against retraining the walker with PPO the add-on was not better (169 against 140 falls of 1,024 pushes, no significant difference), and the two combined did best (108). [Full report](report/recovery/README.md) · [every failure and its fix](report/recovery/failures-and-fixes.md) · [the earlier hidden-fragility report](report/hidden-fragility.md).
+The push-recovery study that came before this question is kept whole, with its code, results and tests, on the [`recovery-study` branch](https://github.com/jastijayakrishna/Specimen/tree/recovery-study). It taught the same frozen walkers to recover from pushes without retraining them. Learned joint moves, added on top of the walker only after a fall alarm, cut H1 falls from 29% to 14% of 512 fresh pushes under noisy sensing. They held under motor torque and speed limits, needed relearning under a 20 ms motor delay, and carried to three walkers from other teams. Against retraining the walker with PPO the add-on was not better (169 against 140 falls of 1,024 pushes, no significant difference), and the two combined did best (108). [Full report](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/recovery/README.md) · [every failure and its fix](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/recovery/failures-and-fixes.md) · [the earlier hidden-fragility report](report/hidden-fragility.md).
 
 ## Citation
 

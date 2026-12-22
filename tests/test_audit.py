@@ -6,12 +6,10 @@ from typing import Any
 
 import numpy as np
 import pytest
-import torch
 
-from robot.checkpoint import Checkpoint, write_trials
+from robot.checkpoint import write_trials
 from robot.core import realistic_walker
 from robot.paths import RESULTS
-from robot.recovery import evolve, ppo
 from robot.stats import above, at_least, flag_rule
 from robot.stethoscope import DANGER
 from robot.walker import fallen
@@ -38,34 +36,10 @@ def test_a_non_finite_state_is_a_fall() -> None:
     assert fallen(np.array([0.75, np.nan]), np.array([0.1, 0.1])).tolist() == [False, True]
 
 
-def test_equal_fitness_teaches_the_evolution_strategy_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(evolve, "GENERATIONS", 3)
-    evolve.evolve(Checkpoint(tmp_path / "es.json", {}), "theta", np.zeros(5), np.random.default_rng(0),
-                  lambda thetas, ids: np.ones((len(thetas), len(ids))), np.arange(10, 100), list(range(10)), 0.1, 0.05, "test")
-    assert all(np.array_equal(g["theta"], np.zeros(5)) for g in Checkpoint(tmp_path / "es.json", {}).rows["generations"])
-
-
 def test_trial_archives_refuse_nan_and_leave_no_file(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         write_trials(tmp_path / "t.json.gz", {"falls": [0.1, float("nan")]})
     assert list(tmp_path.iterdir()) == []
-
-
-def test_a_restored_ppo_state_carries_on_exactly(tmp_path: Path) -> None:
-    def parts() -> tuple:
-        net, critic = torch.nn.Linear(3, 2), torch.nn.Linear(3, 1)
-        log_std = torch.nn.Parameter(torch.zeros(2))
-        return net, critic, torch.optim.Adam([*net.parameters(), log_std, *critic.parameters()]), log_std, np.random.default_rng(1), []
-
-    net, critic, optimiser, log_std, rng, _ = parts()
-    rng.random(3)
-    torch.rand(3)
-    ppo.save(tmp_path / "state.pt", net, critic, optimiser, log_std, rng, [{"iteration": 0}])
-    expected = rng.random(), torch.rand(1).item()
-    again = parts()
-    ppo.restore(tmp_path / "state.pt", *again)
-    assert (again[4].random(), torch.rand(1).item()) == expected and again[5] == [{"iteration": 0}]
-    assert all(torch.equal(a, b) for a, b in zip(net.state_dict().values(), again[0].state_dict().values(), strict=True))
 
 
 def test_robots_without_a_twin_are_counted() -> None:

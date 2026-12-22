@@ -1,15 +1,13 @@
-"""Atomic JSON, NPZ, and crash-safe CSV persistence helpers for deterministic research runs."""
+"""Atomic JSON persistence and resumable checkpoints for deterministic research runs."""
 
 import gzip
 import json
-import os
 import sys
 import tempfile
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
-from hashlib import file_digest, sha256
 from importlib.metadata import version
 from pathlib import Path
 from time import sleep
@@ -47,12 +45,6 @@ def write_json(path: Path, result: Any) -> None:
         temporary.write_text(data, encoding="utf-8")
 
 
-def load_npz(path: Path) -> dict[str, np.ndarray]:
-    """Load an NPZ archive into a plain dict while closing the underlying file handle."""
-    with np.load(path) as data:
-        return {key: data[key] for key in data.files}
-
-
 def _replace(source: Path, destination: Path) -> None:
     """Retry brief Windows sharing conflicts while keeping an atomic publication boundary."""
     for attempt in range(6):
@@ -76,95 +68,6 @@ def atomic_output(path: Path) -> Iterator[Path]:
         _replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
-
-
-def save_npz_atomic(path: Path, blob: dict[str, Any]) -> None:
-    """Atomically save a dictionary of arrays to an NPZ archive."""
-    with atomic_output(path) as temporary, temporary.open("wb") as file:
-        np.savez(file, **blob)
-
-
-def save_rows(path: Path, states: Sequence[dict[str, Any]]) -> None:
-    """Atomically save a list of row dicts to `path` as an NPZ archive and log progress."""
-    if not states or not states[0] or any(state.keys() != states[0].keys() for state in states):
-        raise ValueError(f"Empty or inconsistent checkpoint rows in {path}")
-    blob = {key: np.array([state[key] for state in states]) for key in states[0]}
-    save_npz_atomic(path, blob)
-    print(path, len(states), flush=True)
-
-
-def stored_rows(path: Path) -> list[dict[str, Any]]:
-    """Load rows previously written by `save_rows`, or return an empty list if missing."""
-    if not path.exists():
-        return []
-    saved = load_npz(path)
-    if not saved or any(column.ndim == 0 for column in saved.values()):
-        raise ValueError(f"Missing row dimension in {path}")
-    count = len(next(iter(saved.values())))
-    if any(len(column) != count for column in saved.values()):
-        raise ValueError(f"Inconsistent column lengths in {path}")
-    return [{key: saved[key][i].item() if np.ndim(saved[key][i]) == 0 else saved[key][i] for key in saved} for i in range(count)]
-
-
-def keep(path: Path, count: int, make: Callable[[int], dict[str, Any]]) -> None:
-    """Run `make(i)` for missing rows with 25-row atomic partial checkpoints; no-op once `path` exists."""
-    if path.exists():
-        return
-    partial = path.with_name(path.stem + ".partial.npz")
-    states = stored_rows(partial)
-    if count <= 0 or len(states) > count:
-        raise ValueError(f"Invalid row count for {path}: requested {count}, checkpoint has {len(states)}")
-    for i in range(len(states), count):
-        states.append(make(i))
-        if i % 25 == 0 or i + 1 == count:
-            save_rows(partial, states)
-    _replace(partial, path)
-
-
-def append_csv_row(path: Path, values: Iterable[Any]) -> None:
-    """Append one comma-separated row and fsync to protect against mid-line crash truncation."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as file:
-        file.write(",".join(map(str, values)) + "\n")
-        file.flush()
-        os.fsync(file.fileno())
-
-
-def read_csv_rows(path: Path, *, default_width: int, min_commas: int = 1, repair: bool = False) -> np.ndarray:
-    """Load complete CSV rows, dropping (and optionally truncating) an incomplete trailing line."""
-    empty = np.empty((0, default_width))
-    if not path.exists() or path.stat().st_size == 0:
-        return empty
-    payload = path.read_bytes()
-    lines = payload.splitlines(keepends=True)
-    complete = [line for line in lines if line.endswith((b"\n", b"\r")) and line.count(b",") >= min_commas]
-    if not complete:
-        if len(lines) > 1:
-            raise ValueError(f"Invalid CSV history in {path}")
-        if repair:
-            path.write_bytes(b"")
-        return empty
-    width = complete[0].count(b",") + 1
-    bad_tail = not lines[-1].endswith((b"\n", b"\r")) or lines[-1].count(b",") != width - 1
-    tail = lines.pop() if bad_tail else b""
-    rows = np.loadtxt(lines, delimiter=",", ndmin=2) if lines else np.empty((0, width))
-    if rows.shape[1] != width:
-        raise ValueError(f"Invalid CSV row width in {path}")
-    if repair and tail:
-        with path.open("r+b") as file:
-            file.truncate(len(payload) - len(tail))
-            file.flush()
-            os.fsync(file.fileno())
-    return rows
-
-
-def digest(paths: Iterable[Path | str]) -> str:
-    """Compute a combined SHA-256 hex digest over all given files in order."""
-    hashed = sha256()
-    for path in paths:
-        with Path(path).open("rb") as source:
-            hashed.update(file_digest(source, "sha256").digest())
-    return hashed.hexdigest()
 
 
 def unthrottled() -> None:

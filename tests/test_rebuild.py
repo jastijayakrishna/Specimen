@@ -1,4 +1,4 @@
-"""The verdicts of Stages P, T1-T4, DV, Q2, Q3, ID, IB, SN, SN2, MG, TW, TM and TP rebuild from their saved test rows: every count and verdict
+"""The verdicts of Stages CF, DV, ID, IB, SN, SN2, MG, TW, TM and TP rebuild from their saved test rows: every count and verdict
 exactly, every p value to 1e-9."""
 
 import json
@@ -10,8 +10,7 @@ import pytest
 
 from robot import identify_sensed, identify_sensed2, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
-from robot.recovery import new_moves, playground, ppo, ppo_moves
-from robot.stages import certify, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
+from robot.stages import certify, coin_flip, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
 
 def same(rebuilt: Any, saved: Any) -> bool:
@@ -29,29 +28,8 @@ def close(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-@pytest.mark.parametrize("robot", ["h1", "t1", "pg_g1", "bh2"])
-def test_stages_p_t1b_and_t4(robot: str) -> None:
-    saved = read_json(new_moves.OUT)[robot]
-    rows = saved["test"]["rows"]
-    assert [r["seed"] for r in rows] == list(range(new_moves.TEST_SEED[robot], new_moves.TEST_SEED[robot] + new_moves.TEST_N))
-    assert same(new_moves.tested(rows), {k: saved[k] for k in ("test", "success")})
-
-
-@pytest.mark.parametrize(("stage", "rule"), [(ppo, "verdict"), (ppo_moves, "success")])
-def test_stages_q2_and_q3(stage: Any, rule: str) -> None:
-    saved = read_json(stage.OUT)
-    rows = saved["test"]["rows"]
-    assert [r["seed"] for r in rows] == list(range(stage.TEST_SEED, stage.TEST_SEED + stage.TEST_N))
-    assert same(stage.tested(rows), {k: saved[k] for k in ("test", rule)})
-
-
-@pytest.mark.parametrize("robot", ["t1", "pg_g1", "bh", "bh2"])
-def test_stages_t1_to_t3b(robot: str) -> None:
-    saved, rows = read_json(playground.out(robot)), read_trials(playground.trials(robot))
-    first = playground.SPECS[robot]["seed"] + 20_000
-    assert [r["seed"] for r in rows] == list(range(first, first + playground.TEST_N))
-    adopted = [name for name, p in saved["practices"].items() if p["adopted"]]
-    assert same(playground.tested(rows, adopted, saved["screen"]["test_strength"]), saved["test"])
+def test_stage_cf() -> None:
+    assert same(coin_flip.analysed(read_trials(coin_flip.TRIALS)), read_json(coin_flip.OUT))
 
 
 def test_stage_dv() -> None:

@@ -12,9 +12,8 @@ import numpy as np
 from scipy.stats import fisher_exact, mannwhitneyu
 
 from robot.checkpoint import Checkpoint, write_json, write_trials
-from robot.core import HORIZON, build_episode, lever, realistic_walker, respond, to_alarm, tracking_error
+from robot.core import HORIZON, build_episode, knob, lever, realistic_walker, respond, to_alarm, tracking_error
 from robot.paths import DATA, RESULTS
-from robot.recovery.selector import menu
 from robot.stats import compare
 from robot.walker import fallen
 
@@ -65,7 +64,7 @@ def push(task: tuple[str, str, float, float, int]) -> dict[str, Any]:
     alarm, fall = to_alarm(build_episode(walker, seed, strength, True), gyro)
     if alarm is None:
         return {"seed": seed, "alone": fall is not None, "knob": fall is not None}
-    return {"seed": seed, "alone": respond(alarm, lever()) is not None, "knob": respond(alarm, menu(robot)["realistic_0"]) is not None}
+    return {"seed": seed, "alone": respond(alarm, lever()) is not None, "knob": respond(alarm, knob(robot)) is not None}
 
 
 def unaided(task: tuple[str, float, int]) -> bool:
