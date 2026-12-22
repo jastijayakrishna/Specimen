@@ -7,17 +7,17 @@ from typing import Any
 
 import pytest
 
-from report import rebuild_ageing_figure, rebuild_safety_figure
+from report import rebuild_ageing_figures, rebuild_safety_figure
 
 ROOT = Path(__file__).parents[1]
 
 
-@pytest.mark.parametrize("figure", [rebuild_safety_figure, rebuild_ageing_figure])
+@pytest.mark.parametrize("figure", [rebuild_safety_figure, rebuild_ageing_figures])
 def test_the_figures_rebuild(figure: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    out = tmp_path / "figure.png"
+    out = tmp_path / "figure.png" if figure is rebuild_safety_figure else tmp_path
     monkeypatch.setattr(sys, "argv", ["prog", "--output", str(out)])
     figure.main()
-    assert out.stat().st_size > 1000
+    assert all(x.stat().st_size > 1000 for x in tmp_path.iterdir()) and any(tmp_path.iterdir())
 
 
 def anchors(path: Path) -> set[str]:

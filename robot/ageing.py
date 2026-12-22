@@ -216,10 +216,11 @@ def fleet_reading(lives: list[dict[str, Any]], age: float) -> Correction:
 
 
 def tried(task: tuple[str, int, dict[str, Any], float, str, Correction | None]) -> dict[str, list[int]]:
-    """One robot's pushes at one age under one arm; the arm without a correction also gives the robot alone, without its reflex."""
+    """One robot's pushes at one age under one arm; the arm without a correction also gives the robot alone, without its reflex. The arm "bare"
+    corrects without the reflex."""
     robot, _, condition, _, arm, z = task
     seeds = [BASE[robot] + 10_000 + i for i in range(PUSHES)]
-    runs = [pushed((robot, condition, z, True, s)) for s in seeds]
+    runs = [pushed((robot, condition, z, arm != "bare", s)) for s in seeds]
     out = {arm: [fell for fell, _ in runs]}
     if arm == "reflex":
         out["alone"] = [pushed((robot, condition, None, False, s))[0] if fired else fell for s, (fell, fired) in zip(seeds, runs, strict=True)]
@@ -258,9 +259,9 @@ def intervals(falls: dict[str, Any]) -> Any:
     return interval
 
 
-def removed(arm: str) -> Any:
-    """The share of the falls that wear adds, over the worn ages, that an arm takes away."""
-    return lambda r, p: 1 - (r[arm][p][:, 1:].mean() - r["reflex"][p, 0].mean()) / (r["reflex"][p][:, 1:].mean() - r["reflex"][p, 0].mean())
+def removed(arm: str, base: str = "reflex") -> Any:
+    """The share of the falls that wear adds to `base`, over the worn ages, that an arm takes away."""
+    return lambda r, p: 1 - (r[arm][p][:, 1:].mean() - r[base][p, 0].mean()) / (r[base][p][:, 1:].mean() - r[base][p, 0].mean())
 
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
@@ -273,7 +274,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
 
     worn, new = slice(1, None), slice(0, 1)
     out: dict[str, Any] = {"fall_rate": {arm: r.mean(0).round(4).tolist() for arm, r in rate.items()},
-                           "removed": {arm: interval(removed(arm)) for arm in (*ARMS[1:], "fleet")},
+                           "removed": {arm: interval(removed(arm)) for arm in (*ARMS[1:], "fleet")} | {"bare": interval(removed("bare", "alone"))},
                            "self_minus_average": gap("self", "average", worn), "self_minus_fleet": gap("self", "fleet", worn), "self_minus_perfect": gap("self", "perfect", worn), "self_minus_reflex_new": gap("self", "reflex", new),
                            "oldest_self_minus_new_alone": interval(lambda r, p: (r["self"][p, -1] - r["alone"][p, 0]).mean())}
     twins = {k: np.array(v, float).mean(2) - np.mean(t["twin_new"]) for k, v in t["twins"].items()}
@@ -290,7 +291,8 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     s, stop = out["service"]["self"], out["service"]["stop_when_worn"]
     out["verdicts"] = {"ag1": bool(at_least(out["removed"]["self"]["ci95"][0], 0.5)), "ag2": out["self_minus_average"]["ci95"][1] < 0, "ag3": not above(out["self_minus_perfect"]["ci95"][1], 0.05),
                        "ag4": not above(out["self_minus_reflex_new"]["ci95"][1], 0.05), "ag5": bool(at_least(s["served"], 1.5 * stop["served"])) and s["falls"] is not None and not above(s["falls"], (stop["falls"] or 0.0) + 0.05),
-                       "ag6": out["oldest_self_minus_new_alone"]["ci95"][1] < 0, "ag7": out["self_minus_fleet"]["ci95"][1] < 0}
+                       "ag6": out["oldest_self_minus_new_alone"]["ci95"][1] < 0, "ag7": out["self_minus_fleet"]["ci95"][1] < 0,
+                       "ag8": bool(at_least(out["removed"]["bare"]["ci95_with_pushes"][0], 0.5))}
     return out
 
 
@@ -308,15 +310,17 @@ def run(workers: int) -> None:
                  for c, b in enumerate(bodies) for k, age in enumerate(ages) for arm in (ARMS if age else ("reflex", "self"))]
         rows = kept.collect_in("pushes", tasks, tried, workers)
         fleet = [(robot, c, conditions[c][k], age, "fleet", fleet_reading(lives, age)) for c in range(ROBOTS) for k, age in enumerate(ages) if age]
-        rows = rows + kept.collect_in("fleet", fleet, tried, workers)
+        bare = [(robot, c, conditions[c][k], age, "bare", correction("self", b, age, torque, lives[c])) for c, b in enumerate(bodies) for k, age in enumerate(ages) if age]
+        rows = rows + kept.collect_in("fleet", fleet, tried, workers) + kept.collect_in("bare", bare, tried, workers)
         print(robot, "pushes done", flush=True)
-        falls: dict[str, Any] = {arm: [[] for _ in bodies] for arm in ("alone", *ARMS, "fleet")}
-        for task, row in zip(tasks + fleet, rows, strict=True):
+        falls: dict[str, Any] = {arm: [[] for _ in bodies] for arm in ("alone", *ARMS, "fleet", "bare")}
+        for task, row in zip(tasks + fleet + bare, rows, strict=True):
             for arm, fell in row.items():
                 falls[arm][task[1]].append(fell)
                 if arm == "reflex" and task[3] == 0:                    # when new there is no wear: these corrections are none
                     for same in ("average", "perfect", "fleet"):
                         falls[same][task[1]].append(fell)
+                    falls["bare"][task[1]].append(row["alone"])
         readings = [(k == "self", next(r for r in x[k] if r["age"] == age)) for k in ("self", "never") for x in lives for age in PUSHED]
         twins = kept.collect_in("twins", [(robot, x["self"][0], False) for x in lives] + [(robot, r, own) for own, r in readings], twinned, workers)
         when_new, twins = twins[:ROBOTS], twins[ROBOTS:]

@@ -27,7 +27,7 @@ uv run --no-sync python -m pytest -m slow              # saved pushes simulated 
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke`.
 
-The README's charts and video rebuild from the same saved trials: `python report/rebuild_safety_figure.py`, `python report/rebuild_ageing_figure.py` and `python report/render_video.py` (the video simulates its three runs again and needs the `physx` group).
+The README's charts and video rebuild from the same saved trials: `python report/rebuild_safety_figure.py`, `python report/rebuild_ageing_figures.py` and `python report/render_video.py` (the video simulates its three runs again and needs the `physx` group). The paper is typeset with typst 0.15 and reads its tables from `results/`: `typst compile --root . report/paper.typ`.
 
 ## Rerun the safety study
 
@@ -44,8 +44,18 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 7 | `python -m robot.twin_mismatch --stage tm2` (then `tp2`, `tx-fit`, `tx-sim`) | the twin on a wrong model and wrong physics |
 | 8 | `python -m robot.fleet` | XF: a fleet of differing robots in PhysX (needs `uv sync --group physx`) |
 | 9 | `python -m robot.ageing` | AG: PhysX robots that wear out and correct for it (needs step 1 and the `physx` group) |
+| 10 | `python -m robot.real_g1` | RG, RG2, RG3: the reader on recordings of real G1s, and simulated robots that correct from it (needs step 9 and the data below) |
+| 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing (needs step 1) |
 
-Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7 and 9 a few hours each.
+Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour.
+
+Step 10 reads the recordings of three real G1s (843 MB, CC BY 4.0, Qiu et al., arXiv 2610.25988) and MuJoCo Menagerie's G1, each pinned to one commit:
+
+```bash
+uvx --from huggingface_hub hf download Open-IO/humanoid-g1-odometry --repo-type dataset --revision db621c57833e08a812b2ec8491aa0ca81f0ecb33 --local-dir data/real-g1
+git clone https://github.com/google-deepmind/mujoco_menagerie.git data/humanoid/menagerie
+git -C data/humanoid/menagerie checkout --detach 1b86ece576591213e2b666ebf59508454200ca97
+```
 
 ## The earlier push-recovery study
 

@@ -1,4 +1,4 @@
-"""The verdicts of Stages CF, DV, ID, IB, SN, SN2, MG, TW, TM, TP, XF and AG rebuild from their saved test rows: every count and verdict
+"""The verdicts of Stages CF, DV, ID, IB, SN, SN2, MG, TW, TM, TP, XF, AG, RG and AH rebuild from their saved test rows: every count and verdict
 exactly, every p value to 1e-9."""
 
 import json
@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, fleet, identify_sensed, identify_sensed2, twin, twin_baselines, twin_mismatch
+from robot import ageing, ageing_worlds, fleet, identify_sensed, identify_sensed2, real_g1, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 from robot.stages import certify, coin_flip, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
@@ -74,3 +74,17 @@ def test_stage_xf(robot: str) -> None:
 @pytest.mark.parametrize("robot", ["h1", "g1"])
 def test_stage_ag(robot: str) -> None:
     assert same(ageing.analysed(read_trials(ageing.TRIALS)[robot]), read_json(ageing.OUT)[robot])
+
+
+def test_stage_rg() -> None:
+    simulated = read_trials(ageing.TRIALS)["g1"]
+    for stage, trials in read_trials(real_g1.TRIALS).items():
+        assert same(real_g1.analysed(trials, simulated), read_json(real_g1.OUT)[stage]), stage
+
+
+def test_stage_ah() -> None:
+    saved = read_json(ageing_worlds.OUT)
+    for robot, worlds in read_trials(ageing_worlds.TRIALS).items():
+        for world, trials in worlds.items():
+            assert same(ageing_worlds.analysed(trials), saved[robot][world]), (robot, world)
+    assert same(ageing_worlds.verdicts({r: saved[r] for r in ageing_worlds.BASE}), saved["verdicts"])

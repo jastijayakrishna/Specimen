@@ -3083,3 +3083,39 @@ A small control, not a new idea. In every corrected arm of Stage AG the robot al
 - **AG8.** Without the reflex, correcting its own wear removes at least half of the falls that wear adds to the robot alone: the lower end of the 95% interval over robots and pushes is at least 0.5, on both robots.
 
 **Expected:** met on both. The correction gives the motors back what they lost whether a reflex runs or not. If it is missed, the correction mostly helps the reflex, and the README must say that it needs one.
+
+### Stage AH results (`results/ageing-worlds.json`; read once, 2026-12-23): AH2 and AH3 met, AH1 and AH4 missed
+
+| World, robot | Falls per 100 pushes at the design life: new / none / fleet / self | Wear's falls removed by *self* | *self* − *fleet*, points |
+|---|---|---|---|
+| mixed, G1 | 25 / 61 / 40 / **33** | 77% (65 to 88) | −7.3 (−13.4 to −1.9) |
+| mixed, H1 | 17 / 66 / 35 / **22** | 90% (80 to 98) | −13.8 (−24.2 to −4.7) |
+| weak motors, G1 | 23 / 69 / 48 / **40** | 63% (54 to 71) | −7.7 (−12.0 to −3.4) |
+| weak motors, H1 | 18 / 57 / 40 / **21** | 91% (83 to 96) | −18.4 (−31.5 to −7.2) |
+| stiff joints, G1 | 25 / 69 / 40 / **30** | 89% (80 to 97) | −10.0 (−16.5 to −3.5) |
+| stiff joints, H1 | 16 / 77 / 42 / **26** | 84% (78 to 91) | −16.4 (−23.8 to −9.8) |
+| loose gears, G1 | 24 / 70 / 43 / **36** | 73% (67 to 81) | −6.5 (−13.7 to −0.7) |
+| loose gears, H1 | 17 / 59 / 36 / **23** | 86% (74 to 95) | −12.9 (−19.4 to −6.2) |
+| one bad joint, G1 | 24 / 47 / 47 / **36** | 49% (30 to 67) | −10.7 (−15.0 to −6.5) |
+| one bad joint, H1 | 22 / 57 / 49 / **29** | 78% (63 to 93) | −19.4 (−27.1 to −12.0) |
+| heat, G1 | 24 / 88 / 70 / **59** | 46% (30 to 62) | −11.5 (−16.4 to −6.4) |
+| heat, H1 | 16 / 85 / 64 / **46** | 57% (37 to 75) | −18.9 (−25.7 to −13.0) |
+
+- **AH1 missed.** *Self* falls less than *none* in all twelve cells, but on the G1 it removes less than half of wear's falls in two of the ten cells the verdict covers: one bad joint (49%) and heat (46%).
+- **AH2 met.** A robot's own reading beats the fleet's average in every kind of wear, on both walkers.
+- **AH3 met.** Loose gears, which the reader does not know, cost little: 73% and 86% removed.
+- **AH4 missed, on both.** With the correction, joints got 0.19 (G1, −0.12 to 0.72) and 0.14 (H1, 0.05 to 0.25) design lives more wear than without it. One G1 knee got 54 design lives.
+
+**One bad joint: the reading is right, the motor is too weak.** In all 32 robots the joint read as most worn, in strength and in friction, was the bad one, already at the first check, a quarter into its life; at the design life the other joints' readings are off by about 0.02. The G1's miss sits in its ankles (8 of its 16 robots): there the correction removes 26% of wear's falls, against 72% at hips and knees. A motor with half of its peak torque left cannot give a push-off that needs more. Not fixable by asking for more; that joint needs a repair, and the robot knows which one.
+
+**Heat: a runaway, and why.** On the G1 the correction slowed wear for most joints (17% of its joints got more than 1.5 design lives, against 30% without it), but a few ran away. In the worst of them the reader had taken heavy friction for lost strength: it read losses of 0.73, 0.97, 1.17 and 0.91 where the truth was 0.26, 0.21, 0.31 and 0.49 (G1 robots 4, 2 and 5, H1 robot 7), and more than 1 is impossible. The correction then asks for up to three times the torque, the motor heats, wear speeds up, and the next reading is worse. The worst case is also partly this stage's own doing: a rate measured while the robot stumbles is held for a quarter of a life. Expected was that AH4 would hold; it was wrong, and nothing in Stage AG would have shown it.
+
+### AG8 result (`results/ageing.json`, "bare"; read once, 2026-12-23): met
+
+| Falls per 100 pushes at 0 / 0.5 / 1 / 1.5 design lives, no reflex | G1 | H1 |
+|---|---|---|
+| The robot alone | 50 / 63 / 84 / 96 | 46 / 52 / 78 / 92 |
+| **Corrects its own wear** | **50 / 53 / 55 / 63** | **46 / 48 / 52 / 58** |
+| Wear's falls removed (95% interval over robots and pushes) | 78% (64–97%) | 78% (63–101%) |
+
+So the two parts do different jobs: the reflex makes a robot better at catching itself, the correction keeps it as good as it was. Every earlier number of Stage AG is unchanged.

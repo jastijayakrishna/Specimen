@@ -29,4 +29,4 @@ jobs:
       - uses: jakebailey/pyright-action@v2
       - run: uv run --no-sync python -m pytest -m "not slow" -q
       - run: uv run --no-sync python report/rebuild_safety_figure.py --output "${RUNNER_TEMP}/safety.png"
-      - run: uv run --no-sync python report/rebuild_ageing_figure.py --output "${RUNNER_TEMP}/ageing.png"
+      - run: uv run --no-sync python report/rebuild_ageing_figures.py --output "${RUNNER_TEMP}"
