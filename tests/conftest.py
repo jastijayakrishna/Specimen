@@ -5,7 +5,10 @@ from collections.abc import Generator
 
 import pytest
 
+from robot.checkpoint import unthrottled
 from robot.walker import NoWalkers
+
+unthrottled()                                   # started by a program without a window, the simulations would run on Windows' slow cores
 
 
 @pytest.hookimpl(wrapper=True)

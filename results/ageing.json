@@ -145,6 +145,17 @@
         0.0339
       ]
     },
+    "wear_carried": {
+      "value": 2.4341,
+      "ci95": [
+        2.0926,
+        2.8236
+      ],
+      "ci95_with_pushes": [
+        2.004,
+        3.068
+      ]
+    },
     "oldest_self_minus_new_alone": {
       "value": -0.1328,
       "ci95": [
@@ -427,6 +438,17 @@
       "ci95_with_pushes": [
         -0.0312,
         0.033
+      ]
+    },
+    "wear_carried": {
+      "value": 2.3333,
+      "ci95": [
+        2.1282,
+        2.5768
+      ],
+      "ci95_with_pushes": [
+        2.0692,
+        2.8182
       ]
     },
     "oldest_self_minus_new_alone": {

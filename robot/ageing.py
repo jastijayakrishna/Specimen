@@ -269,6 +269,13 @@ def removed(arm: str, base: str = "reflex") -> Any:
     return lambda r, p: 1 - (r[arm][p][:, 1:].mean() - r[base][p, 0].mean()) / (r[base][p][:, 1:].mean() - r[base][p, 0].mean())
 
 
+def carried(r: Any, p: Any) -> float:
+    """How many times the wear a corrected robot carries when it falls as often as an uncorrected one: its oldest age over the age at which
+    the uncorrected one falls that often, on straight lines between the ages pushed."""
+    alone, own = np.maximum.accumulate(r["reflex"][p].mean(0)), r["self"][p][:, -1].mean()
+    return PUSHED[-1] / max(float(np.interp(own, alone, (0.0, *PUSHED))), 0.01)
+
+
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
     """Fall rates by arm and age, and the verdicts, with 95% bootstrap intervals."""
     torque, lives, interval = np.array(t["torque"]), t["lives"], intervals(t["falls"])
@@ -281,6 +288,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"fall_rate": {arm: r.mean(0).round(4).tolist() for arm, r in rate.items()},
                            "removed": {arm: interval(removed(arm)) for arm in (*ARMS[1:], "fleet")} | {"bare": interval(removed("bare", "alone"))},
                            "self_minus_average": gap("self", "average", worn), "self_minus_fleet": gap("self", "fleet", worn), "self_minus_perfect": gap("self", "perfect", worn), "self_minus_reflex_new": gap("self", "reflex", new),
+                           "wear_carried": interval(carried),
                            "oldest_self_minus_new_alone": interval(lambda r, p: (r["self"][p, -1] - r["alone"][p, 0]).mean())}
     twins = {k: np.array(v, float).mean(2) - np.mean(t["twin_new"]) for k, v in t["twins"].items()}
     out["service"] = {"self": served(twins["self"], rate["self"][:, worn]), "stop_when_worn": served(twins["never"], rate["reflex"][:, worn])}

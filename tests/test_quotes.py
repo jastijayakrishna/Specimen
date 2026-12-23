@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_rivals, ageing_worlds, fleet, real_g1, twin
+from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, real_g1, twin
 from robot import stethoscope as st
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
@@ -52,6 +52,10 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
                   f"at {ranks['h1']:.2f} (H1) and {ranks['g1']:.2f} (G1)", f"it still reaches {xf['h1']['known']['spearman']['twin']['rho']:.2f} and {xf['g1']['known']['spearman']['twin']['rho']:.2f}",
                   f"Making every joint stiffer removes {stiff[0]}% (G1) and {stiff[1]}% (H1)", f"The textbook integral term removes {integral[0]}% on the G1 and adds falls on the H1",
                   f"Reading its own wear removes {pc(g['removed']['self']['value'])}% and {pc(h['removed']['self']['value'])}%", f"In {kept[0]} of the {kept[1]} cases"):
+        assert quote in readme, quote
+    am = {k: pc(v["value"]) for k, v in read_json(arms.OUT)["removed"].items()}
+    for quote in (f"carries {g['wear_carried']['value']:.1f} times (G1) or {h['wear_carried']['value']:.1f} times (H1) the wear",
+                  f"alone removed {am['worn, trained']}% of the falls that wear adds, correcting the legs {am['corrected, still']}%, and both together {am['corrected, trained']}%"):
         assert quote in readme, quote
     assert stiff_new > 2 * none[0][0] and ar["h1"]["removed"]["integral"]["ci95_with_pushes"][1] < 0       # "more than twice as often", "adds falls on the H1"
     walks = [[r[k][-1]["walks_fell"] for r in (g, h)] for k in ("checks_never", "checks_self")]

@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_rivals, ageing_worlds, fleet, identify_sensed2, real_g1, twin, twin_mismatch
+from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, identify_sensed2, real_g1, twin, twin_mismatch
 from robot import stethoscope as st
 from robot.checkpoint import read_json, read_trials
 from robot.stages import coin_flip, hidden_damage
@@ -55,6 +55,16 @@ def test_stage_ar_the_same_robot_with_the_fixes_that_read_nothing(robot: str, mo
     worn = ageing.aged(t["bodies"][0], 1.0, t["torque"], np.random.default_rng([ageing.BASE[robot], 0, 102]))
     for arm, z in (("stiffer", ageing_rivals.Stiffer()), ("integral", ageing_rivals.Integral()), ("other", ageing.correction("self", t["bodies"][0], 1.0, t["torque"], t["lives"][1]))):
         assert ageing.tried((robot, 0, worn, 1.0, arm, z))[arm] == saved[arm][0][2][:8], arm
+
+
+def test_stage_am_a_corrected_robot_with_its_arms_still_out_and_as_learned(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t, torque = read_trials(arms.TRIALS), read_trials(ageing.TRIALS)["g1"]["torque"]
+    monkeypatch.setattr(arms, "PUSHES", 6)
+    worn = ageing.aged(t["bodies"][1], 1.0, torque, np.random.default_rng([arms.BASE, 1, 101]))
+    own = ageing.Correction(tuple(t["lives"][1]["self"][-1]["loss"]), tuple(t["lives"][1]["self"][-1]["friction"]))
+    for name, move in (("still", None), ("out", arms.Out()), ("trained", arms.network(t["theta"]))):
+        assert arms.pushed((worn, own, move, arms.BASE + 10_100)) == t["falls"]["corrected"][name][1][:6], name
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])

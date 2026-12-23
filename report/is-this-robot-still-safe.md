@@ -189,6 +189,19 @@ All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results
 
 Stiffness is a serious rival once a robot is worn, but it takes a new G1 from 14 to 31 falls per 100 pushes. The integral term fails because a learned walker leaves a gap between target and angle on purpose: that gap is how it makes torque, and the term works against it. All three fall more than the robot's own reading, with intervals clear of zero on both walkers. A walker trained on worn robots would be a stronger rival, and has not been tried.
 
+**Do healthy arms help?** Every robot above has its arms welded on, because Unitree's controller drives only the legs. Stage AM frees the G1's arms, which do not wear, on 32 new robots ([results](notes.md#stage-am-results-resultsarmsjson-read-once-2026-12-24-three-of-four-verdicts-met-am4-missed)):
+
+| Falls per 100 pushes | New | Worn | Worn, legs corrected |
+|---|---|---|---|
+| Arms still | 25 | 60 | 33 |
+| Both arms straight out for 1.5 s | 19 | 57 | 28 |
+| Arms moved by a network trained on healthy robots | 16 | 55 | 27 |
+| ... trained further on worn robots | 16 | 52 | 26 |
+
+Arms help in every state but cannot stand in for the legs: the best arms alone remove 23% of wear's falls (16–32%), correcting the legs 76% (66–86%), and both together up to 95% (87–104%). One verdict was missed: once the legs are corrected, the network trained on healthy robots is not clearly better than simply putting both arms out (−1.0 points, −2.7 to 0.5).
+
+**How much more wear is that?** Robots that correct themselves carry 2.4 times (G1, 2.0–3.1) and 2.3 times (H1, 2.1–2.8) the wear before they fall as often as those that do not (exploratory, from the same trials).
+
 **Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though as a whole robot less than without the correction. The heat moves to the worn joints, though: at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. Nothing breaks suddenly.
 
 ### Six ways to wear out (Stages AH and AH2)

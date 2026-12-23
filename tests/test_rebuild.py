@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_rivals, ageing_worlds, fleet, identify_sensed, identify_sensed2, real_g1, twin, twin_baselines, twin_mismatch
+from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, identify_sensed, identify_sensed2, real_g1, twin, twin_baselines, twin_mismatch
 from robot.checkpoint import read_json, read_trials
 from robot.stages import certify, coin_flip, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
@@ -79,6 +79,10 @@ def test_stage_ag(robot: str) -> None:
 def test_stage_ar() -> None:
     aged = read_trials(ageing.TRIALS)
     assert same({robot: ageing_rivals.analysed(t, aged[robot]) for robot, t in read_trials(ageing_rivals.TRIALS).items()}, read_json(ageing_rivals.OUT))
+
+
+def test_stage_am() -> None:
+    assert same(arms.analysed(read_trials(arms.TRIALS)), read_json(arms.OUT))
 
 
 def test_stage_rg() -> None:

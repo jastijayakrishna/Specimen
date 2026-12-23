@@ -3271,3 +3271,31 @@ Also reported: every other cell; whether the arms help more once the legs are co
 Also reported: new robots' falls, how well each walker follows its command in quiet walking, and the same comparison at home. If WR2 is missed, the README must say that training on worn robots does as well or better. If WR3 is missed as well, the reading is not needed by whoever can retrain.
 
 **Expected:** WR1 met. WR2 is open: the trained walker knows the range of wear but not this robot's, yet it was taught exactly what the test asks. WR3 met. The G1 runs first; the H1 follows by the same protocol, and each is read once.
+
+## Stage AM results (`results/arms.json`), read once, 2026-12-24: three of four verdicts met, AM4 missed
+
+| Falls per 100 pushes, 32 G1s with 48 pushes each | New | Worn, uncorrected | Worn, legs corrected from their own reading |
+|---|---|---|---|
+| Arms still | 25 | 60 | 33 |
+| Straight out to the sides for 1.5 s | 19 | 57 | 28 |
+| Stage W's network, trained on healthy robots | 16 | 55 | 27 |
+| The same, trained further on worn robots | 16 | 52 | 26 |
+
+| | Points (95% interval over robots) | |
+|---|---|---|
+| **AM1** corrected legs: *healthy* arms − still | −5.9 (−7.9 to −3.7) | met |
+| **AM2** worn legs: *trained* arms − still | −8.1 (−10.4 to −5.9) | met |
+| **AM3** corrected legs with still arms − worn legs with *trained* arms | −18.8 (−25.1 to −13.0) | met |
+| **AM4** corrected legs: *healthy* arms − straight out | −1.0 (−2.7 to 0.5) | **missed** |
+
+- **Legs first, then arms.** Correcting the legs removes 76% (66–86) of the falls that wear adds; the best arms alone remove 23% (16–32). Both together remove 93% (84–101) with *healthy* arms and 95% (87–104) with *trained* ones: at the end of its design life such a robot falls about as often as a new one with still arms. A new robot with moving arms still falls less (16).
+- **Stage AG again.** On 32 new robots with another body, each with its own pushes, the correction removes 76% of wear's falls, against 71% over Stage AG's three ages.
+- **The arms help in every state,** worn legs included, where practice had suggested that they hardly do. The help does not differ clearly between corrected and worn robots (2.3 points more in worn ones, interval −1.0 to 5.5).
+- **AM4, why, and what follows.** Stage W's network never saw a worn robot. It beats the plain move clearly on new robots (−3.3, −4.7 to −1.8), less on worn ones, and not clearly on corrected ones. As registered: for corrected robots putting both arms out is the better engineering. It senses nothing, learns nothing, and gives four fifths of the network's gain. Found afterwards, so exploratory: the network trained on worn robots does beat it there (−2.0, −4.0 to −0.3). No further run: at most 4 points are left to win.
+- **Every arm move also causes falls:** straight out, 147 prevented and 73 caused in the corrected state.
+- **Swinging the arms saves nothing.** In quiet walking the legs use 53.1 W with the arms held and 52.7 W with them swung, and the arms go from 0.5 to 2.5 W. This walker learned with its arms welded on, so it has no use for the swing.
+- **Not shown:** the arms are Unitree's lightest version, without hands or a load, they never touch anything, and arms that carry a box cannot be thrown out.
+
+## Stage AG, one more number (exploratory, computed from its saved trials on 2026-12-24)
+
+How much more wear does a corrected robot carry? At 1.5 design lives robots correcting from their own reading fall on 37% (G1) and 33% (H1) of the pushes. Uncorrected ones fall that often already at 0.62 and 0.64 design lives, on straight lines between the ages pushed. So they carry **2.4 times (G1, 2.0–3.1) and 2.3 times (H1, 2.1–2.8) the wear at equal falls** (`wear_carried` in `results/ageing.json`; intervals over robots and pushes). This is not a number of hours: how fast real joints wear is unknown.

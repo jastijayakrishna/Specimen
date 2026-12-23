@@ -32,7 +32,7 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 *24 robots of each model, each built slightly differently. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work).*
 
-1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%.
+1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%. Put another way, a robot that corrects itself carries 2.4 times (G1) or 2.3 times (H1) the wear before it falls as often as one that does not.
 2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently. This held in all six kinds of wear I tried, on both robots.
 3. **Simpler fixes do worse.** Making every joint stiffer removes 45% (G1) and 38% (H1) of the falls that wear adds, and makes a new G1 fall more than twice as often. The textbook integral term removes 11% on the G1 and adds falls on the H1. Reading its own wear removes 71% and 89%.
 4. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
@@ -41,6 +41,7 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 ![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
 
 6. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
+7. **Arms help too, but legs come first.** Unitree's controller holds the arms still. Freed on 32 more G1s, the best arm moves alone removed 23% of the falls that wear adds, correcting the legs 76%, and both together 95%. Once the legs are corrected, simply putting both arms out works almost as well as a learned move.
 
 ## What it cannot do yet
 
@@ -73,6 +74,7 @@ uv run --no-sync python -m pytest
 | [`robot/real_g1.py`](robot/real_g1.py) | The same reading on recordings of real G1s |
 | [`robot/ageing_rivals.py`](robot/ageing_rivals.py) | The simpler fixes that need no reading |
 | [`robot/ageing_worlds.py`](robot/ageing_worlds.py) | Six different ways of wearing out |
+| [`robot/arms.py`](robot/arms.py) | Healthy arms on worn legs |
 | [`robot/twin.py`](robot/twin.py) | The simulated twin that is pushed in the robot's place |
 | [`robot/fleet.py`](robot/fleet.py) | The test in a second physics engine, with robots that all differ |
 | [`robot/walker.py`](robot/walker.py) | Unitree's own walking controller, unchanged, with realistic sensor noise |
@@ -80,7 +82,7 @@ uv run --no-sync python -m pytest
 
 ## Earlier work
 
-**By others.** Robots adapting to wear is not new: [ShadowMimic](https://arxiv.org/abs/2612.29589) and [URA](https://arxiv.org/abs/2612.29055) update a learned controller for each worn G1. Here the controller stays as it is, each joint gets two numbers, and the measure is falls over a whole working life. The real recordings are from [Qiu et al.](https://arxiv.org/abs/2610.25988) ([data](https://huggingface.co/datasets/Open-IO/humanoid-g1-odometry), CC BY 4.0).
+**By others.** Robots adapting to wear is not new: [ShadowMimic](https://arxiv.org/abs/2612.29589) and [URA](https://arxiv.org/abs/2612.29055) update a learned controller for each worn G1, and [SG-CPG](https://arxiv.org/abs/2609.25687) adds a learned response to one weak joint on a frozen four-legged walker. Here the controller stays as it is, each joint gets two numbers, and the measure is falls over a whole working life. The real recordings are from [Qiu et al.](https://arxiv.org/abs/2610.25988) ([data](https://huggingface.co/datasets/Open-IO/humanoid-g1-odometry), CC BY 4.0).
 
 **By me.** The push-recovery reflex comes from an earlier study, kept on the [`recovery-study` branch](https://github.com/jastijayakrishna/Specimen/tree/recovery-study). It taught the same walkers to catch themselves without retraining, cutting the H1's falls from 29% to 14% of 512 new pushes. [Read the report](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/recovery/README.md).
 
