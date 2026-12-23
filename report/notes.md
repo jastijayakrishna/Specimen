@@ -3252,3 +3252,22 @@ So the arms seem to help a new robot, hardly a worn one, and again a worn one wh
 Also reported: every other cell; whether the arms help more once the legs are corrected; the share of wear's falls each removes; Stage AG's main result again on these new robots; the power that legs and arms use in quiet walking with the arms held or swung by 0.2 rad with the gait (in practice swinging saved the legs nothing).
 
 **Expected:** AM1 and AM3 met. AM2 uncertain: training may find what the healthy network did not. AM4 uncertain; if missed, the simple move is the better engineering and will be called so. G1 only: Unitree's 10-joint H1 has no arm joints here.
+
+## Stage WR: is a walker trained on worn robots better than reading the wear? (`retrained.py`), fixed before it ran, 2026-12-23
+
+**Not a small increment:** it is the strongest objection to the main claim. Robot companies do not measure each robot's wear; they train one controller on many varied robots and hope that it copes. Stage AR named this rival and did not try it. We found no paper that sets the two against each other on the same worn robots with falls counted; the nearest (arXiv 2612.29589, 2609.36182, 2610.41348) adapt or retrain a policy and measure tracking or task success.
+
+**The rival gets every advantage we can give it.** Unitree's whole network, its memory included (31,404 weights on the G1), is trained further with PPO, the algorithm that made it. Every practice episode is a new robot, its wear drawn exactly as the test robots' is, at an age of 0 to 1.5 design lives, pushed as hard as in the test, with the recovery reflex on top. The critic sees each robot's true wear, speed and floor. An episode pays up to 1 for each row upright (half for being up, half Unitree's own reward for following the command) shared over its 500 rows, and 1 more for ending upright. 150 iterations of 1,440 episodes (216,000), step size following the KL divergence as in Unitree's training. Every tenth iteration the network without noise is scored on 400 other practice robots; the best is kept, Unitree's own included. It is trained in MuJoCo, which has no gear play; PhysX is too slow here. So it is also tested there, at home.
+
+**The training settings may still change** if training fails to improve the validation score. That uses practice robots only, and is recorded. No test robot is touched before the weights are final.
+
+**Test.** Stage AG's 24 robots a walker, its ages, temperatures and 48 pushes, in PhysX. Its arms without and with the robot's own reading have been read; the new arms have not run. *trained*: the trained walker with no correction, its alarm set again on 60 quiet walks by the sensor study's rule. *both*: the trained walker with the correction from its own readings, taken in its own quiet walks by the unchanged reader. At home, in MuJoCo, the same robots without gear play: Unitree's walker without and with its reading from Stage AG, and *trained*.
+
+**Verdicts**, for each walker, over the three worn ages, 95% intervals over robots and pushes, upper end below 0:
+- **WR1, the rival is real:** *trained* falls less than Unitree's walker without a correction. If missed, nothing may be concluded from WR2.
+- **WR2, reading beats training:** Unitree's walker with its own reading falls less than *trained*.
+- **WR3, reading adds to training:** *both* falls less than *trained*.
+
+Also reported: new robots' falls, how well each walker follows its command in quiet walking, and the same comparison at home. If WR2 is missed, the README must say that training on worn robots does as well or better. If WR3 is missed as well, the reading is not needed by whoever can retrain.
+
+**Expected:** WR1 met. WR2 is open: the trained walker knows the range of wear but not this robot's, yet it was taught exactly what the test asks. WR3 met. The G1 runs first; the H1 follows by the same protocol, and each is read once.
