@@ -11,8 +11,11 @@ from robot.walker import NoWalkers
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call() -> Generator[None, None, None]:
     try:
-        yield
+        return (yield)
     except NoWalkers as missing:
         if os.environ.get("CI"):
             raise
         pytest.skip(str(missing))
+
+
+pytest_runtest_setup = pytest_runtest_call      # fixtures need them too

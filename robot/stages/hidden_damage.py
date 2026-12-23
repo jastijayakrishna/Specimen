@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 from scipy.stats import fisher_exact, mannwhitneyu
 
-from robot.checkpoint import Checkpoint, write_json, write_trials
+from robot.checkpoint import Checkpoint, start_worker, write_json, write_trials
 from robot.core import HORIZON, build_episode, knob, lever, realistic_walker, respond, to_alarm, tracking_error
 from robot.paths import DATA, RESULTS
 from robot.stats import compare
@@ -109,7 +109,7 @@ def judged(pushes: dict[str, list[dict[str, Any]]], walks: dict[str, list[dict[s
 def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
-    with ProcessPoolExecutor(workers) as pool:
+    with ProcessPoolExecutor(workers, initializer=start_worker) as pool:
         for robot in ("g1", "h1"):
             falls = {s: sum(pool.map(unaided, [(robot, s, SCREEN_SEED + i) for i in range(SCREEN_N)])) for s in SCREEN}
             strength = min(SCREEN, key=lambda s: abs(falls[s] - SCREEN_N / 2))

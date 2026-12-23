@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import time
 import warnings
 from pathlib import Path
 
@@ -32,6 +33,15 @@ def test_interruption_reuses_completed_rows_and_rejects_another_plan(tmp_path: P
     assert rows == [{"seed": seed} for seed in seen]
     with pytest.raises(ValueError, match="plan"):
         Checkpoint(path, {"protocol": 2})
+
+
+@pytest.mark.parametrize("damaged", ["", '{"plan": {"protocol": 1}, "ro', '{"plan": {"protocol": 1}}', "[1]"])
+def test_a_damaged_checkpoint_says_what_to_do_and_is_left_alone(damaged: str, tmp_path: Path) -> None:
+    path = tmp_path / "run.json"
+    path.write_text(damaged)
+    with pytest.raises(ValueError, match="delete it"):
+        Checkpoint(path, {"protocol": 1})
+    assert path.read_text() == damaged
 
 
 def test_collect_in_runs_only_the_remaining_tasks_in_order(tmp_path: Path) -> None:
@@ -101,3 +111,30 @@ def test_resuming_with_changed_code_warns(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(checkpoint, "code", lambda: "other")
     with pytest.warns(UserWarning, match="was written with"):
         Checkpoint(path, {"protocol": 1})
+
+
+def test_the_workers_of_a_killed_run_end_with_it(tmp_path: Path) -> None:
+    beat, script = tmp_path / "beat", tmp_path / "killed.py"
+    script.write_text(f"""
+import os, sys, threading, time
+from pathlib import Path
+sys.path.insert(0, {str(Path(__file__).resolve().parents[1])!r})
+from robot.checkpoint import Checkpoint
+beat = Path({str(beat)!r})
+def work(_):
+    for k in range(300):
+        beat.write_text(str(k))
+        time.sleep(0.1)
+def die():
+    while not beat.exists():
+        time.sleep(0.05)
+    os._exit(9)
+if __name__ == "__main__":
+    threading.Thread(target=die).start()
+    Checkpoint(Path({str(tmp_path / "run.json")!r}), {{}}).collect_in("rows", [0], work, 1)
+""")
+    assert subprocess.run([sys.executable, str(script)], check=False, timeout=60).returncode == 9
+    time.sleep(1)
+    last = beat.read_text()
+    time.sleep(1)
+    assert beat.read_text() == last

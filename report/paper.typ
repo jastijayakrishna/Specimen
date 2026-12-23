@@ -2,13 +2,17 @@
 #let ag = json("../results/ageing.json")
 #let rg = json("../results/real-g1.json")
 #let ah = json("../results/ageing-worlds.json")
+#let ar = json("../results/ageing-rivals.json")
 #let cap = json("../results/ageing-capped.json")
 #let pc(x) = str(calc.round(100 * x))
 #let pts(d, key: "ci95_with_pushes") = {
   let f(x) = { let r = calc.round(100 * x, digits: 1); (if r < 0 { "−" } else if r > 0 { "+" } else { "" }) + str(calc.abs(r)) }
   [#f(d.value) (#f(d.at(key).at(0)) to #f(d.at(key).at(1)))]
 }
-#let share(d, key: "ci95_with_pushes") = [#pc(d.value)% (#pc(d.at(key).at(0))–#pc(d.at(key).at(1)))]
+#let share(d, key: "ci95_with_pushes") = {
+  let (low, high) = d.at(key).map(x => pc(x).replace("-", "−"))
+  [#pc(d.value)% (#low#if d.at(key).at(0) < 0 { " to " } else { "–" }#high)]
+}
 #let two(x) = { let s = str(calc.round(x, digits: 2)); s + if s.len() == 3 { "0" } else { "" } }
 #let pm(x) = (if x < 0 { "−" } else { "+" }) + two(calc.abs(x))
 #let lives(d) = [#pm(d.value) (#pm(d.ci95.at(0)) to #pm(d.ci95.at(1)))]
@@ -35,7 +39,7 @@
   Jaya Krishna J · independent research · December 2026 · #link("https://github.com/jastijayakrishna/Specimen")[code, data and lab notebook]
 ]
 
-*Abstract.* A humanoid that works every day wears: its motors weaken, its joints stiffen, its gears loosen. It can go on walking normally while it becomes far more likely to fall when someone bumps into it. We ask whether it can notice its own wear in ordinary walking and correct for it, with its walking controller left as it is. Each joint needs two numbers, a loss of strength and an added friction, found by least squares from 40 s of walking against the same robot when new; the motors are then asked for what the wear takes away. In simulation, on 48 robots of two models that differ in their build, the falls that wear adds drop by 71% (Unitree G1) and 89% (H1) over a working life and half as long again. Giving every robot the fleet's average correction does clearly worse: each robot needs its own reading. The same holds in six different kinds of wear, but where heat speeds up wear the correction can feed on itself. A limit on the correction did not stop that, and neither did knowing the wear perfectly: such a joint has to be replaced. On recordings of a real G1, once repaired, the reader finds friction added to the signals with a correlation of 0.96 at hips and knees and 0.90 at the ankles. Simulated robots that correct from those real readings lose half of wear's falls. The real data broke the first version of the method, and we report how. How fast real joints wear is not known, and no fall was tested on a real robot.
+*Abstract.* A humanoid that works every day wears: its motors weaken, its joints stiffen, its gears loosen. It can go on walking normally while it becomes far more likely to fall when someone bumps into it. We ask whether it can notice its own wear in ordinary walking and correct for it, with its walking controller left as it is. Each joint needs two numbers, a loss of strength and an added friction, found by least squares from 40 s of walking against the same robot when new; the motors are then asked for what the wear takes away. In simulation, on 48 robots of two models that differ in their build, the falls that wear adds drop by 71% (Unitree G1) and 89% (H1) over a working life and half as long again. Giving every robot the fleet's average correction does clearly worse, and so do stiffer joints and an integral term, which read nothing: each robot needs its own reading. The same holds in six different kinds of wear, but where heat speeds up wear the correction can feed on itself. A limit on the correction did not stop that, and neither did knowing the wear perfectly: such a joint has to be replaced. On recordings of a real G1, once repaired, the reader finds friction added to the signals with a correlation of 0.96 at hips and knees and 0.90 at the ankles. Simulated robots that correct from those real readings lose half of wear's falls. The real data broke the first version of the method, and we report how. How fast real joints wear is not known, and no fall was tested on a real robot.
 
 = The problem
 
@@ -79,10 +83,15 @@ never beyond the current that gave the motor its peak torque when new. No motor 
     [Wear's falls removed, own reading], share(ag.g1.removed.self), share(ag.h1.removed.self),
     [... fleet's average reading], share(ag.g1.removed.fleet), share(ag.h1.removed.fleet),
     [... true wear], share(ag.g1.removed.perfect), share(ag.h1.removed.perfect),
+    [... every joint 1.5 times stiffer], share(ar.g1.removed.stiffer), share(ar.h1.removed.stiffer),
+    [... another robot's reading], share(ar.g1.removed.other), share(ar.h1.removed.other),
+    [... integral term], share(ar.g1.removed.integral), share(ar.h1.removed.integral),
     [Own − fleet's reading, points], pts(ag.g1.self_minus_fleet), pts(ag.h1.self_minus_fleet),
     [Own − true wear, points], pts(ag.g1.self_minus_perfect), pts(ag.h1.self_minus_perfect),
     [Harm when new, points], pts(ag.g1.self_minus_reflex_new), pts(ag.h1.self_minus_reflex_new),
     table.hline())) <agtable>
+
+*Is a reading needed at all?* We gave the same robots what one would try first, each at its best setting on practice robots. Joints 1.5 times stiffer are a serious rival once a robot is worn, but take a new G1 from 14 to 31 falls in 100, and at the worn ages the robot's own reading still falls less: #pts(ar.g1.self_minus.stiffer) points on the G1 and #pts(ar.h1.self_minus.stiffer) on the H1. An integral term does little or harm: a learned walker leaves a gap between target and angle on purpose, because that is how it makes torque, and the term works against it.
 
 On the G1 a robot's own reading beats its true wear. That is no miracle: some friction is read as weakness, so it corrects harder, and harder happens to help this robot. The reflex is not what makes this work: without it, the correction still removes #pc(ag.g1.removed.bare.value)% of wear's falls on both robots. In quiet walking at 1.5 design lives, uncorrected robots fell in 61 and 55 of 96 walks, corrected ones in 0 and 5.
 
@@ -129,7 +138,7 @@ No public recording comes with known wear, so we test what can be tested. The re
 
 = Limits, and the next step
 
-The falls are simulated. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years. Parts do not break suddenly. The method was not compared with retraining, which could do better where a graphics card and a matching simulator are at hand.
+The falls are simulated. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years. Parts do not break suddenly. The method was not compared with retraining or with a controller trained on worn robots, which could do better where a graphics card and a matching simulator are at hand.
 
 The test that matters next needs one real G1: add known friction to a knee with a brake, let the robot walk for five minutes, read it, correct it, and push.
 

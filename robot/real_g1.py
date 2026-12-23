@@ -21,7 +21,7 @@ from robot import ageing as ag
 from robot import identify_sensed as sn
 from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
+from robot.checkpoint import Checkpoint, read_trials, start_worker, write_json, write_trials
 from robot.paths import DATA, RESULTS
 from robot.stats import above, at_least
 from robot.walker import SIM_DT
@@ -125,7 +125,7 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
     """False wear, wear added to the real signals read back, and the falls of Stage AG's robots correcting for those readings."""
     true, got = np.array(t["worn"]["true"]), np.array(t["worn"]["read"])
     out: dict[str, Any] = {"checks": len(t["quiet"]["own"]), "false_wear": {k: {"hips_knees": rms(v, FIRM), "ankles": rms(v, ANKLES)} for k, v in t["quiet"].items()}}
-    out["read_back"] = {name: {k: {"corr": round(float(np.corrcoef(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel())[0, 1]), 4) if np.ptp(got[:, i][:, joints]) > 0 else None,
+    out["read_back"] = {name: {k: {"corr": round(float(np.corrcoef(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel())[0, 1]), 6) if np.ptp(got[:, i][:, joints]) > 0 else None,
                                    "slope": round(float(np.polyfit(true[:, i][:, joints].ravel(), got[:, i][:, joints].ravel(), 1)[0]), 4)} for i, k in enumerate(("loss", "friction"))}
                         for name, joints in (("hips_knees", FIRM), ("ankles", ANKLES))}
     new = [x[0] for x in aged["falls"]["reflex"]]                                        # no wear, no correction
@@ -168,7 +168,7 @@ def main(workers: int) -> None:
     torque, aged = np.array(st.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]
     kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
     paths = {robot: sorted(p for p in LOGS.glob(f"{start}*") if p.is_dir()) for robot, start in WALKING.items()}
-    with ProcessPoolExecutor(min(workers, 14)) as pool:
+    with ProcessPoolExecutor(min(workers, 14), initializer=start_worker) as pool:
         of = {robot: list(pool.map(recorded, p)) for robot, p in paths.items()}
     late = {robot: {p.name: round(lag(x), 4) for p, x in zip(paths[robot], of[robot], strict=True)} for robot in of}
     in_step = {robot: [x for x, s in zip(of[robot], late[robot].values(), strict=True) if s <= LATE] for robot in of}

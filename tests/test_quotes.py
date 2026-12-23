@@ -1,11 +1,12 @@
 """The numbers written by hand in the README and the paper are those of the saved results."""
 
+import re
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_worlds, fleet, real_g1, twin
+from robot import ageing, ageing_rivals, ageing_worlds, fleet, real_g1, twin
 from robot import stethoscope as st
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
@@ -34,12 +35,14 @@ def ranked(t: dict[str, Any]) -> float:
 
 
 def test_the_readme_and_the_paper_quote_the_results() -> None:
-    ag, ah, cap, rg, xf = (read_json(p) for p in (ageing.OUT, ageing_worlds.OUT, ageing_worlds.OUT2, real_g1.OUT, fleet.OUT))
+    ag, ar, ah, cap, rg, xf = (read_json(p) for p in (ageing.OUT, ageing_rivals.OUT, ageing_worlds.OUT, ageing_worlds.OUT2, real_g1.OUT, fleet.OUT))
     ranks = {robot: ranked(t) for robot, t in read_trials(twin.TRIALS2).items()}
     g, h, back = ag["g1"], ag["h1"], rg["rg3"]["read_back"]
     rate = {arm: [[pc(x) for x in r["fall_rate"][arm]] for r in (g, h)] for arm in g["fall_rate"]}
     kept = kept_though_dangerous(read_trials(ageing.TRIALS)["g1"])
     readme, paper = text(ROOT / "README.md"), text(ROOT / "report" / "paper.typ")
+    stiff, integral = ([pc(ar[r]["removed"][arm]["value"]) for r in ("g1", "h1")] for arm in ("stiffer", "integral"))
+    stiff_new = pc(ar["g1"]["fall_rate"]["stiffer"][0])
     self, none, fleets = rate["self"], rate["reflex"], rate["fleet"]
     assert none[0][2] == none[1][2]
     for quote in (f"robots fall on {self[0][2]}% (G1) and {self[1][2]}% (H1) of hard pushes instead of {none[0][2]}%",
@@ -47,8 +50,10 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
                   f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at the hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
                   f"({pc(rg['rg3']['removed']['all joints']['value'])}%), against {pc(g['removed']['self']['value'])}% with simulated sensors",
                   f"at {ranks['h1']:.2f} (H1) and {ranks['g1']:.2f} (G1)", f"it still reaches {xf['h1']['known']['spearman']['twin']['rho']:.2f} and {xf['g1']['known']['spearman']['twin']['rho']:.2f}",
-                  f"In {kept[0]} of the {kept[1]} cases"):
+                  f"Making every joint stiffer removes {stiff[0]}% (G1) and {stiff[1]}% (H1)", f"The textbook integral term removes {integral[0]}% on the G1 and adds falls on the H1",
+                  f"Reading its own wear removes {pc(g['removed']['self']['value'])}% and {pc(h['removed']['self']['value'])}%", f"In {kept[0]} of the {kept[1]} cases"):
         assert quote in readme, quote
+    assert stiff_new > 2 * none[0][0] and ar["h1"]["removed"]["integral"]["ci95_with_pushes"][1] < 0       # "more than twice as often", "adds falls on the H1"
     walks = [[r[k][-1]["walks_fell"] for r in (g, h)] for k in ("checks_never", "checks_self")]
     for quote in (f"drop by {pc(g['removed']['self']['value'])}% (Unitree G1) and {pc(h['removed']['self']['value'])}% (H1)",
                   f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
@@ -57,7 +62,7 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
                   f"({pc(ah['g1']['one bad joint']['removed']['fleet']['value'])}% of wear's falls removed on the G1)",
                   f"removes {pc(ah['h1']['one bad joint']['removed']['self']['value'])}% on the H1 but {pc(ah['g1']['one bad joint']['removed']['self']['value'])}% on the G1",
                   f"readings remove {pc(g['removed']['self']['value'])}% on the same robots, and correcting for the true wear {pc(g['removed']['perfect']['value'])}%", f"in {kept[0]} of {kept[1]} cases", f"(Spearman {ranks['h1']:.2f} and {ranks['g1']:.2f},",
-                  f"one G1 knee got {ah['g1']['heat']['dose']['self']['most']:.0f}"):
+                  f"take a new G1 from {none[0][0]} to {stiff_new} falls in 100", f"one G1 knee got {ah['g1']['heat']['dose']['self']['most']:.0f}"):
         assert quote in paper, quote
     assert pc(g["removed"]["bare"]["value"]) == pc(h["removed"]["bare"]["value"])                      # "on both robots"
     assert all(r[w][k]["ci95"][1] < 0 for r in (ah["g1"], ah["h1"]) for w in ageing_worlds.WORLDS for k in ("self_minus_none", "self_minus_fleet"))      # "in all twelve cases"
@@ -67,3 +72,22 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
         for body, life in zip(t["bodies"], t["lives"], strict=True):
             first, bad = life["self"][0], int(np.argmax(body["wear"]["strength"]))
             assert int(np.argmax(first["loss"])) == bad == int(np.argmax(np.array(first["friction"]) / st.quiet_torques(robot)))
+
+
+def test_no_number_the_paper_prints_was_rounded_to_a_tie_when_saved() -> None:
+    """The paper rounds saved numbers again: 0.73496, saved as 0.7350, would print as 0.74."""
+    source = (ROOT / "report" / "paper.typ").read_text(encoding="utf-8")
+    saved = {name: read_json(ROOT / "results" / file) for name, file in re.findall(r'#let (\w+) = json\("../results/([^"]+)"\)', source)}
+    printed, ties = 0, set()
+    for f, name, keys in re.findall(r'\b(pc|two|pts|share|lives)\((\w+)((?:\.at\([^)]+\)|\.\w+)+)\)', re.sub(r'\.at\("([^"]+)"\)', lambda m: "." + m[1].replace(" ", "0"), source)):
+        if name not in saved:
+            continue
+        x = saved[name]
+        for key in re.findall(r"\.at\((\d)\)|\.(\w+)", keys):
+            x = x[int(key[0])] if key[0] else {k.replace(" ", "0"): v for k, v in x.items()}[key[1]]
+        for y in [x["value"], *x["ci95" if f == "lives" else "ci95_with_pushes"]] if isinstance(x, dict) else [x]:
+            printed += 1
+            if abs(abs(y) * (1000 if f == "pts" else 100) % 1 - 0.5) < 1e-6:
+                ties.add(name + keys)
+    assert printed > 80
+    assert ties == {"ag.g1.self_minus_fleet"}                          # -125 of 1,152 pushes, -0.108507: -10.9 points is right

@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 from scipy.stats import binomtest, spearmanr
 
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, start_worker, write_json
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import DATA, RESULTS
 from robot.stats import at_least, compare, flag_rule
@@ -294,7 +294,7 @@ def run(workers: int) -> None:
     for robot in ("h1", "g1"):
         walker = realistic_walker(robot)[0]
         names = [walker.model.actuator(i).name for i in range(walker.legs)]
-        with ProcessPoolExecutor(5) as pool:
+        with ProcessPoolExecutor(5, initializer=start_worker) as pool:
             torque = np.mean(list(pool.map(quiet_torque, [(robot, s) for s in range(5)])), 0).round(3).tolist()
         conds = conditions(robot, torque)
         plan = {"robot": robot, "torque": torque, "conditions": conds, "pushes": PUSHES, "walks": WALKS}

@@ -178,6 +178,17 @@ All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results
 
 **Without the reflex** the correction does the same job: robots with no push-recovery reflex go from 50 falls per 100 pushes when new to 63 (G1) and from 46 to 58 (H1) at 1.5 design lives if they correct their own wear, against 96 and 92 if they do not (78% of wear's falls removed on both).
 
+**Is the reading needed at all?** Stage AR gave the same worn robots, on the same pushes, what a control engineer would try first, each at its best setting in practice ([results](notes.md#stage-ar-results-resultsageing-rivalsjson-read-once-2026-12-23-all-three-verdicts-met-on-both-walkers)):
+
+| Wear's falls removed (95% interval over robots and pushes) | G1 | H1 |
+|---|---|---|
+| Every joint 1.5 times stiffer | 45% (32–57%) | 38% (19–55%) |
+| An integral term on each joint's gap to its target | 11% (3–19%) | −22% (−48 to −10%) |
+| Another robot's reading | 30% (18–42%) | 25% (6–42%) |
+| **Its own reading** | **71% (59–82%)** | **89% (76–111%)** |
+
+Stiffness is a serious rival once a robot is worn, but it takes a new G1 from 14 to 31 falls per 100 pushes. The integral term fails because a learned walker leaves a gap between target and angle on purpose: that gap is how it makes torque, and the term works against it. All three fall more than the robot's own reading, with intervals clear of zero on both walkers. A walker trained on worn robots would be a stronger rival, and has not been tried.
+
 **Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though as a whole robot less than without the correction. The heat moves to the worn joints, though: at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. Nothing breaks suddenly.
 
 ### Six ways to wear out (Stages AH and AH2)
@@ -204,7 +215,7 @@ Everything so far is simulated. Public recordings of three real G1s ([Open-IO/hu
 | False loss / friction at hips and knees, nothing added | 0.25 / 0.37 | 0.09 / 0.10 |
 | False friction at the ankles | 2.06 | 0.11 |
 | Added friction read back, correlation: hips and knees / ankles | 0.81 / 0.03 | 0.96 / 0.90 |
-| Added loss read back, correlation: hips and knees | 0.41 | 0.74 |
+| Added loss read back, correlation: hips and knees | 0.41 | 0.73 |
 | Wear's falls removed when simulated G1s correct from these readings | 20% (0–37%) | 49% (39–61%) |
 
 **It failed first.** All four verdicts of Stage RG were missed. The robot's very first recording has its torques and motion 35 ms out of step, and the first reading is kept for life. The repairs are to refuse a recording that is out of step by more than 20 ms, and to read the ankles only while their foot is in the air, where nothing else pushes on it. They were fixed before their results were read, but after this robot had been seen, so they are repairs and not a fresh test.

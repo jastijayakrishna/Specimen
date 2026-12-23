@@ -3194,3 +3194,28 @@ The cap costs almost nothing and helps a little: the most worn joint of all got 
 Also reported: what *stiffer* and *integral* do to a new robot, and *other* against the fleet's average.
 
 **Expected:** AR2 met by far. The walker was trained with these gains, and its targets are not places it wants the joints to reach: the gap between target and angle is how it makes torque. An integral term takes that gap for an error and works against the walker. AR3 met. AR1 met on the H1, uncertain on the G1, where stiffness removed about two thirds of wear's falls in practice, but made new robots fall more. If AR1 is missed, the README must say that a stiffer G1 does as well when worn.
+
+## Stage AR results (`results/ageing-rivals.json`), read once, 2026-12-23: all three verdicts met on both walkers
+
+| Falls per 100 pushes at 0 / 0.5 / 1 / 1.5 lives | G1 | H1 |
+|---|---|---|
+| No correction (Stage AG) | 14 / 30 / 61 / 88 | 22 / 21 / 61 / 82 |
+| Every joint 1.5 times stiffer | 31 / 26 / 36 / 55 | 27 / 29 / 37 / 61 |
+| Integral term | 20 / 29 / 55 / 79 | 30 / 36 / 65 / 86 |
+| Another robot's reading | 14 / 26 / 44 / 67 | 22 / 24 / 45 / 70 |
+| Its own reading (Stage AG) | 14 / 18 / 26 / 37 | 22 / 20 / 24 / 33 |
+
+| | G1 | H1 |
+|---|---|---|
+| **AR1** own − stiffer, points | −12.0 (−17.2 to −6.5): met | −17.0 (−23.1 to −10.8): met |
+| **AR2** own − integral, points | −27.4 (−32.8 to −21.9): met | −36.8 (−44.9 to −28.1): met |
+| **AR3** own − another's, points | −18.5 (−24.1 to −12.7): met | −21.3 (−28.5 to −13.8): met |
+| Wear's falls removed: stiffer | 45% (32–57) | 38% (19–55) |
+| Wear's falls removed: integral | 11% (3–19) | −22% (−48 to −10): it adds falls |
+| Wear's falls removed: another's reading | 30% (18–42) | 25% (6–42) |
+| Harm to a new robot: stiffer, points | +17.6 (8.9 to 26.8) | +5.3 (−2.6 to 13.3) |
+
+- **Stiffness is the serious rival.** When worn it does about as well as the fleet's average reading, with no reading at all. But it more than doubles a new G1's falls, and once worn it still loses to the robot's own reading by 12 and 17 points.
+- **An integral term is the wrong tool for a learned walker**, as expected: the gap between target and angle is how the walker makes torque, and the term works against it.
+- **A wrong reading is worse than an average one:** another robot's correction falls 7.6 (G1) and 7.8 (H1) points more than the fleet's average. So the gain comes from reading *this* robot, not from adding torque in general.
+- **Not shown:** the settings were chosen on 10 practice robots from the few in the table above. A walker *trained* with worn joints is a stronger rival than any of these and has not been tried.

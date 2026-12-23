@@ -3,13 +3,16 @@
 import gzip
 import hashlib
 import json
+import os
 import sys
 import tempfile
+import threading
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from importlib.metadata import version
+from multiprocessing import parent_process
 from pathlib import Path
 from time import sleep
 from typing import Any
@@ -85,6 +88,13 @@ def unthrottled() -> None:
             warnings.warn("could not turn off power throttling: this pool may run on the efficiency cores only", stacklevel=1)
 
 
+def start_worker() -> None:
+    """Start of every pool process. When the run that started it is killed it ends too, instead of staying behind with its memory."""
+    unthrottled()
+    if run := parent_process():
+        threading.Thread(target=lambda: (run.join(), os._exit(1)), daemon=True).start()
+
+
 def code() -> str:
     """A fingerprint of the robot code, line endings aside."""
     files = sorted(Path(__file__).parent.rglob("*.py"), key=lambda f: f.relative_to(Path(__file__).parent).as_posix())
@@ -100,7 +110,11 @@ class Checkpoint:
         self.rows: dict[str, list[Any]] = {}
         self.made: dict[str, Any] | None = {"simulation": SIMULATION, "mujoco": version("mujoco"), "numpy": np.__version__, "code": code()}
         if path.exists():
-            saved = read_json(path)
+            try:
+                saved = read_json(path)
+                saved["plan"], saved["rows"]
+            except (ValueError, KeyError, TypeError) as error:
+                raise ValueError(f"{path} is damaged or not a checkpoint: delete it to start this run again") from error
             if saved["plan"] != self.plan:
                 raise ValueError(f"The plan for {path} changed. Choose a new --run-dir.")
             made = saved.get("made")
@@ -131,7 +145,7 @@ class Checkpoint:
 
     def collect_in(self, part: str, tasks: Sequence[Any], record: Callable[[Any], Any], workers: int) -> list[Any]:
         """collect, with the remaining tasks run by `record` in a pool of `workers` processes."""
-        with ProcessPoolExecutor(workers, initializer=unthrottled) as pool:
+        with ProcessPoolExecutor(workers, initializer=start_worker) as pool:
             results = iter(pool.map(record, tasks[len(self.rows.get(part, [])):]))
             return self.collect(part, tasks, lambda _: next(results))
 

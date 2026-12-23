@@ -36,21 +36,21 @@
     "read_back": {
       "hips_knees": {
         "loss": {
-          "corr": 0.4139,
+          "corr": 0.413892,
           "slope": 0.8356
         },
         "friction": {
-          "corr": 0.8103,
+          "corr": 0.810317,
           "slope": 0.8899
         }
       },
       "ankles": {
         "loss": {
-          "corr": -0.0548,
+          "corr": -0.054781,
           "slope": -0.6358
         },
         "friction": {
-          "corr": 0.0315,
+          "corr": 0.031532,
           "slope": 0.1594
         }
       }
@@ -133,21 +133,21 @@
     "read_back": {
       "hips_knees": {
         "loss": {
-          "corr": 0.735,
+          "corr": 0.734959,
           "slope": 0.7765
         },
         "friction": {
-          "corr": 0.963,
+          "corr": 0.962997,
           "slope": 0.848
         }
       },
       "ankles": {
         "loss": {
-          "corr": 0.1783,
+          "corr": 0.178331,
           "slope": 0.6263
         },
         "friction": {
-          "corr": 0.4295,
+          "corr": 0.42948,
           "slope": 0.4496
         }
       }
@@ -247,11 +247,11 @@
     "read_back": {
       "hips_knees": {
         "loss": {
-          "corr": 0.735,
+          "corr": 0.734959,
           "slope": 0.7765
         },
         "friction": {
-          "corr": 0.963,
+          "corr": 0.962997,
           "slope": 0.848
         }
       },
@@ -261,7 +261,7 @@
           "slope": 0.0
         },
         "friction": {
-          "corr": 0.9035,
+          "corr": 0.903535,
           "slope": 1.2749
         }
       }

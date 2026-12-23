@@ -52,3 +52,4 @@ Benjamini-Hochberg correction over each walker's robots removes one hidden-fragi
 ## Third check, 2026-12-23
 
 - **A number rounded twice.** The twin's Spearman with danger on the H1 is 0.83498. It was saved as 0.8350 and then quoted as 0.84; it is 0.83, and is corrected here, in the README, the write-up and the paper. No verdict depends on it. A test now compares the numbers quoted in the README and the paper with the saved trials.
+- **The same mistake once more.** The correlation at which added loss is read back from the real G1 (hips and knees, repaired reader) is 0.73496, saved as 0.7350 and given as 0.74 in the write-up, the paper and the lab notebook (Stage RG3); it is 0.73, as the figure beside it said. No verdict depends on it. Of the 87 numbers the paper prints from the results this was the only one; correlations are now saved with six digits, and a test refuses any printed number whose last rounding is a tie.

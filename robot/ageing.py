@@ -10,6 +10,7 @@ in service.
 """
 
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
@@ -145,7 +146,7 @@ def corrected(new: dict[str, Any], now: dict[str, Any], torque: list[float]) -> 
     return Correction(tuple(np.subtract(now["loss"], new["loss"]).tolist()), tuple((np.subtract(now["friction"], new["friction"]) * torque).tolist()))
 
 
-def pushed(task: tuple[str, dict[str, Any], Correction | None, bool, int]) -> tuple[int, bool]:
+def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, int]) -> tuple[int, bool]:
     """Whether the robot falls within the run after a push, with or without its correction and its recovery reflex, and whether its alarm
     fired. A run whose alarm never fires is the same with and without the reflex."""
     robot, condition, correction, reflex, seed = task
@@ -215,7 +216,7 @@ def fleet_reading(lives: list[dict[str, Any]], age: float) -> Correction:
     return Correction(*(tuple(np.maximum([r[k] for r in now], 0).mean(0).tolist()) for k in ("loss", "friction")))
 
 
-def tried(task: tuple[str, int, dict[str, Any], float, str, Correction | None]) -> dict[str, list[int]]:
+def tried(task: tuple[str, int, dict[str, Any], float, str, Callable[[Any], None] | None]) -> dict[str, list[int]]:
     """One robot's pushes at one age under one arm; the arm without a correction also gives the robot alone, without its reflex. The arm "bare"
     corrects without the reflex."""
     robot, _, condition, _, arm, z = task

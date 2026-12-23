@@ -34,17 +34,19 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%.
 2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently. This held in all six kinds of wear I tried, on both robots.
-3. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
-4. **The reading works on a real robot's signals.** On recordings of a real G1, friction added to the signals is read back at a correlation of 0.96 at the hips and knees and 0.90 at the ankles.
+3. **Simpler fixes do worse.** Making every joint stiffer removes 45% (G1) and 38% (H1) of the falls that wear adds, and makes a new G1 fall more than twice as often. The textbook integral term removes 11% on the G1 and adds falls on the H1. Reading its own wear removes 71% and 89%.
+4. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
+5. **The reading works on a real robot's signals.** On recordings of a real G1, friction added to the signals is read back at a correlation of 0.96 at the hips and knees and 0.90 at the ankles.
 
 ![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
 
-5. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
+6. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
 
 ## What it cannot do yet
 
 - **No fall was tested on a real robot.** The real recordings contain no known wear and no falls, so I added wear to their signals by calculation.
 - **Real signals are noisier.** Simulated robots correcting from real readings lose about half of wear's falls (49%), against 71% with simulated sensors. My target was at least half with 95% confidence, and it was missed twice. A first try failed outright, because of one badly timed recording.
+- **It has not been compared with a controller trained on worn robots.** That could do better, where a graphics card and a matching simulator are at hand.
 - **The speed of wear is my choice.** I found no published wear rates for legged robots' joints, so a "design life" here is not a number of years.
 - **If heat speeds up wear, correcting can wear a joint out faster.** Robots still fell less, but a few joints ran away. A limit on the correction did not stop it, and neither did knowing the wear perfectly. Such a joint needs replacing, not correcting.
 - **Deciding when to retire a worn robot is still weak on the G1.** In 13 of the 37 cases where the twin kept a worn G1 working, that robot was already falling at least 10 points more often than a new one.
@@ -69,6 +71,7 @@ uv run --no-sync python -m pytest
 |---|---|
 | [`robot/ageing.py`](robot/ageing.py) | Robots that wear out, read their wear and correct for it |
 | [`robot/real_g1.py`](robot/real_g1.py) | The same reading on recordings of real G1s |
+| [`robot/ageing_rivals.py`](robot/ageing_rivals.py) | The simpler fixes that need no reading |
 | [`robot/ageing_worlds.py`](robot/ageing_worlds.py) | Six different ways of wearing out |
 | [`robot/twin.py`](robot/twin.py) | The simulated twin that is pushed in the robot's place |
 | [`robot/fleet.py`](robot/fleet.py) | The test in a second physics engine, with robots that all differ |
