@@ -3144,3 +3144,19 @@ Holding back by heat, the obvious rule, takes help from the joints that need it 
 - **HC4:** AH4 again: on average over joints, at most 0.1 design lives more wear than without a correction (upper end).
 
 **Expected:** HC1 and HC2 met. HC3 met on the H1, uncertain on the G1 (0.46 in Stage AH, 0.60 in the pilot). HC4 uncertain on the H1, where a correction keeps the robot walking on joints that then work harder.
+
+### Stage AH2 results (`results/ageing-capped.json`; read once, 2026-12-23): only HC2 met on both walkers; the runaway is not fixed
+
+| | G1 | H1 | |
+|---|---|---|---|
+| Falls per 100 pushes at the design life: new / never / self / capped | 27 / 84 / 59 / 60 | 18 / 80 / 49 / 48 | |
+| HC1: a robot's most worn joint, *capped* − *never*, design lives (needed: upper end ≤ 0.5) | +0.55 (0.26 to 0.93) | +0.26 (−0.05 to 0.60) | **missed** |
+| HC2: *capped* − *self*, points (≤ 5) | +1.2 (0.1 to 2.5) | −1.0 (−2.9 to 0.5) | met |
+| HC3: wear's falls removed by *capped* (≥ 50%) | 41% (30 to 53) | 52% (37 to 69) | **missed** on the G1 |
+| HC4: all joints, *capped* − *never*, design lives (≤ 0.1) | −0.04 (−0.08 to 0.01) | +0.11 (0.04 to 0.18) | **missed** on the H1 |
+
+The cap costs almost nothing and helps a little: the most worn joint of all got 7.5 instead of 10.5 design lives on the G1, 5.9 instead of 6.5 on the H1. It does not stop the runaway.
+
+**The diagnosis after Stage AH was wrong in the main.** It blamed the reader for taking friction for weakness. So I let the same 64 robots correct for their exact true wear (exploratory, not a stage). Joints ran away just the same: up to 11 design lives on both walkers, a robot's most worn joint 0.54 (±0.5, G1) and 0.54 (±0.6, H1) more than without a correction, and 60 and 44 falls per 100 pushes. If heat wears joints, then keeping a worn joint at work wears it faster, however well its wear is known. **No further try:** no better reading can fix this, and holding back by heat gives the falls back (the pilot of Stage AH2). It is a trade between falls now and wear later.
+
+**What the robot can do is say so early (exploratory, same runs, *capped*).** At half of the design life, lost strength plus friction as read ranks the joints that will end with more than two design lives of wear (30 of 384 on the G1, 18 of 320 on the H1) at an area under the curve of 0.92 and 0.93, where chance is 0.5. The joint read as most worn at that age is the one that ends worst in 44% (G1) and 62% (H1) of robots, where chance is 8% and 10%. **But plain motor heat warns better:** the heat of each motor at that age, over its heat when new, ranks the same joints at 0.98 on both walkers. That is partly built in, since heat is what wears joints in this world. So the reading has no special merit as a warning here, and a registered test in the same world would say little about real robots. Not run.

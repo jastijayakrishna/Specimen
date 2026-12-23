@@ -1,8 +1,8 @@
 # Robots that feel themselves wearing out
 
-**A humanoid that reads its own wear from ordinary walking, corrects for it, and falls less.** A simulation study on the Unitree G1 and H1.
+**A humanoid that reads its own wear from ordinary walking, corrects for it, and falls less.** Falls are simulated on the Unitree G1 and H1; the reading is also tested on recordings of real G1s.
 
-**Jaya Krishna J** · Independent robotics research · [Full write-up](report/is-this-robot-still-safe.md) · [Lab notebook](report/notes.md)
+**Jaya Krishna J** · Independent robotics research · [**Paper (PDF)**](report/paper.pdf) · [Full write-up](report/is-this-robot-still-safe.md) · [Lab notebook](report/notes.md)
 
 [![Research artifact](https://github.com/jastijayakrishna/Specimen/actions/workflows/research-artifact.yml/badge.svg?branch=main)](https://github.com/jastijayakrishna/Specimen/actions/workflows/research-artifact.yml)
 
@@ -24,22 +24,29 @@ flowchart LR
     D --> E[Still safe<br>to work?]
 ```
 
-The robot uses only what it already senses: joint angles and speeds, its IMU and its own motor commands. No extra sensors, no push test on the real robot, no retraining.
+The robot uses only what it already senses: joint angles and speeds, its IMU and its own motor commands. No extra sensors, no push test on the real robot, no retraining of its walking controller.
 
 ## The results
 
 ![Falls per 100 pushes over a robot's life: without correction they climb to 88 and 82, with each robot correcting its own wear to 37 and 33](report/ageing.png)
 
-*24 robots of each model, each built slightly differently. Shaded: 95% intervals. All of them also use a push-recovery reflex from [earlier work](#earlier-work).*
+*24 robots of each model, each built slightly differently. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work).*
 
 1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%.
-2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently.
-3. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.84 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
+2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently. This held in all six kinds of wear I tried, on both robots.
+3. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
+4. **The reading works on a real robot's signals.** On recordings of a real G1, friction added to the signals is read back at a correlation of 0.96 at the hips and knees and 0.90 at the ankles.
+
+![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
+
+5. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.84 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
 
 ## What it cannot do yet
 
-- **It is simulation only.** No real robot was used.
+- **No fall was tested on a real robot.** The real recordings contain no known wear and no falls, so I added wear to their signals by calculation.
+- **Real signals are noisier.** Simulated robots correcting from real readings lose about half of wear's falls (49%), against 71% with simulated sensors. My target was at least half with 95% confidence, and it was missed twice. A first try failed outright, because of one badly timed recording.
 - **The speed of wear is my choice.** I found no published wear rates for legged robots' joints, so a "design life" here is not a number of years.
+- **If heat speeds up wear, correcting can wear a joint out faster.** Robots still fell less, but a few joints ran away. A limit on the correction did not stop it, and neither did knowing the wear perfectly. Such a joint needs replacing, not correcting.
 - **Deciding when to retire a worn robot is still weak on the G1.** In 13 of the 37 cases where the twin kept a worn G1 working, that robot was already falling at least 10 points more often than a new one.
 - **Some danger is missed.** Very stiff knees and ankles look almost normal in quiet walking, and damage the twin cannot represent, such as a bent link, needs an "I don't know" answer.
 
@@ -59,6 +66,8 @@ uv run python -m pytest          # needs Unitree's walking policies: see the set
 | Where to look | What it does |
 |---|---|
 | [`robot/ageing.py`](robot/ageing.py) | Robots that wear out, read their wear and correct for it |
+| [`robot/real_g1.py`](robot/real_g1.py) | The same reading on recordings of real G1s |
+| [`robot/ageing_worlds.py`](robot/ageing_worlds.py) | Six different ways of wearing out |
 | [`robot/twin.py`](robot/twin.py) | The simulated twin that is pushed in the robot's place |
 | [`robot/fleet.py`](robot/fleet.py) | The test in a second physics engine, with robots that all differ |
 | [`robot/walker.py`](robot/walker.py) | Unitree's own walking controller, unchanged, with realistic sensor noise |
@@ -66,6 +75,8 @@ uv run python -m pytest          # needs Unitree's walking policies: see the set
 
 ## Earlier work
 
-The push-recovery reflex comes from an earlier study, kept on the [`recovery-study` branch](https://github.com/jastijayakrishna/Specimen/tree/recovery-study). It taught the same walkers to catch themselves without retraining, cutting the H1's falls from 29% to 14% of 512 new pushes. [Read the report](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/recovery/README.md).
+**By others.** Robots adapting to wear is not new: [ShadowMimic](https://arxiv.org/abs/2612.29589) and [URA](https://arxiv.org/abs/2612.29055) update a learned controller for each worn G1. Here the controller stays as it is, each joint gets two numbers, and the measure is falls over a whole working life. The real recordings are from [Qiu et al.](https://arxiv.org/abs/2610.25988) ([data](https://huggingface.co/datasets/Open-IO/humanoid-g1-odometry), CC BY 4.0).
+
+**By me.** The push-recovery reflex comes from an earlier study, kept on the [`recovery-study` branch](https://github.com/jastijayakrishna/Specimen/tree/recovery-study). It taught the same walkers to catch themselves without retraining, cutting the H1's falls from 29% to 14% of 512 new pushes. [Read the report](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/recovery/README.md).
 
 [How to cite](CITATION.cff) · MIT licence

@@ -88,3 +88,5 @@ def test_stage_ah() -> None:
         for world, trials in worlds.items():
             assert same(ageing_worlds.analysed(trials), saved[robot][world]), (robot, world)
     assert same(ageing_worlds.verdicts({r: saved[r] for r in ageing_worlds.BASE}), saved["verdicts"])
+    capped = read_json(ageing_worlds.OUT2)
+    assert same({robot: ageing_worlds.analysed_capped(t) for robot, t in read_trials(ageing_worlds.TRIALS2).items()}, capped)

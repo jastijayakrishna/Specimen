@@ -1,0 +1,164 @@
+{
+  "h1": {
+    "fall_rate": {
+      "new": 0.1836,
+      "self": 0.487,
+      "capped": 0.4766,
+      "never": 0.7982
+    },
+    "dose": {
+      "self": {
+        "mean": 1.3033,
+        "most": 6.5499
+      },
+      "capped": {
+        "mean": 1.2961,
+        "most": 5.9379
+      },
+      "never": {
+        "mean": 1.186,
+        "most": 3.0106
+      }
+    },
+    "self": {
+      "removed": {
+        "value": 0.5064,
+        "ci95": [
+          0.3496,
+          0.6713
+        ]
+      },
+      "worst_joint_minus_never": {
+        "value": 0.3609,
+        "ci95": [
+          -0.0154,
+          0.7992
+        ]
+      },
+      "dose_minus_never": {
+        "value": 0.1173,
+        "ci95": [
+          0.0478,
+          0.1897
+        ]
+      }
+    },
+    "capped": {
+      "removed": {
+        "value": 0.5233,
+        "ci95": [
+          0.3658,
+          0.6852
+        ]
+      },
+      "worst_joint_minus_never": {
+        "value": 0.2567,
+        "ci95": [
+          -0.0483,
+          0.601
+        ]
+      },
+      "dose_minus_never": {
+        "value": 0.1101,
+        "ci95": [
+          0.0427,
+          0.1821
+        ]
+      }
+    },
+    "capped_minus_self": {
+      "value": -0.0104,
+      "ci95": [
+        -0.0286,
+        0.0052
+      ]
+    },
+    "verdicts": {
+      "hc1": false,
+      "hc2": true,
+      "hc3": true,
+      "hc4": false
+    }
+  },
+  "g1": {
+    "fall_rate": {
+      "new": 0.2669,
+      "self": 0.5931,
+      "capped": 0.6048,
+      "never": 0.8372
+    },
+    "dose": {
+      "self": {
+        "mean": 1.3463,
+        "most": 10.5266
+      },
+      "capped": {
+        "mean": 1.3367,
+        "most": 7.5034
+      },
+      "never": {
+        "mean": 1.3735,
+        "most": 4.5655
+      }
+    },
+    "self": {
+      "removed": {
+        "value": 0.4281,
+        "ci95": [
+          0.3207,
+          0.549
+        ]
+      },
+      "worst_joint_minus_never": {
+        "value": 0.7059,
+        "ci95": [
+          0.2923,
+          1.2804
+        ]
+      },
+      "dose_minus_never": {
+        "value": -0.0272,
+        "ci95": [
+          -0.0812,
+          0.034
+        ]
+      }
+    },
+    "capped": {
+      "removed": {
+        "value": 0.4075,
+        "ci95": [
+          0.3036,
+          0.5267
+        ]
+      },
+      "worst_joint_minus_never": {
+        "value": 0.5529,
+        "ci95": [
+          0.2605,
+          0.928
+        ]
+      },
+      "dose_minus_never": {
+        "value": -0.0368,
+        "ci95": [
+          -0.0848,
+          0.0113
+        ]
+      }
+    },
+    "capped_minus_self": {
+      "value": 0.0117,
+      "ci95": [
+        0.0007,
+        0.0247
+      ]
+    },
+    "verdicts": {
+      "hc1": false,
+      "hc2": true,
+      "hc3": false,
+      "hc4": true
+    }
+  }
+}

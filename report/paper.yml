@@ -1,0 +1,46 @@
+shadow:
+  type: article
+  title: "ShadowMimic: Frozen Proprioceptive Dynamics for Humanoid Motion Tracking and Structured Hardware Adaptation"
+  author: ["Jin, Fangcheng", "Wang, Yuqi", "Yuan, Xiaoze", "Yang, Guodong", "Zhang, Zhengtao", "Li, En", "Yu, Xinran", "Sun, Hongzheng", "Hui, Xiaolong", "Yang, Tianbo", "Liu, Boqian"]
+  date: 2026-12
+  url: https://arxiv.org/abs/2612.29589
+ura:
+  type: article
+  title: "URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes"
+  author: ["Jia, Haozhe", "Zhou, Yufan", "Peng, Chunlin", "Fan, Youcheng", "Zhang, Yuan", "Yue, Boyu", "Lu, Haofei", "Lin, Chenghuai", "Ma, Yuxuan", "Xu, Xudong", "Wang, Jilong", "Yi, Li", "Wang, He"]
+  date: 2026-12
+  url: https://arxiv.org/abs/2612.29055
+twin:
+  type: article
+  title: "ActuatorTwin: Physics-Guided Actuator Modeling for Sim-to-Real Transfer and Diagnosis"
+  author: ["Yuan, Chun", "He, Zhiyong", "Lu, Zixuan", "Huang, Yanjia", "Guo, Dewen", "He, Yumeng", "Zeng, Fanlian", "Jiang, Chenfanfu", "Yang, Yin"]
+  date: 2026-12
+  url: https://arxiv.org/abs/2612.10060
+ssio:
+  type: article
+  title: "SSIO: Self-Supervised Inertial Odometry"
+  author: ["Qiu, Yuheng", "Chen, Yutian", "Cort, Carlton", "Huang, Weison", "Zhao, Shibo", "Abbeel, Pieter", "Duan, Rocky", "Sreenath, Koushil", "Liu, C. Karen", "Sferrazza, Carmelo", "Geng, Junyi", "Scherer, Sebastian", "Shi, Guanya"]
+  date: 2026-10
+  url: https://arxiv.org/abs/2610.25988
+rma:
+  type: article
+  title: "RMA: Rapid Motor Adaptation for Legged Robots"
+  author: ["Kumar, Ashish", "Fu, Zipeng", "Pathak, Deepak", "Malik, Jitendra"]
+  date: 2021-07
+  url: https://arxiv.org/abs/2107.04034
+cully:
+  type: article
+  title: "Robots that can adapt like animals"
+  author: ["Cully, Antoine", "Clune, Jeff", "Tarapore, Danesh", "Mouret, Jean-Baptiste"]
+  date: 2015
+  page-range: 503-507
+  serial-number: { doi: "10.1038/nature14422" }
+  parent: { type: periodical, title: Nature, volume: 521 }
+bittencourt:
+  type: article
+  title: "Modeling and Experiment Design for Identification of Wear in a Robot Joint Under Load and Temperature Uncertainties Based on Friction Data"
+  author: ["Bittencourt, André Carvalho", "Axelsson, Patrik"]
+  date: 2014
+  page-range: 1694-1706
+  serial-number: { doi: "10.1109/tmech.2013.2293001" }
+  parent: { type: periodical, title: "IEEE/ASME Transactions on Mechatronics", volume: 19 }

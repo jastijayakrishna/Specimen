@@ -148,7 +148,7 @@ Of five pre-registered verdicts, each needing both walkers, three were met (the 
 
 ## 8. Limitations
 
-- **Simulation only.** No real robot was used. In the main test the twin and the robot share an engine; Section 6 makes the twin's settings wrong and then moves the robots to PhysX, which is still a simulator. The spread between units there is chosen, not measured on real robots.
+- **No fall was tested on a real robot.** Real recordings are used only to test the reading of wear (Section 10), and the wear in them is added by calculation. In the main test the twin and the robot share an engine; Section 6 makes the twin's settings wrong and then moves the robots to PhysX, which is still a simulator. The spread between units there is chosen, not measured on real robots.
 - **Three kinds of change.** Weaker motors, dry friction and payload. Section 9's wear is chosen, not measured. Encoder offsets, bent links, gear play and delay are not in the twin's parameters and are only partly caught (Section 6); heat, cable damage and sensor faults are untested.
 - **One push strength (1.25)** and flat ground; one walking policy per robot.
 - **The labels come from simulation** too. Whether simulated danger matches real danger is the open question that only hardware answers.
@@ -171,17 +171,53 @@ Knowing that a robot has become dangerous helps only if something can be done ab
 | The fleet's average reading, the same for every robot | 14 / 22 / 37 / 55 | 22 / 24 / 34 / 59 |
 | **Its own reading** | **14 / 18 / 26 / 37** | **22 / 20 / 24 / 33** |
 | Its true wear (motor strength and friction) | 14 / 20 / 32 / 43 | 22 / 19 / 21 / 30 |
-| Wear's extra falls removed by its own reading (95% interval) | 71% (64–77%) | 89% (83–97%) |
-| Its own reading against the fleet's, points | −10.9 (−14.4 to −7.1) | −13.5 (−17.7 to −9.3) |
+| Wear's extra falls removed by its own reading (95% interval over robots and pushes) | 71% (59–82%) | 89% (76–111%) |
+| Its own reading against the fleet's, points | −10.9 (−16.0 to −5.8) | −13.5 (−19.6 to −7.4) |
 
-All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results-resultsageingjson-ag1ag6-and-ag7-each-read-once-2026-12-22-all-seven-verdicts-met)). The seventh was added after the first six were read. The robots over-read their weakness, because some friction is taken for it, so they also corrected harder than the first "same for everyone" rival; that is why the G1's own reading beats its true wear. The rival in the table has the same strength joint by joint, and it still loses: what helps is each robot knowing which of its joints have worn.
+All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results-resultsageingjson-ag1ag6-and-ag7-each-read-once-2026-12-22-all-seven-verdicts-met)). The seventh was added after the first six were read. All robots shared the same 48 pushes, and the registered intervals left the luck of those pushes out; the intervals above include it. With them six verdicts still hold, and one does not on the H1: its own reading could be up to 5.4 points worse than its true wear, where 5 were allowed. The robots over-read their weakness, because some friction is taken for it, so they also corrected harder than the first "same for everyone" rival; that is why the G1's own reading beats its true wear. The rival in the table has the same strength joint by joint, and it still loses: what helps is each robot knowing which of its joints have worn.
 
-**Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though as a whole robot less than without the correction. The heat moves to the worn joints, though: at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. Heat does not speed up wear here, so whether that could wear a corrected joint out sooner is untested. Wear grows in a straight line and nothing breaks suddenly.
+**Without the reflex** the correction does the same job: robots with no push-recovery reflex go from 50 falls per 100 pushes when new to 63 (G1) and from 46 to 58 (H1) at 1.5 design lives if they correct their own wear, against 96 and 92 if they do not (78% of wear's falls removed on both).
 
-## 10. Related work
+**Limits.** The twin that decides after each reading whether a robot may stay in service is weak on the G1: 13 of the 37 times it keeps one, that robot falls at least 10 points more often than a new G1 (H1: 3 of 43). These robots are close to the line, and a stricter line does not separate them better. Worn motors run hotter (1.8 and 1.6 times a new robot's heat at the design life), though as a whole robot less than without the correction. The heat moves to the worn joints, though: at half the design life 27% (G1) and 64% (H1) of joints run hotter with the correction than without, the worst by 1.8 times. Nothing breaks suddenly.
 
-Fault detection and isolation for legged robots and joint-health-aware control are active areas (e.g. arXiv 2604.03397, 2606.25965, 2602.05596, 2610.41348), and identifying actuator and system parameters from data is now common (e.g. arXiv 2612.10060 on robot arms, 2612.25700 on humanoids). Model updating from ambient vibration and load rating of the updated model is standard practice for bridges. Fail-safe behaviour of humanoids is recognised as an open gap (arXiv 2608.02809), and humanoid safety standards (ISO 25785-1) are still drafts. Closest to this work, RAPT (arXiv 2602.01515) detects and diagnoses departures from nominal behaviour on a deployed humanoid, and Mungai, Prabhakaran and Grizzle (arXiv 2506.01141) predict an individual fall about a second ahead on Digit; neither asks how likely a robot that walks normally is to fall later. Friction and motor inertia have been identified on real legged robots, Digit (arXiv 2408.08830) and a B1 with an arm (arXiv 2602.16358), to improve control rather than to judge safety. What this study adds is narrower: a measurement of how often damage that raises fall risk passes a walk test, and a test of whether a twin identified from that walking can rank the hidden risk without any library of failures.
+### Six ways to wear out (Stages AH and AH2)
 
-## 11. Reproducing the results
+The rates of wear above are chosen, so Stage AH tries six kinds on 16 fresh robots each, every robot with its own pushes.
+
+![Falls at the end of the design life in six kinds of wear: a robot's own correction beats the fleet's average, which beats none, in all of them](worlds.png)
+
+A robot's own reading falls less than no correction and less than the fleet's average in all twelve cells ([results](notes.md#stage-ah-results-resultsageing-worldsjson-read-once-2026-12-23-ah2-and-ah3-met-ah1-and-ah4-missed)). Two verdicts were missed:
+
+- **One bad joint, G1: 49% of wear's falls removed, where half was needed.** The reading is right: in all 32 robots it names the bad joint at the first check (seen in the data, not a verdict set beforehand). But a G1 ankle with half its strength cannot push off hard enough, however it is asked. That joint needs repair.
+- **Heat.** If a joint wears faster the hotter its motor runs, the correction can feed on itself. On average joints wore 0.19 (G1) and 0.14 (H1) design lives more with it than without, and one G1 knee got 54.
+
+Stage AH2 tried to stop that runaway on 32 fresh robots per walker, by never asking a motor for more than twice its torque. It cost nothing in falls (+1.2 and −1.0 points) and did not work: a robot's most worn joint still got 0.55 (G1, 0.26 to 0.93) and 0.26 (H1, −0.05 to 0.60) design lives more than without a correction, where the upper end had to be 0.5. Three of its four verdicts were missed on at least one walker ([results](notes.md#stage-ah2-results-resultsageing-cappedjson-read-once-2026-12-23-only-hc2-met-on-both-walkers-the-runaway-is-not-fixed)). Robots told their exact wear ran away as well, so the reading is not to blame: where heat wears joints, keeping a worn joint at work wears it faster. It is a trade between falls now and wear later, and such a joint should be replaced. Such joints can be seen coming: at half of the design life the readings rank the joints that will end with more than two design lives of wear at an area under the curve of 0.92 and 0.93, and simply watching each motor's heat does it at 0.98, partly because heat drives wear in this world (exploratory).
+
+## 10. Reading wear from a real robot's signals (Stages RG, RG2 and RG3)
+
+Everything so far is simulated. Public recordings of three real G1s ([Open-IO/humanoid-g1-odometry](https://huggingface.co/datasets/Open-IO/humanoid-g1-odometry), CC BY 4.0, from Qiu et al., arXiv 2610.25988) hold what the reader needs: joint angles, speeds, motor-torque estimates and the pelvis IMU. They hold no known wear and no falls, so two things can be tested: how much wear the reader sees where there should be none, minutes after its first reading, and whether it finds wear that is added to the recording by calculation (the torque the motors would have been asked for, had they made the same motion with worn joints). Two robots were for practice; the third is the test.
+
+![Wear added to a real G1's signals against what the reader finds: close to the diagonal for friction, noisier for lost strength](real-g1.png)
+
+| Test robot, 43 checks of 40 s | As first registered | Repaired |
+|---|---|---|
+| False loss / friction at hips and knees, nothing added | 0.25 / 0.37 | 0.09 / 0.10 |
+| False friction at the ankles | 2.06 | 0.11 |
+| Added friction read back, correlation: hips and knees / ankles | 0.81 / 0.03 | 0.96 / 0.90 |
+| Added loss read back, correlation: hips and knees | 0.41 | 0.74 |
+| Wear's falls removed when simulated G1s correct from these readings | 20% (0–37%) | 49% (39–61%) |
+
+**It failed first.** All four verdicts of Stage RG were missed. The robot's very first recording has its torques and motion 35 ms out of step, and the first reading is kept for life. The repairs are to refuse a recording that is out of step by more than 20 ms, and to read the ankles only while their foot is in the air, where nothing else pushes on it. They were fixed before their results were read, but after this robot had been seen, so they are repairs and not a fresh test.
+
+**Still missed:** the correction was to remove at least half of wear's falls at the lower end of the interval. It removes about half, so the line is missed, twice. Simulated sensors reach 71% on the same robots and pushes. More walking would help: with 5 minutes instead of 40 s the false wear at hips and knees halves, and then stays, because what is left is the model's error (exploratory). A robot must also be its own reference: started from another robot's first reading, the false loss is three to four times larger.
+
+## 11. Related work
+
+
+Fault detection and isolation for legged robots and joint-health-aware control are active areas (e.g. arXiv 2604.03397, 2606.25965, 2602.05596, 2610.41348), and identifying actuator and system parameters from data is now common (e.g. arXiv 2612.10060 on robot arms, 2612.25700 on humanoids). Model updating from ambient vibration and load rating of the updated model is standard practice for bridges. Fail-safe behaviour of humanoids is recognised as an open gap (arXiv 2608.02809), and humanoid safety standards (ISO 25785-1) are still drafts. Closest to this work, RAPT (arXiv 2602.01515) detects and diagnoses departures from nominal behaviour on a deployed humanoid, and Mungai, Prabhakaran and Grizzle (arXiv 2506.01141) predict an individual fall about a second ahead on Digit; neither asks how likely a robot that walks normally is to fall later. Friction and motor inertia have been identified on real legged robots, Digit (arXiv 2408.08830) and a B1 with an arm (arXiv 2602.16358), to improve control rather than to judge safety. **Adapting to wear is not new.** ShadowMimic (arXiv 2612.29589) identifies actuator changes from a G1's own logs and retrains its motion tracker for them, and URA (arXiv 2612.29055) improves trackers on a healthy and a heavily used G1 from minutes of its experience. Both update a network for each robot and are judged by tracking or completed motions. Here the network stays as it is, each joint gets two numbers, and the measure is falls under pushes over a simulated working life, against a fleet-wide correction.
+
+What the study of hidden danger adds is narrower: a measurement of how often damage that raises fall risk passes a walk test, and a test of whether a twin identified from that walking can rank the hidden risk without any library of failures.
+
+## 12. Reproducing the results
 
 Every number above is rebuilt from saved trials by `pytest tests/test_rebuild.py` and checked on every push by CI. The simulations themselves are rerun with `python -m robot.twin` and `python -m robot.twin_mismatch --stage tm2` (about 2–5 hours each on a laptop CPU), but each reads the runs of earlier stages from `data/`, which is not in the repository; [reproduce.md](reproduce.md) gives the order. The lab notebook, [notes.md](notes.md), holds every stage's pre-registration, result and diagnosis in the order they were run, failures included.

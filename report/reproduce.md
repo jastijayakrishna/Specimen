@@ -45,7 +45,7 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 8 | `python -m robot.fleet` | XF: a fleet of differing robots in PhysX (needs `uv sync --group physx`) |
 | 9 | `python -m robot.ageing` | AG: PhysX robots that wear out and correct for it (needs step 1 and the `physx` group) |
 | 10 | `python -m robot.real_g1` | RG, RG2, RG3: the reader on recordings of real G1s, and simulated robots that correct from it (needs step 9 and the data below) |
-| 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing (needs step 1) |
+| 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction (needs step 1) |
 
 Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour.
 

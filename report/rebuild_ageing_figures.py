@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
 from PIL import Image
 
 from robot import ageing as ag
@@ -88,7 +89,7 @@ def worlds() -> Any:
         ax.set_xlim(0, 100)
         ax.grid(axis="x", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
-    marks = [plt.Line2D([], [], ls="", marker=m, ms=s, color=c, mec=c if m == "|" else "white", mew=1.5) for m, s, c in (("|", 13, INK), ("o", 9, OWN), ("o", 6, FLEET), ("o", 9, NONE))]
+    marks = [Line2D([], [], ls="", marker=m, ms=s, color=c, mec=c if m == "|" else "white", mew=1.5) for m, s, c in (("|", 13, INK), ("o", 9, OWN), ("o", 6, FLEET), ("o", 9, NONE))]
     fig.legend(marks, ["when new", "corrects its own wear", "same correction for every robot", "no correction"], loc="outside upper center", ncols=4, frameon=False, fontsize=9)
     fig.supxlabel("Falls per 100 hard pushes at the end of the design life", fontsize=10, color=INK)
     return fig
