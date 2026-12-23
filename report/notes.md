@@ -3160,3 +3160,37 @@ The cap costs almost nothing and helps a little: the most worn joint of all got 
 **The diagnosis after Stage AH was wrong in the main.** It blamed the reader for taking friction for weakness. So I let the same 64 robots correct for their exact true wear (exploratory, not a stage). Joints ran away just the same: up to 11 design lives on both walkers, a robot's most worn joint 0.54 (±0.5, G1) and 0.54 (±0.6, H1) more than without a correction, and 60 and 44 falls per 100 pushes. If heat wears joints, then keeping a worn joint at work wears it faster, however well its wear is known. **No further try:** no better reading can fix this, and holding back by heat gives the falls back (the pilot of Stage AH2). It is a trade between falls now and wear later.
 
 **What the robot can do is say so early (exploratory, same runs, *capped*).** At half of the design life, lost strength plus friction as read ranks the joints that will end with more than two design lives of wear (30 of 384 on the G1, 18 of 320 on the H1) at an area under the curve of 0.92 and 0.93, where chance is 0.5. The joint read as most worn at that age is the one that ends worst in 44% (G1) and 62% (H1) of robots, where chance is 8% and 10%. **But plain motor heat warns better:** the heat of each motor at that age, over its heat when new, ranks the same joints at 0.98 on both walkers. That is partly built in, since heat is what wears joints in this world. So the reading has no special merit as a warning here, and a registered test in the same world would say little about real robots. Not run.
+
+## Stage AR: does a robot need to read its wear at all? (`ageing_rivals.py`), fixed before it ran, 2026-12-23
+
+**Not a small increment:** it attacks the main claim. A control engineer would not identify anything; they would make the joints stiffer, or add an integral term that cancels whatever torque is missing. If either does as well, reading the wear is not needed.
+
+**Practice** (10 throwaway robots a walker, 32 pushes each, seeds from 180,000,000 and 190,000,000), falls per push, new / at the design life:
+
+| | G1 | H1 |
+|---|---|---|
+| none | 0.275 / 0.631 | 0.231 / 0.722 |
+| true wear | 0.275 / 0.359 | 0.231 / 0.253 |
+| stiffer x1.15 | 0.303 / 0.556 | 0.250 / 0.559 |
+| stiffer x1.3 | 0.287 / 0.487 | 0.291 / 0.528 |
+| stiffer x1.5 | 0.369 / 0.406 | 0.306 / 0.497 |
+| stiffer x1.8 | 0.369 / 0.469 | 0.366 / 0.487 |
+| integral 0.5/s tau 0.5 | 0.244 / 0.631 | 0.247 / 0.741 |
+| integral 0.5/s tau 3.0 | 0.306 / 0.659 | 0.359 / 0.859 |
+| integral 1.5/s tau 0.5 | 0.303 / 0.584 | 0.287 / 0.756 |
+| integral 1.5/s tau 3.0 | 0.425 / 0.706 | 0.478 / 0.925 |
+| integral 4.0/s tau 0.5 | 0.497 / 0.637 | 0.569 / 0.822 |
+| integral 4.0/s tau 3.0 | 0.619 / 0.731 | 0.778 / 0.944 |
+
+"stiffer x1.5" asks every motor for 1.5 times its torque. "integral a/s tau b" adds a × kp × the integral of each joint's gap to its target, forgotten over b seconds, with anti-windup. Each rival gets its best setting, the one with the fewest falls at the design life over both walkers together: **1.5 times stiffer**, and **an integral term of 1.5/s forgotten over 0.5 s**.
+
+**Robots.** Stage AG's 24 a walker, its ages, temperatures and 48 pushes, so every arm is compared on the same pushes. Stage AG's arms have been read; the new arms have not run on them. **New arms**, all with the reflex: *stiffer* and *integral*, at every age and when new; *other*, the correction that the next robot in the list read at the same age.
+
+**Verdicts**, on both walkers, over the three worn ages, 95% intervals over robots and pushes:
+- **AR1:** *self* falls less than *stiffer* (upper end below 0).
+- **AR2:** *self* falls less than *integral*.
+- **AR3:** *self* falls less than *other*: it is the robot's own reading that helps, not any reading.
+
+Also reported: what *stiffer* and *integral* do to a new robot, and *other* against the fleet's average.
+
+**Expected:** AR2 met by far. The walker was trained with these gains, and its targets are not places it wants the joints to reach: the gap between target and angle is how it makes torque. An integral term takes that gap for an error and works against the walker. AR3 met. AR1 met on the H1, uncertain on the G1, where stiffness removed about two thirds of wear's falls in practice, but made new robots fall more. If AR1 is missed, the README must say that a stiffer G1 does as well when worn.
