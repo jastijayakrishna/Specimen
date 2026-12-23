@@ -112,10 +112,10 @@ def tracking_error(walker: Walker, command: np.ndarray) -> float:
     return float(np.linalg.norm(base_velocity[:2] - command[:2]))
 
 
-def realistic_walker(robot: str) -> tuple[Walker, float]:
-    """A walker with full training noise and estimated contact, and its calibrated gyro threshold."""
+def realistic_walker(robot: str, *, arms: bool = False) -> tuple[Walker, float]:
+    """A walker with full training noise and estimated contact, and its calibrated gyro threshold. arms (G1 only): its arms freed."""
     spec = read_json(SENSOR_STUDY)[robot]["both"]
-    walker = Walker(robot, noise=1)
+    walker = Walker(robot, noise=1, arms=arms)
     walker.estimate_contact(spec["contact_fit"]["indices"], spec["contact_fit"]["thresholds"])
     return walker, float(spec["calibration"]["gyro"])
 

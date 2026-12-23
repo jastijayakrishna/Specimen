@@ -3219,3 +3219,36 @@ Also reported: what *stiffer* and *integral* do to a new robot, and *other* agai
 - **An integral term is the wrong tool for a learned walker**, as expected: the gap between target and angle is how the walker makes torque, and the term works against it.
 - **A wrong reading is worse than an average one:** another robot's correction falls 7.6 (G1) and 7.8 (H1) points more than the fleet's average. So the gain comes from reading *this* robot, not from adding torque in general.
 - **Not shown:** the settings were chosen on 10 practice robots from the few in the table above. A walker *trained* with worn joints is a stronger rival than any of these and has not been tried.
+
+## Stage AM: can healthy arms make up for worn legs? (`arms.py`), fixed before it ran, 2026-12-23
+
+**Not a small increment:** every robot so far had its arms welded to its body, because Unitree's walker drives only the legs. People who are pushed throw out their arms, and lean on what still works when a leg does not. A robot has the same choice: repair the legs' torque (Stage AG), or let healthy arms do more. We found no work that asks this; learned arm motion on healthy humanoids exists (arXiv 2507.04140), and so do fault-tolerant legs (2602.05596, 2606.25965). Stage W had shown that a small network can learn to use a *new* G1's arms (104 to 69 falls in 1,021 pushes).
+
+**Practice** (12 throwaway G1s with their arms freed, 24 pushes each, seeds from 200,000,000), falls per push:
+
+| Arms during the 1.5 s after the alarm | New | Design life, uncorrected | Design life, legs corrected for their true wear |
+|---|---|---|---|
+| Still | 0.260 | 0.569 | 0.309 |
+| Stage W's network, trained on healthy robots | 0.167 | 0.524 | 0.240 |
+| Straight out by 0.5 rad | 0.219 | 0.559 | 0.319 |
+| ... 0.8 rad | 0.188 | 0.559 | 0.306 |
+| ... 1.2 rad | 0.201 | 0.521 | 0.312 |
+| ... 0.8 rad, to the end of the run | 0.184 | 0.566 | 0.288 |
+
+So the arms seem to help a new robot, hardly a worn one, and again a worn one whose legs are corrected. That is not yet fair to the arms: this network never saw a worn robot.
+
+**Robots.** 32 fresh G1s with their arms freed (Stage W's body: at rest the trained one), in PhysX, wearing as in Stage AG; the arms do not wear. Every robot has its own 48 pushes, the same in all its cells, when new and at the design life. Its reading comes from its own quiet walks with the arms held, by the unchanged reader, whose model has welded arms.
+
+**Cells.** Three states (*new*; *worn*, uncorrected; *corrected*, from its own reading) times four uses of the arms after the reflex's alarm: *still*; *out*, both arms straight out by 1.2 rad for 1.5 s, nothing sensed (the best of the four settings over the three columns above); *healthy*, Stage W's network; *trained*, that network trained further on worn, uncorrected G1s, so that the arms get their best chance to replace the correction.
+
+**Training.** Stage W's evolution strategy (population 48, 60 pushes a generation, 80 generations, step 0.05, rate 0.03), started from Stage W's network, in MuJoCo, on 800 other G1s aged 0.5 to 1.5 design lives without gear play, one push of 1.25 m/s each (seeds from 220,000,000). The first 200 validate every tenth generation and the starting network; the best is kept.
+
+**Verdicts**, 95% bootstrap intervals over robots, upper end below 0:
+- **AM1, arms add:** corrected robots fall less with *healthy* arms than with still ones.
+- **AM2, arms alone help:** worn, uncorrected robots fall less with *trained* arms than with still ones.
+- **AM3, legs first:** robots with corrected legs and still arms fall less than uncorrected ones with *trained* arms.
+- **AM4, it takes a learned move:** corrected robots fall less with *healthy* arms than with arms put straight out.
+
+Also reported: every other cell; whether the arms help more once the legs are corrected; the share of wear's falls each removes; Stage AG's main result again on these new robots; the power that legs and arms use in quiet walking with the arms held or swung by 0.2 rad with the gait (in practice swinging saved the legs nothing).
+
+**Expected:** AM1 and AM3 met. AM2 uncertain: training may find what the healthy network did not. AM4 uncertain; if missed, the simple move is the better engineering and will be called so. G1 only: Unitree's 10-joint H1 has no arm joints here.

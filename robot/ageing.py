@@ -100,7 +100,7 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
         def keep(w: Any, log: list[Any] = log) -> None:
             if correction is not None:
                 correction(w)
-            log.append((w.data.qpos.copy(), w.data.qvel.copy(), w.data.ctrl.copy()))
+            log.append((w.data.qpos[: 7 + n].copy(), w.data.qvel[: 6 + n].copy(), w.data.ctrl[:n].copy()))
 
         walker.observer = keep
         fell += st.walk((robot, condition, seed))["fell"]
@@ -146,9 +146,9 @@ def corrected(new: dict[str, Any], now: dict[str, Any], torque: list[float]) -> 
     return Correction(tuple(np.subtract(now["loss"], new["loss"]).tolist()), tuple((np.subtract(now["friction"], new["friction"]) * torque).tolist()))
 
 
-def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, int]) -> tuple[int, bool]:
+def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, int], arms: Callable[[Any, dict[str, Any], int], None] | None = None) -> tuple[int, bool]:
     """Whether the robot falls within the run after a push, with or without its correction and its recovery reflex, and whether its alarm
-    fired. A run whose alarm never fires is the same with and without the reflex."""
+    fired. A run whose alarm never fires is the same with and without the reflex. arms(walker, row, k): called after the k-th row since the alarm."""
     robot, condition, correction, reflex, seed = task
     walker = st.damaged(robot, condition)
     if st.worker.get("reflex", (None,))[0] != robot:
@@ -162,8 +162,12 @@ def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, 
             if fallen(row["height"], row["tilt"], walker.fall_height):
                 return 1, False
             if reflex and watch.fires(row):
-                rest = steps(run, move, row["felt_v"].copy(), command, HORIZON - run.row, observe=False)
-                return int(any(fallen(r["height"], r["tilt"], walker.fall_height) for r in rest)), True
+                for k, r in enumerate(steps(run, move, row["felt_v"].copy(), command, HORIZON - run.row, observe=arms is not None)):
+                    if fallen(r["height"], r["tilt"], walker.fall_height):
+                        return 1, True
+                    if arms is not None:
+                        arms(walker, r, k)
+                return 0, True
         return 0, False
     finally:
         walker.observer = None

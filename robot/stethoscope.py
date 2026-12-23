@@ -51,11 +51,12 @@ def conditions(robot: str, torque: list[float], base: int | None = None) -> list
 
 
 def damaged(robot: str, condition: dict[str, Any]) -> Any:
-    if worker.get("robot") != robot:
-        walker, _ = realistic_walker(robot)
+    key = (robot, condition.get("arms", False))         # arms: the G1's arms freed
+    if worker.get("robot") != key:
+        walker, _ = realistic_walker(robot, arms=key[1])
         m = walker.model
         dofs = m.jnt_dofadr[m.actuator_trnid[: walker.legs, 0]]
-        worker.update(robot=robot, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy(), mu=walker.friction,
+        worker.update(robot=key, walker=walker, dofs=dofs, friction=m.dof_frictionloss[dofs].copy(), default=walker.default.copy(), mu=walker.friction,
                       mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), gravity=m.opt.gravity.copy(), pose=(m.body_pos.copy(), m.body_quat.copy()),
                       physics=(m.dof_armature.copy(), m.dof_damping.copy(), m.geom_solref.copy(), int(m.opt.integrator), int(m.opt.cone)))
     w, dofs = worker["walker"], worker["dofs"]
