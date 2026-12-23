@@ -106,30 +106,29 @@ def train(kept: Checkpoint, torque: list[float], workers: int) -> list[float]:
         cases = [x for x in pool.map(case, tasks) if x is not None]
     rng, theta, history = np.random.default_rng([PRACTICE, 2]), np.array(read_json(HEALTHY)["theta"]), kept.rows.setdefault("training", [])
     with ProcessPoolExecutor(workers, initializer=ready, initargs=(cases,)) as pool:
-        def fitness(thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-            return spread(pool, workers, thetas, ids)
-
         if not history:
-            history.append({"generation": -1, "theta": theta.tolist(), "validation": float(fitness([theta], list(range(VALIDATION)))[0])})
+            history.append({"generation": -1, "theta": theta.tolist(), "validation": float(spread(pool, [theta], list(range(VALIDATION)))[0])})
         for g in range(GENERATIONS):
             batch, noise = rng.choice(np.arange(VALIDATION, len(cases)), BATCH, replace=False).tolist(), rng.normal(size=(POPULATION // 2, len(theta)))
             if g + 1 < len(history):                    # a resumed run draws what the saved generations drew
                 continue
             theta = np.array(history[-1]["theta"])
-            ranks = rankdata(fitness([theta + SIGMA * e for e in noise] + [theta - SIGMA * e for e in noise], batch)) / (POPULATION - 1)
+            ranks = rankdata(spread(pool, [theta + SIGMA * e for e in noise] + [theta - SIGMA * e for e in noise], batch)) / (POPULATION - 1)
             theta = theta + RATE / (POPULATION * SIGMA) * ((ranks[: POPULATION // 2] - ranks[POPULATION // 2 :]) @ noise)
             row: dict[str, Any] = {"generation": g, "theta": theta.tolist()}
             if (g + 1) % CHECK == 0:
-                row["validation"] = float(fitness([theta], list(range(VALIDATION)))[0])
+                row["validation"] = float(spread(pool, [theta], list(range(VALIDATION)))[0])
                 print("generation", g, row["validation"], flush=True)
             history.append(row)
             kept.save()
     return max((h for h in history if "validation" in h), key=lambda h: h["validation"])["theta"]
 
 
-def spread(pool: Executor, workers: int, thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
-    """Each network's mean score over the practice cases `ids`, dealt out among the workers."""
-    return np.concatenate([np.array(x) for x in pool.map(scored, [(thetas, ids[k::workers]) for k in range(workers) if ids[k::workers]])], axis=1).mean(1)
+def spread(pool: Executor, thetas: list[np.ndarray], ids: list[int]) -> np.ndarray:
+    """Each network's mean score over the practice cases `ids`, in small tasks, so that fast cores do not wait for slow ones."""
+    parts = [thetas[a : a + 6] for a in range(0, len(thetas), 6)]
+    rows = pool.map(scored, [(part, [i]) for i in ids for part in parts])
+    return np.mean([np.concatenate([next(rows) for _ in parts])[:, 0] for _ in ids], axis=0)
 
 
 def free(body: dict[str, Any]) -> dict[str, Any]:
