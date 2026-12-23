@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from robot.checkpoint import Checkpoint
+from robot.checkpoint import Checkpoint, read_json, write_json
 
 
 def test_interruption_reuses_completed_rows_and_rejects_another_plan(tmp_path: Path) -> None:
@@ -111,6 +111,29 @@ def test_resuming_with_changed_code_warns(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(checkpoint, "code", lambda: "other")
     with pytest.warns(UserWarning, match="was written with"):
         Checkpoint(path, {"protocol": 1})
+
+
+@pytest.mark.parametrize(("winerror", "times", "written"), [(32, 5, True), (32, 6, False), (None, 1, False)])
+def test_a_file_held_for_a_moment_by_another_program_is_written_and_any_other_refusal_is_not_hidden(
+        winerror: int | None, times: int, written: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path, replace, refused = tmp_path / "a.json", Path.replace, []
+
+    def held(source: Path, target: Path) -> Path:
+        if len(refused) < times:
+            refused.append(1)
+            error = PermissionError("held")
+            error.winerror = winerror  # type: ignore[attr-defined,assignment]
+            raise error
+        return replace(source, target)
+
+    write_json(path, {"a": 1})
+    monkeypatch.setattr(Path, "replace", held)
+    if written:
+        write_json(path, {"a": 2})
+    else:
+        with pytest.raises(PermissionError):
+            write_json(path, {"a": 2})
+    assert read_json(path) == {"a": 2 if written else 1} and [f.name for f in tmp_path.iterdir()] == ["a.json"]
 
 
 def test_the_workers_of_a_killed_run_end_with_it(tmp_path: Path) -> None:

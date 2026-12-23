@@ -39,6 +39,13 @@ def test_damage_the_twin_cannot_represent_changes_the_walk_and_leaves_with_the_r
     assert np.array_equal(healthy, walked("g1", rows=30)[1])
 
 
+def test_damage_is_felt_after_another_robot_was_simulated_in_the_same_process() -> None:
+    """The engine once kept the first G1 when an H1 had run in MuJoCo in between: a worn G1 then walked like a healthy one."""
+    healthy = walked("g1", rows=30)[1]
+    st.damaged("h1", {"kind": "healthy", "joint": None})
+    assert not np.array_equal(healthy, walked("g1", {"joint": 3, "kind": "play", "level": 0.05}, rows=30)[1])
+
+
 def test_an_engine_that_lacks_a_change_refuses_it() -> None:
     with pytest.raises(ValueError, match="PhysX only"):
         st.damaged("g1", {"kind": "play", "joint": 3, "faults": [{"joint": 3, "kind": "play", "level": 0.05}]})

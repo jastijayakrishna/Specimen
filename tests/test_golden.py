@@ -35,16 +35,16 @@ def test_stage_dv_damage_hidden_from_the_owner(robot: str, kind: str, level: flo
 def test_stage_ag_a_robot_reads_its_wear_and_is_pushed_with_and_without_its_correction(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("sapien")
     t = read_trials(ageing.TRIALS)[robot]
-    body, torque, saved = t["bodies"][0], t["torque"], t["lives"][0]
+    body, torque, saved = t["bodies"][1], t["torque"], t["lives"][1]
     monkeypatch.setattr(ageing, "CHECKS", ageing.CHECKS[:1])
     monkeypatch.setattr(ageing, "PUSHES", 6)
-    life = ageing.lived((robot, 0, body, torque))
-    assert life == {"robot": 0, "new": saved["new"]} | {k: [{**r, "loss": tuple(r["loss"]), "friction": tuple(r["friction"])} for r in saved[k][:2]] for k in ("self", "never")}
-    worn = ageing.aged(body, 1.0, torque, np.random.default_rng([ageing.BASE[robot], 0, 102]))
+    life = ageing.lived((robot, 1, body, torque))
+    assert life == {"robot": 1, "new": saved["new"]} | {k: [{**r, "loss": tuple(r["loss"]), "friction": tuple(r["friction"])} for r in saved[k][:2]] for k in ("self", "never")}
+    worn = ageing.aged(body, 1.0, torque, np.random.default_rng([ageing.BASE[robot], 1, 102]))
     for arm in ("reflex", "self", "bare", "fleet"):
         z = ageing.fleet_reading(t["lives"], 1.0) if arm == "fleet" else ageing.correction("self" if arm == "bare" else arm, body, 1.0, torque, saved)
-        for name, falls in ageing.tried((robot, 0, worn, 1.0, arm, z)).items():
-            assert falls == t["falls"][name][0][2][:6], name
+        for name, falls in ageing.tried((robot, 1, worn, 1.0, arm, z)).items():
+            assert falls == t["falls"][name][1][2][:6], name
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])
@@ -63,8 +63,8 @@ def test_stage_ah_wear_that_feeds_on_heat(robot: str, monkeypatch: pytest.Monkey
     world, torque = list(ageing_worlds.WORLDS).index("heat"), read_trials(ageing.TRIALS)[robot]["torque"]
     t, base = read_trials(ageing_worlds.TRIALS)[robot]["heat"], ageing_worlds.BASE[robot] + 1_000_000 * world
     monkeypatch.setattr(ageing_worlds, "CHECKS", ageing_worlds.CHECKS[:2])
-    life = ageing_worlds.lived((robot, 0, t["bodies"][0], torque, "heat", base, {"self": 1.0, "never": None}))
-    assert json.loads(json.dumps(life)) == {"robot": 0} | {k: t["lives"][0][k][:2] for k in ("self", "never")}
+    life = ageing_worlds.lived((robot, 1, t["bodies"][1], torque, "heat", base, {"self": 1.0, "never": None}))
+    assert json.loads(json.dumps(life)) == {"robot": 1} | {k: t["lives"][1][k][:2] for k in ("self", "never")}
     assert t["bodies"][0] == ageing_worlds.life(np.random.default_rng([base, 1]), robot, torque, base, "heat")
 
 

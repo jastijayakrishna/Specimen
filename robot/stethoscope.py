@@ -82,7 +82,7 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
             bend(w.model, int(w.model.jnt_bodyid[w.model.actuator_trnid[f["joint"], 0]]), f["level"], f["direction"])
     if w.play and condition.get("engine") is None:
         raise ValueError("gear play is simulated in PhysX only")
-    w.advance = mujoco.mj_step if condition.get("engine") is None else engine(robot)  # type: ignore[attr-defined]
+    w.advance = mujoco.mj_step if condition.get("engine") is None else engine()  # type: ignore[attr-defined]
     mujoco.mj_setConst(w.model, w.data)  # type: ignore[attr-defined]  # MuJoCo's constants derived from the masses, as changed (the data is reset after)
     return w
 
@@ -98,11 +98,11 @@ def bend(m: Any, body: int, angle: float, direction: float) -> None:
     m.body_quat[body] = new
 
 
-def engine(robot: str) -> Any:
-    """The PhysX robot's step function, one engine per process and robot; imported here because PhysX is an optional dependency."""
-    if worker.get("engine", (None,))[0] != robot:
+def engine() -> Any:
+    """The PhysX robot's step function, one engine per walker; imported here because PhysX is an optional dependency."""
+    if worker.get("engine", (None,))[0] is not worker["walker"]:
         from robot.physx import PhysX
-        worker["engine"] = (robot, PhysX(worker["walker"]).advance)
+        worker["engine"] = (worker["walker"], PhysX(worker["walker"]).advance)
     return worker["engine"][1]
 
 

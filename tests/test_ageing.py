@@ -1,5 +1,7 @@
 """The ageing robot: it reads its own wear right, its correction gives back what wear took, and its push runs are the study's own."""
 
+from types import SimpleNamespace
+
 import numpy as np
 
 from robot import ageing as ag
@@ -29,6 +31,14 @@ def test_a_correction_restores_the_torque_of_a_weak_motor_up_to_its_old_current_
         walker.data.ctrl[:12] = asked
         ag.Correction((0.5,) * 12, (0.0,) * 12)(walker)
         assert np.allclose(walker.data.ctrl[:12], given)
+
+
+def test_a_correction_keeps_each_joint_to_its_own_limit() -> None:
+    limit = np.array([[-99.0, 99.0], [-4.0, 5.0], [-2.0, 3.0]])                  # the first row is the pelvis's
+    for asked, given in (([9.0, 9.0], [5.0, 3.0]), ([-9.0, -9.0], [-4.0, -2.0])):
+        data = SimpleNamespace(ctrl=np.array(asked), qvel=np.zeros(8), time=0.0)
+        ag.Correction((0.0, 0.0), (0.0, 0.0))(SimpleNamespace(data=data, legs=2, torque_limit=limit, model=SimpleNamespace(opt=SimpleNamespace(timestep=0.002))))
+        assert data.ctrl.tolist() == given
 
 
 def test_a_push_run_falls_as_the_study_s_alarm_and_response_do() -> None:
