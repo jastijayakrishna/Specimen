@@ -18,7 +18,7 @@ from scipy.optimize import linprog
 from scipy.sparse import coo_matrix, vstack
 
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import RESULTS
 from robot.stages import identify as idf
@@ -93,7 +93,7 @@ def fitted(rows: np.ndarray, legs: int, torque: np.ndarray) -> dict[str, Any]:
 def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     robot, c, condition, base = task
     walker, rows = st.damaged(robot, condition), []
-    torque = np.array(read_json(st.ROOT / f"{robot}.json")["plan"]["torque"])
+    torque = np.array(st.quiet_torques(robot))
     for i in range(idf.WALKS):
         walker.observer = Observer(walker, robot)
         run = build_episode(walker, base + 100_000 + 100 * c + i, None, True)
@@ -113,7 +113,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         conds = idf.conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-free-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": idf.WALKS}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)

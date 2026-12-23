@@ -22,7 +22,7 @@ git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658ba
 ```bash
 uv run --no-sync python -m pytest                      # unit tests, and the saved results rebuilt from their trials
 uv run --no-sync python -m pytest -m "not slow"        # with the simulation tests, as CI runs it
-uv run --no-sync python -m pytest -m slow              # saved pushes simulated again: each must give its archived outcome exactly
+uv run --no-sync python -m pytest -m slow              # robots of every headline stage walked, read and pushed again: each must give its archived outcome exactly (about 10 minutes)
 ```
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke`.
@@ -31,7 +31,7 @@ The README's charts and video rebuild from the same saved trials: `python report
 
 ## Rerun the safety study
 
-The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. Rerunning the simulations needs every earlier stage's runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:
+The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. **The ageing study (steps 9 and 11) runs from a clean clone.** Steps 2 to 8 need the earlier stages' runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:
 
 | Step | Command | Stages |
 |---|---|---|
@@ -43,9 +43,9 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 6 | `python -m robot.twin` | TW2: the twin |
 | 7 | `python -m robot.twin_mismatch --stage tm2` (then `tp2`, `tx-fit`, `tx-sim`) | the twin on a wrong model and wrong physics |
 | 8 | `python -m robot.fleet` | XF: a fleet of differing robots in PhysX (needs `uv sync --group physx`) |
-| 9 | `python -m robot.ageing` | AG: PhysX robots that wear out and correct for it (needs step 1 and the `physx` group) |
+| 9 | `python -m robot.ageing` | AG: PhysX robots that wear out and correct for it (needs only the `physx` group) |
 | 10 | `python -m robot.real_g1` | RG, RG2, RG3: the reader on recordings of real G1s, and simulated robots that correct from it (needs step 9 and the data below) |
-| 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction (needs step 1) |
+| 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction (needs only the `physx` group) |
 
 Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour.
 

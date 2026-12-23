@@ -68,7 +68,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
 def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
-        conds = mx.conditions(robot, read_json(st.ROOT / f"{robot}.json")["plan"]["torque"], BASE[robot], SINGLE)
+        conds = mx.conditions(robot, st.quiet_torques(robot), BASE[robot], SINGLE)
         plan = {"robot": robot, "base": BASE[robot], "conditions": conds, "pushes": st.PUSHES, "walks": st.WALKS}
         tasks = [(robot, c, cond, c == 0 or cond["joint"] is not None, BASE[robot]) for c, cond in enumerate(conds)]
         rows = Checkpoint(st.ROOT / f"pairs-{robot}.json", plan).collect_in("rows", tasks, st.record, workers)

@@ -75,7 +75,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
 def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         conds = conditions(robot, torque)
         plan = {"robot": robot, "base": BASE[robot], "conditions": conds, "pushes": st.PUSHES, "walks": st.WALKS}
         tasks = [(robot, c, cond, c == 0 or cond["joint"] is not None, BASE[robot]) for c, cond in enumerate(conds)]

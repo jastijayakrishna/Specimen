@@ -168,7 +168,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         conds = conditions(torque, BASE[robot])
         rows = Checkpoint(st.ROOT / f"identify-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": conds, "walks": WALKS, "every": EVERY}).collect_in(
             "rows", [(robot, c, cond, BASE[robot]) for c, cond in enumerate(conds)], identified, workers)

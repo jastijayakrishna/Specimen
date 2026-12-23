@@ -1,0 +1,69 @@
+"""The numbers written by hand in the README and the paper are those of the saved results."""
+
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from robot import ageing, ageing_worlds, fleet, real_g1, twin
+from robot import stethoscope as st
+from robot.checkpoint import read_json, read_trials
+from robot.paths import ROOT
+from robot.stats import at_least
+
+
+def text(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").replace("*", "").split())
+
+
+def pc(x: float) -> int:
+    return int(100 * x + 0.5 + 1e-9)
+
+
+def kept_though_dangerous(t: dict[str, Any]) -> tuple[int, int]:
+    """Robot-ages the twin keeps in service, and how many of them fall at least DANGER more often than new robots."""
+    twins, falls = np.array(t["twins"]["self"], float).mean(2) - np.mean(t["twin_new"]), np.array(t["falls"]["self"], float).mean(2)
+    serving = np.cumprod(~at_least(twins, st.DANGER), axis=1).astype(bool)
+    return int(at_least(falls[:, 1:] - np.mean([f[0] for f in t["falls"]["reflex"]]), st.DANGER)[serving].sum()), int(serving.sum())
+
+
+def ranked(t: dict[str, Any]) -> float:
+    """The twin's Spearman with danger, unrounded: 0.83498 saved as 0.835 was once quoted as 0.84."""
+    s = twin.sample(t)
+    return twin.rho(twin.predicted(t["twin_falls"], t["twin_chance"], t["no_fit"])[s["ids"]], s["delta"][s["ids"]])
+
+
+def test_the_readme_and_the_paper_quote_the_results() -> None:
+    ag, ah, cap, rg, xf = (read_json(p) for p in (ageing.OUT, ageing_worlds.OUT, ageing_worlds.OUT2, real_g1.OUT, fleet.OUT))
+    ranks = {robot: ranked(t) for robot, t in read_trials(twin.TRIALS2).items()}
+    g, h, back = ag["g1"], ag["h1"], rg["rg3"]["read_back"]
+    rate = {arm: [[pc(x) for x in r["fall_rate"][arm]] for r in (g, h)] for arm in g["fall_rate"]}
+    kept = kept_though_dangerous(read_trials(ageing.TRIALS)["g1"])
+    readme, paper = text(ROOT / "README.md"), text(ROOT / "report" / "paper.typ")
+    self, none, fleets = rate["self"], rate["reflex"], rate["fleet"]
+    assert none[0][2] == none[1][2]
+    for quote in (f"robots fall on {self[0][2]}% (G1) and {self[1][2]}% (H1) of hard pushes instead of {none[0][2]}%",
+                  f"without correction they climb to {none[0][3]} and {none[1][3]}, with each robot correcting its own wear to {self[0][3]} and {self[1][3]}",
+                  f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at the hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
+                  f"({pc(rg['rg3']['removed']['all joints']['value'])}%), against {pc(g['removed']['self']['value'])}% with simulated sensors",
+                  f"at {ranks['h1']:.2f} (H1) and {ranks['g1']:.2f} (G1)", f"it still reaches {xf['h1']['known']['spearman']['twin']['rho']:.2f} and {xf['g1']['known']['spearman']['twin']['rho']:.2f}",
+                  f"In {kept[0]} of the {kept[1]} cases"):
+        assert quote in readme, quote
+    walks = [[r[k][-1]["walks_fell"] for r in (g, h)] for k in ("checks_never", "checks_self")]
+    for quote in (f"drop by {pc(g['removed']['self']['value'])}% (Unitree G1) and {pc(h['removed']['self']['value'])}% (H1)",
+                  f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
+                  f"from {none[0][0]} to {none[0][2]} in 100 (G1) and from {none[1][0]} to {none[1][2]} (H1)", f"fall on {self[0][2]} and {self[1][2]}.", f"it leaves {fleets[0][2]} and {fleets[1][2]}.",
+                  f"fell in {walks[0][0]} and {walks[0][1]} of {ageing.ROBOTS * ageing.EACH} walks, corrected ones in {walks[1][0]} and {walks[1][1]}",
+                  f"({pc(ah['g1']['one bad joint']['removed']['fleet']['value'])}% of wear's falls removed on the G1)",
+                  f"removes {pc(ah['h1']['one bad joint']['removed']['self']['value'])}% on the H1 but {pc(ah['g1']['one bad joint']['removed']['self']['value'])}% on the G1",
+                  f"readings remove {pc(g['removed']['self']['value'])}% on the same robots, and correcting for the true wear {pc(g['removed']['perfect']['value'])}%", f"in {kept[0]} of {kept[1]} cases", f"(Spearman {ranks['h1']:.2f} and {ranks['g1']:.2f},",
+                  f"one G1 knee got {ah['g1']['heat']['dose']['self']['most']:.0f}"):
+        assert quote in paper, quote
+    assert pc(g["removed"]["bare"]["value"]) == pc(h["removed"]["bare"]["value"])                      # "on both robots"
+    assert all(r[w][k]["ci95"][1] < 0 for r in (ah["g1"], ah["h1"]) for w in ageing_worlds.WORLDS for k in ("self_minus_none", "self_minus_fleet"))      # "in all twelve cases"
+    assert max(abs(r["capped_minus_self"]["value"]) for r in cap.values()) < 0.02                      # the cap "cost nothing in falls"
+    for robot in ("g1", "h1"):                                                                         # "in all 32 robots the reader named the bad joint at the first check"
+        t = read_trials(ageing_worlds.TRIALS)[robot]["one bad joint"]
+        for body, life in zip(t["bodies"], t["lives"], strict=True):
+            first, bad = life["self"][0], int(np.argmax(body["wear"]["strength"]))
+            assert int(np.argmax(first["loss"])) == bad == int(np.argmax(np.array(first["friction"]) / st.quiet_torques(robot)))

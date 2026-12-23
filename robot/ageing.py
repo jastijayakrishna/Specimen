@@ -22,7 +22,7 @@ from robot import identify_sensed as sn
 from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
 from robot import twin as tw
-from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.core import HORIZON, GyroAlarm, build_episode, knob, realistic_walker, steps
 from robot.paths import RESULTS
 from robot.stats import above, at_least
@@ -300,7 +300,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("g1", "h1"):
-        torque, rng, ages = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"], np.random.default_rng([BASE[robot], 1]), (0.0, *PUSHED)
+        torque, rng, ages = st.quiet_torques(robot), np.random.default_rng([BASE[robot], 1]), (0.0, *PUSHED)
         bodies = [life(rng, robot, torque, BASE[robot] + c) for c in range(ROBOTS)]
         kept = Checkpoint(st.ROOT / f"ageing-{robot}.json", {"robot": robot, "bodies": bodies, "torque": torque, "checks": CHECKS, "pushed": PUSHED, "pushes": [PUSHES, TWIN_PUSHES]})
         lives = kept.collect_in("lives", [(robot, c, b, torque) for c, b in enumerate(bodies)], lived, workers)

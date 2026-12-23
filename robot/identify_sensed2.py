@@ -23,7 +23,7 @@ from scipy.ndimage import gaussian_filter1d
 
 from robot import identify_sensed as sn
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.core import HORIZON, realistic_walker
 from robot.paths import RESULTS
 from robot.stages import identify as idf
@@ -114,7 +114,7 @@ def identified(task: tuple[str, int, dict[str, Any], int]) -> dict[str, Any]:
     walker = st.damaged(robot, condition)
     n = walker.legs
     prepared(robot, walker)
-    torque = np.array(read_json(st.ROOT / f"{robot}.json")["plan"]["torque"])
+    torque = np.array(st.quiet_torques(robot))
     records = {probe: [sn.walked(walker, base + 100_000 + 100 * c + 50 * probe + i, probe) for i in range(idf.WALKS)] for probe in (False, True)}
     out = {"condition": c, "fell": {str(p): sum(len(r["qpos"]) < HORIZON * DECIMATION for r in recs) for p, recs in records.items()}}
     for noise, probe in configs():
@@ -183,7 +183,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         conds = idf.conditions(torque, BASE[robot])
         everyone = conds + [{"kind": "healthy", "joint": None, "level": 1.0}] * CALIBRATION
         rows = Checkpoint(st.ROOT / f"identify-sensed2-{robot}.json", {"robot": robot, "base": BASE[robot], "conditions": everyone, "walks": idf.WALKS}).collect_in(

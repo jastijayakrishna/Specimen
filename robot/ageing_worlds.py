@@ -15,7 +15,7 @@ import numpy as np
 
 from robot import ageing as ag
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
+from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.paths import RESULTS
 from robot.stats import at_least
 
@@ -121,7 +121,7 @@ def run(workers: int) -> None:
     trials: dict[str, Any] = {robot: {} for robot in BASE}
     for w, world in enumerate(WORLDS):
         for robot in BASE:
-            torque, base = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"], BASE[robot] + 1_000_000 * w
+            torque, base = st.quiet_torques(robot), BASE[robot] + 1_000_000 * w
             rng = np.random.default_rng([base, 1])
             bodies = [life(rng, robot, torque, base + c, world) for c in range(ROBOTS)]
             kept = Checkpoint(st.ROOT / f"ageing-worlds-{robot}-{w}.json", {"robot": robot, "world": world, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES})
@@ -164,7 +164,7 @@ def run_capped(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in BASE:
-        torque, base = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"], BASE[robot] + 1_000_000 * len(WORLDS)
+        torque, base = st.quiet_torques(robot), BASE[robot] + 1_000_000 * len(WORLDS)
         rng = np.random.default_rng([base, 1])
         bodies = [life(rng, robot, torque, base + c, "heat") for c in range(ROBOTS2)]
         kept = Checkpoint(st.ROOT / f"ageing-capped-{robot}.json", {"robot": robot, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES, "capped": CAPPED})

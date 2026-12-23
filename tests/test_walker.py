@@ -1,10 +1,13 @@
 """Tests of the humanoid walker. Run from the repo root with python -m pytest -q."""
 
+from pathlib import Path
+
 import mujoco
 import numpy as np
 import pytest
 
 from robot.core import START
+from robot.paths import GYM
 from robot.walker import (
     ARM_JOINTS,
     CTRL_HZ,
@@ -13,13 +16,16 @@ from robot.walker import (
     FALL_TILT,
     H1_FALL_HEIGHT,
     NOISE,
+    PINNED,
     Episode,
+    NoWalkers,
     Walker,
     body_inertia,
     config,
     episode,
     fallen,
     observation,
+    verify,
 )
 
 
@@ -267,3 +273,17 @@ def test_a_restored_state_meets_the_same_sensor_noise_again() -> None:
     again = [run.step() for _ in range(saved_at, len(original["q"]))]
     assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
     assert not np.array_equal(episode(Walker(), 3, "push", 2.0)["q"], original["q"])        # and without noise it is another run
+
+
+def test_another_version_of_unitree_s_files_or_none_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(NoWalkers, match="README"):
+        verify(tmp_path)
+    verify()
+    for name in PINNED:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes((GYM / name).read_bytes())
+    verify(tmp_path)
+    changed = tmp_path / "deploy/pre_train/h1/motion.pt"
+    changed.write_bytes(changed.read_bytes()[:-1])
+    with pytest.raises(ValueError, match="not the version"):
+        verify(tmp_path)

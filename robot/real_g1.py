@@ -21,7 +21,7 @@ from robot import ageing as ag
 from robot import identify_sensed as sn
 from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
 from robot.paths import DATA, RESULTS
 from robot.stats import above, at_least
 from robot.walker import SIM_DT
@@ -165,7 +165,7 @@ def staged(kept: Checkpoint, part: str, of: dict[str, list[dict[str, np.ndarray]
 
 
 def main(workers: int) -> None:
-    torque, aged = np.array(read_json(st.ROOT / "g1.json")["plan"]["torque"]), read_trials(ag.TRIALS)["g1"]
+    torque, aged = np.array(st.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]
     kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
     paths = {robot: sorted(p for p in LOGS.glob(f"{start}*") if p.is_dir()) for robot, start in WALKING.items()}
     with ProcessPoolExecutor(min(workers, 14)) as pool:

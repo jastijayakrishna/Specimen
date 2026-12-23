@@ -113,7 +113,7 @@ def analysed(robot: str, conds: list[dict[str, Any]], rows: list[dict[str, Any]]
 def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
-        conds = conditions(robot, read_json(st.ROOT / f"{robot}.json")["plan"]["torque"])
+        conds = conditions(robot, st.quiet_torques(robot))
         plan = {"robot": robot, "base": BASE[robot], "conditions": conds, "pushes": st.PUSHES, "walks": st.WALKS}
         tasks = [(robot, c, cond, c >= st.HEALTHY or c == 0, BASE[robot]) for c, cond in enumerate(conds)]
         rows = Checkpoint(st.ROOT / f"benign-{robot}.json", plan).collect_in("rows", tasks, st.record, workers)

@@ -1,6 +1,7 @@
 """Atomic JSON persistence and resumable checkpoints for deterministic research runs."""
 
 import gzip
+import hashlib
 import json
 import sys
 import tempfile
@@ -84,6 +85,12 @@ def unthrottled() -> None:
             warnings.warn("could not turn off power throttling: this pool may run on the efficiency cores only", stacklevel=1)
 
 
+def code() -> str:
+    """A fingerprint of the robot code, line endings aside."""
+    files = sorted(Path(__file__).parent.rglob("*.py"), key=lambda f: f.relative_to(Path(__file__).parent).as_posix())
+    return hashlib.sha256(b"".join(f.read_bytes().replace(b"\r\n", b"\n") for f in files)).hexdigest()[:12]
+
+
 class Checkpoint:
     """Resumable JSON checkpoint storing a frozen protocol plan and per-cohort row lists."""
 
@@ -91,7 +98,7 @@ class Checkpoint:
         self.path = path
         self.plan = json.loads(json.dumps(plan, allow_nan=False))
         self.rows: dict[str, list[Any]] = {}
-        self.made: dict[str, Any] | None = {"simulation": SIMULATION, "mujoco": version("mujoco"), "numpy": np.__version__}
+        self.made: dict[str, Any] | None = {"simulation": SIMULATION, "mujoco": version("mujoco"), "numpy": np.__version__, "code": code()}
         if path.exists():
             saved = read_json(path)
             if saved["plan"] != self.plan:

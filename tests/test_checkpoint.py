@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -87,3 +88,16 @@ def test_checkpoints_record_their_code_version_and_refuse_stale_rows(tmp_path: P
     with pytest.warns(UserWarning, match="predates"):
         rows = Checkpoint(path, {"protocol": 1}).collect("rows", range(3), abs)
     assert rows == [0, 1, 2] and "made" not in json.loads(path.read_text())
+
+
+def test_resuming_with_changed_code_warns(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from robot import checkpoint
+
+    path = tmp_path / "run.json"
+    Checkpoint(path, {"protocol": 1}).collect("rows", range(3), abs)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        Checkpoint(path, {"protocol": 1})
+    monkeypatch.setattr(checkpoint, "code", lambda: "other")
+    with pytest.warns(UserWarning, match="was written with"):
+        Checkpoint(path, {"protocol": 1})

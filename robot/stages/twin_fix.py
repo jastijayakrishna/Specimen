@@ -165,7 +165,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         calibration = tm.fits(robot, "exact", workers)[tw.TEST :]
         c = curve(robot, torque, calibration, workers)
         s = tw.sample(t_tw[robot])

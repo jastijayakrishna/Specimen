@@ -16,7 +16,7 @@ from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
 from robot import twin as tw
 from robot import twin_baselines as tb
-from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
 from robot.core import HORIZON, build_episode
 from robot.paths import RESULTS
 from robot.stages import healthy_baseline as hb
@@ -207,7 +207,7 @@ def run(workers: int) -> None:
     trials: dict[str, Any] = {}
     counts = {"healthy": CALIBRATION + HEALTHY} | KNOWN | FOREIGN
     for robot in ("h1", "g1"):
-        base, torque = BASE[robot], read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        base, torque = BASE[robot], st.quiet_torques(robot)
         units = fleet(robot, torque, base, counts)
         plan = {"robot": robot, "units": units}
         screen = [base + 100_000 + i for i in range(4 * WALKS)]

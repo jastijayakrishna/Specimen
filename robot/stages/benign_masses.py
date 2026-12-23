@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, write_json
 from robot.paths import RESULTS
 from robot.stages import benign as bv
 from robot.stages import mixed_faults as mx
@@ -33,7 +33,7 @@ def conditions(robot: str, torque: list[float]) -> list[dict[str, Any]]:
 def run(workers: int) -> None:
     result = {}
     for robot in ("h1", "g1"):
-        conds = conditions(robot, read_json(st.ROOT / f"{robot}.json")["plan"]["torque"])
+        conds = conditions(robot, st.quiet_torques(robot))
         plan = {"robot": robot, "base": BASE[robot], "conditions": conds, "pushes": st.PUSHES, "walks": st.WALKS}
         tasks = [(robot, c, cond, c >= st.HEALTHY or c == 0, BASE[robot]) for c, cond in enumerate(conds)]
         rows = Checkpoint(st.ROOT / f"benign-masses-{robot}.json", plan).collect_in("rows", tasks, st.record, workers)

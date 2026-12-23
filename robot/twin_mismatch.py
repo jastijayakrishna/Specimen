@@ -86,7 +86,7 @@ def fitted(task: tuple[str, int, dict[str, Any], list[float], str]) -> dict[str,
 def fits(robot: str, model: str, workers: int) -> list[dict[str, Any]]:
     """Every Stage SN2 robot's raw fit with `model` (the 240 test robots, then the 6 calibration ones), checkpointed per model."""
     saved = read_json(st.ROOT / f"identify-sensed2-{robot}.json")
-    everyone, torque = saved["plan"]["conditions"], read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+    everyone, torque = saved["plan"]["conditions"], st.quiet_torques(robot)
     return Checkpoint(st.ROOT / f"twin2-fits-{model}-{robot}.json", {"robot": robot, "model": wrong(robot, model), "conditions": everyone}).collect_in(
         "fits", [(robot, c, cond, torque, model) for c, cond in enumerate(everyone)], fitted, workers)
 

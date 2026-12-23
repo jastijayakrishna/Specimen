@@ -39,7 +39,7 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 ![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
 
-5. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.84 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
+5. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
 
 ## What it cannot do yet
 
@@ -57,8 +57,10 @@ The write-up explains [each failure and its cause](report/is-this-robot-still-sa
 Every test's goal was written down and committed **before** it ran, failed tests stay in the [lab notebook](report/notes.md), and the reported results are rebuilt from saved trials by the test suite on every push.
 
 ```bash
+git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym      # Unitree's own walkers
+git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658bac64f254b7d2d4b
 uv sync --locked --group physx
-uv run python -m pytest          # needs Unitree's walking policies: see the setup guide
+uv run --no-sync python -m pytest
 ```
 
 [Setup and full reruns](report/reproduce.md) · [Corrections to earlier numbers](ERRATUM.md)

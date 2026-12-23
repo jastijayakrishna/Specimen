@@ -5,9 +5,11 @@ with the numbers of its configs/g1.yaml or h1.yaml: 500 Hz physics, PD torques a
 The clone is expected in data/humanoid/unitree_rl_gym. CPU only.
 """
 
+import hashlib
 import warnings
 import xml.etree.ElementTree as ET
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import mujoco
@@ -39,8 +41,38 @@ ARM_JOINTS = ("shoulder", "elbow", "wrist")
 ARM_KP, ARM_KD = 40.0, 2.0      # PD gains that hold the freed G1 arms
 
 
+# SHA-256 of every file of Unitree's repository that a simulation depends on, line endings made \n in the text ones.
+PINNED = {
+    "deploy/deploy_mujoco/configs/g1.yaml": "73044e7d355c61915695c16d6e09eb3efef46eec1e3d708fd3eb9157dfe3bbbb",
+    "deploy/pre_train/g1/motion.pt": "cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d",
+    "resources/robots/g1_description/scene.xml": "482d49902ca2b9fdc49d84ef5d8779fa69d66bc53ef440b4bf50079d1bac9995",
+    "resources/robots/g1_description/g1_12dof.xml": "747ede40aa726b7352bae8353e95d0d0f908cec2257a27cbd78bc6e5a2d5a314",
+    "resources/robots/g1_description/g1_23dof_rev_1_0.xml": "8ca62fcccdca91a431ca04f1a42f9c2fda241fdd5e13411168dc82de00f978de",
+    "deploy/deploy_mujoco/configs/h1.yaml": "4e509fa63fda52e38d21d9f1924b7c0d6bf9dfd1c2d9b94450b7f6e7ca281329",
+    "deploy/pre_train/h1/motion.pt": "44a0fbceb81f3877833ae9a398d039bea1759cb0d3c8188181013885f70589eb",
+    "resources/robots/h1/scene.xml": "88ffcccad2c5df71a7472b4b30ec7e4ea06e045efc6b4e11ccd8bebc2848f0b3",
+    "resources/robots/h1/h1.xml": "2bee8abddbf4bc093bcdb2266c7139cd1c78e279bf65f7ee9fde41fe599900d4",
+}
+
+
+class NoWalkers(FileNotFoundError):
+    """Unitree's files have not been downloaded."""
+
+
+def verify(folder: Path = GYM) -> None:
+    """Refuse to simulate on missing files, or on any but the pinned ones: another policy or body would change every number without an error."""
+    for name, digest in PINNED.items():
+        path = folder / name
+        if not path.is_file():
+            raise NoWalkers(f"{path} is missing: download Unitree's walkers with the two git commands in README.md")
+        data = path.read_bytes()
+        if hashlib.sha256(data if path.suffix == ".pt" else data.replace(b"\r\n", b"\n")).hexdigest() != digest:
+            raise ValueError(f"{path} is not the version this study used: check out the commit given in README.md")
+
+
 @lru_cache(maxsize=4)
 def _load_config(robot: str) -> dict[str, Any]:
+    verify()
     return yaml.safe_load((GYM / f"deploy/deploy_mujoco/configs/{robot}.yaml").read_text(encoding="utf-8"))
 
 

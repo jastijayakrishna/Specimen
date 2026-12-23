@@ -8,7 +8,7 @@ An outside audit of this repository on 2026-12-21 found three code errors and se
 |---|---|---|
 | **Stale mass constants (C1).** After a payload or mass change, MuJoCo's constants derived from the masses (`body_subtreemass`, constraint and actuator weights) kept their unloaded values. | Loaded robots were simulated with part of their physics unloaded. The push used the unloaded mass, so every push was a fixed force per walker; that is now the explicit convention. | Robots with a fault and no load: nothing, bit for bit. Loaded robots: a few pushes of 160. Rerun as Stage TW2: one H1 payload-and-fault robot drops below the danger line (Δ 0.106 → 0.081). |
 | **Rounding at the threshold (C2).** 16 more falls in 160 is 0.09999999999999998 in floating point and failed `Δ ≥ 0.10`. | Robots exactly on the danger line were labelled safe. | Recorded results regenerated from saved runs. Finding 1 on the H1: 36 of 63 (57%) → 39 of 66 (59%). Stage MX's single-fault test on the H1 no longer passes (13 of 17, 76%, against an 80% bar). |
-| **A simulator-only quantity in the identification (C3).** The "sensed" identification subtracted the floating base's dry-friction force (`efc_force`), which no real robot measures. | The twin was fitted with one input a real robot does not have. | Rerun without it as Stage TW2: Spearman with true danger 0.85 → 0.84 (H1), 0.89 → 0.87 (G1); every pre-set verdict still met. |
+| **A simulator-only quantity in the identification (C3).** The "sensed" identification subtracted the floating base's dry-friction force (`efc_force`), which no real robot measures. | The twin was fitted with one input a real robot does not have. | Rerun without it as Stage TW2: Spearman with true danger 0.85 → 0.83 (H1), 0.89 → 0.87 (G1); every pre-set verdict still met. |
 
 Smaller fixes, none of which changed a recorded result: a missing value can no longer pass a verdict; non-finite states count as falls; a failed fit gives no fit; trial files are written atomically and reject NaN; tied fitness gives no update in the evolution strategy; training state saves both random generators atomically.
 
@@ -18,7 +18,7 @@ Stages TW, TM and TP were rerun with all three fixes, on the same robots and see
 
 | | Before | After |
 |---|---|---|
-| Twin, exact model: Spearman H1 / G1 | 0.85 / 0.89 | 0.84 / 0.87; all four verdicts still met |
+| Twin, exact model: Spearman H1 / G1 | 0.85 / 0.89 | 0.83 / 0.87; all four verdicts still met |
 | Twin, exact model: precision of a flag | 59% / 51% | 55% / 52% |
 | Twin, wrong masses and floor: Spearman | 0.84 / 0.89 | 0.83 / 0.87; all three verdicts still met |
 | Twin, wrong physics as well: Spearman | 0.81 / 0.76 | 0.81 / 0.78 |
@@ -48,3 +48,7 @@ Added: the healthy fall rate (47% and 46%), that the 24 healthy robots are one m
 ## Checked and unchanged
 
 Benjamini-Hochberg correction over each walker's robots removes one hidden-fragility label per walker (59.1% → 58.5% on the H1, 86.0% → 85.9% on the G1) and none of the twin's.
+
+## Third check, 2026-12-23
+
+- **A number rounded twice.** The twin's Spearman with danger on the H1 is 0.83498. It was saved as 0.8350 and then quoted as 0.84; it is 0.83, and is corrected here, in the README, the write-up and the paper. No verdict depends on it. A test now compares the numbers quoted in the README and the paper with the saved trials.

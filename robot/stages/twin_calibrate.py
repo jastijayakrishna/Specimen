@@ -14,7 +14,7 @@ from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
 from robot import twin as tw
 from robot import twin_mismatch as tm
-from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
+from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
 from robot.paths import RESULTS
 
 OUT, TRIALS = RESULTS / "twin-calibrate.json", RESULTS / "twin-calibrate-trials.json.gz"
@@ -44,7 +44,7 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
-        torque = read_json(st.ROOT / f"{robot}.json")["plan"]["torque"]
+        torque = st.quiet_torques(robot)
         healthy = {"kind": "healthy", "joint": None, "level": 1.0}   # as Stage SN2's calibration robots
         m = st.damaged(robot, healthy).model
         trials[robot] = {}

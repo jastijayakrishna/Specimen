@@ -1,23 +1,28 @@
 name: Research artifact
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"          # weekly: a download or runner that has changed is noticed without a push
 
 permissions:
   contents: read
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: astral-sh/ruff-action@v3
-        with:
-          args: "check robot report tests"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
       - uses: actions/checkout@v4
         with:
           repository: unitreerobotics/unitree_rl_gym
@@ -25,8 +30,12 @@ jobs:
           path: data/humanoid/unitree_rl_gym
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.12.9"
+          python-version: "3.11"
       - run: uv sync --locked --group physx
-      - uses: jakebailey/pyright-action@v2
+      - run: uv run --no-sync ruff check
+      - run: uv run --no-sync pyright
       - run: uv run --no-sync python -m pytest -m "not slow" -q
       - run: uv run --no-sync python report/rebuild_safety_figure.py --output "${RUNNER_TEMP}/safety.png"
       - run: uv run --no-sync python report/rebuild_ageing_figures.py --output "${RUNNER_TEMP}"

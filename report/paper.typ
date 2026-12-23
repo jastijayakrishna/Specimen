@@ -123,7 +123,7 @@ No public recording comes with known wear, so we test what can be tested. The re
 
 = What does not work
 
-*Knowing when to stop.* A simulated twin worn as read, pushed in the robot's place, was meant to say when a robot should leave service. It ranks the danger of single faults well (Spearman 0.84 and 0.87, in a companion #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/is-this-robot-still-safe.md")[write-up]), but corrected robots differ little from each other, and there it is weak: in 13 of 37 cases in which it kept a worn G1 in service, that robot already fell at least 10 points more often than new ones. Twins built from each robot's own reading did no better, and neither did one told almost the whole truth.
+*Knowing when to stop.* A simulated twin worn as read, pushed in the robot's place, was meant to say when a robot should leave service. It ranks the danger of single faults well (Spearman 0.83 and 0.87, in a companion #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/is-this-robot-still-safe.md")[write-up]), but corrected robots differ little from each other, and there it is weak: in 13 of 37 cases in which it kept a worn G1 in service, that robot already fell at least 10 points more often than new ones. Twins built from each robot's own reading did no better, and neither did one told almost the whole truth.
 
 *Our first intervals were too narrow.* All robots shared the same pushes, which the registered intervals ignored. The intervals here include the luck of the pushes. With them, one of our seven registered verdicts on the working life, that correcting from a robot's own reading comes within 5 points of correcting for its true wear, no longer holds on the H1.
 

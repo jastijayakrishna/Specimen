@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 from scipy.stats import binomtest, spearmanr
 
-from robot.checkpoint import Checkpoint, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json
 from robot.core import HORIZON, build_episode, realistic_walker
 from robot.paths import DATA, RESULTS
 from robot.stats import at_least, compare, flag_rule
@@ -134,6 +134,11 @@ def physics(m: Any, legs: int, p: dict[str, float]) -> None:
     m.dof_damping[dofs] = p["damping"]
     m.geom_solref[:, 0] = p["contact"]
     m.opt.integrator, m.opt.cone = mujoco.mjtIntegrator.mjINT_IMPLICITFAST, mujoco.mjtCone.mjCONE_ELLIPTIC  # type: ignore[attr-defined]
+
+
+def quiet_torques(robot: str) -> list[float]:
+    """Each leg joint's mean |torque| in healthy quiet walking (N m), as this stage measured it: the unit of friction in every later stage."""
+    return read_json(OUT)[robot]["plan"]["torque"]
 
 
 def quiet_torque(task: tuple[str, int]) -> np.ndarray:
