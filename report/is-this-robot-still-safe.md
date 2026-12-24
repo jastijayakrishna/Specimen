@@ -187,7 +187,20 @@ All seven verdicts were met on both walkers ([results](notes.md#stage-ag-results
 | Another robot's reading | 30% (18–42%) | 25% (6–42%) |
 | **Its own reading** | **71% (59–82%)** | **89% (76–111%)** |
 
-Stiffness is a serious rival once a robot is worn, but it takes a new G1 from 14 to 31 falls per 100 pushes. The integral term fails because a learned walker leaves a gap between target and angle on purpose: that gap is how it makes torque, and the term works against it. All three fall more than the robot's own reading, with intervals clear of zero on both walkers. A walker trained on worn robots would be a stronger rival, and has not been tried.
+Stiffness is a serious rival once a robot is worn, but it takes a new G1 from 14 to 31 falls per 100 pushes. The integral term fails because a learned walker leaves a gap between target and angle on purpose: that gap is how it makes torque, and the term works against it. All three fall more than the robot's own reading, with intervals clear of zero on both walkers.
+
+**Why not train one controller on worn robots?** That is what a robot company would do. Stage WR trains Unitree's whole G1 network further with PPO on 216,000 practice robots, each worn in its own way and pushed as in the test, then gives it Stage AG's robots and pushes ([results](notes.md#stage-wr-results-g1-resultsretrainedjson-read-once-2026-12-24-all-three-verdicts-met)).
+
+![Falls over a G1's life under Unitree's controller, one trained on worn robots, one correcting its own wear, and both together](trained.png)
+
+| Falls per 100 pushes, G1, at 0 / 0.5 / 1 / 1.5 design lives | |
+|---|---|
+| Unitree's walker, no correction | 14 / 30 / 61 / 88 |
+| Trained further on worn robots | 5 / 12 / 37 / 77 |
+| Unitree's walker, its own reading | 14 / 18 / 26 / 37 |
+| **Trained, with its own reading** | **4 / 11 / 14 / 23** |
+
+All three verdicts were met: training helps worn robots (−17.4 points, −20.9 to −14.2), the reading helps more over the three worn ages (−15.0 against the trained walker, −21.5 to −8.5), and it still helps the trained walker (−26.0, −32.1 to −20.1). But the reading does not win at every age: on new robots and at half of the design life the trained walker falls less, by 9.0 and 6.3 points. Training teaches a robot to catch itself; it does not tell the robot which joints have gone weak, or give them their torque back. In MuJoCo, where it was trained, the trained walker loses to the reading as well. The training is one run with about a tenth of the steps in Unitree's own recipe, and it was still improving when it stopped, so a longer one would be a stronger rival.
 
 **Do healthy arms help?** Every robot above has its arms welded on, because Unitree's controller drives only the legs. Stage AM frees the G1's arms, which do not wear, on 32 new robots ([results](notes.md#stage-am-results-resultsarmsjson-read-once-2026-12-24-three-of-four-verdicts-met-am4-missed)):
 

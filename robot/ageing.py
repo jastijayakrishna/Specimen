@@ -247,7 +247,7 @@ def served(twins: np.ndarray, falls: np.ndarray) -> dict[str, Any]:
     return {"served": round(float(serving.mean()), 4), "falls": round(float(falls[serving].mean()), 4) if serving.any() else None}
 
 
-def intervals(falls: dict[str, Any]) -> Any:
+def intervals(falls: dict[str, Any], digits: int = 4) -> Any:
     """A function that gives a statistic of the fall rates (by arm: robots x ages) with two 95% bootstrap intervals: over robots, as every
     verdict was registered, and over robots and pushes. The robots share their pushes, so only the second covers the luck of the pushes."""
     f = {arm: np.array(x, float) for arm, x in falls.items()}
@@ -258,8 +258,8 @@ def intervals(falls: dict[str, Any]) -> Any:
 
     def interval(value: Any) -> dict[str, Any]:
         both = [value(r, p) for r, p in zip(luck, picks, strict=True)]
-        return {"value": round(float(value(rate, everyone)), 4), "ci95": np.quantile([value(rate, p) for p in picks], [0.025, 0.975]).round(4).tolist(),
-                "ci95_with_pushes": np.quantile(both, [0.025, 0.975]).round(4).tolist()}
+        return {"value": round(float(value(rate, everyone)), digits), "ci95": np.quantile([value(rate, p) for p in picks], [0.025, 0.975]).round(digits).tolist(),
+                "ci95_with_pushes": np.quantile(both, [0.025, 0.975]).round(digits).tolist()}
 
     return interval
 

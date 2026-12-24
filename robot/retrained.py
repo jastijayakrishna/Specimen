@@ -291,13 +291,13 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"quiet_walks": {k: {"fell": int(sum(x["fell"] for x in v)), "error": round(float(np.mean([x["error"] for x in v])), 4)} for k, v in t["walks"].items()}, "gyro": t["gyro"],
                            "training": {"kept": t["kept"], "validation": [[h["iteration"], h["validation"], h["falls"]] for h in t["history"] if "validation" in h]}}
     for name, f in (("physx", falls), ("mujoco", t["home"])):
-        interval = ag.intervals(f)
+        interval = ag.intervals(f, 6)
 
         def gap(a: str, b: str, ages: slice, interval: Any = interval) -> dict[str, Any]:
             return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
 
         worn, new = slice(1, None), slice(0, 1)
-        out[name] = {"fall_rate": {arm: np.mean(np.array(x, float), (0, 2)).round(4).tolist() for arm, x in f.items()}, "removed": {arm: interval(ag.removed(arm)) for arm in f if arm != "reflex"},
+        out[name] = {"fall_rate": {arm: np.mean(np.array(x, float), (0, 2)).round(6).tolist() for arm, x in f.items()}, "removed": {arm: interval(ag.removed(arm)) for arm in f if arm != "reflex"},
                      "trained_minus_reflex": gap("trained", "reflex", worn), "self_minus_trained": gap("self", "trained", worn), "trained_minus_reflex_new": gap("trained", "reflex", new)}
         if "both" in f:
             out[name] |= {"both_minus_trained": gap("both", "trained", worn), "both_minus_self": gap("both", "self", worn)}

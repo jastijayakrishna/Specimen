@@ -31,7 +31,7 @@ The README's charts and video rebuild from the same saved trials: `python report
 
 ## Rerun the safety study
 
-The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. **The ageing study (steps 9 and 11 to 13) runs from a clean clone.** Steps 2 to 8 need the earlier stages' runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:
+The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.py`. **The ageing study (steps 9 and 11 to 14) runs from a clean clone.** Steps 2 to 8 need the earlier stages' runs in `data/humanoid/stethoscope/`, which are not in the repository (each stage checkpoints there and resumes). In order, each reading the ones before it:
 
 | Step | Command | Stages |
 |---|---|---|
@@ -48,8 +48,9 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 11 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction (needs only the `physx` group) |
 | 12 | `python -m robot.ageing_rivals` | AR: stiffer joints, an integral term and another robot's reading on step 9's robots (needs only the `physx` group) |
 | 13 | `python -m robot.arms` | AM: G1s with their arms freed, legs corrected or not (needs only the `physx` group) |
+| 14 | `python -m robot.retrained --robot g1` | WR: Unitree's walker trained further on worn robots, on step 9's robots (needs only the `physx` group) |
 
-Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour, step 12 about 75 minutes, step 13 about 6 hours.
+Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour, step 12 about 75 minutes, step 13 about 6 hours, step 14 about 7.5 hours (its training is only repeatable to rounding, so the trained weights are kept in `results/retrained-trials.json.gz`).
 
 Step 10 reads the recordings of three real G1s (843 MB, CC BY 4.0, Qiu et al., arXiv 2610.25988) and MuJoCo Menagerie's G1, each pinned to one commit:
 

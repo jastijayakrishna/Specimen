@@ -3299,3 +3299,27 @@ Also reported: new robots' falls, how well each walker follows its command in qu
 ## Stage AG, one more number (exploratory, computed from its saved trials on 2026-12-24)
 
 How much more wear does a corrected robot carry? At 1.5 design lives robots correcting from their own reading fall on 37% (G1) and 33% (H1) of the pushes. Uncorrected ones fall that often already at 0.62 and 0.64 design lives, on straight lines between the ages pushed. So they carry **2.4 times (G1, 2.0–3.1) and 2.3 times (H1, 2.1–2.8) the wear at equal falls** (`wear_carried` in `results/ageing.json`; intervals over robots and pushes). This is not a number of hours: how fast real joints wear is unknown.
+
+## Stage WR results, G1 (`results/retrained.json`), read once, 2026-12-24: all three verdicts met
+
+| Falls per 100 pushes at 0 / 0.5 / 1 / 1.5 lives | In PhysX | At home in MuJoCo, no gear play |
+|---|---|---|
+| Unitree's walker, no correction (Stage AG) | 14 / 30 / 61 / 88 | 7 / 17 / 49 / 82 |
+| Unitree's walker, its own reading (Stage AG) | 14 / 18 / 26 / 37 | 6 / 9 / 16 / 29 |
+| Walker trained on worn robots | 5 / 12 / 37 / 77 | 2 / 5 / 22 / 62 |
+| Both: the trained walker with its own reading | **4 / 11 / 14 / 23** | not run |
+
+| Over the three worn ages, points (95% interval over robots and pushes) | PhysX | MuJoCo |
+|---|---|---|
+| **WR1** trained − no correction | −17.4 (−20.9 to −14.2): met | −19.6 (−23.4 to −16.1) |
+| **WR2** own reading − trained | −15.0 (−21.5 to −8.5): met | −11.6 (−17.9 to −4.9) |
+| **WR3** both − trained | −26.0 (−32.1 to −20.1): met | |
+| Both − own reading | −10.9 (−14.6 to −7.2) | |
+
+- **The rival is real.** Training halved the falls on practice robots it had not seen (37.5% to 19.0% of 400), hardly changed how well the walker follows its command (error 0.092 to 0.099 m/s), and made even new robots fall less (−9.1 points, −14.0 to −4.5).
+- **There is a crossover (by age, exploratory).** Training is better on a new robot (own reading − trained +9.0 points, 4.2 to 14.1) and at half of the design life (+6.3, 1.5 to 11.6). Reading is better at the design life (−11.4, −20.2 to −2.8) and far better beyond it (−40.0, −50.9 to −29.3). WR2 averages these ages; reading does not win at every one.
+- **They do different jobs.** Training makes the walker better at catching itself; it cannot give a joint back torque that the walker does not know is missing. The trained walker falls less with its reading in all 24 robots, mostly from the design life on (−23.4 and −53.4 points at 1 and 1.5; −1.1, −6.3 to 4.7, at 0.5).
+- **The reader did not need changing** for a walker it had never seen: added friction is read at a correlation of 0.97, 0.96 and 0.91 at the three ages, lost strength at 0.88, 0.83 and 0.86, as with Unitree's walker.
+- **It is not the simulator.** At home, where it was trained, the trained walker still loses to the reading.
+
+**Limits of this comparison.** The kept network is the last one, so training had not finished, and more would make the rival stronger. Unitree's own recipe (4,096 robots × 24 steps × 10,000 iterations) uses about ten times as many steps as this further training. It is one training run, from one seed. The memory had to learn wear on top of Unitree's weights; a walker trained from nothing on worn robots, or one told its own reading as an input, is untried. The H1 has not run yet.

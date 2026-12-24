@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, real_g1, twin
+from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, real_g1, retrained, twin
 from robot import stethoscope as st
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
@@ -57,6 +57,10 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
     for quote in (f"carries {g['wear_carried']['value']:.1f} times (G1) or {h['wear_carried']['value']:.1f} times (H1) the wear",
                   f"alone removed {am['worn, trained']}% of the falls that wear adds, correcting the legs {am['corrected, still']}%, and both together {am['corrected, trained']}%"):
         assert quote in readme, quote
+    wr = read_json(retrained.OUT)["g1"]["physx"]
+    old = {arm: [pc(x) for x in wr["fall_rate"][arm]] for arm in ("trained", "both")}
+    assert f"Trained on worn robots: {old['trained'][0]} when new, {old['trained'][3]} at the end. Correcting its own wear: {self[0][0]} and {self[0][3]}. Both: {old['both'][0]} and {old['both'][3]}" in readme
+    assert [t < s for t, s in zip(old["trained"], self[0], strict=True)] == [True, True, False, False]        # "better on new and half-worn G1s"; from the design life on the reading
     assert stiff_new > 2 * none[0][0] and ar["h1"]["removed"]["integral"]["ci95_with_pushes"][1] < 0       # "more than twice as often", "adds falls on the H1"
     walks = [[r[k][-1]["walks_fell"] for r in (g, h)] for k in ("checks_never", "checks_self")]
     for quote in (f"drop by {pc(g['removed']['self']['value'])}% (Unitree G1) and {pc(h['removed']['self']['value'])}% (H1)",
@@ -65,7 +69,7 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
                   f"fell in {walks[0][0]} and {walks[0][1]} of {ageing.ROBOTS * ageing.EACH} walks, corrected ones in {walks[1][0]} and {walks[1][1]}",
                   f"({pc(ah['g1']['one bad joint']['removed']['fleet']['value'])}% of wear's falls removed on the G1)",
                   f"removes {pc(ah['h1']['one bad joint']['removed']['self']['value'])}% on the H1 but {pc(ah['g1']['one bad joint']['removed']['self']['value'])}% on the G1",
-                  f"readings remove {pc(g['removed']['self']['value'])}% on the same robots, and correcting for the true wear {pc(g['removed']['perfect']['value'])}%", f"in {kept[0]} of {kept[1]} cases", f"(Spearman {ranks['h1']:.2f} and {ranks['g1']:.2f},",
+                  f"readings remove {pc(g['removed']['self']['value'])}% on the same robots.", f"in {kept[0]} of {kept[1]} cases", f"(Spearman {ranks['h1']:.2f} and {ranks['g1']:.2f},",
                   f"take a new G1 from {none[0][0]} to {stiff_new} falls in 100", f"one G1 knee got {ah['g1']['heat']['dose']['self']['most']:.0f}"):
         assert quote in paper, quote
     assert pc(g["removed"]["bare"]["value"]) == pc(h["removed"]["bare"]["value"])                      # "on both robots"

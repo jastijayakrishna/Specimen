@@ -15,11 +15,14 @@ from PIL import Image
 from robot import ageing as ag
 from robot import ageing_worlds as aw
 from robot import real_g1 as rg
+from robot import retrained as wr
 from robot.checkpoint import read_json, read_trials
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 NONE, FLEET, OWN = "#f47230", "#8a8a8a", "#257de0"
 LINES = (("reflex", "No correction", NONE, "-"), ("fleet", "Same correction\nfor every robot", FLEET, (0, (4, 2))), ("self", "Each robot corrects\nits own wear", OWN, "-"))
+TRAINED, BOTH = "#8a5cd6", "#0f8a5f"
+RIVALS = (("reflex", "Unitree's\ncontroller", NONE, "-"), ("trained", "Trained on\nworn robots", TRAINED, (0, (4, 2))), ("self", "Unitree's, corrects\nits own wear", OWN, "-"), ("both", "Both", BOTH, "-"))
 NAMES = (("g1", "Unitree G1"), ("h1", "Unitree H1"))
 
 
@@ -30,23 +33,38 @@ def plain(ax: Any, title: str) -> None:
     ax.tick_params(axis="y", length=0)
 
 
+def ageing(ax: Any, name: str, falls: dict[str, Any], lines: Any) -> None:
+    """Falls over a robot's life, one named line for each arm."""
+    ages, interval = 100 * np.array([0, *ag.PUSHED]), ag.intervals(falls)
+    for arm, label, color, dash in lines:
+        at = [interval(lambda x, p, arm=arm, k=k: 100 * x[arm][p, k].mean()) for k in range(len(ages))]
+        mean, (lo, hi) = [x["value"] for x in at], np.transpose([x["ci95_with_pushes"] for x in at])
+        ax.fill_between(ages, lo, hi, color=color, alpha=0.14, lw=0)
+        ax.plot(ages, mean, color=color, lw=2, ls=dash, marker="o", ms=7, mec="white", mew=1.5)
+        ax.text(155, mean[-1], f"{mean[-1]:.0f}  {label}", va="center", fontsize=9, color=INK, linespacing=1.15)
+    plain(ax, name)
+    ax.set_xticks(ages, ["new", "50%", "100%", "150%"])
+    ax.set_xlim(-5, 218)
+    ax.set_ylim(0, 100)
+    ax.hlines(range(20, 101, 20), -5, 152, color=GRID, lw=0.8, zorder=0)
+    ax.spines["bottom"].set_bounds(-5, 152)
+
+
+def rivals() -> Any:
+    fig, ax = plt.subplots(figsize=(5.4, 3.5), layout="constrained")
+    falls = read_trials(ag.TRIALS)["g1"]["falls"]
+    ageing(ax, NAMES[0][1], {arm: falls[arm] for arm in ("reflex", "self")} | read_trials(wr.TRIALS)["g1"]["falls"], RIVALS)
+    ax.set_xlim(-5, 225)
+    ax.set_ylabel("Falls per 100 hard pushes", color=INK)
+    ax.set_xlabel("Share of the design life used", color=INK, x=0.33)
+    return fig
+
+
 def life() -> Any:
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), sharey=True, layout="constrained")
-    trials, ages = read_trials(ag.TRIALS), 100 * np.array([0, *ag.PUSHED])
+    trials = read_trials(ag.TRIALS)
     for ax, (robot, name) in zip(axes, NAMES, strict=True):
-        interval = ag.intervals(trials[robot]["falls"])
-        for arm, label, color, dash in LINES:
-            at = [interval(lambda x, p, arm=arm, k=k: 100 * x[arm][p, k].mean()) for k in range(len(ages))]
-            mean, (lo, hi) = [x["value"] for x in at], np.transpose([x["ci95_with_pushes"] for x in at])
-            ax.fill_between(ages, lo, hi, color=color, alpha=0.14, lw=0)
-            ax.plot(ages, mean, color=color, lw=2, ls=dash, marker="o", ms=7, mec="white", mew=1.5)
-            ax.text(155, mean[-1], f"{mean[-1]:.0f}  {label}", va="center", fontsize=9, color=INK, linespacing=1.15)
-        plain(ax, name)
-        ax.set_xticks(ages, ["new", "50%", "100%", "150%"])
-        ax.set_xlim(-5, 218)
-        ax.set_ylim(0, 100)
-        ax.hlines(range(20, 101, 20), -5, 152, color=GRID, lw=0.8, zorder=0)
-        ax.spines["bottom"].set_bounds(-5, 152)
+        ageing(ax, name, trials[robot]["falls"], LINES)
     axes[0].set_ylabel("Falls per 100 hard pushes", color=INK)
     fig.supxlabel("Share of the design life used", fontsize=10, color=INK)
     return fig
@@ -111,7 +129,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})
-    for name, draw in (("ageing", life), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
+    for name, draw in (("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
         draw().savefig(args.output / f"{name}.png", dpi=200, facecolor="white")
 
 
