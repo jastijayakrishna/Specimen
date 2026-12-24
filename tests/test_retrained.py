@@ -1,5 +1,7 @@
 """The walker trained on worn robots: its copy is Unitree's network, its episodes are Stage AG's, and PPO's sums are right."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import torch
@@ -14,6 +16,20 @@ def test_advantages_are_what_was_paid_beyond_what_was_expected() -> None:
     last = 1.0 - 0.3
     middle = 0.2 + 0.3 - 0.4 + wr.LAMBDA * last
     assert wr.advantages(paid, value) == pytest.approx([0.1 + 0.4 - 0.5 + wr.LAMBDA * middle, middle, last])
+
+
+def test_a_walker_that_falls_in_quiet_walking_gets_no_alarm_threshold() -> None:
+    walks = [{"fell": 0, "peak": float(k)} for k in range(56)]
+    assert wr.calibrated(walks + [{"fell": 1, "peak": 1e9}] * 3) == 55
+    with pytest.raises(ValueError, match="quiet walking"):
+        wr.calibrated(walks + [{"fell": 1, "peak": 1e9}] * 4)
+
+
+@pytest.mark.sim
+def test_training_does_not_go_on_from_other_settings(tmp_path: Path) -> None:
+    torch.save({"plan": {"ppo": "other"}}, tmp_path / "retrained-g1.pt")
+    with pytest.raises(ValueError, match="other settings"):
+        wr.train("g1", st.quiet_torques("g1"), 1, tmp_path)
 
 
 @pytest.mark.sim

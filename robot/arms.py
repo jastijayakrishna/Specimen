@@ -140,11 +140,17 @@ def pushed(task: tuple[dict[str, Any], ag.Correction | None, Move | None, int]) 
     return [ag.pushed(("g1", condition, correction, True, seed + i), move)[0] for i in range(PUSHES)]
 
 
+def applied(w: Walker) -> np.ndarray:
+    """The torque every motor gives for what it is asked: less if it is weak, and never beyond its limit."""
+    limit = w.torque_limit[1:]
+    return np.clip(w.model.actuator_gainprm[:, 0] * w.data.ctrl, limit[:, 0], limit[:, 1])
+
+
 def effort(task: tuple[dict[str, Any], float, int]) -> dict[str, float]:
     """Mean mechanical power (W) of the legs and the arms in a quiet walk after its first 2 s, with the arms swung by `swing` rad or held."""
     condition, swing, seed = task
     walker, power = st.damaged("g1", condition), []
-    walker.observer = lambda w: power.append(np.abs(w.data.ctrl * w.data.qvel[6:]))
+    walker.observer = lambda w: power.append(np.abs(applied(w) * w.data.qvel[6:]))
     fell = False
     try:
         run = build_episode(walker, seed, None, True)
@@ -176,7 +182,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
         "removed": {f"{s}, {a}": interval(lambda p, s=s, a=a: 1 - (rate[s][a][p] - new[p]).mean() / (worn[p] - new[p]).mean()) for s in STATES[1:] for a in ARMS if (s, a) != ("worn", "still")},
         "learned_minus_out": {s: gap((s, "healthy"), (s, "out")) for s in STATES},
         "legs_minus_arms": {a: gap(("corrected", "still"), ("worn", a)) for a in ARMS[1:]},
-        "help_when_corrected_minus_when_worn": interval(lambda p: ((rate["corrected"]["still"] - rate["corrected"]["healthy"]) - (worn - rate["worn"]["trained"]))[p].mean()),
+        "help_when_corrected_minus_when_worn": {a: interval(lambda p, a=a: ((rate["corrected"]["still"] - rate["corrected"][a]) - (worn - rate["worn"][a]))[p].mean()) for a in ARMS[1:]},
         "effort": {k: {part: round(float(np.mean([x[part] for x in rows])), 3) for part in ("legs", "arms", "fell")} for k, rows in t["effort"].items()},
         "walks_fell": sum(x["self"][-1]["fell"] for x in t["lives"])}
     low = {"am1": out["arms_minus_still"]["corrected"]["healthy"], "am2": out["arms_minus_still"]["worn"]["trained"], "am3": out["legs_minus_arms"]["trained"], "am4": out["learned_minus_out"]["corrected"]}
@@ -198,7 +204,7 @@ def run(workers: int) -> None:
         tasks += [(condition, z, moves[a], BASE + 10_000 + 100 * c) for condition, z in ((fresh, None), (worn, None), (worn, own)) for a in ARMS]
     rows = kept.collect_in("pushes", tasks, pushed, workers)
     walks = [(tasks[len(STATES) * len(ARMS) * c][0], swing, BASE + 200_000 + c) for swing in (0.0, SWING) for c in range(ROBOTS)]
-    power = kept.collect_in("effort", walks, effort, workers)
+    power = kept.collect_in("power", walks, effort, workers)
     trials = {"bodies": bodies, "lives": lives, "theta": theta, "validation": [[h["generation"], h["validation"]] for h in kept.rows["training"] if "validation" in h],
               "falls": {s: {a: rows[i * len(ARMS) + j :: len(STATES) * len(ARMS)] for j, a in enumerate(ARMS)} for i, s in enumerate(STATES)},
               "effort": {"held": power[:ROBOTS], "swung": power[ROBOTS:]}}

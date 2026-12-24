@@ -20,7 +20,7 @@ from torch import nn
 
 from robot import ageing as ag
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, atomic_output, read_json, read_trials, start_worker, write_json, write_trials
+from robot.checkpoint import SIMULATION, Checkpoint, atomic_output, read_json, read_trials, start_worker, write_json, write_trials
 from robot.core import HORIZON, PERSIST, GyroAlarm, build_episode, knob, realistic_walker, steps, tracking_error
 from robot.paths import RESULTS
 from robot.walker import fallen
@@ -223,10 +223,14 @@ def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[s
     """The best-validated network, Unitree's own included, and the course of the training. A killed run continues where it stood."""
     joints = len(torque)
     learner, state = Learner(robot, 2 * joints + 9), folder / f"retrained-{robot}.pt"
+    plan = {"simulation": SIMULATION, "torque": torque, "practice": [PRACTICE[robot], AGES, EPISODES, CHECK, VALIDATION, st.STRENGTH],
+            "ppo": [WARMUP, EPOCHS, MINIBATCH, CHUNK, CLIP, LAMBDA, STD, KL, RATE, RATES, CRITIC_RATE, TRACKING]}
     history: list[dict[str, Any]] = []
     best = {"iteration": -1, "weights": shipped(robot)[0].tolist()}
     if state.is_file():
         saved = torch.load(state, weights_only=False)
+        if saved.get("plan") != plan:
+            raise ValueError(f"{state} was trained with other settings: move it away to train again")
         learner.net.load_state_dict(saved["net"])
         learner.critic.load_state_dict(saved["critic"])
         learner.adam.load_state_dict(saved["adam"])
@@ -253,7 +257,7 @@ def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[s
                     best = {"iteration": i, "weights": learner.weights().tolist()}
             history.append(row)
             with atomic_output(state) as temporary:
-                torch.save({"net": learner.net.state_dict(), "critic": learner.critic.state_dict(), "adam": learner.adam.state_dict(), "log_std": learner.log_std.data, "history": history, "best": best}, temporary)
+                torch.save({"plan": plan, "net": learner.net.state_dict(), "critic": learner.critic.state_dict(), "adam": learner.adam.state_dict(), "log_std": learner.log_std.data, "history": history, "best": best}, temporary)
             print(row, flush=True)
     return best | {"history": history}
 
@@ -272,6 +276,13 @@ def strolled(task: tuple[str, Brain | None, int]) -> dict[str, float]:
             return {"peak": 1e9, "fell": 1, "error": float(np.mean(errors[100:] or errors))}
     m = np.array(watch.means)
     return {"peak": float(np.max(np.min([m[i : len(m) - PERSIST + 1 + i] for i in range(PERSIST)], axis=0))), "fell": 0, "error": float(np.mean(errors[100:]))}
+
+
+def calibrated(walks: list[dict[str, float]]) -> float:
+    """The alarm's threshold: ALARMS of the quiet walks exceed it. A walker that falls in more of them than that would get no alarm at all."""
+    if sum(x["fell"] for x in walks) > ALARMS:
+        raise ValueError("the walker falls in quiet walking, so its alarm cannot be set")
+    return float(np.sort([x["peak"] for x in walks])[-ALARMS - 1])
 
 
 def lived(task: tuple[Any, ...]) -> dict[str, Any]:
@@ -314,7 +325,7 @@ def run(robot: str, workers: int) -> None:
     kept = Checkpoint(st.ROOT / f"retrained-{robot}.json", {"robot": robot, "bodies": bodies, "weights": best["weights"]})
     first = PRACTICE[robot] + 6_000_000
     walks = kept.collect_in("walks", [(robot, b, first + i) for b in (None, (weights, 0.0)) for i in range(WALKS)], strolled, workers)
-    gyro = float(np.sort([x["peak"] for x in walks[WALKS:]])[-ALARMS - 1])               # exceeded by ALARMS of the walks
+    gyro = calibrated(walks[WALKS:])
     brain = (weights, gyro)
     lives = kept.collect_in("lives", [(robot, brain, c, b, torque) for c, b in enumerate(bodies)], lived, workers)
     print("lives done", flush=True)

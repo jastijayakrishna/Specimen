@@ -7,6 +7,7 @@ from robot import ageing as ag
 from robot import arms as am
 from robot import stethoscope as st
 from robot.checkpoint import read_json
+from robot.core import build_episode
 
 pytestmark = pytest.mark.sim
 
@@ -34,3 +35,18 @@ def test_the_arms_go_out_to_both_sides_and_come_back() -> None:
         am.Out()(walker, {}, k)
         hands = [walker.arm_target[1], -walker.arm_target[5]]
         assert hands == [am.OPEN * side] * 2 and np.count_nonzero(walker.arm_target) == 2 * side
+
+
+def test_the_power_is_counted_from_the_torque_a_weak_or_overasked_motor_really_gives() -> None:
+    walker, given = st.damaged("g1", {"arms": True, "faults": [{"joint": 3, "kind": "strength", "level": 0.5}]}), []
+    walker.observer = lambda w: given.append((am.applied(w), w.data.ctrl.copy()))
+    try:
+        run = build_episode(walker, 5, st.STRENGTH, True)
+        walker.stiffness = 4.0
+        for _ in range(20):
+            run.step(observe=False)
+            assert given[-1][0] == pytest.approx(walker.data.qfrc_actuator[6:], abs=1e-9)
+    finally:
+        walker.observer = None
+    over = [np.abs(asked) > walker.torque_limit[1:, 1] for _, asked in given]
+    assert np.any(over) and any(abs(asked[3]) > 1 and got[3] == pytest.approx(asked[3] / 2) for got, asked in given)

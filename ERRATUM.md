@@ -54,3 +54,14 @@ Benjamini-Hochberg correction over each walker's robots removes one hidden-fragi
 - **A number rounded twice.** The twin's Spearman with danger on the H1 is 0.83498. It was saved as 0.8350 and then quoted as 0.84; it is 0.83, and is corrected here, in the README, the write-up and the paper. No verdict depends on it. A test now compares the numbers quoted in the README and the paper with the saved trials.
 - **The same mistake once more.** The correlation at which added loss is read back from the real G1 (hips and knees, repaired reader) is 0.73496, saved as 0.7350 and given as 0.74 in the write-up, the paper and the lab notebook (Stage RG3); it is 0.73, as the figure beside it said. No verdict depends on it. Of the 87 numbers the paper prints from the results this was the only one; correlations are now saved with six digits, and a test refuses any printed number whose last rounding is a tie.
 - **A trap that no result fell into.** In one process that simulated a G1 in PhysX, then an H1 in MuJoCo, then a G1 in PhysX again, the engine kept the first G1's gear play, so new gear play was silently ignored. Every experiment gives each pool of processes a single robot model, so none could meet it. It was found by running the tests in another order; it is fixed and tested.
+
+## Code review of Stages AM and WR, 2026-12-24
+
+No fall, verdict or number in the README, the write-up or the paper changes. Two side results of Stage AM in the lab notebook were wrong:
+
+| Error | Published | Correct |
+|---|---|---|
+| **Two different networks compared.** "Do the arms help more once the legs are corrected?" set the network trained on healthy robots (corrected legs) against the one trained on worn robots (worn legs). | 2.3 points more help on worn legs (−1.0 to 5.5) | Corrected minus worn, same arms in both: straight out 1.8 (−0.6 to 4.2), *healthy* 0.7 (−2.1 to 3.7), *trained* −1.3 (−4.4 to 1.9). Still no clear difference. |
+| **Power counted from the torque asked for,** not from what a slightly weak or limited motor gives. | Legs 53.1 W with the arms held, 52.7 W swung | 51.6 W and 51.2 W. Swinging the arms still saves nothing. |
+
+Two traps that no result fell into, both now errors with a test: training could go on from a state saved under other settings, and a retrained walker that fell in four or more of its 60 quiet walks would have been tested with its reflex off (the G1's fell in none).
