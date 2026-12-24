@@ -32,10 +32,10 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 *24 robots of each model, each built slightly differently. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work).*
 
-1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%. Put another way, a robot that corrects itself carries 2.4 times (G1) or 2.3 times (H1) the wear before it falls as often as one that does not.
+1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%. Put another way, a robot that corrects itself carries 2.4 times (G1) or 2.3 times (H1) the wear before it falls as often as one that does not (worked out after the test).
 2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently. This held in all six kinds of wear I tried, on both robots.
 3. **Simpler fixes do worse.** Making every joint stiffer removes 45% (G1) and 38% (H1) of the falls that wear adds, and makes a new G1 fall more than twice as often. The textbook integral term removes 11% on the G1 and adds falls on the H1. Reading its own wear removes 71% and 89%.
-4. **It beats a controller trained on worn robots once joints are really worn, and the two together are best.** This is the strongest rival I could build: Unitree's whole network trained further on 216,000 worn robots, each pushed as in the test. The trained controller is better on new and half-worn G1s. From the end of the design life on, reading the wear is better, and a trained controller that also reads its wear falls least.
+4. **It beats a controller trained on worn robots once joints are really worn, and the two together are best.** This is the strongest rival I could build: Unitree's whole network trained further on 216,000 worn robots, each pushed as in the test. The trained controller is better on new and half-worn G1s. From the end of the design life on, reading the wear is better, and a trained controller that also reads its wear falls least. This is one training run, on the G1 only, and the split by age was worked out after the test.
 
 ![Falls over a G1's life. Trained on worn robots: 5 when new, 77 at the end. Correcting its own wear: 14 and 37. Both: 4 and 23](report/trained.png)
 
@@ -61,7 +61,7 @@ The write-up explains [each failure and its cause](report/is-this-robot-still-sa
 
 ## Why you can check it
 
-Every test's goal was written down and committed **before** it ran, failed tests stay in the [lab notebook](report/notes.md), and the reported results are rebuilt from saved trials by the test suite on every push.
+Every main test's goal was written down and committed **before** it ran. Failed tests stay in the [lab notebook](report/notes.md), which calls results worked out afterwards "exploratory". The reported results are rebuilt from saved trials by the test suite on every push.
 
 ```bash
 git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym      # Unitree's own walkers
