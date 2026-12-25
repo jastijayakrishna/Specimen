@@ -2752,8 +2752,19 @@ Mean predicted Δ of the 24 floor and slope robots (all safe) and of the 24 heal
 
 **Diagnosis.**
 - **G1's ranking loss is the simulator's** (TX-SIM −0.13, TX-FIT −0.01), as Stage TP's diagnosis said. The payload kind carries it: Spearman over the 24 loaded robots is 0.88 exact, 0.56 TX-FIT, −0.16 TX-SIM. This is the circular row of Stage TF's table and stays there.
-- **H1's false flags are the identification's, not push noise.** The wrong physics in the inverse dynamics spreads the fits (the flagged healthy robots read strength losses of 0.02–0.06 on some joint against 0.004–0.014 in the exact model). The twin keeps only the positive part of each fit (`tw.twin`: no joint stronger than healthy, no negative friction), so a wider spread around zero becomes more simulated damage and more falls. The +0.029 shift of the floor and slope robots under TX-FIT is that; the simulator adds +0.014 on top. On the G1, the two errors pull opposite ways and nearly cancel under TP2, so the G1 flags were right for the wrong reason.
+- **H1's false flags are the identification's, not push noise.** The wrong physics in the inverse dynamics spreads the fits (the flagged healthy robots read strength losses of 0.02–0.06 on some joint against 0.004–0.014 in the exact model). The twin keeps only the positive part of each fit (`tw.twin`: no joint stronger than healthy, no negative friction), so a wider spread around zero becomes more simulated damage and more falls. The +0.029 shift of the floor and slope robots under TX-FIT is that; the simulator adds +0.014 on top. On the G1, the two errors pull opposite ways and nearly cancel under TP2, so the G1 flags were right for the wrong reason. (Wrong about the G1, see below.)
 - **Consequence for Stage TF (pre-registered before this was read):** its Fix 2 (more twin pushes) removes push noise, not this shift, so TF3 is expected to miss. Stage TC, below, is the fix for the shift.
+
+**Corrected 2026-12-25, after an independent review (exploratory; nothing was simulated).** The table above compares twins pushed on one noise stream with a healthy mean over nine. On equal noise (`same_noise` in `results/twin-calibrate.json`), mean Δ in points and robots over the line, of 24:
+
+| Walker | | exact | TP2 | TX-FIT | TX-SIM |
+|---|---|---|---|---|---|
+| H1 | floor and slope | +2.7 (3) | +3.6 (7) | +5.2 (8) | +1.5 (1) |
+| H1 | healthy | +1.7 (0) | +2.7 (1) | +4.2 (6) | +1.1 (0) |
+| G1 | floor and slope | −0.4 (0) | +5.2 (9) | −0.4 (0) | +2.9 (4) |
+| G1 | healthy | −1.3 (0) | +4.5 (7) | −0.9 (0) | +2.9 (3) |
+
+The H1's false flags stay mostly the identification's. The G1's two errors do not pull opposite ways: the opposite signs came from the two noise draws. The rankings do not depend on this.
 
 ## Stage TC: the twin calibrated against twins of known-healthy robots (`twin_calibrate.py`), fixed before any Stage TC simulation ran
 
@@ -2824,7 +2835,7 @@ TF3 was expected to miss after TX-FIT and TX-SIM; it was met because the seven f
 | Safe changed flagged | 4% → 2% | **15% → 4%** | 4% → 0% | 0% → 2% |
 | Precision of a flag | 55% → 57% | 38% → 55% | 52% → 66% | 53% → 46% |
 
-**Reading.** The H1's failed flag verdict under wrong physics (TP2-3) is fixed by calibrating on healthy robots, with no fault example and no knowledge of the true physics. The cost is two dangerous robots on the H1 and two on the G1. A twin of a healthy G1 falls 3 points more often than the healthy G1 even with the exact model, because the twin keeps only the positive part of each fitted change; Stage TX-FIT's table already showed it on the scored healthy robots (+0.020). The scored robots are the ones that motivated the fix, so this is a repair, not an independent test; Stage XF applies the same calibration to new robots.
+**Reading.** The H1's failed flag verdict under wrong physics (TP2-3) is fixed by calibrating on healthy robots, with no fault example and no knowledge of the true physics. The cost is two dangerous robots on the H1 and two on the G1. A twin of a healthy G1 falls 3 points more often than the healthy G1 even with the exact model, because the twin keeps only the positive part of each fitted change (wrong, see below); Stage TX-FIT's table already showed it on the scored healthy robots (+0.020). The scored robots are the ones that motivated the fix, so this is a repair, not an independent test; Stage XF applies the same calibration to new robots.
 
 **Corrected 2026-12-25, after an independent review (exploratory; nothing was simulated).** The G1's +0.031 is not the twin's. All twins are pushed on one noise stream; the healthy chance is a mean of nine. The intervals above cover the twins only, not the pushes or the noise.
 
@@ -2832,10 +2843,10 @@ TF3 was expected to miss after TX-FIT and TX-SIM; it was met because the seven f
 |---|---|---|---|---|
 | Healthy robot on the twins' noise, less its mean of nine | −2.4 | −0.1 | +3.3 | −5.9 |
 | Twins of healthy robots less the healthy robot, same noise (95%, twins and pushes) | +2.5 (−0.7 to 5.8) | +3.8 (0.4 to 7.3) | −0.2 (−3.3 to 2.6) | +5.1 (1.8 to 8.7) |
-| Without that luck: healthy, safe changed flagged | 0%, 6% | 4%, 15% | 0%, 0% | **29%, 27%** |
+| Without that luck: healthy, safe changed flagged | 0%, 6% | 4%, 15% | 0%, 0% | 29%, 27% (rough) |
 | Without that luck: dangerous found, precision | 88%, 50% | 91%, 38% | 95%, 67% | 100%, 28% |
 
-So wrong physics biases the twin on both walkers, and Stage TP2's clean flags on the G1 were partly luck. The exact model shows no clear bias on either. Verdicts stay as read. The calibration takes the bias and the luck off together, so it works for either reason. A next stage should push twins and the healthy reference on the same several streams.
+So wrong physics seems to bias the twin on both walkers, and Stage TP2's clean flags on the G1 were partly luck. How many it would flag is not known well: the G1's healthy twins sit almost on the line, and resampling the pushes gives 4–79% of them; the few that Stage TF pushed on fresh seeds show the bias more weakly. The exact model shows no clear bias on either. Verdicts stay as read. The calibration takes the bias and the luck off together, so it works for either reason. A next stage should push twins and the healthy reference on the same several streams.
 
 ## Stage XF: a fleet in another physics engine, with damage the twin cannot represent (`fleet.py`), fixed before any Stage XF seed was run
 

@@ -118,6 +118,13 @@ def test_the_write_up_quotes_the_twin_its_rivals_and_the_hidden_danger_right() -
     def lead(r: dict[str, Any], name: str) -> str:
         x = r[name]["twin_minus"]
         return f"{x['rho']:.2f} ({x['ci95'][0]:.2f}–{x['ci95'][1]:.2f})"
+    spread, ground = "–".join(str(pc(x)) for x in cg["tp2"]["healthy"]["flagged_ci95"]) + "%", {k: x["floor_and_slope"]["danger"] for k, x in ch.items()}
+    notes, erratum = text(ROOT / "report" / "notes.md"), text(ROOT / "ERRATUM.md")
+    for name, r in (("H1", ch), ("G1", cg)):
+        for label, group in (("floor and slope", "floor_and_slope"), ("healthy", "healthy")):
+            row = [f"{100 * r[k][group]['danger']:+.1f} ({r[k][group]['flagged']})".replace("-", "−") for k in ("tw2", "tp2", "tx-fit", "tx-sim")]
+            assert f"| {name} | {label} | " + " | ".join(row) + " |" in notes, row
+    assert f"give {spread} of the healthy ones" in erratum and f"gives {spread} of them" in notes
     known, best = "linear_own_kind_left_out", "linear_own_kind_left_out_best"
     for quote in (f"| 28 of 33 {rate(h, 'dangerous_found')} | 40 of 40 {rate(g, 'dangerous_found')} |", f"| 0 of 24 {rate(h, 'healthy_flagged')} | 0 of 24 {rate(g, 'healthy_flagged')} |",
                   f"| 2 of 48 {rate(h, 'safe_changed_flagged')} | 2 of 48 {rate(g, 'safe_changed_flagged')} |",
@@ -127,7 +134,9 @@ def test_the_write_up_quotes_the_twin_its_rivals_and_the_hidden_danger_right() -
                   f"finds {cg['tw2']['confusion']['dangerous_flagged']} of the 40 dangerous robots and {pc(cg['tw2']['confusion']['precision'])}% of its flags are dangerous, not 52%",
                   f"the H1's finds {ch['tw2']['confusion']['dangerous_flagged']} of 33 with {pc(ch['tw2']['confusion']['precision'])}%, not 55%",
                   f"falls {pt(-cg['tp2']['luck'])} points less often than its mean", f"fall {shift(cg['tp2'], 'points ')} more often than the healthy robot, and on the H1 {shift(ch['tp2'])}",
-                  f"flagged {pc(cg['tp2']['healthy_flagged'])}% of healthy and {pc(cg['tp2']['safe_changed_flagged'])}% of safe changed robots, not 0%",
+                  f"flagged {cg['tp2']['healthy']['flagged']} of 24 healthy and {round(48 * cg['tp2']['safe_changed_flagged'])} of 48 safe changed robots, not 0", f"give {spread} of the healthy ones",
+                  f"on equal sensor noise it is {pc(ch['tx-fit']['healthy_flagged'])}% and {pc(cg['tx-fit']['healthy_flagged'])}%",
+                  f"it reads +{ground['tw2']:.3f} and the wrong physics +{ground['tp2']:.3f}", f"(+{ground['tx-fit']:.3f} with only it wrong, +{ground['tx-sim']:.3f} with only the simulator wrong)",
                   "| Twin | " + " | ".join(f"{f['twin']['rho']:.2f} ({f['twin']['ci95'][0]:.2f}–{f['twin']['ci95'][1]:.2f})" for f in faults) + " |",
                   "kind seen / unseen | " + " | ".join(f"{f['lookup_seen']['rho']:.2f} / {f['lookup_unseen']['rho']:.2f}" for f in faults) + " |",
                   "on other robots' pushes | " + " | ".join(f"{f['linear_on_pushed_robots']['rho']:.2f}" for f in faults) + " |",
@@ -135,7 +144,7 @@ def test_the_write_up_quotes_the_twin_its_rivals_and_the_hidden_danger_right() -
                   f"sharing a kind of change | {h[known]['spearman']:.2f} | {g[known]['spearman']:.2f} |", f"on these same robots | {h[best]['spearman']:.2f} | {g[best]['spearman']:.2f} |",
                   f"by {lead(h, known)} on the H1 and {lead(g, known)} on the G1, and beats its best setting by {lead(h, best)} and {lead(g, best)}"):
         assert quote in write_up, quote
-    assert f"no payload it is {faults[0]['twin']['rho']:.2f} and {faults[1]['twin']['rho']:.2f}" in readme and f"would flag {pc(cg['tp2']['healthy_flagged'])}% of healthy robots" in readme
+    assert f"no payload it is {faults[0]['twin']['rho']:.2f} and {faults[1]['twin']['rho']:.2f}" in readme and "was partly such luck, so the twin should first be calibrated" in readme
     assert all((r["rates"][k]["k"], r["rates"][k]["n"]) == x for r, k, x in ((h, "dangerous_found", (28, 33)), (g, "dangerous_found", (40, 40)), (h, "flagged_dangerous", (28, 51)), (g, "flagged_dangerous", (40, 77)),
                                                                               (h, "healthy_flagged", (0, 24)), (g, "healthy_flagged", (0, 24)), (h, "safe_changed_flagged", (2, 48)), (g, "safe_changed_flagged", (2, 48))))
     hidden = [read_json(healthy_baseline.OUT)[r]["hidden"] for r in ("h1", "g1")]

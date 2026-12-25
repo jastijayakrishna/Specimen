@@ -67,6 +67,24 @@
         },
         "healthy_flagged": 0.0,
         "safe_changed_flagged": 0.0625,
+        "healthy": {
+          "n": 24,
+          "danger": 0.017188,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.4167
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.027344,
+          "flagged": 3,
+          "flagged_ci95": [
+            0.0,
+            0.5833
+          ]
+        },
         "shift": 0.025,
         "shift_ci95": [
           -0.007298,
@@ -84,7 +102,25 @@
           "found": 0.8788
         },
         "healthy_flagged": 0.0,
-        "safe_changed_flagged": 0.0417
+        "safe_changed_flagged": 0.0417,
+        "healthy": {
+          "n": 24,
+          "danger": 0.0,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.0833
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.009115,
+          "flagged": 2,
+          "flagged_ci95": [
+            0.0,
+            0.25
+          ]
+        }
       },
       "tp2": {
         "luck": -0.000694,
@@ -98,11 +134,91 @@
         },
         "healthy_flagged": 0.0417,
         "safe_changed_flagged": 0.1458,
+        "healthy": {
+          "n": 24,
+          "danger": 0.027344,
+          "flagged": 1,
+          "flagged_ci95": [
+            0.0,
+            0.625
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.035937,
+          "flagged": 7,
+          "flagged_ci95": [
+            0.0417,
+            0.6667
+          ]
+        },
         "shift": 0.038021,
         "shift_ci95": [
           0.004421,
           0.072917
         ]
+      },
+      "tx-fit": {
+        "luck": -0.023611,
+        "confusion": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 3,
+          "other_flagged": 60,
+          "other_cleared": 101,
+          "precision": 0.3333,
+          "found": 0.9091
+        },
+        "healthy_flagged": 0.25,
+        "safe_changed_flagged": 0.1667,
+        "healthy": {
+          "n": 24,
+          "danger": 0.041667,
+          "flagged": 6,
+          "flagged_ci95": [
+            0.0417,
+            0.7917
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.052344,
+          "flagged": 8,
+          "flagged_ci95": [
+            0.0833,
+            0.875
+          ]
+        }
+      },
+      "tx-sim": {
+        "luck": -0.000694,
+        "confusion": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 3,
+          "other_flagged": 29,
+          "other_cleared": 132,
+          "precision": 0.5085,
+          "found": 0.9091
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0208,
+        "healthy": {
+          "n": 24,
+          "danger": 0.010677,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.25
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.015104,
+          "flagged": 1,
+          "flagged_ci95": [
+            0.0,
+            0.375
+          ]
+        }
       }
     },
     "verdicts": {
@@ -178,6 +294,24 @@
         },
         "healthy_flagged": 0.0,
         "safe_changed_flagged": 0.0,
+        "healthy": {
+          "n": 24,
+          "danger": -0.013281,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": -0.003906,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.0833
+          ]
+        },
         "shift": -0.002083,
         "shift_ci95": [
           -0.033079,
@@ -195,7 +329,25 @@
           "found": 0.975
         },
         "healthy_flagged": 0.0,
-        "safe_changed_flagged": 0.0
+        "safe_changed_flagged": 0.0,
+        "healthy": {
+          "n": 24,
+          "danger": -0.014323,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": -0.011458,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.0833
+          ]
+        }
       },
       "tp2": {
         "luck": -0.059028,
@@ -209,11 +361,91 @@
         },
         "healthy_flagged": 0.2917,
         "safe_changed_flagged": 0.2708,
+        "healthy": {
+          "n": 24,
+          "danger": 0.044792,
+          "flagged": 7,
+          "flagged_ci95": [
+            0.0417,
+            0.7917
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.052083,
+          "flagged": 9,
+          "flagged_ci95": [
+            0.0833,
+            0.875
+          ]
+        },
         "shift": 0.050781,
         "shift_ci95": [
           0.01849,
           0.086719
         ]
+      },
+      "tx-fit": {
+        "luck": 0.033333,
+        "confusion": {
+          "dangerous_flagged": 37,
+          "dangerous_missed": 3,
+          "other_flagged": 21,
+          "other_cleared": 141,
+          "precision": 0.6379,
+          "found": 0.925
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0,
+        "healthy": {
+          "n": 24,
+          "danger": -0.008594,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.125
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": -0.003646,
+          "flagged": 0,
+          "flagged_ci95": [
+            0.0,
+            0.125
+          ]
+        }
+      },
+      "tx-sim": {
+        "luck": -0.059028,
+        "confusion": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 82,
+          "other_cleared": 80,
+          "precision": 0.3279,
+          "found": 1.0
+        },
+        "healthy_flagged": 0.125,
+        "safe_changed_flagged": 0.125,
+        "healthy": {
+          "n": 24,
+          "danger": 0.029167,
+          "flagged": 3,
+          "flagged_ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        "floor_and_slope": {
+          "n": 24,
+          "danger": 0.028646,
+          "flagged": 4,
+          "flagged_ci95": [
+            0.0,
+            0.4594
+          ]
+        }
       }
     },
     "verdicts": {
