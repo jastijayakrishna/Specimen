@@ -144,7 +144,7 @@ No public recording comes with known wear, so we test what can be tested. The re
 
 = Limits, and the next step
 
-The falls are simulated, and most of them with motors that follow their commands at once. The realistic motors take part of the benefit away, and some of their numbers are assumed. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years.
+The falls are simulated, and most of them with motors that follow their commands at once. The realistic motors take part of the benefit away, and some of their numbers are assumed; friction that grows with speed is untested. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years.
 
 The test that matters next needs one real G1: add known friction to a knee with a brake, let the robot walk for five minutes, read it, correct it, and push.
 
