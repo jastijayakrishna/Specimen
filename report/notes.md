@@ -434,3 +434,29 @@ Practice robots and saved trials only. Small samples; no claim rests on them. Th
 - **Pushes from the front are survived far more often** than from the side (corrected G1s at the design life: 18 falls in 100 within 45 degrees of the front, 39 over all directions).
 - **Turning towards a push seen 1.5 s ahead: dropped, by the line fixed before the run.** 16 practice G1s at the design life, 48 pushes each: 31.9 falls per 100 walking on, 27.9 turning (−4.0, −9.5 to 1.2 over robots and pushes, where at least 8 fewer were needed), 36.8 standing still, and 27.9 walking towards the push without turning. So turning is no better than the simpler move. The cause: 1.5 s at the turning speed it was trained for is too short. The push then came from 61 degrees off the front (median) instead of 92, and falls become rare only within 45 degrees (9 to 13 per 100, against 25 to 43 between 45 and 135). The H1 was not run: missing the line on one walker is enough.
 - **The reader does not say when it could not read.** One of those 16 robots was read for the first time at the design life, with no correction before. Its walks gave no usable sample, `ageing.read` then keeps the last reading, and the robot counted as new. It fell before the push in 45 to 47 of 48 runs. The published robots are read from their first day, but there too a robot that corrects itself silently kept its last reading in 16 of 1,392 checks: 15 on the H1, 14 of the 16 where heat speeds up wear, 13 at an age at which it was then pushed. Mostly every walk of the check had fallen; in one case none had, and why is not known. The published falls are what these robots really did, so no number changes. But a robot must be able to say "I could not read myself": the next change to the reader.
+
+## Stage RM: does correcting still help with realistic motors? Question, goals and practice plan, fixed 2026-12-25 before any of its seeds ran
+
+**The question.** In every stage so far a motor gives the torque it is asked for at once, up to one limit. In a small practice test with more realistic motors, 4 worn G1s no longer clearly fell less when corrected. Is that true, which part does it, and can the correction be repaired?
+
+**The mix**, the same as in that practice test, all at once; it is not softened if it proves hard:
+
+| Part | Level | From |
+|---|---|---|
+| Speed noise, in the correction and the reader | ± 0.26 rad/s | what a real G1's logged speed carries above 40 Hz: an upper bound |
+| Speed arrives late, in the correction | 4 ms | assumed for a 500 Hz loop |
+| Torque follows the command with limited bandwidth | 60 Hz | a similar actuator measured at 62 Hz (arXiv 2004.00467) |
+| Torque-speed line | Unitree's own, speeds × 0.83 | an empty battery, assumed at 3.0 V a cell |
+| Sticking friction | 1.3 × sliding, 0.1 rad/s | assumed |
+| Friction carried by load | 30% | assumed |
+
+**Practice** (seeds 400,000,000 to 409,999,999; robots used freely). First the cause, on G1s told their true wear, so that the reader cannot be to blame: the whole mix, no part of it, each part left out in turn, and the speed line and the load friction alone; new, worn and corrected robots on the same pushes. The cause is the part whose removal gives back the most of the correction's benefit. Then repairs of the correction or the reader, chosen on practice robots only. Then the chosen version goes into `robot/`, is written down here and pushed, and only then the test runs.
+
+**Test** (seeds from 500,000,000 for the H1 and 510,000,000 for the G1, read once): 24 robots a walker, 48 pushes at 0, 0.5, 1 and 1.5 design lives, under the whole mix, each robot reading itself under the mix too. Intervals cover robots and pushes.
+
+- **RM1, it still helps:** over the three worn ages, robots correcting their own wear fall less than uncorrected ones, with the 95% interval below 0, on both walkers.
+- **RM2, it still removes most of it:** it removes at least half of the falls that wear adds, on both walkers.
+- **RM3, no harm when new:** new robots that correct themselves fall at most 5 points more often than those that do not.
+- **RM4, the repair is worth having:** the repaired correction falls less than the published one, with the 95% interval below 0, on both walkers. Without a repair there is no RM4.
+
+**Expected:** RM1 and RM3 met, RM2 missed: near its speed limit a motor has nothing left to give, whatever it is asked. **If RM1 is missed,** the README says that the benefit is not shown for realistic motors, in the first paragraph about results and not only among the limits.
