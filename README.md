@@ -33,14 +33,14 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 *24 robots of each model, each built slightly differently. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work).*
 
 1. **Correcting its own wear keeps a robot safer.** At the end of the design life, robots fall on 26% (G1) and 24% (H1) of hard pushes instead of 61%. Put another way, a robot that corrects itself carries 2.4 times (G1) or 2.3 times (H1) the wear before it falls as often as one that does not (worked out after the test).
-2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because each one wears differently. This held in all six kinds of wear I tried, on both robots.
+2. **Every robot needs its own reading.** Giving all robots the same average correction works clearly less well, because I let each one wear differently. This held in all six kinds of wear I tried, on both robots.
 3. **Simpler fixes do worse.** Making every joint stiffer removes 45% (G1) and 38% (H1) of the falls that wear adds, and makes a new G1 fall more than twice as often. The textbook integral term removes 11% on the G1 and adds falls on the H1. Reading its own wear removes 71% and 89%.
-4. **It beats a controller trained on worn robots once joints are really worn, and the two together are best.** This is the strongest rival I could build: Unitree's whole network trained further on 216,000 worn robots, each pushed as in the test. The trained controller is better on new and half-worn G1s. From the end of the design life on, reading the wear is better, and a trained controller that also reads its wear falls least. This is one training run, on the G1 only, and the split by age was worked out after the test.
+4. **It beats a controller trained on worn robots once joints are really worn, and the two together are best.** This is the strongest rival I could build: Unitree's whole network trained further on 216,000 worn robots, each pushed as in the test. The trained controller is better on new and half-worn G1s. From the end of the design life on, reading the wear is better, and a trained controller that also reads its wear falls least. This is one training run, on the G1 only, and the split by age was worked out after the test. The rival was trained in MuJoCo, without gear play, and tested in PhysX. Tested in MuJoCo it also loses overall, but at the design life itself the difference is not clear there (−6.4 points, −13.9 to 1.2).
 
 ![Falls over a G1's life. Trained on worn robots: 5 when new, 77 at the end. Correcting its own wear: 14 and 37. Both: 4 and 23](report/trained.png)
 
 5. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
-6. **The reading works on a real robot's signals.** On recordings of a real G1, friction added to the signals is read back at a correlation of 0.96 at the hips and knees and 0.90 at the ankles.
+6. **The reading works on a real robot's signals.** On recordings of a real G1, friction added to the signals is read back at a correlation of 0.96 at the hips and knees and 0.90 at the ankles, though 15% too small and 27% too large. The reader had been repaired after this robot was first seen.
 
 ![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
 
@@ -50,9 +50,13 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 ## What it cannot do yet
 
 - **No fall was tested on a real robot.** The real recordings contain no known wear and no falls, so I added wear to their signals by calculation.
+- **Tested once on real damage, on a robot arm, and it mostly missed.** A simpler reader of the same kind followed an arm whose gearbox really failed. It named the right joint in 9 of 15 motions (12 were needed) and gave false alarms in 10 (at most 3 allowed). In motions of about a second some joints hardly move, and their friction cannot be read ([results](report/notes.md#stage-gb-results-resultsgearboxjson-read-once-2026-12-25-one-of-three-verdicts-met)).
+- **Real motors may take much of the benefit away.** With late, noisy speed signals, slow and limited motors and friction that grows with load, all at once, correcting no longer clearly helped in a small practice test (4 simulated G1s). Which of these is to blame is not known yet ([details](report/notes.md#exploratory-findings-of-2026-12-25-none-of-them-a-stage)).
 - **Real signals are noisier.** Simulated robots correcting from real readings lose about half of wear's falls (49%), against 71% with simulated sensors. My target was at least half with 95% confidence, and it was missed twice. A first try failed outright, because of one badly timed recording.
 - **The trained rival could still get stronger.** It ran once, on the G1 only, with about a tenth of the steps in Unitree's own recipe, and it was still improving when it stopped.
 - **The speed of wear is my choice.** I found no published wear rates for legged robots' joints, so a "design life" here is not a number of years.
+- **Real wear may have another shape.** All six kinds are made of lost strength, constant friction and gear play. Friction that grows with load or speed has had no full test. And if every robot wore out the same joints, a fleet's average would do better than it does here.
+- **The correction needs clean joint speeds.** It gets speeds with 0.02 rad/s of noise and no delay, straight from the motors; the walking controllers get 1.5 rad/s.
 - **If heat speeds up wear, correcting can wear a joint out faster.** Robots still fell less, but a few joints ran away. A limit on the correction did not stop it, and neither did knowing the wear perfectly. Such a joint needs replacing, not correcting.
 - **Deciding when to retire a worn robot is still weak on the G1.** In 13 of the 37 cases where the twin kept a worn G1 working, that robot was already falling at least 10 points more often than a new one.
 - **Some danger is missed.** Very stiff knees and ankles look almost normal in quiet walking, and damage the twin cannot represent, such as a bent link, needs an "I don't know" answer.

@@ -1,8 +1,10 @@
 """The ageing robot: it reads its own wear right, its correction gives back what wear took, and its push runs are the study's own."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
+import pytest
 
 from robot import ageing as ag
 from robot import stethoscope as st
@@ -59,3 +61,27 @@ def test_a_push_run_falls_as_the_study_s_alarm_and_response_do() -> None:
 def test_the_fleet_s_correction_is_as_strong_as_its_robots_own_are_on_average() -> None:
     lives = [{"self": [{"age": 0.5, "loss": [9.0], "friction": [9.0]}, {"age": 1.0, "loss": [loss], "friction": [friction]}]} for loss, friction in ((0.3, 4.0), (-0.1, 0.0))]
     assert ag.fleet_reading(lives, 1.0) == ag.Correction((0.15,), (2.0,))       # a reading below zero corrects nothing, so it counts as none
+
+
+def test_a_moving_joint_is_helped_the_way_it_moves_by_part_of_its_friction_over_what_strength_is_left() -> None:
+    limit = np.array([[-99.0, 99.0]] * 3)
+    data = SimpleNamespace(ctrl=np.array([1.0, 1.0]), qvel=np.r_[np.zeros(6), 5.0, -5.0], time=0.0)
+    ag.Correction((0.5, 0.5), (4.0, 4.0))(SimpleNamespace(data=data, legs=2, torque_limit=limit, model=SimpleNamespace(opt=SimpleNamespace(timestep=0.002))))
+    assert np.allclose(data.ctrl, [(1 + 0.7 * 4) / 0.5, (1 - 0.7 * 4) / 0.5])
+
+
+def test_the_own_arm_is_told_the_reading_and_the_perfect_arm_the_truth() -> None:
+    body, checks = {"wear": {"strength": [0.4], "friction": [1.0]}}, {"self": [{"age": 0.5, "loss": [0.1], "friction": [2.0]}]}
+    assert ag.correction("self", body, 0.5, [10.0], checks) == ag.Correction((0.1,), (2.0,))
+    assert ag.correction("perfect", body, 0.5, [10.0], checks) == ag.Correction((0.2,), (5.0,))
+    assert ag.correction("reflex", body, 0.5, [10.0], checks) is None
+
+
+def test_every_arm_gets_the_same_pushes_and_its_own_correction(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[Any] = []
+    monkeypatch.setattr(ag, "pushed", lambda task: (seen.append(task), (0, True))[1])
+    z, pushes = ag.Correction((0.1,), (2.0,)), [ag.BASE["g1"] + 10_000 + i for i in range(ag.PUSHES)]
+    for arm, told, reflex in (("reflex", None, True), ("self", z, True), ("bare", z, False)):
+        seen.clear()
+        ag.tried(("g1", 0, {}, 1.0, arm, told))
+        assert [t[4] for t in seen[: ag.PUSHES]] == pushes and all(t[2] == told and t[3] == reflex for t in seen[: ag.PUSHES])

@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, real_g1, retrained, twin
+from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, gearbox, real_g1, retrained, twin
 from robot import stethoscope as st
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
@@ -80,6 +80,22 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
         for body, life in zip(t["bodies"], t["lives"], strict=True):
             first, bad = life["self"][0], int(np.argmax(body["wear"]["strength"]))
             assert int(np.argmax(first["loss"])) == bad == int(np.argmax(np.array(first["friction"]) / st.quiet_torques(robot)))
+
+
+def test_the_limits_beside_the_results_are_quoted_right() -> None:
+    readme, paper = text(ROOT / "README.md"), text(ROOT / "report" / "paper.typ")
+    counts, back = read_json(gearbox.OUT)["counts"], read_json(real_g1.OUT)["rg3"]["read_back"]
+    home = read_trials(retrained.TRIALS)["g1"]["home"]
+    gap = ageing.intervals({arm: home[arm] for arm in ("self", "trained")})(lambda r, p: (r["self"][p, 2] - r["trained"][p, 2]).mean())
+    points, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (gap["value"], *gap["ci95_with_pushes"]))
+    for quote in (f"in {counts['named']} of {len(gearbox.TEST)} motions (12 were needed) and gave false alarms in {counts['false_alarm']}",
+                  f"{pc(1 - back['hips_knees']['friction']['slope'])}% too small and {pc(back['ankles']['friction']['slope'] - 1)}% too large", f"({points} points, {low} to {high})"):
+        assert quote in readme, quote
+    worn = read_trials(ageing_worlds.TRIALS)["g1"]["one bad joint"]
+    ankle = np.array([int(np.argmax(body["wear"]["strength"])) % 6 >= 4 for body in worn["bodies"]])
+    new, none, own = (np.array(worn["falls"][arm], float).mean(1) for arm in ("new", "none", "self"))
+    share = [pc(1 - (own[m] - new[m]).mean() / (none[m] - new[m]).mean()) for m in (ankle, ~ankle)]
+    assert f"{ankle.sum()} of 16 G1s, but no H1, drew a bad ankle, where it removes {share[0]}%, against {share[1]}% at the G1's hips and knees" in paper
 
 
 def test_no_number_the_paper_prints_was_rounded_to_a_tie_when_saved() -> None:

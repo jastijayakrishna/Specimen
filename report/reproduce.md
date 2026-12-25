@@ -49,6 +49,7 @@ The safety results are rebuilt from saved trials by `pytest tests/test_rebuild.p
 | 12 | `python -m robot.ageing_rivals` | AR: stiffer joints, an integral term and another robot's reading on step 9's robots (needs only the `physx` group) |
 | 13 | `python -m robot.arms` | AM: G1s with their arms freed, legs corrected or not (needs only the `physx` group) |
 | 14 | `python -m robot.retrained --robot g1` | WR: Unitree's walker trained further on worn robots, on step 9's robots (needs only the `physx` group) |
+| 15 | `python -m robot.gearbox --data path/to/ME-AD` | GB: a real robot arm whose gearbox failed (needs the CSV files of [ME-AD](https://zenodo.org/records/20817531), CC BY-SA 4.0; a few minutes) |
 
 Add `--workers N` to each. Steps 1–5 take days on a laptop CPU; steps 6, 7, 9 and 11 a few hours each, step 10 under an hour, step 12 about 75 minutes, step 13 about 6 hours, step 14 about 7.5 hours (its training is only repeatable to rounding, so the trained weights are kept in `results/retrained-trials.json.gz`).
 

@@ -19,8 +19,8 @@ from robot.checkpoint import write_json, write_trials
 from robot.paths import RESULTS
 
 OUT, TRIALS = RESULTS / "gearbox.json", RESULTS / "gearbox-trials.json.gz"
-PRACTICE = "1050"
-TEST = ("1051", "1052", "1053", "1100", "1101", "1102", "1103", "2000", "2100", "2200", "2300", "2400", "2500", "3000", "3100")
+PRACTICE: str = "1050"
+TEST: tuple[str, ...] = ("1051", "1052", "1053", "1100", "1101", "1102", "1103", "2000", "2100", "2200", "2300", "2400", "2500", "3000", "3100")
 JOINTS, BAD = 6, 2                                # the joint whose gearbox failed, counted from 0
 FIRST, CHECK = 70, 8                              # cycles its makers call healthy; cycles read together
 SMOOTH, EDGE, SHORT = 3, 25, 100                  # samples (281 a second): smoothing, cut from each end, fewest in a cycle that is read

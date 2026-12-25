@@ -69,15 +69,15 @@ When the robot is new, 12 walks of 10 s give $ell$, $f$ and $b$ for each joint b
 
 *Correcting.* At every physics step the torque command $u$ becomes
 $ u' = (u + 0.7 f "sign"(dot(q))) / (1 - ell), $
-never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because overcompensated friction oscillates. A frozen push-recovery reflex from earlier work, triggered by the gyro, runs in every arm unless stated.
+never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because overcompensated friction oscillates, and its sign is smoothed near standstill. A frozen push-recovery reflex from earlier work, triggered by the gyro, runs in every arm unless stated.
 
 = A working life in simulation
 
-*Robots.* 24 G1s and 24 H1s walk with Unitree's own learned controllers, unchanged, in PhysX, with noisy sensors. Each robot has its own masses, motor strengths, joint friction, encoder zeros and floor. Its wear is read with a MuJoCo model that knows none of this. By the design life every leg joint has lost strength (exponential, mean 10%), gained friction (mean half of the torque it uses in quiet walking) and gear play (mean 0.005 rad, which the reader does not model). Temperature shifts motors and friction afresh for every check and every round of pushes. A push is a 200 ms force on the pelvis, in a random direction, worth 1.25 m/s; when new, the maker's robot falls on half of them.
+*Robots.* 24 G1s and 24 H1s walk with Unitree's own learned controllers, unchanged, in PhysX, with noisy sensors (joint speed: 1.5 rad/s for the controllers, 0.02 for the correction, which reads the motors). Each robot has its own masses, motor strengths, joint friction, encoder zeros and floor. Its wear is read with a MuJoCo model that knows none of this. By the design life every leg joint has lost strength (exponential, mean 10%), gained friction (mean half of the torque it uses in quiet walking) and gear play (mean 0.005 rad, which the reader does not model). Temperature shifts motors and friction afresh for every check and every round of pushes. A push is a 200 ms force on the pelvis, in a random direction, worth 1.25 m/s; when new, the maker's robot falls on half of them.
 
 #figure(image("ageing.png", width: 100%), scope: "parent", placement: top, caption: [Falls as robots wear. 24 robots of each model, 48 pushes each at each age. Bands: 95% intervals over robots and pushes.]) <life>
 
-*Results.* @life and @agtable: without correction, falls climb from 14 to 61 in 100 (G1) and from 22 to 61 (H1) by the end of the design life. Robots that correct their own wear fall on 26 and 24. The fairest rival gives every robot the average of all robots' readings, joint by joint, so it is about as strong on average; it leaves 37 and 34. Worn joints differ from robot to robot, and only the robot itself knows which ones have gone.
+*Results.* @life and @agtable: without correction, falls climb from 14 to 61 in 100 (G1) and from 22 to 61 (H1) by the end of the design life. Robots that correct their own wear fall on 26 and 24. The fairest rival gives every robot the average of all robots' readings, joint by joint; it leaves 37 and 34. We drew each robot's wear independently, so only the robot itself knows which joints have gone.
 
 #figure(placement: auto, caption: [All three worn ages together, with 95% intervals over robots and pushes. "Points" are falls per 100 pushes; "removed" is the share of the falls that wear adds.],
   table(columns: 3, align: (left, center, center),
@@ -95,7 +95,7 @@ never beyond the current that gave the motor its peak torque when new. No motor 
 
 *Is a reading needed at all?* We gave the same robots what one would try first, each at its best setting on practice robots. Joints 1.5 times stiffer are a serious rival once a robot is worn, but take a new G1 from 14 to 31 falls in 100, and at the worn ages the robot's own reading still falls less: #pts(ar.g1.self_minus.stiffer) points on the G1 and #pts(ar.h1.self_minus.stiffer) on the H1. An integral term does little or harm: a learned walker leaves a gap between target and angle on purpose, because that is how it makes torque, and the term works against it.
 
-*Why not train on worn robots?* A company would. We trained Unitree's whole G1 network further with PPO, the algorithm that made it, on 216,000 practice robots, each with its own wear and the test's push, and gave it the same test robots (@rival). It is a strong rival: on new and half-worn robots it falls less than the reading. From the design life on the order turns, and over the three worn ages the reading wins by #pts(wr.g1.physx.self_minus_trained) points. The two do different jobs. Training teaches a robot to catch itself; the reading tells it which joints have gone and gives them their torque back. Together they fall least, #pts(wr.g1.physx.both_minus_trained) points against training alone. The training is one run, on the G1 only, with about a tenth of the steps of Unitree's own recipe, and was still improving when it stopped.
+*Why not train on worn robots?* A company would. We trained Unitree's whole G1 network further with PPO, the algorithm that made it, on 216,000 practice robots, each with its own wear and the test's push, and gave it the same test robots (@rival). It is a strong rival: on new and half-worn robots it falls less than the reading. From the design life on the order turns, and over the three worn ages the reading wins by #pts(wr.g1.physx.self_minus_trained) points. The two do different jobs. Training teaches a robot to catch itself; the reading tells it which joints have gone and gives them their torque back. Together they fall least, #pts(wr.g1.physx.both_minus_trained) points against training alone. The training is one run, on the G1 only, with about a tenth of the steps of Unitree's own recipe, and was still improving when it stopped. It was trained in MuJoCo, without gear play; tested there, it loses clearly only beyond the design life.
 
 #figure(image("trained.png", width: 100%), placement: auto, caption: [The G1 again: Unitree's controller, one trained further on worn robots, each robot correcting its own wear, and both.]) <rival>
 
@@ -107,14 +107,11 @@ On the G1 a robot's own reading beats its true wear. Some friction is read as we
 
 #figure(image("worlds.png", width: 100%), scope: "parent", placement: top, caption: [Falls at the end of the design life in six kinds of wear; 16 new robots for each kind and model, each with its own 48 pushes.]) <worlds>
 
-We chose the rates of wear above, since nobody seems to have published any for legged robots. So we tried six kinds, each on new robots (@worlds): the mix above; motors that only weaken; joints that only stiffen; gears four times as loose; one joint that loses half its strength and gains two quiet torques of friction; and wear that speeds up with each motor's heat. In all twelve cases robots that corrected their own wear fell less than uncorrected ones, and less than those given the fleet's average.
+We chose the rates of wear above, since nobody seems to have published any for legged robots. So we tried six kinds, each on new robots (@worlds): the mix above; motors that only weaken; joints that only stiffen; gears four times as loose; one joint that loses half its strength and gains two quiet torques of friction; and wear that speeds up with each motor's heat. None has friction that grows with load or speed. In all twelve cases robots that corrected their own wear fell less than uncorrected ones, and less than those given the fleet's average.
 
-*One bad joint.* In all 32 robots the reader named the bad joint at the first check, a quarter into its life. Averaging over a fleet is useless here (2% of wear's falls removed on the G1). The robot's own reading removes 78% on the H1 but 49% on the G1, just short of our target of half: at the G1's ankles a motor with half its strength cannot give the push that is needed, however it is asked. But the robot can say which joint to replace.
+*One bad joint.* In all 32 robots the reader named the bad joint at the first check, a quarter into its life. Averaging over a fleet is useless here (2% of wear's falls removed on the G1). The robot's own reading removes 78% on the H1 but 49% on the G1, just short of our target of half: 8 of 16 G1s, but no H1, drew a bad ankle, where it removes 26%, against 72% at the G1's hips and knees. But the robot can say which joint to replace.
 
-*Heat, and a runaway.* A corrected joint works harder, runs hotter and may wear faster. We had expected this to stay small. It did not: joints got #two(ah.g1.heat.dose_self_minus_never.value) (G1) and #two(ah.h1.heat.dose_self_minus_never.value) (H1) design lives more wear with the correction than without, and one G1 knee got 54. We tried, on 32 new robots of each model, never to ask a motor for more than twice its torque. This cost nothing in falls and did not cure it: a robot's most worn joint still got #lives(cap.g1.capped.worst_joint_minus_never) (G1) and #lives(cap.h1.capped.worst_joint_minus_never) (H1) design lives more than without a correction. Then we let the same robots correct for their exact wear, and joints ran away again. So it is not the reading: where heat wears joints, keeping a worn joint at work wears it faster, and one trades falls now against wear later.
-
-Such joints can be seen coming: at half of the design life the readings rank those that will end with more than two design lives of wear at an area under the ROC curve of 0.92 and 0.93 (found afterwards, in the same data).
-
+*Heat, and a runaway.* A corrected joint works harder, runs hotter and may wear faster. We had expected this to stay small. It did not: joints got #two(ah.g1.heat.dose_self_minus_never.value) (G1) and #two(ah.h1.heat.dose_self_minus_never.value) (H1) design lives more wear with the correction than without, and one G1 knee got 54. We tried, on 32 new robots of each model, never to ask a motor for more than twice its torque. This cost nothing in falls and did not cure it: a robot's most worn joint still got #lives(cap.g1.capped.worst_joint_minus_never) (G1) and #lives(cap.h1.capped.worst_joint_minus_never) (H1) design lives more than without a correction. Robots told their exact wear ran away too, so it is not the reading: with the gait unchanged, keeping a worn joint at work wears it faster.
 
 = The reader on a real G1
 
@@ -132,6 +129,7 @@ No public recording comes with known wear, so we test what can be tested. The re
     [False friction, ankles], two(rg.rg.false_wear.own.ankles.at(1)), two(rg.rg3.false_wear.own.ankles.at(1)),
     [Friction read back, hips and knees (r)], two(rg.rg.read_back.hips_knees.friction.corr), two(rg.rg3.read_back.hips_knees.friction.corr),
     [Friction read back, ankles (r)], two(rg.rg.read_back.ankles.friction.corr), two(rg.rg3.read_back.ankles.friction.corr),
+    [... slope: hips and knees; ankles], [#two(rg.rg.read_back.hips_knees.friction.slope); #two(rg.rg.read_back.ankles.friction.slope)], [#two(rg.rg3.read_back.hips_knees.friction.slope); #two(rg.rg3.read_back.ankles.friction.slope)],
     [Loss read back, hips and knees (r)], two(rg.rg.read_back.hips_knees.loss.corr), two(rg.rg3.read_back.hips_knees.loss.corr),
     [Wear's falls removed in simulation], share(rg.rg.removed.at("all joints")), share(rg.rg3.removed.at("all joints")),
     table.hline())) <realtable>
@@ -146,7 +144,7 @@ No public recording comes with known wear, so we test what can be tested. The re
 
 = Limits, and the next step
 
-The falls are simulated. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years.
+The falls are simulated, with motors that follow their commands at once. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, because we found none published for legged robots, so an age is a share of a life, not a number of years.
 
 The test that matters next needs one real G1: add known friction to a knee with a brake, let the robot walk for five minutes, read it, correct it, and push.
 
