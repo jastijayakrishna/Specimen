@@ -54,6 +54,57 @@
       },
       "met": true
     },
+    "same_noise": {
+      "tw2": {
+        "luck": -0.023611,
+        "confusion": {
+          "dangerous_flagged": 29,
+          "dangerous_missed": 4,
+          "other_flagged": 29,
+          "other_cleared": 132,
+          "precision": 0.5,
+          "found": 0.8788
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0625,
+        "shift": 0.025,
+        "shift_ci95": [
+          -0.007298,
+          0.058333
+        ]
+      },
+      "tm2": {
+        "luck": 0.001389,
+        "confusion": {
+          "dangerous_flagged": 29,
+          "dangerous_missed": 4,
+          "other_flagged": 20,
+          "other_cleared": 141,
+          "precision": 0.5918,
+          "found": 0.8788
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0417
+      },
+      "tp2": {
+        "luck": -0.000694,
+        "confusion": {
+          "dangerous_flagged": 30,
+          "dangerous_missed": 3,
+          "other_flagged": 49,
+          "other_cleared": 112,
+          "precision": 0.3797,
+          "found": 0.9091
+        },
+        "healthy_flagged": 0.0417,
+        "safe_changed_flagged": 0.1458,
+        "shift": 0.038021,
+        "shift_ci95": [
+          0.004421,
+          0.072917
+        ]
+      }
+    },
     "verdicts": {
       "tc1": true,
       "tc2": true
@@ -113,6 +164,57 @@
         }
       },
       "met": true
+    },
+    "same_noise": {
+      "tw2": {
+        "luck": 0.033333,
+        "confusion": {
+          "dangerous_flagged": 38,
+          "dangerous_missed": 2,
+          "other_flagged": 19,
+          "other_cleared": 143,
+          "precision": 0.6667,
+          "found": 0.95
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0,
+        "shift": -0.002083,
+        "shift_ci95": [
+          -0.033079,
+          0.025794
+        ]
+      },
+      "tm2": {
+        "luck": 0.013194,
+        "confusion": {
+          "dangerous_flagged": 39,
+          "dangerous_missed": 1,
+          "other_flagged": 30,
+          "other_cleared": 132,
+          "precision": 0.5652,
+          "found": 0.975
+        },
+        "healthy_flagged": 0.0,
+        "safe_changed_flagged": 0.0
+      },
+      "tp2": {
+        "luck": -0.059028,
+        "confusion": {
+          "dangerous_flagged": 40,
+          "dangerous_missed": 0,
+          "other_flagged": 102,
+          "other_cleared": 60,
+          "precision": 0.2817,
+          "found": 1.0
+        },
+        "healthy_flagged": 0.2917,
+        "safe_changed_flagged": 0.2708,
+        "shift": 0.050781,
+        "shift_ci95": [
+          0.01849,
+          0.086719
+        ]
+      }
     },
     "verdicts": {
       "tc1": true,

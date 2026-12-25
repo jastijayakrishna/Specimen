@@ -89,8 +89,9 @@ The review read the version of 2026-12-22. What held is corrected here. No verdi
 
 | Error | Published | Correct |
 |---|---|---|
-| **A rival made weaker by our scaling.** The linear model tested without the robot's kind of damage divided by a spread that was only noise. | 0.16 (H1) and −0.09 (G1), "it fails" | 0.60 and 0.16. The twin still ranks better, by 0.23 (0.13–0.34) and 0.71 (0.57–0.84), and better than the best of 30 settings (0.63 and 0.33). |
-| **The G1 twin's bias was only in the lab notebook.** | 100% found, 52% of flags dangerous | Also said now: it reads healthy G1s 3.1 points too dangerous. Corrected for that, 95% and 66%. |
+| **A rival made weaker by our scaling.** The linear model tested without the robot's kind of damage divided by a spread that was only noise. | 0.16 (H1) and −0.09 (G1), "it fails" | 0.60 and 0.16. The twin still ranks better, by 0.23 (0.13–0.34) and 0.71 (0.57–0.84), and better than the best of 36 settings (0.64 and 0.41). |
+| **A bias of the G1's twin that is mostly luck.** Stage TC's note said a healthy G1's twin falls 3 points too often because a twin keeps only the positive part of each estimated change. | +3.1 points (2.6 to 3.6) | A healthy G1 falls 3.3 points more on that same sensor noise. On equal noise the twin is off by −0.2 (−3.3 to 2.6). The old interval left out the pushes and the noise. For some hours on 2026-12-25 the working branch gave this bias in the README as a fact. |
+| **The G1's clean flags under wrong physics (Stage TP2) were partly luck** of the same kind, in its favour. | 0% of healthy and of safe changed robots flagged | 29% and 27% without it. The stage's flag verdict was already missed, on the H1. |
 | **Robots with a payload flatter the ranking.** | 0.83 and 0.87 | True for the whole set. On faults alone 0.71 and 0.80, now beside it. |
 | **Shares without intervals.** | "100%" | 40 of 40, 95% interval 91–100%; the others likewise. |
 | **"Every number above is rebuilt" by a test.** | | Not so: the 59% and 86% of hidden danger were not. Their trials are now saved and a test rebuilds them; the sentence says what is not rebuilt. |

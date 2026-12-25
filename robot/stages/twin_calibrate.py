@@ -14,11 +14,13 @@ from robot import identify_sensed2 as sn2
 from robot import stethoscope as st
 from robot import twin as tw
 from robot import twin_mismatch as tm
-from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
+from robot.checkpoint import Checkpoint, read_json, read_trials, write_json, write_trials
 from robot.paths import RESULTS
+from robot.stages import healthy_baseline as hb
 
 OUT, TRIALS = RESULTS / "twin-calibrate.json", RESULTS / "twin-calibrate-trials.json.gz"
 CAL, N = 2000, 24                                  # condition indices of the calibration robots' walks: fresh seeds
+HEALTHY = {"tw2": "", "tm2": "wrong-", "tp2": "physics-"}            # the healthy robot's replays on the twins' pushes, by simulation model
 CONFIGS = {"tw2": "exact", "tp2": "physics"}       # the configuration and its identification and simulation model
 
 
@@ -34,20 +36,41 @@ def shifted(t_tw: dict[str, Any], falls: list[Any], chance: list[float], cal: li
             "precision": rates["confusion"]["precision"], "decisions": tw.decided(falls, (c + shift).tolist(), s, 1.0), "met": tw.met(rates)}
 
 
-def analysed(t_tw: dict[str, Any], t_tp: dict[str, Any], t: dict[str, Any]) -> dict[str, Any]:
+def same_noise(t_tw: dict[str, Any], falls: list[Any], chance: list[float], healthy: list[int], cal: list[list[int] | None] | None) -> dict[str, Any]:
+    """Every twin is pushed on one noise stream, the healthy fall chance is a mean of nine. `healthy`: the healthy robot's falls on the twins' own
+    stream. Its luck there; the calibration twins less it, with a 95% interval over twins and pushes; the flags with that luck taken off."""
+    luck, p = float(np.mean(healthy) - np.mean(chance)), tw.predicted(falls, chance, 1.0)
+    rates = tw.rates(np.where([f is None for f in falls], p, p - luck), tw.sample(t_tw))
+    out = {"luck": round(luck, 6), "confusion": rates["confusion"], "healthy_flagged": rates["healthy_flagged"], "safe_changed_flagged": rates["safe_changed_flagged"]}
+    if cal is None:
+        return out
+    d, rng = np.array([f for f in cal if f is not None], float) - np.array(healthy), np.random.default_rng(0)
+    boots = [d[rng.integers(0, len(d), len(d))][:, rng.integers(0, d.shape[1], d.shape[1])].mean() for _ in range(tw.BOOT)]
+    return out | {"shift": round(float(d.mean()), 6), "shift_ci95": np.quantile(boots, [0.025, 0.975]).round(6).tolist()}
+
+
+def replays(robot: str) -> dict[str, list[int]]:
+    """The healthy robot's falls on the twins' pushes and noise stream, in each simulation model."""
+    rows = {k: read_json(st.ROOT / f"twin2-healthy-{name}{robot}.json")["rows"]["rows"] for k, name in HEALTHY.items()}
+    return {k: np.array(x, int).reshape(-1, st.PUSHES, hb.REPLAYS + 1)[-1, :, 0].tolist() for k, x in rows.items()}
+
+
+def analysed(t_tw: dict[str, Any], t_tp: dict[str, Any], t: dict[str, Any], t_tm: dict[str, Any]) -> dict[str, Any]:
     out = {"tw2": shifted(t_tw, t_tw["twin_falls"], t_tw["twin_chance"], t["tw2"]), "tp2": shifted(t_tw, t_tp["twin_falls"], t_tp["chance"], t["tp2"])}
+    falls = {"tw2": (t_tw["twin_falls"], t_tw["twin_chance"]), "tm2": (t_tm["twin_falls"], t_tm["chance"]), "tp2": (t_tp["twin_falls"], t_tp["chance"])}
+    out["same_noise"] = {k: same_noise(t_tw, *x, t["healthy"][k], t.get(k)) for k, x in falls.items()}
     return out | {"verdicts": {"tc1": out["tp2"]["met"], "tc2": out["tw2"]["met"]}}
 
 
 def run(workers: int) -> None:
-    t_tw, t_tp = read_trials(tw.TRIALS2), read_trials(tm.files("tp2")[1])
+    t_tw, t_tp, t_tm = read_trials(tw.TRIALS2), read_trials(tm.files("tp2")[1]), read_trials(tm.files("tm2")[1])
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("h1", "g1"):
         torque = st.quiet_torques(robot)
         healthy = {"kind": "healthy", "joint": None, "level": 1.0}   # as Stage SN2's calibration robots
         m = st.damaged(robot, healthy).model
-        trials[robot] = {}
+        trials[robot] = {"healthy": replays(robot)}
         for config, model in CONFIGS.items():
             raw = Checkpoint(st.ROOT / f"twincal-fits-{model}-{robot}.json", {"robot": robot, "model": tm.wrong(robot, model), "first": CAL, "n": N}).collect_in(
                 "fits", [(robot, CAL + i, healthy, torque, model) for i in range(N)], tm.fitted, workers)
@@ -56,7 +79,7 @@ def run(workers: int) -> None:
             twins = [None if f["payload"] is None else tm.built(robot, f, pelvis, model) for f in fits]
             trials[robot][config] = Checkpoint(st.ROOT / f"twincal-pushes-{model}-{robot}.json", {"robot": robot, "twins": twins}).collect_in(
                 "rows", [(robot, x) for x in twins], tm.pushed, workers)
-        result[robot] = analysed(t_tw[robot], t_tp[robot], trials[robot])
+        result[robot] = analysed(t_tw[robot], t_tp[robot], trials[robot], t_tm[robot])
         write_json(OUT, result)
         write_trials(TRIALS, trials)
         print(robot, {k: result[robot][k] for k in ("verdicts",)}, {c: result[robot][c]["shift"] for c in CONFIGS}, flush=True)

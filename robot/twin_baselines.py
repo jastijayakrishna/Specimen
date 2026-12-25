@@ -46,7 +46,7 @@ def spreads(x: np.ndarray, everyone: np.ndarray) -> dict[str, Any]:
     """Ways to scale the features when the training robots `x` lack a kind of change. Its features are then only estimation noise, and
     dividing by their spread there blew a tested robot's up to 409 times. As they are, losses and frictions are already shares."""
     own = x.std(0) + 1e-9
-    return {"as they are": np.ones(x.shape[1]), "training spread": own, "training spread, at least 0.1": np.maximum(own, 0.1),
+    return {"as they are": np.ones(x.shape[1]), "as they are, payload in units of 0.3 kg": np.r_[np.ones(x.shape[1] - 1), 0.3], "training spread": own, "training spread, at least 0.1": np.maximum(own, 0.1),
             "everyone's spread": everyone, "training spread, noise left out": np.where(own < 0.1 * everyone, np.inf, own)}
 
 

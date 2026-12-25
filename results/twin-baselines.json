@@ -53,6 +53,14 @@
           0.223,
           -0.4062
         ],
+        "as they are, payload in units of 0.3 kg": [
+          0.537,
+          0.6363,
+          0.6074,
+          0.5431,
+          0.4919,
+          0.4404
+        ],
         "training spread": [
           0.1849,
           0.172,
@@ -88,16 +96,16 @@
       }
     },
     "linear_own_kind_left_out_best": {
-      "spearman": 0.6293,
+      "spearman": 0.6363,
       "twin_minus": {
-        "rho": 0.2057,
+        "rho": 0.1987,
         "ci95": [
-          0.1168,
-          0.302
+          0.1073,
+          0.2965
         ]
       },
       "setting": [
-        "as they are",
+        "as they are, payload in units of 0.3 kg",
         1.0
       ]
     },
@@ -153,10 +161,10 @@
           ]
         },
         "linear_own_kind_left_out_best": {
-          "rho": 0.35,
+          "rho": 0.3543,
           "ci95": [
-            0.1828,
-            0.5036
+            0.1868,
+            0.5075
           ]
         },
         "linear_on_twins": {
@@ -283,6 +291,14 @@
           -0.1996,
           -0.4202
         ],
+        "as they are, payload in units of 0.3 kg": [
+          -0.1315,
+          0.1281,
+          0.404,
+          0.4054,
+          0.3428,
+          -0.0928
+        ],
         "training spread": [
           -0.13,
           -0.109,
@@ -318,17 +334,17 @@
       }
     },
     "linear_own_kind_left_out_best": {
-      "spearman": 0.3333,
+      "spearman": 0.4054,
       "twin_minus": {
-        "rho": 0.5345,
+        "rho": 0.4624,
         "ci95": [
-          0.4123,
-          0.6507
+          0.3419,
+          0.591
         ]
       },
       "setting": [
-        "training spread, at least 0.1",
-        100.0
+        "as they are, payload in units of 0.3 kg",
+        10.0
       ]
     },
     "linear_on_twins": {
@@ -383,10 +399,10 @@
           ]
         },
         "linear_own_kind_left_out_best": {
-          "rho": 0.3047,
+          "rho": -0.0806,
           "ci95": [
-            0.151,
-            0.4486
+            -0.2405,
+            0.0825
           ]
         },
         "linear_on_twins": {

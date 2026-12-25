@@ -2786,7 +2786,7 @@ At the 0.05 line the ridge trained on pushed robots flags 32 of 33 (H1) and 37 o
 
 **Reading.** The twin is not the best ranker once damaged robots of the same kinds have been pushed. Its case is that it needs none. Stage TW's "known information limit" was put too strongly: the size of a large friction cannot be read, but its joint can, and that ranks most of these robots. All 33 and 40 dangerous robots also have a larger fitted loss or friction than any of the 24 healthy ones (largest 0.020 and 0.043), so the damage is detectable from quiet walking; its danger is what needs a model.
 
-**Corrected 2026-12-25, after an outside review (exploratory; nothing was simulated).** The row without the robot's kind of change was too low by our fault. With that kind left out, its features are only estimation noise in the training robots, and dividing by their tiny spread blew a tested robot's up to 351 (H1) and 409 (G1) times. Losses and frictions are already shares, so they need no scaling: as they are, the same model ranks at **0.604 (H1) and 0.159 (G1)**, and the twin leads by 0.23 (0.13 to 0.34) and 0.71 (0.57 to 0.84). Of 30 settings (five scalings, six penalties), the best on these same robots reaches 0.629 and 0.333; the twin leads those by 0.21 (0.12 to 0.30) and 0.53 (0.41 to 0.65). So it ranks worse than the twin, but on the H1 it does not collapse.
+**Corrected 2026-12-25, after an outside review (exploratory; nothing was simulated).** The row without the robot's kind of change was too low by our fault. With that kind left out, its features are only estimation noise in the training robots, and dividing by their tiny spread blew a tested robot's up to 351 (H1) and 409 (G1) times. Losses and frictions are already shares, so they need no scaling: as they are, the same model ranks at **0.604 (H1) and 0.159 (G1)**, and the twin leads by 0.23 (0.13 to 0.34) and 0.71 (0.57 to 0.84). Of 36 settings (six scalings, six penalties), the best on these same robots reaches 0.636 and 0.405, both with the payload in units of 0.3 kg; the twin leads those by 0.20 (0.11 to 0.30) and 0.46 (0.34 to 0.59). So it ranks worse than the twin, but on the H1 it does not collapse.
 
 Robots with a payload flatter the ranking, since a payload makes a robot steadier under a fixed force. On faults alone the twin ranks at 0.71 (0.57 to 0.82; H1, 122 robots) and 0.80 (0.73 to 0.85; G1, 130), the 10-fold ridge at 0.88 and 0.79, the look-up that knows the kind at 0.80 and 0.73, and the ridge that does not at 0.28 and −0.04.
 
@@ -2825,6 +2825,17 @@ TF3 was expected to miss after TX-FIT and TX-SIM; it was met because the seven f
 | Precision of a flag | 55% → 57% | 38% → 55% | 52% → 66% | 53% → 46% |
 
 **Reading.** The H1's failed flag verdict under wrong physics (TP2-3) is fixed by calibrating on healthy robots, with no fault example and no knowledge of the true physics. The cost is two dangerous robots on the H1 and two on the G1. A twin of a healthy G1 falls 3 points more often than the healthy G1 even with the exact model, because the twin keeps only the positive part of each fitted change; Stage TX-FIT's table already showed it on the scored healthy robots (+0.020). The scored robots are the ones that motivated the fix, so this is a repair, not an independent test; Stage XF applies the same calibration to new robots.
+
+**Corrected 2026-12-25, after an independent review (exploratory; nothing was simulated).** The G1's +0.031 is not the twin's. All twins are pushed on one noise stream; the healthy chance is a mean of nine. The intervals above cover the twins only, not the pushes or the noise.
+
+| Points | H1 exact | H1 wrong physics | G1 exact | G1 wrong physics |
+|---|---|---|---|---|
+| Healthy robot on the twins' noise, less its mean of nine | −2.4 | −0.1 | +3.3 | −5.9 |
+| Twins of healthy robots less the healthy robot, same noise (95%, twins and pushes) | +2.5 (−0.7 to 5.8) | +3.8 (0.4 to 7.3) | −0.2 (−3.3 to 2.6) | +5.1 (1.8 to 8.7) |
+| Without that luck: healthy, safe changed flagged | 0%, 6% | 4%, 15% | 0%, 0% | **29%, 27%** |
+| Without that luck: dangerous found, precision | 88%, 50% | 91%, 38% | 95%, 67% | 100%, 28% |
+
+So wrong physics biases the twin on both walkers, and Stage TP2's clean flags on the G1 were partly luck. The exact model shows no clear bias on either. Verdicts stay as read. The calibration takes the bias and the luck off together, so it works for either reason. A next stage should push twins and the healthy reference on the same several streams.
 
 ## Stage XF: a fleet in another physics engine, with damage the twin cannot represent (`fleet.py`), fixed before any Stage XF seed was run
 
@@ -3355,7 +3366,7 @@ Also reported: how many checks before the end the friction alarm comes, beside t
 
 GB3 means little beside GB2: a reader that alarms often is also right sometimes. The simple rival, a cycle that takes longer, showed the failure in 12 of the 15 operations, mostly earlier (4 to 8 checks before the end in 11 of them, against 1 to 4 for most friction alarms), but it cannot say which joint.
 
-**Diagnosis (exploratory, same data).** The six missed names are the six operations that are single moves of 1.1 to 1.5 s (2000 to 2500). In them some joints turn by less than half a radian or not at all, and the reading of a healthy joint jumps from check to check by up to three times its friction. In the nine others (7 of 4 to 7 s, 2 of 1.6 s) joint 3 was named every time, with false alarms in 4, nearly all of them on joint 5. The code read every joint in every motion, whether it moved enough or not.
+**Diagnosis (exploratory, same data).** The six missed names are the six operations that are single moves of 1.1 to 1.5 s (2000 to 2500). In them some joints turn by less than half a radian or not at all, and the reading of a healthy joint jumps from check to check by typically up to three, and at most 23, times its friction. In the nine others (7 of 4 to 7 s, 2 of 1.6 s) joint 3 was named every time, with false alarms in 4, nearly all of them on joint 5. The code read every joint in every motion, whether it moved enough or not.
 
 **The fix, and why it is not tested here.** A joint should be read only in motions that turn it far enough, and its alarm line should follow its own scatter while healthy. Every operation of this arm has now been read, so nothing here could test that honestly. It needs another machine that failed.
 
