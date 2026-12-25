@@ -3323,3 +3323,20 @@ How much more wear does a corrected robot carry? At 1.5 design lives robots corr
 - **It is not the simulator.** At home, where it was trained, the trained walker still loses to the reading.
 
 **Limits of this comparison.** The kept network is the last one, so training had not finished, and more would make the rival stronger. Unitree's own recipe (4,096 robots × 24 steps × 10,000 iterations) uses about ten times as many steps as this further training. It is one training run, from one seed. The memory had to learn wear on top of Unitree's weights; a walker trained from nothing on worn robots, or one told its own reading as an input, is untried. The H1 has not run yet.
+
+## Stage GB: does reading friction joint by joint find a gearbox that really failed? (`gearbox.py`), fixed before its test data were unpacked, 2026-12-25
+
+**Why.** All wear in this study so far was simulated or added to signals by calculation. We found no public recording of a walking robot with known wear. ME-AD ([Zenodo 20817531](https://zenodo.org/records/20817531), CC BY-SA 4.0) is a real six-joint arm that repeated its work until the gearbox of joint 3, made to lose its lubricant, failed. **This is a small step, not a test of the humanoid's reader:** an arm bolted to the floor, no walking, no correction, no falls, and a simplified reader of the same kind (friction and gain by least squares against the joint's own earlier self).
+
+**Practice.** Operation 1050, all 2,062 readable cycles. Three things were learned there. Friction read against the first cycles drifts by up to 0.4 of a healthy joint's friction over the arm's life, in joints that did not fail. Read against the same joint 10 to 40 checks before, less what the other joints share, healthy joints stayed below 0.27 and joint 3 rose to 0.54. And a cycle's length also changes at the end, 8 checks before it, earlier than the friction alarm (4 checks): it says that something is wrong, not where.
+
+**Test.** The other fifteen operations, read once by the frozen code. They are different motions of the same arm over the same life and the same failure, so they are **not fifteen independent tests**; no interval is given. That joint 3 failed is public and known to us, and a [public benchmark](https://github.com/forgottenl5/robot-joint-early-warning) reports a jump in friction near the end of this data set.
+
+**Verdicts,** over the fifteen, a check being 8 cycles and an alarm two checks in a row above 0.35:
+- **GB1, the right joint:** joint 3 has risen most over the last five checks in at least 12 (by chance 2 or 3).
+- **GB2, no false alarms:** before the last 13 checks no joint gives an alarm, in at least 12.
+- **GB3, found:** joint 3 gives an alarm within the last 13 checks in at least 12.
+
+Also reported: how many checks before the end the friction alarm comes, beside the simplest rival, a cycle that takes longer than any of the first ones did.
+
+**Expected:** GB1 met. GB2 and GB3 uncertain: some operations are single short moves in which joint 3 hardly turns. The rival is expected to be earlier.
