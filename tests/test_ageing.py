@@ -32,7 +32,7 @@ def test_the_reader_is_given_nothing_a_real_robot_cannot_sense(monkeypatch: pyte
     given, sensed = [], sensing.sensed
     monkeypatch.setattr(sensing, "sensed", lambda rec, *rest: given.append(set(rec)) or sensed(rec, *rest))
     ag.felt("h1", {}, None, [43_900_000], simulated.quiet_torques("h1"))
-    assert given == [{"qpos", "qvel", "qacc", "ctrl"}]                          # qacc is worked out from qvel, not taken from the simulator
+    assert given == [{"qpos", "qvel", "qacc", "ctrl"}]                          # by name only: felt works qacc out from qvel
 
 
 @pytest.mark.sim
