@@ -84,9 +84,10 @@ class PhysX:
                 joint.pose_in_child, joint.pose_in_parent = child, pose(m.body_pos[b], m.body_quat[b]) * child
                 joint.limit = m.jnt_range[j].astype(np.float32)
                 joint.armature, joint.friction = np.array([m.dof_armature[dof]], np.float32), 0.0
-                joint.set_drive_property(0.0, STICK, float(m.dof_frictionloss[dof]), "force")        # dry friction: a brake with a torque limit
                 joint.set_drive_velocity_target(0.0)
             self.links.append(link)
+            if parent:
+                self.hold(b, m.dof_frictionloss[int(m.body_dofadr[b])])
         for link in self.links[1:]:
             entity = sapien.Entity()
             entity.add_component(link)
@@ -117,6 +118,10 @@ class PhysX:
                 angle = float(np.clip(angle + speed * m.opt.timestep, -width, width))
             self.gap[j] = [angle, speed]
         return out
+
+    def hold(self, body: int, friction: float) -> None:
+        """Set the dry friction of the joint that carries a body: a brake with a torque limit."""
+        self.links[body].joint.set_drive_property(0.0, STICK, float(friction), "force")
 
     def advance(self, m: Any, d: Any) -> None:
         if d.time == 0:

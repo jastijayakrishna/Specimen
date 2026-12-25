@@ -6,6 +6,7 @@ import mujoco
 import numpy as np
 
 from robot.core import HORIZON, SETTINGS, realistic_walker
+from robot.motors import Motors
 from robot.paths import DATA
 from robot.walker import Episode, fallen
 
@@ -45,16 +46,18 @@ def damaged(robot: str, condition: dict[str, Any]) -> Any:
             raise ValueError(f"unknown fault: {f['kind']}")
     if w.play and condition.get("engine") is None:
         raise ValueError("gear play is simulated in PhysX only")
-    w.advance = mujoco.mj_step if condition.get("engine") is None else engine()  # type: ignore[attr-defined]
+    w.advance = mujoco.mj_step if condition.get("engine") is None else engine().advance  # type: ignore[attr-defined]
+    if condition.get("motors"):                         # realistic ones; the robot runs in PhysX
+        w.advance = Motors(engine(), robot, quiet_torques(robot))
     mujoco.mj_setConst(m, w.data)  # type: ignore[attr-defined]  # MuJoCo's constants derived from the masses, as changed (the data is reset after)
     return w
 
 
 def engine() -> Any:
-    """The PhysX robot's step function, one engine per walker; imported here because PhysX is an optional dependency."""
+    """The PhysX robot, one engine per walker; imported here because PhysX is an optional dependency."""
     if worker.get("engine", (None,))[0] is not worker["walker"]:
         from robot.physx import PhysX
-        worker["engine"] = (worker["walker"], PhysX(worker["walker"]).advance)
+        worker["engine"] = (worker["walker"], PhysX(worker["walker"]))
     return worker["engine"][1]
 
 

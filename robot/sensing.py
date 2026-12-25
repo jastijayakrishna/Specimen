@@ -42,7 +42,7 @@ def rotation(quat: np.ndarray) -> np.ndarray:
     return out.reshape(3, 3)
 
 
-def sensed(rec: dict[str, np.ndarray], rng: np.random.Generator, n: int, feet: list[int]) -> dict[str, np.ndarray]:
+def sensed(rec: dict[str, np.ndarray], rng: np.random.Generator, n: int, feet: list[int], speed: float = NOISE["speed"]) -> dict[str, np.ndarray]:
     """What the reader is given: every signal noisy and smoothed once by the same Gaussian, the command included; the pelvis's linear speed
     left at zero, which Galilean invariance allows (checked to 1e-14); the stance body, −1 where none is used."""
     m, d, edge, soles, floor, limit = (nominal[k] for k in ("model", "data", "range", "soles", "floor", "limit"))
@@ -57,7 +57,7 @@ def sensed(rec: dict[str, np.ndarray], rng: np.random.Generator, n: int, feet: l
     command = np.clip(rec["ctrl"][:, :n], limit[:, 0], limit[:, 1])
     qpos, qvel, qacc = rec["qpos"].copy(), np.zeros_like(rec["qvel"]), np.zeros_like(rec["qacc"])
     qpos[:, 7:] = smooth(noisy(rec["qpos"][:, 7:], NOISE["angle"]))
-    qvel[:, 6:] = smooth(noisy(rec["qvel"][:, 6:], NOISE["speed"]))
+    qvel[:, 6:] = smooth(noisy(rec["qvel"][:, 6:], speed))
     roll, pitch = rng.uniform(-1, 1, 2) * NOISE["tilt"]                 # the orientation estimate's error, fixed over the walk
     qpos[:, 3:7] = [tilted(q, roll, pitch) for q in qpos[:, 3:7]]
     qvel[:, 3:6] = smooth(noisy(rec["qvel"][:, 3:6], NOISE["gyro"]))

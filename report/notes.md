@@ -460,3 +460,23 @@ Practice robots and saved trials only. Small samples; no claim rests on them. Th
 - **RM4, the repair is worth having:** the repaired correction falls less than the published one, with the 95% interval below 0, on both walkers. Without a repair there is no RM4.
 
 **Expected:** RM1 and RM3 met, RM2 missed: near its speed limit a motor has nothing left to give, whatever it is asked. **If RM1 is missed,** the README says that the benefit is not shown for realistic motors, in the first paragraph about results and not only among the limits.
+
+### Practice for Stage RM, and the version that is tested, fixed 2026-12-25 before any test seed ran
+
+All on practice robots under the whole mix, falls per 100 pushes at the design life; intervals over robots and pushes.
+
+- **The cause is friction that grows with load.** On 13 G1s told their true wear (12 pushes each), the published correction saves 32 falls without the mix and 14 with it (4 to 26). Without the load's part it saves 28; without any one of the other five, 11 to 15. Those five hardly matter.
+- **Why.** A push loads a joint far beyond quiet walking, and its friction rises with it. The torque added against friction causes more friction itself. A correction that counts this saved 26 (14 to 41) on the same robots, an impossible motor without torque or speed limit 35 (20 to 50). Only counting the friction of the torque first asked, without that of the torque added, did not help (14).
+- **Reading.** Every part spoils the reading a little; reading with four times more walking did not make it more exact, so what is left is bias, not noise. It costs few falls: robots that read themselves did about as well as those told the truth. The share of friction carried by load, found on new robots' first walks, comes out as 0.25 on both walkers; it is 0.30.
+- **Tried and left out:** friction fed forward 1.2, 1.5, 2 or 3 times, more friction at rest, a lower floor, more walking.
+- **Chosen:** the reader knows that friction grows with load; the correction counts the friction its own torque causes; and worn joints get up to 15% more torque. That last part was the best of six ideas on the first 13 robots, so it was checked by a rule fixed beforehand on 13 new G1s and 13 H1s:
+
+| Falls per 100 | uncorrected | published | repaired, no extra torque | repaired |
+|---|---|---|---|---|
+| G1, design life | 84 | 56 | 56 | **47** |
+| H1, design life | 74 | 54 | 51 | **51** |
+| G1 / H1, new | 29 / 21 | 30 / 21 | 28 / 23 | 27 / 22 |
+
+- **What to expect from that.** The published correction already helps under the mix; the 4 robots of the first practice test were too few to see it. Knowing about load alone gains little on these new robots (0 and 3), the extra torque most of it, and only on the G1.
+
+The test runs as registered above (`ageing_motors.py`): the arms are no correction, the published reader and correction, and the repaired ones, each living its own life. RM1, RM2 and RM3 are judged on the repaired robot; the published one's numbers are given beside it. **Expected now:** RM1 and RM3 met, RM2 close, RM4 missed on the H1.

@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from robot import sensing, simulated
+from robot import motors, sensing, simulated
 from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.core import HORIZON, GyroAlarm, knob, realistic_walker, steps
 from robot.paths import RESULTS
@@ -78,6 +78,17 @@ def speed_noise(joints: int) -> np.ndarray:
     return np.random.default_rng(0).uniform(-SPEED_NOISE, SPEED_NOISE, (HORIZON * DECIMATION, joints))
 
 
+def direction(speed: np.ndarray, torque: np.ndarray, friction: np.ndarray) -> np.ndarray:
+    """The way each joint is helped: the way it moves, or, if it is still, the way its motor pulls."""
+    moving = np.tanh(speed / SLOW)
+    return moving + (1 - np.abs(moving)) * np.tanh(torque / np.maximum(friction, 1e-9))
+
+
+def grown(asked: np.ndarray, share: float) -> np.ndarray:
+    """Friction over its size at the quiet torque, when the load carries `share` of it."""
+    return 1 - share + share * np.abs(asked)
+
+
 @dataclass(frozen=True)
 class Correction:
     """Asks each motor for what its wear takes away: the added friction (N m), fed forward the way the joint moves, and more torque from a
@@ -87,11 +98,15 @@ class Correction:
     friction: tuple[float, ...]
 
     def __call__(self, w: Any) -> None:
-        d, n = w.data, w.legs
-        u, noise = d.ctrl[:n], speed_noise(n)
+        noise = speed_noise(w.legs)
+        self.act(w, w.data.qvel[6 : 6 + w.legs] + noise[round(w.data.time / w.model.opt.timestep) % len(noise)])
+
+    def act(self, w: Any, speed: np.ndarray) -> None:
+        """Change the torques asked, given the joints' speeds as felt."""
+        n = w.legs
+        u = w.data.ctrl[:n]
         gain, friction = np.clip(1 - np.maximum(self.loss, 0), WEAKEST, 1), FEED * np.maximum(self.friction, 0)
-        moving = np.tanh((d.qvel[6 : 6 + n] + noise[round(d.time / w.model.opt.timestep) % len(noise)]) / SLOW)
-        push = friction * (moving + (1 - np.abs(moving)) * np.tanh(u / np.maximum(friction, 1e-9)))          # a still joint is helped the way its motor pulls
+        push = friction * direction(speed, u, friction)
         limit = w.torque_limit[1 : n + 1]
         u[:] = np.clip((u + push) / gain, limit[:, 0], limit[:, 1])
 
@@ -102,6 +117,7 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
     Also how many walks fell, and the motors' mean squared torque: their heat."""
     walker = simulated.damaged(robot, condition)
     sensing.prepared(robot, walker)
+    size = motors.NOISE if condition.get("motors") else SPEED_NOISE
     n, zeros, fell, heat, out = walker.legs, simulated.worker["default"] - walker.default, 0, [], []
     for seed in seeds:
         log: list[Any] = []
@@ -120,22 +136,24 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
         rec["qpos"][:, 7:] += zeros
         heat.append(np.mean(rec["ctrl"][:, :n] ** 2, 0))
         rng = np.random.default_rng([seed, 7])
-        speed = rec["qvel"][:, 6:] + rng.uniform(-SPEED_NOISE, SPEED_NOISE, (len(step) + 1, n))
+        speed = rec["qvel"][:, 6:] + rng.uniform(-size, size, (len(step) + 1, n))
         way = gaussian_filter1d(np.tanh(speed / TURN), sensing.SIGMA, axis=0, mode="nearest")
-        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[2 * n :]] for t, row in sensing.rows_of(sensing.sensed(rec, rng, n, walker.feet), n)]
+        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[2 * n :]] for t, row in sensing.rows_of(sensing.sensed(rec, rng, n, walker.feet, size), n)]
     missing, asked, way, free = np.array(out).reshape(-1, 4, n).swapaxes(0, 1)
     return {"missing": missing, "asked": asked, "way": way, "free": free > 0, "fell": fell, "heat": np.mean(heat, 0)}
 
 
-def read(x: dict[str, Any], new: dict[str, Any] | None, last: dict[str, Any] | None) -> dict[str, Any]:
+def read(x: dict[str, Any], new: dict[str, Any] | None, last: dict[str, Any] | None, share: float = 0.0) -> dict[str, Any]:
     """Each joint's strength loss and friction (quiet torques), from missing = −loss × asked − friction × way + offset. When new, all three are
     fitted; the offset is the maker's model being wrong about this robot, so it is kept for life. After that the fit starts from the last
-    reading and moves as far as the walks say. A joint that never moves tells how much friction it has at least: what it withstands."""
+    reading and moves as far as the walks say. A joint that never moves tells how much friction it has at least: what it withstands.
+    share: how much of friction the load carries."""
     n = x["way"].shape[1]
     out: dict[str, Any] = {k: np.zeros(n) for k in ("loss", "friction", "offset", "held")}
     for j in range(n):
         move, still = x["free"][:, j] & (np.abs(x["way"][:, j]) >= MOVING), x["free"][:, j] & (np.abs(x["way"][:, j]) < STILL)
-        a, y = np.c_[-x["asked"][move, j], -x["way"][move, j]], x["missing"][move, j]
+        grows = grown(x["asked"][:, j], share)
+        a, y = np.c_[-x["asked"][move, j], -(x["way"][:, j] * grows)[move]], x["missing"][move, j]
         if new is None or last is None:
             a = np.c_[a, np.ones(len(a))]
             out["loss"][j], out["friction"][j], out["offset"][j] = np.linalg.solve(a.T @ a + 1e-3 * np.eye(3), a.T @ y)
@@ -143,7 +161,7 @@ def read(x: dict[str, Any], new: dict[str, Any] | None, last: dict[str, Any] | N
             out["offset"][j], before = new["offset"][j], np.array([last["loss"][j], last["friction"][j]])
             out["loss"][j], out["friction"][j] = before + np.linalg.solve(a.T @ a + TRUST * np.eye(2), a.T @ (y - out["offset"][j] - a @ before))
         if still.any():
-            out["held"][j] = np.quantile(np.abs(x["missing"][still, j] + out["loss"][j] * x["asked"][still, j] - out["offset"][j]), HELD)
+            out["held"][j] = np.quantile(np.abs(x["missing"][still, j] + out["loss"][j] * x["asked"][still, j] - out["offset"][j]) / grows[still], HELD)
             if new is not None:
                 out["friction"][j] = max(out["friction"][j], new["friction"][j] + out["held"][j] - new["held"][j])
     return {k: v.round(5).tolist() for k, v in out.items()}
