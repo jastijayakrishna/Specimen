@@ -111,9 +111,10 @@ class Correction:
         u[:] = np.clip((u + push) / gain, limit[:, 0], limit[:, 1])
 
 
-def felt(robot: str, condition: dict[str, Any], correction: Correction | None, seeds: list[int], torque: list[float]) -> dict[str, Any]:
+def felt(robot: str, condition: dict[str, Any], correction: Correction | None, seeds: list[int], torque: list[float], points: Any = ()) -> dict[str, Any]:
     """What the robot's quiet walks tell each joint: the torque its motion needed less the torque it asked for, the torque it asked for (both
     over its quiet torque), the direction it moved in and whether the motor was below its limit, from noisy sensors and the maker's model.
+    For each of `points` on the trunk, what a kg there would have asked too.
     Also how many walks fell, and the motors' mean squared torque: their heat."""
     walker = simulated.damaged(robot, condition)
     sensing.prepared(robot, walker)
@@ -138,9 +139,9 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
         rng = np.random.default_rng([seed, 7])
         speed = rec["qvel"][:, 6:] + rng.uniform(-size, size, (len(step) + 1, n))
         way = gaussian_filter1d(np.tanh(speed / TURN), sensing.SIGMA, axis=0, mode="nearest")
-        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[2 * n :]] for t, row in sensing.rows_of(sensing.sensed(rec, rng, n, walker.feet, size), n)]
-    missing, asked, way, free = np.array(out).reshape(-1, 4, n).swapaxes(0, 1)
-    return {"missing": missing, "asked": asked, "way": way, "free": free > 0, "fell": fell, "heat": np.mean(heat, 0)}
+        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[2 * n : 3 * n], row[3 * n :] / np.tile(torque, len(points))] for t, row in sensing.rows_of(sensing.sensed(rec, rng, n, walker.feet, size), n, points)]
+    missing, asked, way, free, *load = np.array(out).reshape(-1, 4 + len(points), n).swapaxes(0, 1)
+    return {"missing": missing, "asked": asked, "way": way, "free": free > 0, "load": np.array(load).reshape(len(points), len(missing), n), "fell": fell, "heat": np.mean(heat, 0)}
 
 
 def read(x: dict[str, Any], new: dict[str, Any] | None, last: dict[str, Any] | None, share: float = 0.0) -> dict[str, Any]:
@@ -181,7 +182,7 @@ def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, 
         simulated.worker["reflex"] = robot, knob(robot), realistic_walker(robot)[1]
     walker.observer, (_, move, gyro) = correction, simulated.worker["reflex"]
     try:
-        run = Episode(walker, seed, simulated.STRENGTH)
+        run = Episode(walker, seed, condition.get("push", simulated.STRENGTH))
         command, watch = walker.cmd.copy(), GyroAlarm(gyro)
         for _ in range(HORIZON):
             row = run.step(observe=reflex)

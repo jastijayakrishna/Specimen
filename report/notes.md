@@ -506,3 +506,27 @@ So the published correction, unchanged, also helps with these motors: âˆ’21.7 (â
 
 - **Does correcting ever harm a robot?** Here no robot of the 48 fell more over its three worn ages because it corrected itself. Of 3,456 pushes on each walker, the correction prevented 1,211 falls and caused 177 on the G1, 1,099 and 142 on the H1. In Stage AG it was 0 of 24 G1s and 2 of 24 H1s, by at most 4.9 falls per 100. Those two had hardly suffered from their wear, so there was little to win.
 - **A joint with heavy friction is read as a weak motor.** Joints to which wear had added at least 1.5 quiet torques of friction (2.0 on average) were read by the repaired robots as 0.6 (G1) and 0.9 (H1), and their loss as 0.69 and 0.62 where 0.13 and 0.15 were true. The cause was found on practice robots: such a joint is stuck most of the time, its jitter counts as movement, and friction that holds a stuck joint cancels a share of the motor's effort exactly as weakness does. The next stage repairs this.
+
+## Stage EL: everyday life. Question, practice, the version that is tested and its goals, fixed 2026-12-26 before any of its seeds ran
+
+**The question.** So far a robot was read with empty hands, corrected with a reading made that same day, and pushed with one strength. A robot at work carries things, is read now and then, and is bumped lightly and hard. Does it still read its own wear, and does correcting still help, with all of that at once and with the realistic motors of Stage RM?
+
+**What practice showed** (practice robots, seeds 420,000,000 to 449,999,999, used freely):
+
+- **A box is read as wear.** With 3 kg in front, the published reader sees wear on new G1s that have none: its loss is off by 0.25 (root mean square) and its friction by 0.81 quiet torques; on new H1s with 8 kg by 0.34 and 0.81. A load only changes the trunk's own balance, so one load at one place explains it in all joints at once. A reader that fits this load beside the wear brings the errors to 0.05 and 0.04, and 0.06 and 0.03.
+- **A stuck joint is read as a weak one.** Late in life the errors came back. A joint with heavy friction hardly moves; its jitter was counted as movement, and friction that holds a stuck joint cancels a share of the motor's effort as weakness does. In the few moments when such joints did move, their friction was right (2.2 where 2.3 was true). So the new reader learns only from real movement, and a stuck joint only says how much friction it has at least. On the 16 robots used to find this, the loss read at 1.25 design lives was off by 0.07 and 0.08 instead of 0.24 and 0.29, the friction by 0.22 and 0.23 instead of 0.71 and 0.63. The values were chosen from 36 settings; the neighbours do about as well.
+- **On 16 other practice robots** (24 pushes each, the whole mix; falls per 100 at 0.5, 1 and 1.5 design lives): G1 uncorrected 53, 90, 100; published 32, 56, 82; the new reader 36, 53, 73; told the truth 37, 58, 71. H1: 34, 75, 80; 20, 35, 56; 11, 29, 52; 11, 24, 55. So on the H1 the new reader saves falls, on the G1 it is not clear, and on both it does as well as the truth. What is left is not the reading's fault.
+- **"Unread" is a modest flag.** It marks joints with under 30 samples of real movement. On the first 16 robots 10 of 1,056 joint readings were badly wrong, and it had marked one of them. It says "this joint hardly moved", not "this reading is wrong". It does cure the silence found before: a check without usable walking marks every joint. In front of a G1, 8 kg made it fall in every walk, and all joints were marked.
+
+**The test** (`ageing_everyday.py`; seeds from 520,000,000 for the H1 and 530,000,000 for the G1, read once): 24 robots a walker; motors as in Stage RM. At every check and at every age's pushes the robot carries a load of its own, 0 to 3 kg on the G1 and 0 to 8 kg on the H1, anywhere in a box around its trunk, 0.2 m behind to 0.35 m in front, 0.15 m to each side and up to 0.4 m high. It is not told of the load. When new it is read with empty hands. The reading is a quarter of a design life old when the pushes come. 48 pushes at 0, 0.5, 1 and 1.5 design lives, of 0.75 to 1.5 m/s. Four arms, all with the reflex: uncorrected; Stage RM's reader; the new reader; told the true wear. The last three use Stage RM's correction. Intervals cover robots and pushes; each goal must hold on both walkers.
+
+- **EL1, it helps:** with the new reader robots fall less over the three worn ages than uncorrected ones, the 95% interval below 0.
+- **EL2, most of it:** it removes at least half of the falls that wear adds.
+- **EL3, no harm when new:** at most 5 falls per 100 more than uncorrected.
+- **EL4, the new reader is worth having:** fewer falls than with Stage RM's reader, the interval below 0.
+- **EL5, reading is no longer the limit:** at most 5 falls per 100 more than when told the truth, the whole interval.
+- **EL6, it is rarely badly wrong:** at most 3 in 100 joint readings are off by more than 0.2 in loss or 0.75 quiet torques in friction.
+
+**Expected:** EL1, EL3, EL5 and EL6 met; EL2 missed on the G1, where in practice even the truth removed only 40%; EL4 met on the H1 and missed on the G1.
+
+**Not in it:** a load in a swinging hand, a load picked up during a walk, and wear faster than the checks.

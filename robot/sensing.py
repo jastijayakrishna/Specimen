@@ -82,8 +82,9 @@ def sensed(rec: dict[str, np.ndarray], rng: np.random.Generator, n: int, feet: l
     return {"qpos": qpos, "qvel": qvel, "qacc": qacc, "body": np.where(np.array(steady), body, -1), "command": smooth(command), "free": free}
 
 
-def rows_of(state: dict[str, np.ndarray], n: int) -> list[tuple[int, np.ndarray]]:
-    """Every EVERY-th usable step, with each joint's missing torque (needed less asked), its command, and whether its motor was below its limit."""
+def rows_of(state: dict[str, np.ndarray], n: int, points: Any = ()) -> list[tuple[int, np.ndarray]]:
+    """Every EVERY-th usable step, with each joint's missing torque (needed less asked), its command, and whether its motor was below its limit;
+    then, for each of `points` on the trunk, the torque that one more kg there would have asked of each joint."""
     out, (m, d) = [], (nominal["model"], nominal["data"])
     for t in range(0, len(state["qpos"]), EVERY):
         b = int(state["body"][t])
@@ -98,5 +99,11 @@ def rows_of(state: dict[str, np.ndarray], n: int) -> list[tuple[int, np.ndarray]
         missing[6 : 6 + n] -= command
         mujoco.mj_jacBody(m, d, jacp, jacr, b)  # type: ignore[attr-defined]
         jac = np.r_[jacp, jacr]                                          # the pelvis has no motor, so the ground must supply all that it misses
-        out.append((t, np.r_[missing[6 : 6 + n] - jac[:, 6 : 6 + n].T @ np.linalg.solve(jac[:, :6].T, missing[:6]), command, state["free"][t]]))
+        turn, loads = rotation(state["qpos"][t, 3:7]), []
+        for point in points:
+            arm, spin, at = turn @ point, turn @ state["qvel"][t, 3:6], np.zeros((3, m.nv))
+            mujoco.mj_jac(m, d, at, None, d.xpos[1] + arm, 1)  # type: ignore[attr-defined]
+            pull = at[:, :6].T @ (at[:, :6] @ state["qacc"][t, :6] + np.cross(spin, np.cross(spin, arm)) - m.opt.gravity)
+            loads.append(-jac[:, 6 : 6 + n].T @ np.linalg.solve(jac[:, :6].T, pull))
+        out.append((t, np.r_[missing[6 : 6 + n] - jac[:, 6 : 6 + n].T @ np.linalg.solve(jac[:, :6].T, missing[:6]), command, state["free"][t], *loads]))
     return out
