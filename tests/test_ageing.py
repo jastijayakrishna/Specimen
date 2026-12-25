@@ -1,4 +1,4 @@
-"""The ageing robot: it reads its own wear right, its correction gives back what wear took, and its push runs are the study's own."""
+"""The ageing robot: it reads its own wear right, its correction gives back what wear took, and every arm gets the same pushes."""
 
 from types import SimpleNamespace
 from typing import Any
@@ -7,8 +7,7 @@ import numpy as np
 import pytest
 
 from robot import ageing as ag
-from robot import stethoscope as st
-from robot.core import alarm, knob, lever, realistic_walker, respond
+from robot.core import realistic_walker
 
 
 def test_a_joint_reads_weakness_and_friction_apart_and_only_the_change_since_new() -> None:
@@ -41,21 +40,6 @@ def test_a_correction_keeps_each_joint_to_its_own_limit() -> None:
         data = SimpleNamespace(ctrl=np.array(asked), qvel=np.zeros(8), time=0.0)
         ag.Correction((0.0, 0.0), (0.0, 0.0))(SimpleNamespace(data=data, legs=2, torque_limit=limit, model=SimpleNamespace(opt=SimpleNamespace(timestep=0.002))))
         assert data.ctrl.tolist() == given
-
-
-def test_a_push_run_falls_as_the_study_s_alarm_and_response_do() -> None:
-    walker, gyro = realistic_walker("g1")
-    healthy = {"kind": "healthy", "joint": None}
-    seen = set()
-    for seed in range(43_900_000, 43_900_006):
-        stopped = alarm(walker, gyro, seed, st.STRENGTH)
-        fell, fired = ag.pushed(("g1", healthy, None, True, seed))
-        assert fired == (stopped is not None)
-        if stopped is not None:
-            assert fell == (respond(stopped, knob("g1")) is not None)
-            assert ag.pushed(("g1", healthy, None, False, seed))[0] == (respond(stopped, lever()) is not None)
-        seen.add((fell, fired))
-    assert any(fired for _, fired in seen)
 
 
 def test_the_fleet_s_correction_is_as_strong_as_its_robots_own_are_on_average() -> None:

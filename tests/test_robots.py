@@ -6,10 +6,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_worlds, fleet, identify_sensed2
-from robot import stethoscope as st
+from robot import ageing, ageing_worlds, simulated
 from robot.checkpoint import read_trials
-from robot.stages import identify
 
 
 def plain(x: Any) -> Any:
@@ -18,7 +16,7 @@ def plain(x: Any) -> Any:
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])
 def test_every_robot_is_drawn_again_from_its_seed(robot: str) -> None:
-    torque = st.quiet_torques(robot)
+    torque = simulated.quiet_torques(robot)
     ag, base = read_trials(ageing.TRIALS)[robot], ageing.BASE[robot]
     rng = np.random.default_rng([base, 1])
     assert ag["torque"] == torque and plain([ageing.life(rng, robot, torque, base + c) for c in range(ageing.ROBOTS)]) == ag["bodies"]
@@ -27,11 +25,6 @@ def test_every_robot_is_drawn_again_from_its_seed(robot: str) -> None:
         saved, base = read_trials(archive)[robot], ageing_worlds.BASE[robot] + 1_000_000 * w
         rng = np.random.default_rng([base, 1])
         assert plain([ageing_worlds.life(rng, robot, torque, base + c, name) for c in range(robots)]) == (saved if "bodies" in saved else saved[name])["bodies"], (w, name)
-    xf = read_trials(fleet.TRIALS)[robot]
-    counts = {"healthy": fleet.CALIBRATION + fleet.HEALTHY} | fleet.KNOWN | fleet.FOREIGN
-    assert plain(fleet.fleet(robot, torque, fleet.BASE[robot], counts)) == xf["units"]
-    sn2 = read_trials(identify_sensed2.TRIALS)[robot]
-    assert plain(identify.conditions(torque, identify_sensed2.BASE[robot])) == sn2["conditions"][: -identify_sensed2.CALIBRATION]
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])

@@ -8,7 +8,7 @@ import torch
 
 from robot import ageing as ag
 from robot import retrained as wr
-from robot import stethoscope as st
+from robot import simulated
 
 
 def test_advantages_are_what_was_paid_beyond_what_was_expected() -> None:
@@ -29,12 +29,12 @@ def test_a_walker_that_falls_in_quiet_walking_gets_no_alarm_threshold() -> None:
 def test_training_does_not_go_on_from_other_settings(tmp_path: Path) -> None:
     torch.save({"plan": {"ppo": "other"}}, tmp_path / "retrained-g1.pt")
     with pytest.raises(ValueError, match="other settings"):
-        wr.train("g1", st.quiet_torques("g1"), 1, tmp_path)
+        wr.train("g1", simulated.quiet_torques("g1"), 1, tmp_path)
 
 
 @pytest.mark.sim
 def test_an_unchanged_walker_falls_as_in_stage_ag_and_its_copy_acts_alike() -> None:
-    torque, brain, seed = st.quiet_torques("g1"), wr.shipped("g1"), 229_000_001
+    torque, brain, seed = simulated.quiet_torques("g1"), wr.shipped("g1"), 229_000_001
     (score, fell), = wr.tried(("g1", brain, None, [seed], torque))
     seen, = wr.tried(("g1", brain, np.zeros(12), [seed], torque))
     assert seen["score"] == score and seen["fell"] == fell

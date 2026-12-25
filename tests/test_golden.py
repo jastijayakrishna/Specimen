@@ -8,27 +8,15 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, identify_sensed2, real_g1, retrained, twin, twin_mismatch
-from robot import stethoscope as st
-from robot.checkpoint import read_json, read_trials
-from robot.stages import coin_flip, hidden_damage
+from robot import ageing, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
+from robot.checkpoint import read_trials
 
 pytestmark = pytest.mark.slow
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])
-def test_stage_cf_every_replay_of_a_push(robot: str) -> None:
-    row = next(r for r in read_trials(coin_flip.TRIALS)[robot]["1.5"] if r["alarm"] is not None)
-    assert coin_flip.push((robot, 1.5, row["seed"])) == row
-
-
-@pytest.mark.parametrize(("robot", "kind", "level"), [("g1", "strength", 0.5), ("h1", "friction", 1.0)])
-def test_stage_dv_damage_hidden_from_the_owner(robot: str, kind: str, level: float) -> None:
-    saved, name = read_json(hidden_damage.OUT)[robot], f"{kind} {level}"
-    rows = read_trials(hidden_damage.TRIALS)[robot][name]
-    for row in [*rows[:2], next(r for r in rows if r["alone"] != r["knob"])]:
-        assert hidden_damage.push((robot, kind, level, saved["strength"], row["seed"])) == row
-    assert json.loads(json.dumps(hidden_damage.quiet((robot, kind, level, hidden_damage.QUIET_SEED)))) == saved["walks"][name][0]
+def test_the_unit_of_friction_is_measured_again(robot: str) -> None:
+    assert np.mean([simulated.quiet_torque(robot, seed) for seed in range(5)], 0).round(3).tolist() == simulated.quiet_torques(robot)
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])
@@ -57,16 +45,6 @@ def test_stage_ar_the_same_robot_with_the_fixes_that_read_nothing(robot: str, mo
         assert ageing.tried((robot, 0, worn, 1.0, arm, z))[arm] == saved[arm][0][2][:8], arm
 
 
-def test_stage_am_a_corrected_robot_with_its_arms_still_out_and_as_learned(monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("sapien")
-    t, torque = read_trials(arms.TRIALS), read_trials(ageing.TRIALS)["g1"]["torque"]
-    monkeypatch.setattr(arms, "PUSHES", 6)
-    worn = ageing.aged(t["bodies"][1], 1.0, torque, np.random.default_rng([arms.BASE, 1, 101]))
-    own = ageing.Correction(tuple(t["lives"][1]["self"][-1]["loss"]), tuple(t["lives"][1]["self"][-1]["friction"]))
-    for name, move in (("still", None), ("out", arms.Out()), ("trained", arms.network(t["theta"]))):
-        assert arms.pushed((worn, own, move, arms.BASE + 10_100)) == t["falls"]["corrected"][name][1][:6], name
-
-
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("sapien")
     t, aged = read_trials(retrained.TRIALS)["g1"], read_trials(ageing.TRIALS)["g1"]
@@ -88,36 +66,6 @@ def test_stage_ah_wear_that_feeds_on_heat(robot: str, monkeypatch: pytest.Monkey
     life = ageing_worlds.lived((robot, 1, t["bodies"][1], torque, "heat", base, {"self": 1.0, "never": None}))
     assert json.loads(json.dumps(life)) == {"robot": 1} | {k: t["lives"][1][k][:2] for k in ("self", "never")}
     assert t["bodies"][0] == ageing_worlds.life(np.random.default_rng([base, 1]), robot, torque, base, "heat")
-
-
-@pytest.mark.parametrize("robot", ["h1", "g1"])
-def test_stages_tw2_and_tm2_a_robot_is_identified_and_pushed_and_so_are_its_twins(robot: str) -> None:
-    t, sensed = read_trials(twin.TRIALS2)[robot], read_trials(identify_sensed2.TRIALS)[robot]
-    a, b = np.flatnonzero(np.isin(t["kind"], ["strength", "friction"]))[:2].tolist()
-    for model, saved in (("exact", t["fits"]), ("wrong", read_trials(twin_mismatch.files("tm2")[1])[robot]["fits"])):
-        fits = [twin_mismatch.fitted((robot, c, sensed["conditions"][c], sensed["torque"], model)) for c in (a, b)]
-        assert [f["walked"] for f in fits] == [saved[c]["walked"] for c in (a, b)]
-        for k in ("lambda", "friction", "payload"):                     # every fit is saved less the same calibration mean
-            assert np.allclose(np.subtract(fits[0][k], fits[1][k]), np.subtract(saved[a][k], saved[b][k]), rtol=0, atol=1e-9), (model, k)
-    base = twin.BASE[robot]
-    assert [st.pushed((robot, sensed["conditions"][a], base + 10_000 + i)) for i in range(6)] == t["falls"][a][:6]
-    assert [st.pushed((robot, twin.twin(t["fits"][a]), base + 20_000 + i)) for i in range(6)] == t["twin_falls"][a][:6]
-
-
-@pytest.mark.parametrize("robot", ["h1", "g1"])
-def test_stage_xf_a_physx_robot_is_identified_and_pushed_and_so_is_its_twin(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    pytest.importorskip("sapien")
-    t, base = read_trials(fleet.TRIALS)[robot], fleet.BASE[robot]
-    assert fleet.fleet(robot, t["torque"], base, {"healthy": 2}) == t["units"][:2]
-    a, b = [i for i, falls in enumerate(t["falls"]) if falls and t["twins"][i]][:2]
-    fits = [fleet.identified((robot, c, t["units"][c], t["torque"], t["seeds"], base)) for c in (a, b)]
-    for fit, saved in zip(fits, (t["fits"][a], t["fits"][b]), strict=True):
-        assert all(fit[k] == saved[k] for k in ("fell", "gait", "left"))
-    for k in ("lambda", "friction", "payload"):
-        assert np.allclose(np.subtract(fits[0][k], fits[1][k]), np.subtract(t["fits"][a][k], t["fits"][b][k]), rtol=0, atol=1e-9), k
-    monkeypatch.setattr(st, "PUSHES", 6)
-    assert fleet.pushed((robot, t["units"][a], base)) == t["falls"][a][:6]
-    assert fleet.twinned((robot, twin.twin(t["fits"][a]), t["seeds"])) == {"gait": t["twins"][a]["gait"], "falls": t["twins"][a]["falls"][:6]}
 
 
 def test_stage_rg_a_real_recording_gives_its_saved_reading() -> None:

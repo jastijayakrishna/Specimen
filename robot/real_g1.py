@@ -18,9 +18,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 from robot import ageing as ag
-from robot import identify_sensed as sn
-from robot import identify_sensed2 as sn2
-from robot import stethoscope as st
+from robot import sensing, simulated
 from robot.checkpoint import Checkpoint, read_trials, start_worker, write_json, write_trials
 from robot.paths import DATA, RESULTS
 from robot.stats import above, at_least
@@ -44,11 +42,11 @@ def body() -> tuple[Any, Any, list[int], dict[int, list[int]]]:
 def recorded(clip: Path) -> dict[str, np.ndarray]:
     """One recording: time, the legs' speeds and motor torques as logged, and, at each usable sample, the torque the motion needed at each
     joint. Usable: one foot clearly lower than the other for the whole smoothing width. The torques balance on that foot, so the force on
-    it need not be measured. All of it is smoothed as Stage SN2 smooths its sensors."""
+    it need not be measured. All of it is smoothed as the simulated robots' sensors are."""
     m, d, feet, soles = body()
     joints, t = np.load(clip / "joints.npy").astype(float), np.load(clip / "time_ns.npy") / 1e9
     imu, pose = (np.array(np.load(clip / f"{k}.npy", mmap_mode="r")[0], float) for k in ("imus", "pose"))
-    width = sn2.SIGMA * SIM_DT / float(np.median(np.diff(t)))
+    width = sensing.SIGMA * SIM_DT / float(np.median(np.diff(t)))
     q, dq, accel, gyro = (gaussian_filter1d(x, width, axis=0, mode="nearest") for x in (joints[:, :, 0], joints[:, :, 1], imu[:, :3], imu[:, 3:6]))
     ddq, turn = np.gradient(dq, t, axis=0), np.gradient(gyro, t, axis=0)
     qpos, height = np.c_[np.zeros((len(t), 3)), pose[:, [6, 3, 4, 5]], q], np.zeros((len(t), 2))
@@ -56,10 +54,10 @@ def recorded(clip: Path) -> dict[str, np.ndarray]:
         d.qpos[:] = qpos[k]
         mujoco.mj_kinematics(m, d)        # type: ignore[attr-defined]
         height[k] = [min(d.geom_xpos[g][2] - m.geom_size[g][0] for g in soles[f]) for f in feet]
-    foot = np.where(np.abs(height[:, 0] - height[:, 1]) > sn.GAP, height.argmin(1), -1)
+    foot = np.where(np.abs(height[:, 0] - height[:, 1]) > sensing.GAP, height.argmin(1), -1)
     foot[1:][np.diff(t) > 0.02] = -1                         # a gap in the recording
     edge, reach = m.jnt_range[1 : N + 1], int(np.ceil(3 * width))
-    foot[np.any((q[:, :N] < edge[:, 0] + sn.LIMIT_GAP) | (q[:, :N] > edge[:, 1] - sn.LIMIT_GAP), axis=1)] = -1
+    foot[np.any((q[:, :N] < edge[:, 0] + sensing.LIMIT_GAP) | (q[:, :N] > edge[:, 1] - sensing.LIMIT_GAP), axis=1)] = -1
     at = [k for k in range(reach, len(t) - reach, EVERY) if foot[k] >= 0 and np.all(foot[k - reach : k + reach + 1] == foot[k])]
     needed, inertia, turned = [], np.zeros((m.nv, m.nv)), np.zeros(9)
     for k in at:
@@ -165,8 +163,8 @@ def staged(kept: Checkpoint, part: str, of: dict[str, list[dict[str, np.ndarray]
 
 
 def main(workers: int) -> None:
-    torque, aged = np.array(st.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]
-    kept = Checkpoint(st.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
+    torque, aged = np.array(simulated.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]
+    kept = Checkpoint(simulated.ROOT / "real-g1.json", {"walking": WALKING, "pushed": ag.PUSHED})
     paths = {robot: sorted(p for p in LOGS.glob(f"{start}*") if p.is_dir()) for robot, start in WALKING.items()}
     with ProcessPoolExecutor(min(workers, 14), initializer=start_worker) as pool:
         of = {robot: list(pool.map(recorded, p)) for robot, p in paths.items()}

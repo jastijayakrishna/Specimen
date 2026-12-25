@@ -51,8 +51,6 @@ class PhysX:
         return out
 
     def build(self, m: Any, d: Any) -> None:
-        if m.opt.gravity[:2].any():
-            raise ValueError("a slope is not built in PhysX")
         system = physx.PhysxCpuSystem()
         system.timestep = m.opt.timestep
         self.scene = sapien.Scene([system])
@@ -76,9 +74,7 @@ class PhysX:
             link.max_depenetration_velocity = 1.0
             link.linear_damping = link.angular_damping = 0.0
             link.max_angular_velocity = link.max_linear_velocity = 1000.0
-            if parent and not m.body_jntnum[b]:                      # a hand, fixed to its forearm
-                link.joint.type, link.joint.pose_in_child, link.joint.pose_in_parent = "fixed", pose([0, 0, 0], [1, 0, 0, 0]), pose(m.body_pos[b], m.body_quat[b])
-            elif parent:
+            if parent:
                 j, dof = int(m.body_jntadr[b]), int(m.body_dofadr[b])
                 turn, along = np.zeros(4), np.zeros(4)
                 mujoco.mju_quatZ2Vec(turn, m.jnt_axis[j])  # type: ignore[attr-defined]

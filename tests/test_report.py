@@ -3,20 +3,17 @@
 import re
 import sys
 from pathlib import Path
-from typing import Any
 
 import pytest
 
-from report import rebuild_ageing_figures, rebuild_safety_figure
+from report import rebuild_ageing_figures
 
 ROOT = Path(__file__).parents[1]
 
 
-@pytest.mark.parametrize("figure", [rebuild_safety_figure, rebuild_ageing_figures])
-def test_the_figures_rebuild(figure: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    out = tmp_path / "figure.png" if figure is rebuild_safety_figure else tmp_path
-    monkeypatch.setattr(sys, "argv", ["prog", "--output", str(out)])
-    figure.main()
+def test_the_figures_rebuild(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "argv", ["prog", "--output", str(tmp_path)])
+    rebuild_ageing_figures.main()
     assert all(x.stat().st_size > 1000 for x in tmp_path.iterdir()) and any(tmp_path.iterdir())
 
 

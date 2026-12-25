@@ -18,16 +18,12 @@ from typing import Any
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from robot import fleet as fl
-from robot import identify_sensed as sn
-from robot import identify_sensed2 as sn2
-from robot import stethoscope as st
-from robot import twin as tw
+from robot import sensing, simulated
 from robot.checkpoint import Checkpoint, write_json, write_trials
-from robot.core import HORIZON, GyroAlarm, build_episode, knob, realistic_walker, steps
+from robot.core import HORIZON, GyroAlarm, knob, realistic_walker, steps
 from robot.paths import RESULTS
-from robot.stats import above, at_least
-from robot.walker import DECIMATION, fallen
+from robot.stats import above, at_least, rho
+from robot.walker import DECIMATION, Episode, fallen
 
 OUT, TRIALS = RESULTS / "ageing.json", RESULTS / "ageing-trials.json.gz"
 BASE = {"h1": 44_000_000, "g1": 45_000_000}       # robots +0; pushes +10,000; twins' pushes +20,000; quiet walks from +100,000
@@ -35,6 +31,7 @@ ROBOTS, PUSHES, TWIN_PUSHES, BOOT = 24, 48, 64, 2000
 CHECKS, PUSHED = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5), (0.5, 1.0, 1.5)       # ages (1: design life) of the checks, and of the pushes
 FIRST, EACH = 12, 4                               # quiet walks of 10 s when new, and at each check
 ARMS = ("reflex", "average", "self", "perfect")   # all with the reflex; "alone", without it, is read off the same runs
+UNIT = {"strength": 0.05, "friction": 0.1, "offset": 0.01, "floor": 0.2}    # how new robots differ: ± share, share of quiet torque, ± rad, ± share
 WEAR = {"strength": (0.10, 0.5), "friction": (0.5, 2.0), "play": (0.005, 0.02)}      # by the design life, per joint: mean and most (share, quiet torques, rad)
 WARMTH = {"strength": (0.95, 1.0), "friction": (0.8, 1.2)}       # what temperature does to every joint, drawn anew for each check and each age's pushes
 FEED, SLOW, SPEED_NOISE = 0.7, 0.2, 0.02          # share of the added friction fed forward; rad/s below which its sign is blurred; the motors' speed noise
@@ -43,10 +40,22 @@ TURN, MOVING, STILL, HELD = 0.1, 0.3, 0.5, 0.95   # rad/s that counts as moving;
 TRUST = 1.0                                       # how strongly a reading holds to the one before it, in samples of a joint at its quiet torque
 
 
+def unit(rng: np.random.Generator, robot: str, torque: list[float], seed: int) -> dict[str, Any]:
+    """A new robot of its own: masses and inertias (drawn from `seed`), motor strengths, joint frictions, encoder zeros and the floor's grip."""
+    n = len(torque)
+    level, extra = rng.uniform(1 - UNIT["strength"], 1 + UNIT["strength"], n), rng.uniform(0, UNIT["friction"], n) * np.array(torque)
+    zero, faults = rng.uniform(-UNIT["offset"], UNIT["offset"], n), []
+    rng.choice(n, 2, replace=False)                 # unused; an earlier stage drew a damaged joint here, and without it every later robot would change
+    for j in range(n):
+        faults += [{"joint": j, "kind": "strength", "level": round(float(level[j]), 5)}, {"joint": j, "kind": "friction", "friction_nm": round(float(extra[j]), 5)},
+                   {"joint": j, "kind": "offset", "level": round(float(zero[j]), 5)}]
+    return {"kind": "healthy", "joint": None, "engine": "physx", "faults": faults, "benign": {"masses": seed, "floor": round(float(rng.uniform(1 - UNIT["floor"], 1 + UNIT["floor"])), 4)}}
+
+
 def life(rng: np.random.Generator, robot: str, torque: list[float], seed: int) -> dict[str, Any]:
     """A new unit, and how much each of its joints wears by its design life: exponential, so most joints wear a little and a few a lot."""
     n = len(torque)
-    return {"unit": fl.unit(rng, robot, np.array(torque), "healthy", seed),
+    return {"unit": unit(rng, robot, torque, seed),
             "wear": {k: np.minimum(rng.exponential(mean, n), most).round(5).tolist() for k, (mean, most) in WEAR.items()}}
 
 
@@ -91,9 +100,9 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
     """What the robot's quiet walks tell each joint: the torque its motion needed less the torque it asked for, the torque it asked for (both
     over its quiet torque), the direction it moved in and whether the motor was below its limit, from noisy sensors and the maker's model.
     Also how many walks fell, and the motors' mean squared torque: their heat."""
-    walker = st.damaged(robot, condition)
-    sn2.prepared(robot, walker)
-    n, zeros, fell, heat, out = walker.legs, st.worker["default"] - walker.default, 0, [], []
+    walker = simulated.damaged(robot, condition)
+    sensing.prepared(robot, walker)
+    n, zeros, fell, heat, out = walker.legs, simulated.worker["default"] - walker.default, 0, [], []
     for seed in seeds:
         log: list[Any] = []
 
@@ -103,7 +112,7 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
             log.append((w.data.qpos[: 7 + n].copy(), w.data.qvel[: 6 + n].copy(), w.data.ctrl[:n].copy()))
 
         walker.observer = keep
-        fell += st.walk((robot, condition, seed))["fell"]
+        fell += simulated.walk(robot, condition, seed)
         walker.observer = None
         rec = {k: np.array([x[i] for x in log]) for i, k in enumerate(("qpos", "qvel", "ctrl"))}
         step = np.diff(rec["qvel"], axis=0) / walker.model.opt.timestep
@@ -112,9 +121,8 @@ def felt(robot: str, condition: dict[str, Any], correction: Correction | None, s
         heat.append(np.mean(rec["ctrl"][:, :n] ** 2, 0))
         rng = np.random.default_rng([seed, 7])
         speed = rec["qvel"][:, 6:] + rng.uniform(-SPEED_NOISE, SPEED_NOISE, (len(step) + 1, n))
-        way = gaussian_filter1d(np.tanh(speed / TURN), sn2.SIGMA, axis=0, mode="nearest")
-        rows = sn.rows_of(sn2.sensed(rec, sn2.NOISE["real"], rng, n, walker.feet), n)
-        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[3 * n : 4 * n]] for t, row in rows]
+        way = gaussian_filter1d(np.tanh(speed / TURN), sensing.SIGMA, axis=0, mode="nearest")
+        out += [np.r_[row[:n] / torque, row[n : 2 * n] / torque, way[t], row[2 * n :]] for t, row in sensing.rows_of(sensing.sensed(rec, rng, n, walker.feet), n)]
     missing, asked, way, free = np.array(out).reshape(-1, 4, n).swapaxes(0, 1)
     return {"missing": missing, "asked": asked, "way": way, "free": free > 0, "fell": fell, "heat": np.mean(heat, 0)}
 
@@ -146,27 +154,25 @@ def corrected(new: dict[str, Any], now: dict[str, Any], torque: list[float]) -> 
     return Correction(tuple(np.subtract(now["loss"], new["loss"]).tolist()), tuple((np.subtract(now["friction"], new["friction"]) * torque).tolist()))
 
 
-def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, int], arms: Callable[[Any, dict[str, Any], int], None] | None = None) -> tuple[int, bool]:
+def pushed(task: tuple[str, dict[str, Any], Callable[[Any], None] | None, bool, int]) -> tuple[int, bool]:
     """Whether the robot falls within the run after a push, with or without its correction and its recovery reflex, and whether its alarm
-    fired. A run whose alarm never fires is the same with and without the reflex. arms(walker, row, k): called after the k-th row since the alarm."""
+    fired. A run whose alarm never fires is the same with and without the reflex."""
     robot, condition, correction, reflex, seed = task
-    walker = st.damaged(robot, condition)
-    if st.worker.get("reflex", (None,))[0] != robot:
-        st.worker["reflex"] = robot, knob(robot), realistic_walker(robot)[1]
-    walker.observer, (_, move, gyro) = correction, st.worker["reflex"]
+    walker = simulated.damaged(robot, condition)
+    if simulated.worker.get("reflex", (None,))[0] != robot:
+        simulated.worker["reflex"] = robot, knob(robot), realistic_walker(robot)[1]
+    walker.observer, (_, move, gyro) = correction, simulated.worker["reflex"]
     try:
-        run = build_episode(walker, seed, st.STRENGTH, True)
+        run = Episode(walker, seed, simulated.STRENGTH)
         command, watch = walker.cmd.copy(), GyroAlarm(gyro)
         for _ in range(HORIZON):
             row = run.step(observe=reflex)
             if fallen(row["height"], row["tilt"], walker.fall_height):
                 return 1, False
             if reflex and watch.fires(row):
-                for k, r in enumerate(steps(run, move, row["felt_v"].copy(), command, HORIZON - run.row, observe=arms is not None)):
+                for r in steps(run, move, row["felt_v"].copy(), command, HORIZON - run.row):
                     if fallen(r["height"], r["tilt"], walker.fall_height):
                         return 1, True
-                    if arms is not None:
-                        arms(walker, r, k)
                 return 0, True
         return 0, False
     finally:
@@ -235,7 +241,8 @@ def tried(task: tuple[str, int, dict[str, Any], float, str, Callable[[Any], None
 def twinned(task: tuple[str, dict[str, Any], bool]) -> list[int]:
     """The falls of a MuJoCo twin worn as `reading` says, corrected for that reading or not."""
     robot, reading, correcting = task
-    twin = tw.twin({"lambda": reading["loss"], "friction": reading["friction"], "payload": 0.0})
+    faults = [{"joint": j, "kind": "strength", "level": round(max(1 - x, 0.05), 5)} for j, x in enumerate(reading["loss"]) if x > 0]
+    twin = {"faults": faults + [{"joint": j, "kind": "friction", "friction_nm": round(x, 5)} for j, x in enumerate(reading["friction"]) if x > 0]}
     z = Correction(tuple(reading["loss"]), tuple(reading["friction"])) if correcting else None
     return [pushed((robot, twin, z, True, BASE[robot] + 20_000 + i))[0] for i in range(TWIN_PUSHES)]
 
@@ -243,7 +250,7 @@ def twinned(task: tuple[str, dict[str, Any], bool]) -> list[int]:
 def served(twins: np.ndarray, falls: np.ndarray) -> dict[str, Any]:
     """Robots that leave service for good at the first age their twin falls at least DANGER more often than new ones: the share of ages served,
     and the falls per push in service. twins: extra falls, falls: fall rates; both robots x ages."""
-    serving = np.cumprod(~at_least(twins, st.DANGER), axis=1).astype(bool)
+    serving = np.cumprod(~at_least(twins, simulated.DANGER), axis=1).astype(bool)
     return {"served": round(float(serving.mean()), 4), "falls": round(float(falls[serving].mean()), 4) if serving.any() else None}
 
 
@@ -292,7 +299,7 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
                            "oldest_self_minus_new_alone": interval(lambda r, p: (r["self"][p, -1] - r["alone"][p, 0]).mean())}
     twins = {k: np.array(v, float).mean(2) - np.mean(t["twin_new"]) for k, v in t["twins"].items()}
     out["service"] = {"self": served(twins["self"], rate["self"][:, worn]), "stop_when_worn": served(twins["never"], rate["reflex"][:, worn])}
-    out["twin_spearman"] = {k: round(tw.rho(twins[k].ravel(), (rate[arm][:, worn] - rate["reflex"][:, :1]).ravel()), 4) for k, arm in (("self", "self"), ("never", "reflex"))}
+    out["twin_spearman"] = {k: round(rho(twins[k].ravel(), (rate[arm][:, worn] - rate["reflex"][:, :1]).ravel()), 4) for k, arm in (("self", "self"), ("never", "reflex"))}
     true = {k: np.array([b["wear"][k] for b in t["bodies"]]) for k in ("strength", "friction")}
     for history in ("self", "never"):
         rows = []
@@ -313,9 +320,9 @@ def run(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in ("g1", "h1"):
-        torque, rng, ages = st.quiet_torques(robot), np.random.default_rng([BASE[robot], 1]), (0.0, *PUSHED)
+        torque, rng, ages = simulated.quiet_torques(robot), np.random.default_rng([BASE[robot], 1]), (0.0, *PUSHED)
         bodies = [life(rng, robot, torque, BASE[robot] + c) for c in range(ROBOTS)]
-        kept = Checkpoint(st.ROOT / f"ageing-{robot}.json", {"robot": robot, "bodies": bodies, "torque": torque, "checks": CHECKS, "pushed": PUSHED, "pushes": [PUSHES, TWIN_PUSHES]})
+        kept = Checkpoint(simulated.ROOT / f"ageing-{robot}.json", {"robot": robot, "bodies": bodies, "torque": torque, "checks": CHECKS, "pushed": PUSHED, "pushes": [PUSHES, TWIN_PUSHES]})
         lives = kept.collect_in("lives", [(robot, c, b, torque) for c, b in enumerate(bodies)], lived, workers)
         print(robot, "checks done", flush=True)
         conditions = [[aged(b, age, torque, np.random.default_rng([BASE[robot], c, 100 + k])) for k, age in enumerate(ages)] for c, b in enumerate(bodies)]

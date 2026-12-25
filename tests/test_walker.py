@@ -2,27 +2,23 @@
 
 from pathlib import Path
 
-import mujoco
 import numpy as np
 import pytest
 
 from robot.core import START
 from robot.paths import GYM
 from robot.walker import (
-    ARM_JOINTS,
     CTRL_HZ,
-    DECIMATION,
     FALL_HEIGHT,
     FALL_TILT,
+    FORCE_ROWS,
     H1_FALL_HEIGHT,
     NOISE,
     PINNED,
     Episode,
     NoWalkers,
     Walker,
-    body_inertia,
     config,
-    episode,
     fallen,
     observation,
     verify,
@@ -84,43 +80,6 @@ def test_the_fall_rule_fires_on_a_low_pelvis_or_a_large_tilt_and_not_on_normal_w
 
 
 @pytest.mark.sim
-def test_the_push_changes_the_pelvis_velocity_by_the_stated_amount(walker: Walker) -> None:
-    walker.reset(np.array([0.5, 0, 0], dtype=np.float32))
-    for _ in range(CTRL_HZ):
-        walker.step()
-    before, after = np.zeros(6), np.zeros(6)
-    pelvis = walker.model.body("pelvis").id
-    mujoco.mj_forward(walker.model, walker.data)  # type: ignore[attr-defined]
-    mujoco.mj_objectVelocity(walker.model, walker.data, mujoco.mjtObj.mjOBJ_BODY, pelvis, before, 0)  # type: ignore[attr-defined]
-    walker.push(1.5, np.pi / 2)
-    mujoco.mj_forward(walker.model, walker.data)  # type: ignore[attr-defined]
-    mujoco.mj_objectVelocity(walker.model, walker.data, mujoco.mjtObj.mjOBJ_BODY, pelvis, after, 0)  # type: ignore[attr-defined]
-    np.testing.assert_allclose(after - before, [0, 0, 0, 0, 1.5, 0], atol=1e-9)        # turn rates, then velocity, in the world frame
-
-
-@pytest.mark.sim
-def test_the_same_seed_gives_the_same_run_and_another_seed_a_different_one(walker: Walker) -> None:
-    a, b, c = episode(walker, 7, "push", 1.0), episode(walker, 7, "push", 1.0), episode(walker, 8, "push", 1.0)
-    assert all(np.array_equal(a[k], b[k]) for k in a)
-    assert not np.array_equal(a["q"], c["q"])
-
-
-@pytest.mark.sim
-def test_a_mishap_free_run_and_a_mishap_run_of_one_seed_are_the_same_until_the_mishap(walker: Walker) -> None:
-    clean, slip, weak = episode(walker, 3), episode(walker, 3, "slip", 0.05), episode(walker, 3, "weak", 0.1)
-    at = slip["mishap_row"]
-    assert at == weak["mishap_row"] and 2 * CTRL_HZ <= at < 6 * CTRL_HZ
-    for run in (slip, weak):
-        assert np.array_equal(run["q"][:at], clean["q"][:at]) and not np.array_equal(run["q"], clean["q"])
-
-    def share(run: dict) -> np.ndarray:
-        return (np.abs(run["torque"][at + 1:]) / walker.torque_limit[1:, 1]).max(axis=0)       # each joint's largest torque, as a share of its limit
-
-    assert share(clean).min() > 0.1 and np.isclose(share(weak).min(), 0.1)
-    assert np.array_equal(episode(walker, 3)["q"], clean["q"])      # the slippery floor and the weak joint are put right for the next run
-
-
-@pytest.mark.sim
 def test_the_tempo_sets_how_fast_the_gait_clock_runs_and_the_feet_follow_it(walker: Walker) -> None:
     def left_foot_landings(tempo: int) -> int:
         walker.reset(np.array([0.5, 0, 0], dtype=np.float32))
@@ -134,24 +93,7 @@ def test_the_tempo_sets_how_fast_the_gait_clock_runs_and_the_feet_follow_it(walk
 
 
 @pytest.mark.sim
-def test_stiffness_scales_the_joint_torques_and_crouch_lowers_the_pelvis(walker: Walker) -> None:
-    def height_after_2_s(**levers: float) -> float:
-        walker.reset(np.zeros(3, dtype=np.float32))
-        for k, v in levers.items():
-            setattr(walker, k, v)
-        for _ in range(2 * CTRL_HZ):
-            walker.step()
-        return float(walker.data.qpos[2])
-
-    assert height_after_2_s(crouch=1.0) < height_after_2_s() - 0.02
-    walker.reset(np.zeros(3, dtype=np.float32))
-    walker.stiffness = 0.0
-    walker.step()
-    assert not walker.data.ctrl.any()
-
-
-@pytest.mark.sim
-def test_the_legs_feel_the_pelvis_velocity_while_walking_and_a_push_in_its_own_step(either: Walker) -> None:
+def test_the_legs_feel_the_pelvis_velocity_while_walking_and_nothing_new_in_the_air(either: Walker) -> None:
     walker_inst = either
 
     def true() -> np.ndarray:
@@ -160,86 +102,18 @@ def test_the_legs_feel_the_pelvis_velocity_while_walking_and_a_push_in_its_own_s
     def felt(row: dict) -> np.ndarray | None:
         return walker_inst.felt_velocity(row["q"], row["qd"], row["gyro"], row["foot_force"])
 
-    run, errors = Episode(walker_inst, 1, "push", 2.0), []                   # this push comes at 5.8 s
-    before = np.zeros(3)
-    for n in range(run.at + 1):
-        before = true()
+    run, errors = Episode(walker_inst, 1), []
+    for n in range(5 * CTRL_HZ):
         row = run.step()
         if n >= START:
             f = felt(row)
-            assert f is not None
+            assert f is not None and np.array_equal(row["felt_v"], f)
             errors.append(f - true())
-            assert np.array_equal(row["felt_v"], f)
-    assert np.median(np.abs(errors[:-1]), axis=0).max() < 0.02          # m/s, before the push
-    assert np.linalg.norm(true() - before) > 1.9 and np.abs(errors[-1]).max() < 0.3     # the 2 m/s push is felt in the control step it lands in
+    assert np.median(np.abs(errors), axis=0).max() < 0.02               # m/s
     walker_inst.reset(np.zeros(3, dtype=np.float32))
     walker_inst.data.qpos[2] += 1                                            # dropped from a metre up: no foot down
     row = walker_inst.step()
     assert felt(row) is None and not row["felt_v"].any()                # in the air the row keeps the last velocity felt: none yet
-
-
-@pytest.mark.sim
-@pytest.mark.parametrize("mishap, strength", [("weak", 0.1), ("slip", 0.05), ("push", 2.0)])
-def test_restoring_a_saved_state_and_carrying_on_reproduces_the_rest_of_the_original_run_exactly(either: Walker, mishap: str, strength: float) -> None:
-    walker_inst = either
-    original = episode(walker_inst, 3, mishap, strength)
-    for saved_at in (original["mishap_row"] - 20, original["mishap_row"] + 5):      # before the mishap strikes and after
-        run = Episode(walker_inst, 3, mishap, strength)
-        for _ in range(saved_at):
-            run.step()
-        saved = run.save()
-        walker_inst.cmd, walker_inst.tempo, walker_inst.stiffness, walker_inst.crouch = np.array([-1, 1, 1], dtype=np.float32), 20, 1.5, 1.0     # another future from the same state
-        strayed = [run.step() for _ in range(100)]
-        assert not np.array_equal([r["q"] for r in strayed], original["q"][saved_at:saved_at + 100])
-        run.load(saved)
-        again = [run.step() for _ in range(saved_at, len(original["q"]))]
-        assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
-
-
-@pytest.mark.sim
-def test_an_actuation_delay_changes_the_run_and_is_restored_with_the_state(walker: Walker) -> None:
-    undelayed = episode(walker, 3, "push", 2.0)
-    walker.lag = DECIMATION
-    try:
-        delayed = episode(walker, 3, "push", 2.0)
-        run = Episode(walker, 3, "push", 2.0)
-        for _ in range(100):
-            run.step()
-        saved = run.save()
-        walker.target = walker.target + 0.3      # a target the delay would still hold after the restore if it were not saved
-        for _ in range(20):
-            run.step()
-        run.load(saved)
-        again = [run.step()["q"] for _ in range(100, len(delayed["q"]))]
-    finally:
-        walker.lag = 0
-    assert not np.array_equal(delayed["q"][:100], undelayed["q"][:100])
-    assert np.array_equal(again, delayed["q"][100:])
-
-
-def test_the_freed_arms_leave_the_g1_body_the_walker_was_trained_on() -> None:
-    freed, welded = Walker("g1", arms=True), Walker("g1")
-    fd, wd = mujoco.MjData(freed.model), mujoco.MjData(welded.model)  # type: ignore[attr-defined]
-    mujoco.mj_forward(freed.model, fd)  # type: ignore[attr-defined]
-    mujoco.mj_forward(welded.model, wd)  # type: ignore[attr-defined]
-    arms = [b for b in range(freed.model.nbody) if any(k in freed.model.body(b).name for k in ARM_JOINTS)]
-    (m1, c1, i1), (m2, c2, i2) = body_inertia(freed.model, fd, [1, *arms]), body_inertia(welded.model, wd, [1])
-    assert freed.model.nu - freed.legs == 8 and len(arms) == 10
-    assert abs(m1 - m2) < 1e-9 and np.abs(c1 - c2).max() < 1e-9 and np.abs(i1 - i2).max() < 1e-9
-
-
-@pytest.mark.sim
-def test_a_freed_arm_walker_restores_its_arm_targets_exactly() -> None:
-    walker = Walker("g1", arms=True)
-    run = Episode(walker, 3, "push", 1.0)
-    for _ in range(150):
-        run.step()
-    walker.arm_target[:] = 0.5
-    saved = run.save()
-    first = [run.step()["q"] for _ in range(50)]
-    walker.arm_target[:] = -0.5
-    run.load(saved)
-    assert np.array_equal([run.step()["q"] for _ in range(50)], first)
 
 
 @pytest.mark.sim
@@ -259,22 +133,6 @@ def test_sensor_noise_is_in_what_the_robot_reads_and_never_in_the_truth_it_is_ju
     assert not fallen(row["height"], row["tilt"])                       # the policy was trained with this much noise: it still walks
 
 
-@pytest.mark.sim
-def test_a_restored_state_meets_the_same_sensor_noise_again() -> None:
-    noisy = Walker(noise=1.0)
-    original = episode(noisy, 3, "push", 2.0)
-    run, saved_at = Episode(noisy, 3, "push", 2.0), original["mishap_row"] + 5
-    for _ in range(saved_at):
-        run.step()
-    saved = run.save()
-    strayed = [run.step() for _ in range(40)]
-    assert np.array_equal([r["q"] for r in strayed], original["q"][saved_at:saved_at + 40])
-    run.load(saved)
-    again = [run.step() for _ in range(saved_at, len(original["q"]))]
-    assert all(np.array_equal([r[k] for r in again], original[k][saved_at:]) for k in again[0])
-    assert not np.array_equal(episode(Walker(), 3, "push", 2.0)["q"], original["q"])        # and without noise it is another run
-
-
 def test_another_version_of_unitree_s_files_or_none_is_refused(tmp_path: Path) -> None:
     with pytest.raises(NoWalkers, match="README"):
         verify(tmp_path)
@@ -287,3 +145,40 @@ def test_another_version_of_unitree_s_files_or_none_is_refused(tmp_path: Path) -
     changed.write_bytes(changed.read_bytes()[:-1])
     with pytest.raises(ValueError, match="not the version"):
         verify(tmp_path)
+
+
+def ran(walker: Walker, seed: int, strength: float | None = None) -> tuple[Episode, np.ndarray]:
+    run = Episode(walker, seed, strength)
+    return run, np.array([run.step()["q"] for _ in range(320)])
+
+
+@pytest.mark.sim
+def test_the_same_seed_gives_the_same_run_and_a_push_changes_nothing_before_it_comes(walker: Walker) -> None:
+    (run, pushed), quiet = ran(walker, 7, 1.0), ran(walker, 7)[1]
+    assert np.array_equal(ran(walker, 7, 1.0)[1], pushed) and not np.array_equal(ran(walker, 8, 1.0)[1], pushed)
+    assert 2 * CTRL_HZ <= run.at < 6 * CTRL_HZ
+    assert np.array_equal(pushed[: run.at], quiet[: run.at]) and not np.array_equal(pushed, quiet)
+
+
+@pytest.mark.sim
+def test_a_push_is_a_force_of_the_stated_impulse_in_the_seed_s_direction(walker: Walker) -> None:
+    run, given = Episode(walker, 7, 1.5), np.zeros(2)
+
+    def add(w: Walker) -> None:
+        given[:] += w.data.xfrc_applied[1, :2] * w.model.opt.timestep
+
+    walker.observer = add
+    try:
+        for _ in range(run.at + FORCE_ROWS + 5):
+            run.step(observe=False)
+    finally:
+        walker.observer = None
+    assert np.allclose(given, 1.5 * walker.push_mass * np.array([np.cos(run.angle), np.sin(run.angle)]))
+
+
+@pytest.mark.sim
+def test_stiffness_scales_the_joint_torques(walker: Walker) -> None:
+    walker.reset(np.zeros(3, dtype=np.float32))
+    walker.stiffness = 0.0
+    walker.step()
+    assert not walker.data.ctrl.any()

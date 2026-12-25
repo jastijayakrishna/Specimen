@@ -4,7 +4,6 @@
 #let ah = json("../results/ageing-worlds.json")
 #let ar = json("../results/ageing-rivals.json")
 #let wr = json("../results/retrained.json")
-#let am = json("../results/arms.json")
 #let cap = json("../results/ageing-capped.json")
 #let pc(x) = str(calc.round(100 * x))
 #let pts(d, key: "ci95_with_pushes") = {
@@ -45,7 +44,7 @@
 
 = The problem
 
-A walking robot is usually judged by watching it walk. That hides danger. In an earlier part of this study, 59% (H1) and 86% (G1) of the single joint faults that made a robot significantly more likely to fall when pushed never made it fall in 24 quiet walks. Wear is such a fault, in every joint at once and by a different amount in each.
+A walking robot is usually judged by watching it walk. That hides danger. In #link("https://github.com/jastijayakrishna/Specimen/tree/safety-study")[an earlier study of ours], 59% (H1) and 86% (G1) of the single joint faults that made a robot significantly more likely to fall when pushed never made it fall in 24 quiet walks. Wear is such a fault, in every joint at once and by a different amount in each.
 
 Retraining the controller for each worn robot is one answer, but it needs a matching simulator and a new controller to validate, for every robot, again and again. We ask how far one can get by leaving the learned controller alone and giving each motor back what it has lost.
 
@@ -99,8 +98,6 @@ never beyond the current that gave the motor its peak torque when new. No motor 
 
 #figure(image("trained.png", width: 100%), placement: auto, caption: [The G1 again: Unitree's controller, one trained further on worn robots, each robot correcting its own wear, and both.]) <rival>
 
-*Healthy arms.* Unitree's controller holds the arms still. Freed on 32 new G1s, the best learned arm moves alone removed #pc(am.removed.at("worn, trained").value)% of wear's falls, correcting the legs #pc(am.removed.at("corrected, still").value)%, and both #pc(am.removed.at("corrected, trained").value)%. Once the legs are corrected, learned moves were not clearly better than putting both arms out.
-
 On the G1 a robot's own reading beats its true wear. Some friction is read as weakness, so it corrects harder, and that happens to help this robot. The reflex is not what makes this work: without it, the correction still removes #pc(ag.g1.removed.bare.value)% of wear's falls on both robots. In quiet walking at 1.5 design lives, uncorrected robots fell in 61 and 55 of 96 walks, corrected ones in 0 and 5.
 
 = Six ways to wear out
@@ -138,7 +135,7 @@ No public recording comes with known wear, so we test what can be tested. The re
 
 = What does not work
 
-*Knowing when to stop.* A simulated twin worn as read, pushed in the robot's place, was meant to say when a robot should leave service. It ranks the danger of single faults well (Spearman 0.83 and 0.87, in a companion #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/is-this-robot-still-safe.md")[write-up]), but corrected robots differ little from each other, and there it is weak: in 13 of 37 cases in which it kept a worn G1 in service, that robot already fell at least 10 points more often than new ones.
+*Knowing when to stop.* A simulated twin worn as read, pushed in the robot's place, was meant to say when a robot should leave service. Corrected robots differ little from each other, and there it is weak: in 13 of 37 cases in which it kept a worn G1 in service, that robot already fell at least 10 points more often than new ones.
 
 *Our first intervals were too narrow.* All robots shared the same pushes, which the registered intervals ignored. The intervals here include that luck. With them, one of seven registered verdicts on the working life no longer holds: that on the H1 a robot's own reading comes within 5 points of its true wear.
 

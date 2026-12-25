@@ -14,10 +14,9 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from robot import ageing as ag
-from robot import stethoscope as st
+from robot import simulated
 from robot.checkpoint import read_trials
-from robot.core import build_episode
-from robot.walker import CTRL_HZ, DECIMATION, fallen
+from robot.walker import CTRL_HZ, DECIMATION, Episode, fallen
 
 OUT = Path(__file__).resolve().parent / "ageing.gif"
 ROBOT, AGE = "g1", 1.0
@@ -34,7 +33,7 @@ def chosen(t: dict[str, Any]) -> tuple[int, int]:
     return c, int(np.flatnonzero((new[c] == 0) & (worn[c] == 1) & (own[c] == 0))[0])
 
 
-def filmed(condition: dict[str, Any], correction: ag.Correction | None, seed: int, monitor: Any = ag) -> tuple[np.ndarray, int | None]:
+def filmed(condition: dict[str, Any], correction: ag.Correction | None, seed: int) -> tuple[np.ndarray, int | None]:
     """Every pose of a push run, one per control step, carried on past the fall; and the step it fell at."""
     poses: list[np.ndarray] = []
     fell: list[int] = []
@@ -52,11 +51,11 @@ def filmed(condition: dict[str, Any], correction: ag.Correction | None, seed: in
             fell.append(len(poses))
         return False
 
-    monitor.fallen = noted                        # the run goes on to the floor
+    ag.fallen = noted                        # the run goes on to the floor
     try:
         ag.pushed((ROBOT, condition, watch, True, seed))         # type: ignore[arg-type]
     finally:
-        monitor.fallen = fallen
+        ag.fallen = fallen
     return np.array(poses), fell[0] if fell else None
 
 
@@ -80,10 +79,10 @@ def main() -> None:
     state = {a: ag.aged(body, a, torque, np.random.default_rng([ag.BASE[ROBOT], c, 100 + k])) for k, a in enumerate((0.0, *ag.PUSHED))}
     runs = [filmed(state[0.0], None, seed), filmed(state[AGE], None, seed), filmed(state[AGE], ag.correction("self", body, AGE, torque, t["lives"][c]), seed)]
     assert [f is not None for _, f in runs] == [False, True, False], "not the archived outcomes"
-    episode = build_episode(st.damaged(ROBOT, state[0.0]), seed, st.STRENGTH, True)
+    episode = Episode(simulated.damaged(ROBOT, state[0.0]), seed, simulated.STRENGTH)
     at, along = episode.at, np.array([np.cos(episode.angle), np.sin(episode.angle), 0.0])
 
-    model = st.damaged(ROBOT, {"kind": "healthy", "joint": None}).model
+    model = simulated.damaged(ROBOT, {}).model
     model.vis.global_.offwidth, model.vis.global_.offheight = 2 * WIDE, 2 * HIGH
     light(model)
     data, view, renderer = mujoco.MjData(model), mujoco.MjvCamera(), mujoco.Renderer(model, 2 * HIGH, 2 * WIDE)        # type: ignore[attr-defined]

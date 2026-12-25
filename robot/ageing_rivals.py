@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from robot import ageing as ag
-from robot import stethoscope as st
+from robot import simulated
 from robot.checkpoint import Checkpoint, read_trials, write_json, write_trials
 from robot.paths import RESULTS
 
@@ -79,7 +79,7 @@ def run(workers: int) -> None:
                 tasks += [(robot, c, worn, age, "stiffer", Stiffer()), (robot, c, worn, age, "integral", Integral())]
                 if age:
                     tasks.append((robot, c, worn, age, "other", ag.correction("self", body, age, torque, lives[(c + 1) % len(lives)])))
-        kept = Checkpoint(st.ROOT / f"ageing-rivals-{robot}.json", {"robot": robot, "bodies": bodies, "stiffer": repr(Stiffer()), "integral": repr(Integral())})
+        kept = Checkpoint(simulated.ROOT / f"ageing-rivals-{robot}.json", {"robot": robot, "bodies": bodies, "stiffer": repr(Stiffer()), "integral": repr(Integral())})
         falls: dict[str, Any] = {arm: [[] for _ in bodies] for arm in ("stiffer", "integral", "other")}
         for c, f in enumerate(t["falls"]["reflex"]):
             falls["other"][c].append(f[0])                              # when new there is nothing to correct

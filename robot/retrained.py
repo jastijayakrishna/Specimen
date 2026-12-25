@@ -19,11 +19,11 @@ import torch
 from torch import nn
 
 from robot import ageing as ag
-from robot import stethoscope as st
+from robot import simulated
 from robot.checkpoint import SIMULATION, Checkpoint, atomic_output, read_json, read_trials, start_worker, write_json, write_trials
-from robot.core import HORIZON, PERSIST, GyroAlarm, build_episode, knob, realistic_walker, steps, tracking_error
+from robot.core import HORIZON, PERSIST, GyroAlarm, knob, realistic_walker, steps, tracking_error
 from robot.paths import RESULTS
-from robot.walker import fallen
+from robot.walker import Episode, fallen
 
 OUT, TRIALS = RESULTS / "retrained.json", RESULTS / "retrained-trials.json.gz"
 PRACTICE = {"g1": 230_000_000, "h1": 240_000_000}  # episodes + 0; validation + 5,000,000; quiet walks + 6,000,000
@@ -48,10 +48,10 @@ def shipped(robot: str) -> Brain:
 def use(robot: str, brain: Brain | None) -> Any:
     """This process's robot walks with these weights, and its reflex waits for this alarm. None: Unitree's own."""
     weights, gyro = brain or shipped(robot)
-    walker = st.damaged(robot, {"kind": "healthy"})
+    walker = simulated.damaged(robot, {})
     with torch.no_grad():
         nn.utils.vector_to_parameters(torch.from_numpy(weights), walker.policy.parameters())
-    st.worker["reflex"] = robot, knob(robot), gyro
+    simulated.worker["reflex"] = robot, knob(robot), gyro
     return walker
 
 
@@ -91,7 +91,7 @@ def reflexed(run: Any, gyro: float) -> Iterator[dict[str, Any]]:
         row = run.step()
         yield row
         if watch.fires(row):
-            yield from steps(run, st.worker["reflex"][1], row["felt_v"].copy(), command, HORIZON - run.row, observe=False)
+            yield from steps(run, simulated.worker["reflex"][1], row["felt_v"].copy(), command, HORIZON - run.row)
 
 
 def tried(task: tuple[str, Brain, np.ndarray | None, list[int], list[float]]) -> list[Any]:
@@ -100,7 +100,7 @@ def tried(task: tuple[str, Brain, np.ndarray | None, list[int], list[float]]) ->
     out: list[Any] = []
     for seed in seeds:
         condition, walker = practised(robot, seed, torque), use(robot, brain)
-        st.damaged(robot, condition)
+        simulated.damaged(robot, condition)
         policy = walker.policy
         faults = {k: np.array([f[v] for f in condition["faults"] if f["kind"] == k]) for k, v in (("strength", "level"), ("friction", "friction_nm"))}
         own = np.r_[faults["strength"], faults["friction"] / torque, condition["benign"]["floor"]]
@@ -108,7 +108,7 @@ def tried(task: tuple[str, Brain, np.ndarray | None, list[int], list[float]]) ->
             walker.policy = Sampled(policy, std, np.random.default_rng([seed, 5]))
         paid, truth, upright = [], [], True
         try:
-            run = build_episode(walker, seed, st.STRENGTH, True)
+            run = Episode(walker, seed, simulated.STRENGTH)
             command = walker.cmd.copy()
             for row in reflexed(run, brain[1]):
                 upright = not fallen(row["height"], row["tilt"], walker.fall_height)
@@ -223,7 +223,7 @@ def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[s
     """The best-validated network, Unitree's own included, and the course of the training. A killed run continues where it stood."""
     joints = len(torque)
     learner, state = Learner(robot, 2 * joints + 9), folder / f"retrained-{robot}.pt"
-    plan = {"simulation": SIMULATION, "torque": torque, "practice": [PRACTICE[robot], AGES, EPISODES, CHECK, VALIDATION, st.STRENGTH],
+    plan = {"simulation": SIMULATION, "torque": torque, "practice": [PRACTICE[robot], AGES, EPISODES, CHECK, VALIDATION, simulated.STRENGTH],
             "ppo": [WARMUP, EPOCHS, MINIBATCH, CHUNK, CLIP, LAMBDA, STD, KL, RATE, RATES, CRITIC_RATE, TRACKING]}
     history: list[dict[str, Any]] = []
     best = {"iteration": -1, "weights": shipped(robot)[0].tolist()}
@@ -266,7 +266,7 @@ def strolled(task: tuple[str, Brain | None, int]) -> dict[str, float]:
     """A quiet walk of the maker's robot: the highest alarm threshold it would set off, whether it fell, its error in following the command (m/s)."""
     robot, brain, seed = task
     walker, watch, errors = use(robot, brain), GyroAlarm(np.inf), []
-    run = build_episode(walker, seed, None, True)
+    run = Episode(walker, seed)
     command = walker.cmd.copy()
     for _ in range(HORIZON):
         row = run.step()
@@ -320,9 +320,9 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
 def run(robot: str, workers: int) -> None:
     old = read_trials(ag.TRIALS)[robot]
     torque, bodies, ages = old["torque"], old["bodies"], (0.0, *ag.PUSHED)
-    best = train(robot, torque, workers, st.ROOT)
+    best = train(robot, torque, workers, simulated.ROOT)
     weights = np.array(best["weights"], np.float32)
-    kept = Checkpoint(st.ROOT / f"retrained-{robot}.json", {"robot": robot, "bodies": bodies, "weights": best["weights"]})
+    kept = Checkpoint(simulated.ROOT / f"retrained-{robot}.json", {"robot": robot, "bodies": bodies, "weights": best["weights"]})
     first = PRACTICE[robot] + 6_000_000
     walks = kept.collect_in("walks", [(robot, b, first + i) for b in (None, (weights, 0.0)) for i in range(WALKS)], strolled, workers)
     gyro = calibrated(walks[WALKS:])

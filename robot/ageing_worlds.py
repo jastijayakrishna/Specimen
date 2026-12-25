@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from robot import ageing as ag
-from robot import stethoscope as st
+from robot import simulated
 from robot.checkpoint import Checkpoint, write_json, write_trials
 from robot.paths import RESULTS
 from robot.stats import at_least
@@ -121,10 +121,10 @@ def run(workers: int) -> None:
     trials: dict[str, Any] = {robot: {} for robot in BASE}
     for w, world in enumerate(WORLDS):
         for robot in BASE:
-            torque, base = st.quiet_torques(robot), BASE[robot] + 1_000_000 * w
+            torque, base = simulated.quiet_torques(robot), BASE[robot] + 1_000_000 * w
             rng = np.random.default_rng([base, 1])
             bodies = [life(rng, robot, torque, base + c, world) for c in range(ROBOTS)]
-            kept = Checkpoint(st.ROOT / f"ageing-worlds-{robot}-{w}.json", {"robot": robot, "world": world, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES})
+            kept = Checkpoint(simulated.ROOT / f"ageing-worlds-{robot}-{w}.json", {"robot": robot, "world": world, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES})
             lives = kept.collect_in("lives", [(robot, c, b, torque, world, base, {"self": 1.0, "never": None}) for c, b in enumerate(bodies)], lived, workers)
             fleet, tasks = ag.fleet_reading(lives, 1.0), []
             for c, (b, x) in enumerate(zip(bodies, lives, strict=True)):
@@ -164,10 +164,10 @@ def run_capped(workers: int) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot in BASE:
-        torque, base = st.quiet_torques(robot), BASE[robot] + 1_000_000 * len(WORLDS)
+        torque, base = simulated.quiet_torques(robot), BASE[robot] + 1_000_000 * len(WORLDS)
         rng = np.random.default_rng([base, 1])
         bodies = [life(rng, robot, torque, base + c, "heat") for c in range(ROBOTS2)]
-        kept = Checkpoint(st.ROOT / f"ageing-capped-{robot}.json", {"robot": robot, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES, "capped": CAPPED})
+        kept = Checkpoint(simulated.ROOT / f"ageing-capped-{robot}.json", {"robot": robot, "bodies": bodies, "checks": CHECKS, "pushes": PUSHES, "capped": CAPPED})
         lives = kept.collect_in("lives", [(robot, c, b, torque, "heat", base, HISTORIES) for c, b in enumerate(bodies)], lived, workers)
         tasks = []
         for c, (b, x) in enumerate(zip(bodies, lives, strict=True)):
