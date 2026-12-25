@@ -8,9 +8,24 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_rivals, ageing_worlds, arms, fleet, gearbox, identify_sensed, identify_sensed2, real_g1, retrained, twin, twin_baselines, twin_mismatch
+from robot import (
+    ageing,
+    ageing_rivals,
+    ageing_worlds,
+    arms,
+    fleet,
+    gearbox,
+    identify_sensed,
+    identify_sensed2,
+    real_g1,
+    retrained,
+    stethoscope,
+    twin,
+    twin_baselines,
+    twin_mismatch,
+)
 from robot.checkpoint import read_json, read_trials
-from robot.stages import certify, coin_flip, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
+from robot.stages import certify, coin_flip, healthy_baseline, hidden_damage, identify, identify_free, margin, twin_calibrate, twin_fix
 
 
 def same(rebuilt: Any, saved: Any) -> bool:
@@ -30,6 +45,14 @@ def close(a: Any, b: Any) -> bool:
 
 def test_stage_cf() -> None:
     assert same(coin_flip.analysed(read_trials(coin_flip.TRIALS)), read_json(coin_flip.OUT))
+
+
+def test_hidden_danger_of_stages_st_and_hb() -> None:
+    saved, first = read_json(healthy_baseline.OUT), read_json(stethoscope.OUT)
+    for robot, trials in read_trials(healthy_baseline.TRIALS).items():
+        rebuilt = healthy_baseline.hidden(robot, trials)
+        assert same(rebuilt, saved[robot]["hidden"])
+        assert rebuilt["stethoscope"]["single_run"] == {k: first[robot]["masking"][k] for k in ("dangerous", "silent")}
 
 
 def test_stage_dv() -> None:
@@ -69,6 +92,17 @@ def test_stages_id_to_tw(robot: str) -> None:
 @pytest.mark.parametrize("robot", ["h1", "g1"])
 def test_stage_xf(robot: str) -> None:
     assert same(fleet.analysed(read_trials(fleet.TRIALS)[robot], fleet.library(robot)), read_json(fleet.OUT)[robot])
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_reusing_stage_xf_s_calibration_units_changes_no_verdict(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    saved, limit = read_json(fleet.OUT)[robot], fleet.limit
+    monkeypatch.setattr(twin, "BOOT", 1)
+    monkeypatch.setattr(fleet, "limit", lambda healthy: limit(healthy) * fleet.CALIBRATION / (fleet.CALIBRATION - 1))
+    wider = fleet.analysed(read_trials(fleet.TRIALS)[robot], fleet.library(robot))
+    assert saved["calibration_units"] == fleet.CALIBRATION and wider["verdicts"] == saved["verdicts"] and wider["healthy"] == saved["healthy"]
+    moved = [wider[g]["answers"][k]["cleared"] - saved[g]["answers"][k]["cleared"] for g in ("known", "foreign") for k in ("dangerous", "other")]
+    assert moved == [0, 0, 0, {"h1": 2, "g1": 1}[robot]]
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])

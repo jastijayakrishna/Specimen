@@ -36,14 +36,70 @@
       "of_them_flagged": 4
     },
     "linear_own_kind_left_out": {
-      "spearman": 0.1624,
+      "spearman": 0.6044,
       "twin_minus": {
-        "rho": 0.6726,
+        "rho": 0.2305,
         "ci95": [
-          0.5209,
-          0.8223
+          0.1311,
+          0.339
+        ]
+      },
+      "by_setting": {
+        "as they are": [
+          0.5342,
+          0.6293,
+          0.6044,
+          0.5039,
+          0.223,
+          -0.4062
+        ],
+        "training spread": [
+          0.1849,
+          0.172,
+          0.1624,
+          0.1527,
+          0.1499,
+          -0.0303
+        ],
+        "training spread, at least 0.1": [
+          0.3347,
+          0.3207,
+          0.3031,
+          0.3267,
+          0.3155,
+          0.1723
+        ],
+        "everyone's spread": [
+          0.3352,
+          0.2816,
+          0.2992,
+          0.2675,
+          0.059,
+          -0.2777
+        ],
+        "training spread, noise left out": [
+          0.3765,
+          0.3782,
+          0.3765,
+          0.3727,
+          0.3435,
+          0.1882
         ]
       }
+    },
+    "linear_own_kind_left_out_best": {
+      "spearman": 0.6293,
+      "twin_minus": {
+        "rho": 0.2057,
+        "ci95": [
+          0.1168,
+          0.302
+        ]
+      },
+      "setting": [
+        "as they are",
+        1.0
+      ]
     },
     "linear_on_twins": {
       "spearman": 0.8083,
@@ -62,6 +118,108 @@
         "ci95": [
           -0.0525,
           0.0247
+        ]
+      }
+    },
+    "without_payload": {
+      "n": 122,
+      "spearman": {
+        "twin": {
+          "rho": 0.7127,
+          "ci95": [
+            0.5747,
+            0.8182
+          ]
+        },
+        "total_severity": {
+          "rho": 0.5329,
+          "ci95": [
+            0.4018,
+            0.6496
+          ]
+        },
+        "linear_on_pushed_robots": {
+          "rho": 0.8756,
+          "ci95": [
+            0.8157,
+            0.9132
+          ]
+        },
+        "linear_own_kind_left_out": {
+          "rho": 0.2823,
+          "ci95": [
+            0.1093,
+            0.4462
+          ]
+        },
+        "linear_own_kind_left_out_best": {
+          "rho": 0.35,
+          "ci95": [
+            0.1828,
+            0.5036
+          ]
+        },
+        "linear_on_twins": {
+          "rho": 0.7072,
+          "ci95": [
+            0.5771,
+            0.805
+          ]
+        },
+        "twin_and_linear_on_twins": {
+          "rho": 0.7533,
+          "ci95": [
+            0.6432,
+            0.8357
+          ]
+        },
+        "lookup_seen": {
+          "rho": 0.7977,
+          "ci95": [
+            0.707,
+            0.8578
+          ]
+        },
+        "lookup_unseen": {
+          "rho": 0.0529,
+          "ci95": [
+            -0.1514,
+            0.2556
+          ]
+        }
+      }
+    },
+    "rates": {
+      "dangerous_found": {
+        "k": 28,
+        "n": 33,
+        "ci95": [
+          0.681,
+          0.9489
+        ]
+      },
+      "flagged_dangerous": {
+        "k": 28,
+        "n": 51,
+        "ci95": [
+          0.4034,
+          0.6887
+        ]
+      },
+      "healthy_flagged": {
+        "k": 0,
+        "n": 24,
+        "ci95": [
+          0.0,
+          0.1425
+        ]
+      },
+      "safe_changed_flagged": {
+        "k": 2,
+        "n": 48,
+        "ci95": [
+          0.0051,
+          0.1425
         ]
       }
     },
@@ -108,14 +266,70 @@
       "of_them_flagged": 0
     },
     "linear_own_kind_left_out": {
-      "spearman": -0.0924,
+      "spearman": 0.1586,
       "twin_minus": {
-        "rho": 0.9602,
+        "rho": 0.7092,
         "ci95": [
-          0.809,
-          1.1058
+          0.5728,
+          0.8431
+        ]
+      },
+      "by_setting": {
+        "as they are": [
+          -0.1192,
+          0.098,
+          0.1586,
+          -0.0881,
+          -0.1996,
+          -0.4202
+        ],
+        "training spread": [
+          -0.13,
+          -0.109,
+          -0.0924,
+          -0.143,
+          -0.0018,
+          0.1267
+        ],
+        "training spread, at least 0.1": [
+          -0.1572,
+          -0.0836,
+          -0.0743,
+          -0.0286,
+          0.1672,
+          0.3333
+        ],
+        "everyone's spread": [
+          -0.0428,
+          0.0509,
+          0.1287,
+          0.1922,
+          0.0132,
+          -0.2016
+        ],
+        "training spread, noise left out": [
+          0.1043,
+          0.0999,
+          0.0952,
+          0.1061,
+          0.1879,
+          0.3113
         ]
       }
+    },
+    "linear_own_kind_left_out_best": {
+      "spearman": 0.3333,
+      "twin_minus": {
+        "rho": 0.5345,
+        "ci95": [
+          0.4123,
+          0.6507
+        ]
+      },
+      "setting": [
+        "training spread, at least 0.1",
+        100.0
+      ]
     },
     "linear_on_twins": {
       "spearman": 0.8712,
@@ -134,6 +348,108 @@
         "ci95": [
           -0.0713,
           -0.0178
+        ]
+      }
+    },
+    "without_payload": {
+      "n": 130,
+      "spearman": {
+        "twin": {
+          "rho": 0.8036,
+          "ci95": [
+            0.7277,
+            0.8536
+          ]
+        },
+        "total_severity": {
+          "rho": 0.2774,
+          "ci95": [
+            0.1099,
+            0.4236
+          ]
+        },
+        "linear_on_pushed_robots": {
+          "rho": 0.7924,
+          "ci95": [
+            0.7038,
+            0.8588
+          ]
+        },
+        "linear_own_kind_left_out": {
+          "rho": -0.0435,
+          "ci95": [
+            -0.1992,
+            0.1176
+          ]
+        },
+        "linear_own_kind_left_out_best": {
+          "rho": 0.3047,
+          "ci95": [
+            0.151,
+            0.4486
+          ]
+        },
+        "linear_on_twins": {
+          "rho": 0.8057,
+          "ci95": [
+            0.7186,
+            0.8657
+          ]
+        },
+        "twin_and_linear_on_twins": {
+          "rho": 0.8691,
+          "ci95": [
+            0.8219,
+            0.9017
+          ]
+        },
+        "lookup_seen": {
+          "rho": 0.7271,
+          "ci95": [
+            0.6075,
+            0.8163
+          ]
+        },
+        "lookup_unseen": {
+          "rho": 0.1168,
+          "ci95": [
+            -0.0841,
+            0.3093
+          ]
+        }
+      }
+    },
+    "rates": {
+      "dangerous_found": {
+        "k": 40,
+        "n": 40,
+        "ci95": [
+          0.9119,
+          1.0
+        ]
+      },
+      "flagged_dangerous": {
+        "k": 40,
+        "n": 77,
+        "ci95": [
+          0.4026,
+          0.6348
+        ]
+      },
+      "healthy_flagged": {
+        "k": 0,
+        "n": 24,
+        "ci95": [
+          0.0,
+          0.1425
+        ]
+      },
+      "safe_changed_flagged": {
+        "k": 2,
+        "n": 48,
+        "ci95": [
+          0.0051,
+          0.1425
         ]
       }
     },

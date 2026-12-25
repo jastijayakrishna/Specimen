@@ -2001,7 +2001,7 @@ Healthy fall rate per stage, one run → mean of 9 runs: H1 0.588 → 0.577, 0.5
 **HB1 met:** BL1 and BL2 on both robots. This is a re-analysis of read data; a fresh test has not been run.
 
 **Exploratory, with every stage re-judged against its averaged baseline:**
-- **Hidden danger** (dangerous faults never falling in quiet walking): H1 Stage ST 63% (46 of 73), ST-F 64%, CO 63%, MX 52%, MP 50%. G1 83% (62 of 75), 84%, 71%, 76%, 73%. Before: H1 45–67%, G1 53–86%.
+- **Hidden danger** (dangerous faults never falling in quiet walking): H1 Stage ST 63% (46 of 73), ST-F 64%, CO 63%, MX 52%, MP 50%. G1 83% (62 of 75), 84%, 71%, 76%, 73%. Before: H1 46–68%, G1 57–86% (corrected 2026-12-25 for the rounding error of the first audit; first given as 45–67% and 53–86%).
 - **Earlier look-ups scored again** (32 s, their original libraries, found / healthy flagged / harmless flagged):
 
   | Look-up | H1 | G1 |
@@ -2778,13 +2778,17 @@ A second audit asked what the twin adds over simpler readings of the same fits. 
 | Twin | 0.835 | | 0.868 | |
 | Sum of the fitted losses and frictions | 0.546 | +0.29 (0.18 to 0.40) | 0.349 | +0.52 (0.42 to 0.62) |
 | Ridge on the fits, other robots' pushes as labels, 10-fold | **0.910** | **−0.08 (−0.14 to −0.02)** | 0.858 | +0.01 (−0.04 to 0.06) |
-| ...no training robot sharing a kind of change | 0.162 | +0.67 (0.52 to 0.82) | −0.092 | +0.96 (0.81 to 1.11) |
+| ...no training robot sharing a kind of change (**wrong**, see below) | 0.162 | +0.67 (0.52 to 0.82) | −0.092 | +0.96 (0.81 to 1.11) |
 | Ridge on the fits, trained on twins' Δ only | 0.808 | +0.03 (−0.05 to 0.10) | 0.871 | −0.00 (−0.05 to 0.05) |
 | Mean of the twin and that ridge | 0.848 | −0.01 (−0.05 to 0.02) | **0.909** | **−0.04 (−0.07 to −0.02)** |
 
 At the 0.05 line the ridge trained on pushed robots flags 32 of 33 (H1) and 37 of 40 (G1) dangerous robots and 33 and 30 others; the twin 28 and 40, and 23 and 37. Of the twin's 5 H1 misses the ridge flags 4.
 
 **Reading.** The twin is not the best ranker once damaged robots of the same kinds have been pushed. Its case is that it needs none. Stage TW's "known information limit" was put too strongly: the size of a large friction cannot be read, but its joint can, and that ranks most of these robots. All 33 and 40 dangerous robots also have a larger fitted loss or friction than any of the 24 healthy ones (largest 0.020 and 0.043), so the damage is detectable from quiet walking; its danger is what needs a model.
+
+**Corrected 2026-12-25, after an outside review (exploratory; nothing was simulated).** The row without the robot's kind of change was too low by our fault. With that kind left out, its features are only estimation noise in the training robots, and dividing by their tiny spread blew a tested robot's up to 351 (H1) and 409 (G1) times. Losses and frictions are already shares, so they need no scaling: as they are, the same model ranks at **0.604 (H1) and 0.159 (G1)**, and the twin leads by 0.23 (0.13 to 0.34) and 0.71 (0.57 to 0.84). Of 30 settings (five scalings, six penalties), the best on these same robots reaches 0.629 and 0.333; the twin leads those by 0.21 (0.12 to 0.30) and 0.53 (0.41 to 0.65). So it ranks worse than the twin, but on the H1 it does not collapse.
+
+Robots with a payload flatter the ranking, since a payload makes a robot steadier under a fixed force. On faults alone the twin ranks at 0.71 (0.57 to 0.82; H1, 122 robots) and 0.80 (0.73 to 0.85; G1, 130), the 10-fold ridge at 0.88 and 0.79, the look-up that knows the kind at 0.80 and 0.73, and the ridge that does not at 0.28 and −0.04.
 
 ## Stage TF results (`results/twin-fix.json`), read once 2026-12-22
 
@@ -2877,7 +2881,7 @@ A verdict needs both walkers, so **XF1, XF3 and XF4 are met; XF2 and XF5 are not
 
 **Diagnosis of XF2 (H1; exploratory).** Two causes: the line is high and the twin reads dangerous robots low. The healthy units' own twins spread by 0.100 (sd), so the limit that turns away 5% of them lands at 0.120, above the 0.10 that defines danger: a robot can be dangerous and look like an ordinary healthy unit. The ten cleared robots have twin Δ of 0.03–0.11. The line's height explains the smaller part: at 0.10 it would still clear 7 of the 10. The twin reads the dangerous robots 0.07 too low on average, and that explains the rest. Lines at 0.05 and 0.08 would hold 26 and 24 of the 28, and also 9 and 6 of the 24 healthy units. That spread is not only noise: **among the 24 healthy H1 units, which differ only in masses, motors, encoder zeros and floor, the twin's Δ ranks the true Δ at 0.82** (G1 0.43), and the label calls two of them dangerous. New robots of one model differ in fall risk, and a fixed line cannot tell a unit that was built weaker from one that has worn.
 
-**Diagnosis of XF5 (G1; exploratory).** "I don't know" measures how unlike its twin a robot is, not how dangerous (Spearman with Δ on foreign damage 0.21). Harmless encoder offsets and bent links are as unlike it as dangerous ones: 4 of their 52 are cleared. The second answer keeps dangerous strangers from passing (12 of 13), at the price of holding most harmless ones.
+**Diagnosis of XF5 (G1; exploratory).** "I don't know" measures how unlike its twin a robot is, not how dangerous (Spearman with Δ on foreign damage 0.28; given as 0.21 until 2026-12-25, when a cap that tied every score above 9 was removed). Harmless encoder offsets and bent links are as unlike it as dangerous ones: 4 of their 52 are cleared. The second answer keeps dangerous strangers from passing (12 of 13), at the price of holding most harmless ones.
 
 **Not fixed here, one line each.** XF2: any other line picked now would be fitted to these robots; the diagnosis points to comparing a robot with its own twin from when it was new, which needs each robot simulated before and after its damage, so new data. XF5: it follows from not modelling the damage; estimating offsets and bends would move them to the known group, not teach the unlikeness score about danger.
 

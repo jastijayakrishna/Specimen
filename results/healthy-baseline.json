@@ -10,37 +10,37 @@
       "fresh-h1": {
         "single_run": 0.5687,
         "averaged": 0.5417,
-        "dangerous_before": 29,
+        "dangerous_before": 32,
         "dangerous_after": 47
       },
       "calibration-h1": {
         "single_run": 0.5188,
         "averaged": 0.5361,
-        "dangerous_before": 70,
+        "dangerous_before": 73,
         "dangerous_after": 62
       },
       "mixed-h1": {
         "single_run": 0.5625,
         "averaged": 0.5424,
-        "dangerous_before": 71,
+        "dangerous_before": 74,
         "dangerous_after": 86
       },
       "pairs-h1": {
         "single_run": 0.5062,
         "averaged": 0.4972,
-        "dangerous_before": 91,
+        "dangerous_before": 95,
         "dangerous_after": 101
       },
       "benign-h1": {
         "single_run": 0.5563,
         "averaged": 0.5271,
-        "dangerous_before": 14,
+        "dangerous_before": 40,
         "dangerous_after": 44
       },
       "benign-masses-h1": {
         "single_run": 0.5375,
         "averaged": 0.5292,
-        "dangerous_before": 13,
+        "dangerous_before": 14,
         "dangerous_after": 16
       },
       "benign-library-h1": {
@@ -67,6 +67,58 @@
       },
       "bl1": true,
       "bl2": true
+    },
+    "hidden": {
+      "stethoscope": {
+        "single_run": {
+          "dangerous": 66,
+          "silent": 39
+        },
+        "averaged": {
+          "dangerous": 73,
+          "silent": 46
+        }
+      },
+      "fresh": {
+        "single_run": {
+          "dangerous": 32,
+          "silent": 16
+        },
+        "averaged": {
+          "dangerous": 47,
+          "silent": 30
+        }
+      },
+      "calibration": {
+        "single_run": {
+          "dangerous": 73,
+          "silent": 50
+        },
+        "averaged": {
+          "dangerous": 62,
+          "silent": 39
+        }
+      },
+      "mixed": {
+        "single_run": {
+          "dangerous": 74,
+          "silent": 34
+        },
+        "averaged": {
+          "dangerous": 86,
+          "silent": 45
+        }
+      },
+      "pairs": {
+        "single_run": {
+          "dangerous": 95,
+          "silent": 44
+        },
+        "averaged": {
+          "dangerous": 101,
+          "silent": 50
+        }
+      }
     }
   },
   "g1": {
@@ -86,13 +138,13 @@
       "calibration-g1": {
         "single_run": 0.5375,
         "averaged": 0.4951,
-        "dangerous_before": 38,
+        "dangerous_before": 42,
         "dangerous_after": 62
       },
       "mixed-g1": {
         "single_run": 0.475,
         "averaged": 0.4486,
-        "dangerous_before": 72,
+        "dangerous_before": 75,
         "dangerous_after": 85
       },
       "pairs-g1": {
@@ -137,6 +189,58 @@
       },
       "bl1": true,
       "bl2": true
+    },
+    "hidden": {
+      "stethoscope": {
+        "single_run": {
+          "dangerous": 93,
+          "silent": 80
+        },
+        "averaged": {
+          "dangerous": 75,
+          "silent": 62
+        }
+      },
+      "fresh": {
+        "single_run": {
+          "dangerous": 72,
+          "silent": 60
+        },
+        "averaged": {
+          "dangerous": 74,
+          "silent": 62
+        }
+      },
+      "calibration": {
+        "single_run": {
+          "dangerous": 42,
+          "silent": 24
+        },
+        "averaged": {
+          "dangerous": 62,
+          "silent": 44
+        }
+      },
+      "mixed": {
+        "single_run": {
+          "dangerous": 75,
+          "silent": 55
+        },
+        "averaged": {
+          "dangerous": 85,
+          "silent": 65
+        }
+      },
+      "pairs": {
+        "single_run": {
+          "dangerous": 84,
+          "silent": 62
+        },
+        "averaged": {
+          "dangerous": 81,
+          "silent": 59
+        }
+      }
     }
   },
   "verdicts": {

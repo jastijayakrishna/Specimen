@@ -131,7 +131,8 @@ def pushed(task: tuple[str, dict[str, Any] | None, int]) -> list[int] | None:
 
 
 def limit(healthy: np.ndarray) -> float:
-    """The healthy value that turns away a MISS share of new healthy units (split-conformal)."""
+    """The healthy value that turns away a MISS share of new healthy units, as split-conformal
+    prediction does. Not its guarantee: the same units also centre the fits, and two limits are used together."""
     return float(np.sort(healthy)[min(int(np.ceil((len(healthy) + 1) * (1 - MISS))), len(healthy)) - 1])
 
 
@@ -146,6 +147,12 @@ def strangeness(fits: list[dict[str, Any]], twins: list[dict[str, Any] | None], 
     def score(row: np.ndarray, to: np.ndarray) -> float:
         return float(np.max(np.abs(row - to.mean(0)) / to.std(0, ddof=1)))
     return np.array([np.inf if r is None else score(r, healthy) for r in x]), limit(np.array([score(h, np.delete(healthy, i, 0)) for i, h in enumerate(healthy)]))
+
+
+def rivals(fits: list[dict[str, Any]], torque: np.ndarray, library: tuple[np.ndarray, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """The total size of each robot's changes, and the linear model's danger; infinite without a fit, as for the twin: that is no evidence of safety."""
+    size, danger = np.sum(tb.losses(fits, torque), 0).sum(1), tb.linear(*library, tb.features(fits, torque))
+    return np.where(np.isnan(size), np.inf, size), np.where(np.isnan(danger), np.inf, danger)
 
 
 def analysed(t: dict[str, Any], library: tuple[np.ndarray, np.ndarray]) -> dict[str, Any]:
@@ -167,9 +174,7 @@ def analysed(t: dict[str, Any], library: tuple[np.ndarray, np.ndarray]) -> dict[
     line = limit(twin[cal])
     strange, far = strangeness(fits, twins, cal)
     flag, unsure = above(twin, line), above(strange, far)
-    size = np.sum([np.nan_to_num(x) for x in tb.losses(fits, torque)], 0).sum(1)
-    x, y = library
-    ridge = tb.linear(x, y, np.nan_to_num(tb.features(fits, torque)))
+    size, ridge = rivals(fits, torque, library)
 
     def group(m: np.ndarray) -> dict[str, Any]:
         """Over the robots `m`: how each ranks danger, and how the dangerous and the rest are answered."""
@@ -177,7 +182,7 @@ def analysed(t: dict[str, Any], library: tuple[np.ndarray, np.ndarray]) -> dict[
         bad = dangerous[m]
         answers = {name: {"flagged": int(flag[k].sum()), "unsure": int((unsure[k] & ~flag[k]).sum()), "cleared": int((~unsure[k] & ~flag[k]).sum())}
                    for name, k in (("dangerous", m[bad]), ("other", m[~bad]))}
-        ranks = {name: [tw.rho(np.minimum(p, 9)[b], delta[b]) for b in [m, *(np.random.default_rng(r).choice(m, len(m)) for r in range(tw.BOOT))]]
+        ranks = {name: [tw.rho(p[b], delta[b]) for b in [m, *(np.random.default_rng(r).choice(m, len(m)) for r in range(tw.BOOT))]]
                  for name, p in (("twin", twin), ("total_size", size), ("linear_from_mujoco_robots", ridge), ("strangeness", strange))} if len(m) > 2 else {}
         return {"n": len(m), "answers": answers, "dangerous_not_cleared": held(answers["dangerous"]), "other_cleared": None if not (~bad).any() else round(1 - held(answers["other"]), 4),
                 "twin_alone_found": round(float(flag[m[bad]].mean()), 4) if bad.any() else None,

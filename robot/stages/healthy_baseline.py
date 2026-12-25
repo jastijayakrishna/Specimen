@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 
 from robot import stethoscope as st
-from robot.checkpoint import Checkpoint, read_json, write_json
+from robot.checkpoint import Checkpoint, read_json, write_json, write_trials
 from robot.core import HORIZON, build_episode
 from robot.paths import RESULTS
 from robot.stages import benign as bv
@@ -26,6 +26,7 @@ from robot.stats import above, at_least
 from robot.walker import fallen
 
 OUT, REPLAYS, FLIPS = RESULTS / "healthy-baseline.json", 8, 10_000
+TRIALS = RESULTS / "hidden-danger-trials.json.gz"
 STAGES = (("{}", st.OUT), ("fresh-{}", ff.OUT), ("calibration-{}", co.OUT), ("mixed-{}", mx.OUT), ("pairs-{}", mp.OUT),
           ("benign-{}", bv.OUT), ("benign-masses-{}", bm.OUT), ("benign-library-{}", bl.OUT))
 
@@ -90,26 +91,45 @@ def rescored(robot: str, judged: dict[str, list[dict[str, Any]]]) -> dict[str, A
     return out | {"bl1": out["changed_safe_flagged"] <= 0.10, "bl2": mx.passes(out["faults"])}
 
 
+def hidden(robot: str, t: dict[str, Any]) -> dict[str, Any]:
+    """Of the dangerous faults of each stage, how many never fell in quiet walking: against one healthy run, and against the averaged one."""
+    names, out = read_json(st.OUT)[robot]["joints"], {}
+    for stage, x in t.items():
+        rows = [{"falls": None if f is None else [int(c) for c in f], "walks": [{"fell": q}]} for f, q in zip(x["falls"], x["quiet_falls"], strict=True)]
+        single = st.judged(names, [{"joint": j} for j in x["joint"]], rows)
+        averaged = rejudged({"rows": {"rows": rows}}, np.array(x["healthy_falls"]) / (1 + REPLAYS), single)
+        out[stage] = {k: {"dangerous": sum(p["dangerous"] for p in per), "silent": sum(p["dangerous"] and p["silent"] for p in per)}
+                      for k, per in (("single_run", single), ("averaged", averaged))}
+    return out
+
+
 def run(workers: int) -> None:
-    result = {}
+    result, trials = {}, {}
     for robot in ("h1", "g1"):
         stages = {name: read_json(st.ROOT / f"{name.format(robot)}.json") for name, _ in STAGES}
         tasks = [(robot, s, k) for name in stages for s in seeds(stages[name], robot) for k in range(1, REPLAYS + 1)]
         falls = Checkpoint(st.ROOT / f"healthy-baseline-{robot}.json", {"robot": robot, "replays": REPLAYS}).collect_in("rows", tasks, replayed, workers)
         out, judged, i = {"stages": {}}, {}, 0
+        trials[robot] = {}
         for name, res in STAGES:
             saved = stages[name]
             reps = np.array(falls[i : i + st.PUSHES * REPLAYS]).reshape(st.PUSHES, REPLAYS)
             i += st.PUSHES * REPLAYS
             chance = (np.array(saved["rows"]["rows"][0]["falls"]) + reps.sum(1)) / (1 + REPLAYS)
             old = read_json(res)[robot]["conditions"]
+            if not name.startswith("benign"):
+                rows = saved["rows"]["rows"]
+                trials[robot][name.replace("{}", "").strip("-") or "stethoscope"] = {
+                    "joint": [c["joint"] for c in saved["plan"]["conditions"]], "falls": [None if r["falls"] is None else "".join(str(int(f)) for f in r["falls"]) for r in rows],
+                    "quiet_falls": [sum(int(w["fell"]) for w in r["walks"]) for r in rows], "healthy_falls": (np.array(rows[0]["falls"], int) + reps.sum(1)).tolist()}
             judged[name] = rejudged(saved, chance, old)
             out["stages"][name.format(robot)] = {"single_run": round(float(np.mean(saved["rows"]["rows"][0]["falls"])), 4),
                                                  "averaged": round(float(chance.mean()), 4),
                                                  "dangerous_before": sum(p["dangerous"] for p in old), "dangerous_after": sum(p["dangerous"] for p in judged[name])}
-        out["stage_bl"] = rescored(robot, judged)
+        out["stage_bl"], out["hidden"] = rescored(robot, judged), hidden(robot, trials[robot])
         result[robot] = out
         write_json(OUT, result)
+        write_trials(TRIALS, trials)
         print(robot, out["stages"], out["stage_bl"], flush=True)
     write_json(OUT, result | {"verdicts": {"hb1": all(r["stage_bl"]["bl1"] and r["stage_bl"]["bl2"] for r in result.values())}})
 

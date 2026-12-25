@@ -44,7 +44,7 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 ![Wear added to a real G1's signals against what the robot reads](report/real-g1.png)
 
-7. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73.
+7. **A simulated twin can tell which robots are dangerous.** Built from 40 s of walking and pushed in place of the robot, it ranks the danger of damaged robots at 0.83 (H1) and 0.87 (G1), where 1 is perfect and the push test itself agrees with a repeat of itself at about 0.92. With the robots in a different physics engine it still reaches 0.81 and 0.73. On robots with faults and no payload it is 0.71 and 0.80.
 8. **Arms help too, but legs come first.** Unitree's controller holds the arms still. Freed on 32 more G1s, the best arm moves alone removed 23% of the falls that wear adds, correcting the legs 76%, and both together 95%. Once the legs are corrected, simply putting both arms out works almost as well as a learned move.
 
 ## What it cannot do yet
@@ -59,13 +59,14 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 - **The correction needs clean joint speeds.** It gets speeds with 0.02 rad/s of noise and no delay, straight from the motors; the walking controllers get 1.5 rad/s.
 - **If heat speeds up wear, correcting can wear a joint out faster.** Robots still fell less, but a few joints ran away. A limit on the correction did not stop it, and neither did knowing the wear perfectly. Such a joint needs replacing, not correcting.
 - **Deciding when to retire a worn robot is still weak on the G1.** In 13 of the 37 cases where the twin kept a worn G1 working, that robot was already falling at least 10 points more often than a new one.
+- **The G1's twin is too careful.** It reads healthy G1s 3.1 points too dangerous. About half the robots it flags (52%) are dangerous by the strict rule; corrected for this it is 66%, and it then finds 95% of the dangerous ones instead of all 40.
 - **Some danger is missed.** Very stiff knees and ankles look almost normal in quiet walking, and damage the twin cannot represent, such as a bent link, needs an "I don't know" answer.
 
 The write-up explains [each failure and its cause](report/is-this-robot-still-safe.md#7-where-it-fails-and-why).
 
 ## Why you can check it
 
-Every main test's goal was written down and committed **before** it ran. Failed tests stay in the [lab notebook](report/notes.md), which calls results worked out afterwards "exploratory". The reported results are rebuilt from saved trials by the test suite on every push.
+Every main test's goal was written down and committed **before** it ran. Failed tests stay in the [lab notebook](report/notes.md), which calls results worked out afterwards "exploratory". The main results are rebuilt from saved trials by the test suite on every push; numbers from practice tests are not.
 
 ```bash
 git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym      # Unitree's own walkers

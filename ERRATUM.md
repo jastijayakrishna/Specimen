@@ -82,3 +82,19 @@ No published number was found wrong. Several sentences said more than the number
 **The sensors are not the same either.** The correction gets joint speeds with 0.02 rad/s of noise, the walkers 1.5 rad/s. The paper now says so.
 
 **Seven of nine deliberate errors passed the fast tests.** Tests now catch five of them: the friction term removed, turned round or halved, the robot's own arm told its true wear, and arms pushed differently. A reader given noise-free sensors, and the trained walker's correction dropped, are not caught by them yet.
+
+## Outside review, 2026-12-25
+
+The review read the version of 2026-12-22. What held is corrected here. No verdict changes and nothing was simulated again.
+
+| Error | Published | Correct |
+|---|---|---|
+| **A rival made weaker by our scaling.** The linear model tested without the robot's kind of damage divided by a spread that was only noise. | 0.16 (H1) and −0.09 (G1), "it fails" | 0.60 and 0.16. The twin still ranks better, by 0.23 (0.13–0.34) and 0.71 (0.57–0.84), and better than the best of 30 settings (0.63 and 0.33). |
+| **The G1 twin's bias was only in the lab notebook.** | 100% found, 52% of flags dangerous | Also said now: it reads healthy G1s 3.1 points too dangerous. Corrected for that, 95% and 66%. |
+| **Robots with a payload flatter the ranking.** | 0.83 and 0.87 | True for the whole set. On faults alone 0.71 and 0.80, now beside it. |
+| **Shares without intervals.** | "100%" | 40 of 40, 95% interval 91–100%; the others likewise. |
+| **"Every number above is rebuilt" by a test.** | | Not so: the 59% and 86% of hidden danger were not. Their trials are now saved and a test rebuilds them; the sentence says what is not rebuilt. |
+| **Stage XF's "I don't know" score was capped at 9** when ranked, which tied the strangest robots. | Spearman on unrepresentable damage 0.37 (H1), 0.21 (G1) | 0.41 and 0.28. It still measures strangeness more than danger. |
+| **Old counts in `healthy-baseline.json`.** The number of dangerous robots before averaging was from before the first audit's rounding fix. | For example 29 (H1, fresh faults) | 32. Nothing after averaging changes. |
+
+**Checked, and harmless.** Stage XF's rivals took a robot without an estimate as safe; every robot scored had one, so nothing changes, and the code now treats it as dangerous. Its 40 healthy units set both the zero of the estimates and the limits; widening the limits for that clears 2 more harmless H1s and 1 more G1 and changes no verdict.

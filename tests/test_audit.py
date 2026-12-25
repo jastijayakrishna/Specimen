@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from robot import fleet, twin_baselines
 from robot.checkpoint import write_trials
 from robot.core import realistic_walker
 from robot.paths import RESULTS
@@ -115,3 +116,19 @@ def test_no_identification_model_change_survives_into_another_variant_or_robot()
         expected = fresh[robot] * (1.1 if variant else 1.0)
         assert sn.nominal["robot"] == robot and np.allclose(sn.nominal["plain"].body_mass, expected)
         assert np.isclose(sn.nominal["plain"].body_subtreemass[0], expected.sum())
+
+
+def test_a_robot_without_an_estimate_ranks_as_most_dangerous_for_the_rivals_too() -> None:
+    fits = [{"lambda": [0.1, 0.0], "friction": [1.0, 0.0], "payload": 0.0}, {"lambda": [None, None], "friction": [None, None], "payload": None}]
+    library = np.random.default_rng(0).normal(size=(20, 3)), np.arange(20.0)
+    for ranking in fleet.rivals(fits, np.ones(2), library):
+        assert np.isfinite(ranking[0]) and np.isinf(ranking[1])
+
+
+def test_a_kind_of_change_that_no_training_robot_has_does_not_blow_up_the_rival() -> None:
+    rng = np.random.default_rng(0)
+    x = np.c_[rng.uniform(0, 1, 100), rng.normal(0, 1e-4, 100)]            # the second change is only estimation noise in training
+    y, new = 0.3 * x[:, 0] + rng.normal(0, 0.05, 100), np.array([[0.5, 0.5]])
+    ways = twin_baselines.spreads(x, np.array([0.3, 0.2]))
+    assert abs(twin_baselines.linear(x, y, new, ways["as they are"])[0] - 0.15) < 0.05
+    assert abs(twin_baselines.linear(x, y, new, ways["training spread"])[0] - 0.15) > 1
