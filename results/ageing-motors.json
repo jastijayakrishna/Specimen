@@ -1,0 +1,400 @@
+{
+  "g1": {
+    "fall_rate": {
+      "reflex": [
+        0.2405,
+        0.4852,
+        0.7899,
+        0.9653
+      ],
+      "self": [
+        0.2023,
+        0.3056,
+        0.5208,
+        0.7639
+      ],
+      "repaired": [
+        0.2075,
+        0.25,
+        0.4149,
+        0.678
+      ]
+    },
+    "share": 0.25,
+    "removed": {
+      "self": {
+        "value": 0.428,
+        "ci95": [
+          0.3474,
+          0.554
+        ],
+        "ci95_with_pushes": [
+          0.3322,
+          0.5734
+        ]
+      },
+      "repaired": {
+        "value": 0.5909,
+        "ci95": [
+          0.4987,
+          0.7142
+        ],
+        "ci95_with_pushes": [
+          0.4812,
+          0.7368
+        ]
+      }
+    },
+    "repaired_minus_self": {
+      "value": -0.0825,
+      "ci95": [
+        -0.1094,
+        -0.0579
+      ],
+      "ci95_with_pushes": [
+        -0.1282,
+        -0.0379
+      ]
+    },
+    "self_minus_reflex": {
+      "value": -0.2167,
+      "ci95": [
+        -0.2483,
+        -0.1875
+      ],
+      "ci95_with_pushes": [
+        -0.259,
+        -0.1753
+      ]
+    },
+    "repaired_minus_reflex": {
+      "value": -0.2992,
+      "ci95": [
+        -0.3339,
+        -0.2671
+      ],
+      "ci95_with_pushes": [
+        -0.3562,
+        -0.2462
+      ]
+    },
+    "self_minus_reflex_new": {
+      "value": -0.0382,
+      "ci95": [
+        -0.1094,
+        0.0061
+      ],
+      "ci95_with_pushes": [
+        -0.1215,
+        0.0217
+      ]
+    },
+    "repaired_minus_reflex_new": {
+      "value": -0.033,
+      "ci95": [
+        -0.1172,
+        0.0174
+      ],
+      "ci95_with_pushes": [
+        -0.1233,
+        0.0339
+      ]
+    },
+    "checks_self": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0252,
+        "friction_rmse": 0.0537,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0491,
+        "friction_rmse": 0.0573,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0894,
+        "friction_rmse": 0.1205,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.1296,
+        "friction_rmse": 0.1855,
+        "walks_fell": 3
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.1762,
+        "friction_rmse": 0.2768,
+        "walks_fell": 6
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.2113,
+        "friction_rmse": 0.3993,
+        "walks_fell": 8
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.2618,
+        "friction_rmse": 0.4721,
+        "walks_fell": 18
+      }
+    ],
+    "checks_repaired": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0247,
+        "friction_rmse": 0.0581,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0413,
+        "friction_rmse": 0.0557,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0807,
+        "friction_rmse": 0.1111,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.1217,
+        "friction_rmse": 0.1958,
+        "walks_fell": 0
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.1691,
+        "friction_rmse": 0.3214,
+        "walks_fell": 1
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.2094,
+        "friction_rmse": 0.4555,
+        "walks_fell": 10
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.2569,
+        "friction_rmse": 0.6204,
+        "walks_fell": 7
+      }
+    ],
+    "verdicts": {
+      "rm1": true,
+      "rm2": true,
+      "rm3": true,
+      "rm4": true
+    }
+  },
+  "h1": {
+    "fall_rate": {
+      "reflex": [
+        0.2248,
+        0.309,
+        0.7769,
+        0.9679
+      ],
+      "self": [
+        0.23,
+        0.2535,
+        0.3924,
+        0.6484
+      ],
+      "repaired": [
+        0.2344,
+        0.2569,
+        0.388,
+        0.5781
+      ]
+    },
+    "share": 0.25,
+    "removed": {
+      "self": {
+        "value": 0.5507,
+        "ci95": [
+          0.4756,
+          0.6199
+        ],
+        "ci95_with_pushes": [
+          0.4532,
+          0.6522
+        ]
+      },
+      "repaired": {
+        "value": 0.6023,
+        "ci95": [
+          0.5303,
+          0.6677
+        ],
+        "ci95_with_pushes": [
+          0.4985,
+          0.7073
+        ]
+      }
+    },
+    "repaired_minus_self": {
+      "value": -0.0237,
+      "ci95": [
+        -0.0434,
+        -0.0017
+      ],
+      "ci95_with_pushes": [
+        -0.0556,
+        0.007
+      ]
+    },
+    "self_minus_reflex": {
+      "value": -0.2532,
+      "ci95": [
+        -0.2908,
+        -0.215
+      ],
+      "ci95_with_pushes": [
+        -0.3148,
+        -0.1953
+      ]
+    },
+    "repaired_minus_reflex": {
+      "value": -0.2769,
+      "ci95": [
+        -0.3148,
+        -0.2367
+      ],
+      "ci95_with_pushes": [
+        -0.3458,
+        -0.2115
+      ]
+    },
+    "self_minus_reflex_new": {
+      "value": 0.0052,
+      "ci95": [
+        -0.0087,
+        0.02
+      ],
+      "ci95_with_pushes": [
+        -0.0234,
+        0.033
+      ]
+    },
+    "repaired_minus_reflex_new": {
+      "value": 0.0095,
+      "ci95": [
+        -0.0043,
+        0.0243
+      ],
+      "ci95_with_pushes": [
+        -0.0174,
+        0.0356
+      ]
+    },
+    "checks_self": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0263,
+        "friction_rmse": 0.034,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.043,
+        "friction_rmse": 0.0585,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0709,
+        "friction_rmse": 0.1082,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.1319,
+        "friction_rmse": 0.1868,
+        "walks_fell": 3
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.1779,
+        "friction_rmse": 0.2855,
+        "walks_fell": 7
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.2147,
+        "friction_rmse": 0.3235,
+        "walks_fell": 4
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.2389,
+        "friction_rmse": 0.4452,
+        "walks_fell": 22
+      }
+    ],
+    "checks_repaired": [
+      {
+        "age": 0.0,
+        "loss_rmse": 0.0265,
+        "friction_rmse": 0.0388,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.25,
+        "loss_rmse": 0.0377,
+        "friction_rmse": 0.0544,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.5,
+        "loss_rmse": 0.0606,
+        "friction_rmse": 0.1011,
+        "walks_fell": 0
+      },
+      {
+        "age": 0.75,
+        "loss_rmse": 0.114,
+        "friction_rmse": 0.1906,
+        "walks_fell": 0
+      },
+      {
+        "age": 1.0,
+        "loss_rmse": 0.1492,
+        "friction_rmse": 0.277,
+        "walks_fell": 0
+      },
+      {
+        "age": 1.25,
+        "loss_rmse": 0.1894,
+        "friction_rmse": 0.4046,
+        "walks_fell": 3
+      },
+      {
+        "age": 1.5,
+        "loss_rmse": 0.2204,
+        "friction_rmse": 0.5224,
+        "walks_fell": 16
+      }
+    ],
+    "verdicts": {
+      "rm1": true,
+      "rm2": true,
+      "rm3": true,
+      "rm4": false
+    }
+  },
+  "verdicts": {
+    "rm1": true,
+    "rm2": true,
+    "rm3": true,
+    "rm4": false
+  }
+}

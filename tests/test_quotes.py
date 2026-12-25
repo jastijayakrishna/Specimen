@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained, simulated
+from robot import ageing, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained, simulated
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
 from robot.stats import at_least
@@ -84,6 +84,29 @@ def test_the_limits_beside_the_results_are_quoted_right() -> None:
     new, none, own = (np.array(worn["falls"][arm], float).mean(1) for arm in ("new", "none", "self"))
     share = [pc(1 - (own[m] - new[m]).mean() / (none[m] - new[m]).mean()) for m in (ankle, ~ankle)]
     assert f"{ankle.sum()} of 16 G1s, but no H1, drew a bad ankle, where it removes {share[0]}%, against {share[1]}% at the G1's hips and knees" in paper
+
+
+def test_realistic_motors_are_quoted_right() -> None:
+    rm, ag = read_json(ageing_motors.OUT), read_json(ageing.OUT)
+    readme, paper, notes = (text(ROOT / p) for p in ("README.md", "report/paper.typ", "report/notes.md"))
+    rate = {arm: [[pc(x) for x in rm[r]["fall_rate"][arm]] for r in ("g1", "h1")] for arm in ageing_motors.ARMS}
+    gone, ideal = ([pc(d[r]["removed"][arm]["value"]) for r in ("g1", "h1")] for d, arm in ((rm, "repaired"), (ag, "self")))
+    own, none = ([x[2] for x in rate[arm]] for arm in ("repaired", "reflex"))
+    assert f"falls on {own[0]}% (G1) and {own[1]}% (H1) of the pushes instead of {none[0]}% and {none[1]}%. Over the worn ages it loses {gone[0]}% and {gone[1]}% of the falls" in readme
+    assert f"removes {ideal[0]}% (G1) and {ideal[1]}% (H1) of the falls that wear adds; with realistic ones {gone[0]}% and {gone[1]}%" in readme
+    assert f"{gone[0]}% and {gone[1]}% of wear's falls still go away" in paper
+    assert f"{own[0]} in 100 instead of {none[0]} (G1) and {own[1]} instead of {none[1]} (H1)" in paper
+    assert rm["verdicts"] == {"rm1": True, "rm2": True, "rm3": True, "rm4": False} and rm["g1"]["verdicts"]["rm4"]
+    for name, arm in (("Uncorrected", "reflex"), ("Published reader and correction", "self"), ("Repaired", "repaired")):
+        assert f"| {name} | {' | '.join(', '.join(map(str, x)) for x in rate[arm])} |" in notes, name
+    for r in ("g1", "h1"):
+        for gap in ("repaired_minus_reflex", "repaired_minus_self", "self_minus_reflex"):
+            value, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (rm[r][gap]["value"], *rm[r][gap]["ci95_with_pushes"]))
+            assert f"{value} ({low} to {high})" in notes, (r, gap)
+    falls = {r: {arm: np.array(f)[:, 1:] for arm, f in t["falls"].items()} for r, t in read_trials(ageing_motors.TRIALS).items()}
+    saved, caused = zip(*(((f["reflex"] > f["repaired"]).sum(), (f["reflex"] < f["repaired"]).sum()) for f in (falls["g1"], falls["h1"])), strict=True)
+    assert f"prevented {saved[0]:,} falls and caused {caused[0]} on the G1, {saved[1]:,} and {caused[1]} on the H1" in notes
+    assert all((f["repaired"].mean((1, 2)) <= f["reflex"].mean((1, 2))).all() for f in falls.values())       # "no robot of the 48 fell more"
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:

@@ -429,7 +429,7 @@ Practice robots and saved trials only. Small samples; no claim rests on them. Th
 
 - **On real signals the reader uses the wrong scale.** When new, the model explains only a share 1 − L0 of the logged torque (about two thirds at the hips and knees of the two practice G1s). Then added loss l and friction f read as (1 − L0) l and (1 − L0) f: too small. Dividing by 1 − L0 gives both back, and took the slopes on the practice robots from 0.63–0.70 to 0.99–1.05. False wear grows by the same factor. In simulation L0 is about 0.02, so it was hardly seen there. 77 other variants were tried; three new kinds of reader did no better. Robot 10871 has been read too often to test it: this needs a G1 that has not been read.
 - **Heavy friction in a knee is read too small** (Stage AG's saved trials). In the 16 readings of H1 knees to which wear had added 30 N m or more, it had added 39.8 N m on average and the robot read 21.6. It took part of the rest for lost strength: 33% read, 11% true. The 16 come from 13 knees of 9 robots, so they are not independent. Whether these knees got too little help in all was not measured. Stage SN2's older reader had the same fault. Up to 20 N m the H1's knees are read right on average.
-- **Real motors may take much of the benefit away.** With late and noisy joint speeds, limited torque bandwidth, Unitree's torque-speed line, stiction and 30% of friction growing with load, all at once, 4 worn G1s fell on 88 of 100 pushes uncorrected and 84 corrected (difference 3, −9 to 16), and correcting their true wear did no better. Which part does it is not known. Alone, 30 Hz of bandwidth and late speeds in the friction term did not remove the benefit. Friction that grows with load is read as lost strength (correlation with the true loss 0.57 instead of 0.90).
+- **Real motors may take much of the benefit away** (settled since by Stage RM, below: they take a part of it). With late and noisy joint speeds, limited torque bandwidth, Unitree's torque-speed line, stiction and 30% of friction growing with load, all at once, 4 worn G1s fell on 88 of 100 pushes uncorrected and 84 corrected (difference 3, −9 to 16), and correcting their true wear did no better. Which part does it is not known. Alone, 30 Hz of bandwidth and late speeds in the friction term did not remove the benefit. Friction that grows with load is read as lost strength (correlation with the true loss 0.57 instead of 0.90).
 - **Turning load away from hot motors may stop the runaway of Stage AH.** Small shifts of the gait, chosen from each motor's heat, took the worst joint from 2.38 to 1.68 design lives on 16 practice G1s in MuJoCo told their true wear (−0.69, −1.13 to −0.31); falls 58 against 57 of 100, too few pushes to call it free. So "one trades falls now against wear later" holds for a correction that leaves the gait alone.
 - **Pushes from the front are survived far more often** than from the side (corrected G1s at the design life: 18 falls in 100 within 45 degrees of the front, 39 over all directions).
 - **Turning towards a push seen 1.5 s ahead: dropped, by the line fixed before the run.** 16 practice G1s at the design life, 48 pushes each: 31.9 falls per 100 walking on, 27.9 turning (−4.0, −9.5 to 1.2 over robots and pushes, where at least 8 fewer were needed), 36.8 standing still, and 27.9 walking towards the push without turning. So turning is no better than the simpler move. The cause: 1.5 s at the turning speed it was trained for is too short. The push then came from 61 degrees off the front (median) instead of 92, and falls become rare only within 45 degrees (9 to 13 per 100, against 25 to 43 between 45 and 135). The H1 was not run: missing the line on one walker is enough.
@@ -480,3 +480,29 @@ All on practice robots under the whole mix, falls per 100 pushes at the design l
 - **What to expect from that.** The published correction already helps under the mix; the 4 robots of the first practice test were too few to see it. Knowing about load alone gains little on these new robots (0 and 3), the extra torque most of it, and only on the G1.
 
 The test runs as registered above (`ageing_motors.py`): the arms are no correction, the published reader and correction, and the repaired ones, each living its own life. RM1, RM2 and RM3 are judged on the repaired robot; the published one's numbers are given beside it. **Expected now:** RM1 and RM3 met, RM2 close, RM4 missed on the H1.
+
+## Stage RM results (`results/ageing-motors.json`), read once, 2026-12-26: three of four verdicts met
+
+24 new robots of each walker with realistic motors, 48 pushes at each age. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| | G1 | H1 |
+|---|---|---|
+| Uncorrected | 24, 49, 79, 97 | 22, 31, 78, 97 |
+| Published reader and correction | 20, 31, 52, 76 | 23, 25, 39, 65 |
+| **Repaired** | 21, 25, 41, 68 | 23, 26, 39, 58 |
+
+Intervals over robots and pushes, in falls per 100 pushes over the three worn ages.
+
+- **RM1, it still helps: met.** Repaired less uncorrected: −29.9 (−35.6 to −24.6) on the G1, −27.7 (−34.6 to −21.1) on the H1.
+- **RM2, it still removes at least half: met.** 59% (48 to 74) of wear's falls on the G1, 60% (50 to 71) on the H1. The goal was on the value; the G1's interval reaches just below half.
+- **RM3, no harm when new: met.** −3.3 (−12.3 to 3.4) on the G1, +0.9 (−1.7 to 3.6) on the H1.
+- **RM4, the repair is worth having on both walkers: missed.** Repaired less published: −8.2 (−12.8 to −3.8) on the G1, −2.4 (−5.6 to 0.7) on the H1, as expected.
+
+So the published correction, unchanged, also helps with these motors: −21.7 (−25.9 to −17.5) and −25.3 (−31.5 to −19.5). With ideal motors (Stage AG, other robots) it removed 71% and 89%; realistic motors take a part of the benefit away, most of all on the H1. The load's share of friction was found as 0.25 on both walkers; it is 0.30.
+
+**Not tested here:** harsher motors than this mix, motors that heat up, and a real robot. The mix's noise is an upper bound, but its bandwidth, sticking and load share are taken from other machines or assumed.
+
+**Exploratory, worked out after the data were read:**
+
+- **Does correcting ever harm a robot?** Here no robot of the 48 fell more over its three worn ages because it corrected itself. Of 3,456 pushes on each walker, the correction prevented 1,211 falls and caused 177 on the G1, 1,099 and 142 on the H1. In Stage AG it was 0 of 24 G1s and 2 of 24 H1s, by at most 4.9 falls per 100. Those two had hardly suffered from their wear, so there was little to win.
+- **A joint with heavy friction is read as a weak motor.** Joints to which wear had added at least 1.5 quiet torques of friction (2.0 on average) were read by the repaired robots as 0.6 (G1) and 0.9 (H1), and their loss as 0.69 and 0.62 where 0.13 and 0.15 were true. The cause was found on practice robots: such a joint is stuck most of the time, its jitter counts as movement, and friction that holds a stuck joint cancels a share of the motor's effort exactly as weakness does. The next stage repairs this.

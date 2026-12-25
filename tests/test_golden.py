@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
+from robot import ageing, ageing_motors, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
 from robot.checkpoint import read_trials
 
 pytestmark = pytest.mark.slow
@@ -43,6 +43,22 @@ def test_stage_ar_the_same_robot_with_the_fixes_that_read_nothing(robot: str, mo
     worn = ageing.aged(t["bodies"][0], 1.0, t["torque"], np.random.default_rng([ageing.BASE[robot], 0, 102]))
     for arm, z in (("stiffer", ageing_rivals.Stiffer()), ("integral", ageing_rivals.Integral()), ("other", ageing.correction("self", t["bodies"][0], 1.0, t["torque"], t["lives"][1]))):
         assert ageing.tried((robot, 0, worn, 1.0, arm, z))[arm] == saved[arm][0][2][:8], arm
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stage_rm_a_robot_with_realistic_motors_reads_itself_and_is_pushed(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t = read_trials(ageing_motors.TRIALS)[robot]
+    body, torque, share = t["bodies"][1], t["torque"], t["share"]
+    monkeypatch.setattr(ageing, "CHECKS", ageing.CHECKS[:1])
+    monkeypatch.setattr(ageing, "PUSHES", 6)
+    worn = ageing_motors.aged(body, 1.0, torque, [ageing_motors.BASE[robot], 1, 102])
+    for arm in ageing_motors.ARMS:
+        life = t["lives"].get(arm, [None, []])[1]
+        if arm == "repaired":
+            assert json.loads(json.dumps(ageing_motors.lived((robot, 1, body, torque, arm, share)))) == life[:2]
+        now = next((x for x in life if x["age"] == 1.0), {"loss": (), "friction": ()})
+        assert ageing_motors.tried((robot, worn, ageing_motors.correction(arm, now["loss"], now["friction"], share, torque))) == t["falls"][arm][1][2][:6], arm
 
 
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:
