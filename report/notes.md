@@ -2909,7 +2909,7 @@ Also reported: every arm's fall rate by age; the reading's error by age, correct
 
 **Expected:** AG1, AG2 and AG4 met; AG3 met on the G1, uncertain on the H1, whose stiff left knee was still partly read as weak; AG5 uncertain, because the H1's twins ranked poorly in the rehearsal; AG6 met on the G1, uncertain on the H1.
 
-**What was seen before this was fixed (throwaway seeds 43,000,000–47,999,999, 18 robots per walker for the reading, 6 for the pushes, 6 more in a rehearsal of the whole stage).** The reading's settings (direction blur 0.1 rad/s, moving above 0.3, still below 0.5, quantile 0.95, trust 1) were chosen there; the errors hardly depended on them. With the old program, *self* left the H1 at 44% falls at the design life, against 26% for *perfect*; with the new reading 32% against 29%. The rehearsal moved the service line from 5 to 10 points, the study's own definition of dangerous, and the average over new robots' twins replaced one healthy twin. **Honest flag:** a correction can only give back what a motor still has, and it costs heat, which could itself speed up wear; that loop is not simulated. Cost: about 4.5 hours on 17 workers.
+**What was seen before this was fixed (throwaway seeds 43,000,000–47,999,999, a range that as written contains the test robots' seeds from 44,000,000 and 45,000,000; found 2026-12-25, and which seeds the pilot used can no longer be checked; 18 robots per walker for the reading, 6 for the pushes, 6 more in a rehearsal of the whole stage).** The reading's settings (direction blur 0.1 rad/s, moving above 0.3, still below 0.5, quantile 0.95, trust 1) were chosen there; the errors hardly depended on them. With the old program, *self* left the H1 at 44% falls at the design life, against 26% for *perfect*; with the new reading 32% against 29%. The rehearsal moved the service line from 5 to 10 points, the study's own definition of dangerous, and the average over new robots' twins replaced one healthy twin. **Honest flag:** a correction can only give back what a motor still has, and it costs heat, which could itself speed up wear; that loop is not simulated. Cost: about 4.5 hours on 17 workers.
 
 ### Stage AG, read 2026-12-22: all six verdicts met; one rival was too weak, so AG7 is fixed here before it runs
 
@@ -3320,6 +3320,50 @@ How much more wear does a corrected robot carry? At 1.5 design lives robots corr
 - **There is a crossover (by age, exploratory).** Training is better on a new robot (own reading − trained +9.0 points, 4.2 to 14.1) and at half of the design life (+6.3, 1.5 to 11.6). Reading is better at the design life (−11.4, −20.2 to −2.8) and far better beyond it (−40.0, −50.9 to −29.3). WR2 averages these ages; reading does not win at every one.
 - **They do different jobs.** Training makes the walker better at catching itself; it cannot give a joint back torque that the walker does not know is missing. The trained walker falls less with its reading in all 24 robots, mostly from the design life on (−23.4 and −53.4 points at 1 and 1.5; −1.1, −6.3 to 4.7, at 0.5).
 - **The reader did not need changing** for a walker it had never seen: added friction is read at a correlation of 0.97, 0.96 and 0.91 at the three ages, lost strength at 0.88, 0.83 and 0.86, as with Unitree's walker.
-- **It is not the simulator.** At home, where it was trained, the trained walker still loses to the reading.
+- **It is not only the simulator.** At home, where it was trained, the trained walker still loses to the reading over the three ages together, but nearly all of that comes from 1.5 design lives. At the design life itself the difference at home is not clear (−6.4 points, −13.9 to 1.2; in PhysX −11.4). (Corrected 2026-12-25, see [the erratum](../ERRATUM.md).)
 
 **Limits of this comparison.** The kept network is the last one, so training had not finished, and more would make the rival stronger. Unitree's own recipe (4,096 robots × 24 steps × 10,000 iterations) uses about ten times as many steps as this further training. It is one training run, from one seed. The memory had to learn wear on top of Unitree's weights; a walker trained from nothing on worn robots, or one told its own reading as an input, is untried. The H1 has not run yet.
+
+## Stage GB: does reading friction joint by joint find a gearbox that really failed? (`gearbox.py`), fixed before its test data were unpacked, 2026-12-25
+
+**Why.** All wear in this study so far was simulated or added to signals by calculation. We found no public recording of a walking robot with known wear. ME-AD ([Zenodo 20817531](https://zenodo.org/records/20817531), CC BY-SA 4.0) is a real six-joint arm that repeated its work until the gearbox of joint 3, made to lose its lubricant, failed. **This is a small step, not a test of the humanoid's reader:** an arm bolted to the floor, no walking, no correction, no falls, and a simplified reader of the same kind (friction and gain by least squares against the joint's own earlier self).
+
+**Practice.** Operation 1050, all 2,062 readable cycles. Three things were learned there. Friction read against the first cycles drifts by up to 0.4 of a healthy joint's friction over the arm's life, in joints that did not fail. Read against the same joint 10 to 40 checks before, less what the other joints share, healthy joints stayed below 0.27 and joint 3 rose to 0.54. And a cycle's length also changes at the end, 8 checks before it, earlier than the friction alarm (4 checks): it says that something is wrong, not where.
+
+**Test.** The other fifteen operations, read once by the frozen code. They are different motions of the same arm over the same life and the same failure, so they are **not fifteen independent tests**; no interval is given. That joint 3 failed is public and known to us, and a [public benchmark](https://github.com/forgottenl5/robot-joint-early-warning) reports a jump in friction near the end of this data set.
+
+**Verdicts,** over the fifteen, a check being 8 cycles and an alarm two checks in a row above 0.35:
+- **GB1, the right joint:** joint 3 has risen most over the last five checks in at least 12 (by chance 2 or 3).
+- **GB2, no false alarms:** before the last 13 checks no joint gives an alarm, in at least 12.
+- **GB3, found:** joint 3 gives an alarm within the last 13 checks in at least 12.
+
+Also reported: how many checks before the end the friction alarm comes, beside the simplest rival, a cycle that takes longer than any of the first ones did.
+
+**Expected:** GB1 met. GB2 and GB3 uncertain: some operations are single short moves in which joint 3 hardly turns. The rival is expected to be earlier.
+
+## Stage GB results (`results/gearbox.json`), read once, 2026-12-25: one of three verdicts met
+
+| | Of 15 operations | Needed | |
+|---|---|---|---|
+| **GB1** joint 3 named | 9 | at least 12 | **missed** |
+| **GB2** operations with a false alarm | 10 | at most 3 | **missed** |
+| **GB3** alarm on joint 3 within the last 13 checks | 13 | at least 12 | met |
+
+GB3 means little beside GB2: a reader that alarms often is also right sometimes. The simple rival, a cycle that takes longer, showed the failure in 12 of the 15 operations, mostly earlier (4 to 8 checks before the end in 11 of them, against 1 to 4 for most friction alarms), but it cannot say which joint.
+
+**Diagnosis (exploratory, same data).** The six missed names are the six operations that are single moves of 1.1 to 1.5 s (2000 to 2500). In them some joints turn by less than half a radian or not at all, and the reading of a healthy joint jumps from check to check by up to three times its friction. In the nine others (7 of 4 to 7 s, 2 of 1.6 s) joint 3 was named every time, with false alarms in 4, nearly all of them on joint 5. The code read every joint in every motion, whether it moved enough or not.
+
+**The fix, and why it is not tested here.** A joint should be read only in motions that turn it far enough, and its alarm line should follow its own scatter while healthy. Every operation of this arm has now been read, so nothing here could test that honestly. It needs another machine that failed.
+
+**What it does not show:** anything about walking, correcting or falling, or about slow wear. This failure showed only in the last few hundredths of the arm's recorded life.
+
+## Exploratory findings of 2026-12-25, none of them a stage
+
+Practice robots and saved trials only. Small samples; no claim rests on them. They decide what is tested next.
+
+- **On real signals the reader uses the wrong scale.** When new, the model explains only a share 1 − L0 of the logged torque (about two thirds at the hips and knees of the two practice G1s). Then added loss l and friction f read as (1 − L0) l and (1 − L0) f: too small. Dividing by 1 − L0 gives both back, and took the slopes on the practice robots from 0.63–0.70 to 0.99–1.05. False wear grows by the same factor. In simulation L0 is about 0.02, so it was hardly seen there. 77 other variants were tried; three new kinds of reader did no better. Robot 10871 has been read too often to test it: this needs a G1 that has not been read.
+- **Real motors may take much of the benefit away.** With late and noisy joint speeds, limited torque bandwidth, Unitree's torque-speed line, stiction and 30% of friction growing with load, all at once, 4 worn G1s fell on 88 of 100 pushes uncorrected and 84 corrected (difference 3, −9 to 16), and correcting their true wear did no better. Which part does it is not known. Alone, 30 Hz of bandwidth and late speeds in the friction term did not remove the benefit. Friction that grows with load is read as lost strength (correlation with the true loss 0.57 instead of 0.90).
+- **Turning load away from hot motors may stop the runaway of Stage AH.** Small shifts of the gait, chosen from each motor's heat, took the worst joint from 2.38 to 1.68 design lives on 16 practice G1s in MuJoCo told their true wear (−0.69, −1.13 to −0.31); falls 58 against 57 of 100, too few pushes to call it free. So "one trades falls now against wear later" holds for a correction that leaves the gait alone.
+- **Pushes from the front are survived far more often** than from the side (corrected G1s at the design life: 18 falls in 100 within 45 degrees of the front, 39 over all directions).
+- **Turning towards a push seen 1.5 s ahead: dropped, by the line fixed before the run.** 16 practice G1s at the design life, 48 pushes each: 31.9 falls per 100 walking on, 27.9 turning (−4.0, −9.5 to 1.2 over robots and pushes, where at least 8 fewer were needed), 36.8 standing still, and 27.9 walking towards the push without turning. So turning is no better than the simpler move. The cause: 1.5 s at the turning speed it was trained for is too short. The push then came from 61 degrees off the front (median) instead of 92, and falls become rare only within 45 degrees (9 to 13 per 100, against 25 to 43 between 45 and 135). The H1 was not run: missing the line on one walker is enough.
+- **The reader does not say when it could not read.** One of those 16 robots was read for the first time at the design life, with no correction before. Its walks gave no usable sample, `ageing.read` then keeps the last reading, and the robot counted as new. It fell before the push in 45 to 47 of 48 runs. The published robots are read from their first day, but there too a robot that corrects itself silently kept its last reading in 16 of 1,392 checks: 15 on the H1, 14 of the 16 where heat speeds up wear, 13 at an age at which it was then pushed. Mostly every walk of the check had fallen; in one case none had, and why is not known. The published falls are what these robots really did, so no number changes. But a robot must be able to say "I could not read myself": the next change to the reader.

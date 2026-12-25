@@ -65,3 +65,20 @@ No fall, verdict or number in the README, the write-up or the paper changes. Two
 | **Power counted from the torque asked for,** not from what a slightly weak or limited motor gives. | Legs 53.1 W with the arms held, 52.7 W swung | 51.6 W and 51.2 W. Swinging the arms still saves nothing. |
 
 Two traps that no result fell into, both now errors with a test: training could go on from a state saved under other settings, and a retrained walker that fell in four or more of its 60 quiet walks would have been tested with its reflex off (the G1's fell in none).
+
+## Fifth check, 2026-12-25: a hostile audit of the ageing results
+
+No published number was found wrong. Several sentences said more than the numbers do. They are corrected in the README, the write-up, the paper and the lab notebook.
+
+| Said | What the data say |
+|---|---|
+| From the design life on, reading the wear beats the walker trained on worn robots; "it is not the simulator". | True in PhysX. The trained walker was trained in MuJoCo without gear play, which the README and the paper did not say. Tested there it also loses over the three worn ages, but at the design life itself the difference is not clear: −6.4 points (−13.9 to 1.2). |
+| At the G1's ankles a motor with half its strength cannot give the push that is needed, "however it is asked", so the reading removes 78% on the H1 but 49% on the G1. | The two are not alike: 8 of the 16 G1s drew a bad ankle and no H1 did. The G1 loses 72% of wear's falls at hips and knees and 26% at ankles. Those joints also had added friction, and that nothing could help them was never shown. |
+| Added friction is read back from real signals at a correlation of 0.96 and 0.90. | True, but it reads 15% too small at hips and knees and 27% too large at ankles, and the README did not say that the reader had been repaired after this robot was seen. |
+| Every robot needs its own reading, in six kinds of wear. | Each robot's wear was drawn independently, which favours its own reading. All six kinds consist of lost strength, constant friction and gear play, the terms the reader knows and one it does not; friction that grows with load or speed was not tested. |
+
+**The motor limit is not the same in every arm.** A correction never asks for more than the current that gave the peak torque when new. A robot without one, the trained walker included, may ask a weak motor for more than that, so it can still reach the full torque of a new motor. This favours the robots that the correction is compared with. The runs have not been repeated with one limit for all.
+
+**The sensors are not the same either.** The correction gets joint speeds with 0.02 rad/s of noise, the walkers 1.5 rad/s. The paper now says so.
+
+**Seven of nine deliberate errors passed the fast tests.** Tests now catch five of them: the friction term removed, turned round or halved, the robot's own arm told its true wear, and arms pushed differently. A reader given noise-free sensors, and the trained walker's correction dropped, are not caught by them yet.
