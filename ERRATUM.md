@@ -1,6 +1,6 @@
 # Erratum: numbers and sentences about wear that were wrong, and what they changed
 
-Newest last. The twin, hidden-danger and arm studies are on the [`safety-study` branch](https://github.com/jastijayakrishna/Specimen/tree/safety-study), and so are [their corrections](https://github.com/jastijayakrishna/Specimen/blob/safety-study/ERRATUM.md), among them three code errors found by an outside audit on 2026-12-21. Those errors were fixed before any experiment on this branch ran; [tests/test_audit.py](tests/test_audit.py) keeps them from coming back.
+Newest last. The twin, hidden-danger and arm studies are on the [`safety-study` branch](https://github.com/jastijayakrishna/Specimen/tree/safety-study), and so are [their corrections](https://github.com/jastijayakrishna/Specimen/blob/safety-study/ERRATUM.md), among them three code errors found by an outside audit on 2026-12-21. Those errors were fixed before any experiment on this branch ran; [tests/test_audit.py](tests/test_audit.py) and [tests/test_ageing.py](tests/test_ageing.py) keep them from coming back.
 
 ## Third check, 2026-12-23
 

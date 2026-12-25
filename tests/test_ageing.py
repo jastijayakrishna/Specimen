@@ -7,7 +7,9 @@ import numpy as np
 import pytest
 
 from robot import ageing as ag
-from robot.core import realistic_walker
+from robot import sensing, simulated
+from robot.core import HORIZON, GyroAlarm, realistic_walker
+from robot.walker import Episode, fallen
 
 
 def test_a_joint_reads_weakness_and_friction_apart_and_only_the_change_since_new() -> None:
@@ -23,6 +25,32 @@ def test_a_joint_reads_weakness_and_friction_apart_and_only_the_change_since_new
     assert np.allclose([z.loss[0], z.friction[0]], [0.30, 8.0], atol=[0.01, 0.1])
     blind = {k: v[:0] for k, v in walks(0.5, 2.0).items()}
     assert ag.read(blind, new, now)["loss"] == now["loss"]                      # no evidence: the last reading stands
+
+
+@pytest.mark.sim
+def test_the_reader_is_given_nothing_a_real_robot_cannot_sense(monkeypatch: pytest.MonkeyPatch) -> None:
+    given, sensed = [], sensing.sensed
+    monkeypatch.setattr(sensing, "sensed", lambda rec, *rest: given.append(set(rec)) or sensed(rec, *rest))
+    ag.felt("h1", {}, None, [43_900_000], simulated.quiet_torques("h1"))
+    assert given == [{"qpos", "qvel", "qacc", "ctrl"}]                          # qacc is worked out from qvel, not taken from the simulator
+
+
+@pytest.mark.sim
+def test_a_push_run_falls_and_alarms_as_the_same_push_stepped_by_hand_and_the_reflex_saves_some() -> None:
+    walker, gyro = realistic_walker("g1")
+    falls = []
+    for seed in range(43_900_000, 43_900_010):
+        run, watch, fired, fell = Episode(walker, seed, simulated.STRENGTH), GyroAlarm(gyro), False, False
+        for _ in range(HORIZON):
+            row = run.step(observe=True)
+            fell = fell or bool(fallen(row["height"], row["tilt"], walker.fall_height))
+            fired = fired or (not fell and watch.fires(row))
+        caught, alarmed = ag.pushed(("g1", {}, None, True, seed))
+        assert (ag.pushed(("g1", {}, None, False, seed)), alarmed) == ((int(fell), False), fired)
+        assert fired or caught == fell
+        falls.append((int(fell), caught))
+    alone, reflex = np.sum(falls, 0)
+    assert reflex < alone
 
 
 def test_a_correction_restores_the_torque_of_a_weak_motor_up_to_its_old_current_limit() -> None:

@@ -86,6 +86,17 @@ def test_the_limits_beside_the_results_are_quoted_right() -> None:
     assert f"{ankle.sum()} of 16 G1s, but no H1, drew a bad ankle, where it removes {share[0]}%, against {share[1]}% at the G1's hips and knees" in paper
 
 
+def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:
+    t = read_trials(ageing.TRIALS)["h1"]
+    knees = np.array([(r["age"] * body["wear"]["friction"][j] * t["torque"][j], r["friction"][j])
+                      for body, life in zip(t["bodies"], t["lives"], strict=True) for r in life["self"] if r["age"] in ageing.PUSHED for j in (3, 8)])
+    heavy = knees[knees[:, 0] >= 30]
+    true, seen = heavy.mean(0)
+    assert f"30 N m or more to an H1's knee ({true:.0f} on average), the robot read {seen:.0f} on average" in text(ROOT / "README.md")
+    assert f"at least 30 N m to an H1's knee, {true:.0f} on average, the robot read {seen:.0f}." in text(ROOT / "report" / "paper.typ")
+    assert f"In the {len(heavy)} readings of H1 knees to which wear had added 30 N m or more, it had added {true:.1f} N m on average and the robot read {seen:.1f}" in text(ROOT / "report" / "notes.md")
+
+
 def test_no_number_the_paper_prints_was_rounded_to_a_tie_when_saved() -> None:
     """The paper rounds saved numbers again: 0.73496, saved as 0.7350, would print as 0.74."""
     source = (ROOT / "report" / "paper.typ").read_text(encoding="utf-8")

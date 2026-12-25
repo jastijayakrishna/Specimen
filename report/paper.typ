@@ -98,7 +98,7 @@ never beyond the current that gave the motor its peak torque when new. No motor 
 
 #figure(image("trained.png", width: 100%), placement: auto, caption: [The G1 again: Unitree's controller, one trained further on worn robots, each robot correcting its own wear, and both.]) <rival>
 
-On the G1 a robot's own reading beats its true wear. Some friction is read as weakness, so it corrects harder, and that happens to help this robot. The reflex is not what makes this work: without it, the correction still removes #pc(ag.g1.removed.bare.value)% of wear's falls on both robots. In quiet walking at 1.5 design lives, uncorrected robots fell in 61 and 55 of 96 walks, corrected ones in 0 and 5.
+On the G1 a robot's own reading beats its true wear. Some friction is read as weakness, so it corrects harder, and that happens to help this robot. Heavy friction in a knee is read too small: where wear had added at least 30 N m to an H1's knee, 40 on average, the robot read 22. The reflex is not what makes this work: without it, the correction still removes #pc(ag.g1.removed.bare.value)% of wear's falls on both robots. In quiet walking at 1.5 design lives, uncorrected robots fell in 61 and 55 of 96 walks, corrected ones in 0 and 5.
 
 = Six ways to wear out
 
