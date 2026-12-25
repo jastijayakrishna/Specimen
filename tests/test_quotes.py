@@ -92,7 +92,8 @@ def test_realistic_motors_are_quoted_right() -> None:
     rate = {arm: [[pc(x) for x in rm[r]["fall_rate"][arm]] for r in ("g1", "h1")] for arm in ageing_motors.ARMS}
     gone, ideal = ([pc(d[r]["removed"][arm]["value"]) for r in ("g1", "h1")] for d, arm in ((rm, "repaired"), (ag, "self")))
     own, none = ([x[2] for x in rate[arm]] for arm in ("repaired", "reflex"))
-    assert f"falls on {own[0]}% (G1) and {own[1]}% (H1) of the pushes instead of {none[0]}% and {none[1]}%. Over the worn ages it loses {gone[0]}% and {gone[1]}% of the falls" in readme
+    spans = [f"{pc(x['value'])}% ({pc(x['ci95_with_pushes'][0])} to {pc(x['ci95_with_pushes'][1])})" for x in (rm[r]["removed"]["repaired"] for r in ("g1", "h1"))]
+    assert f"falls on {own[0]}% (G1) and {own[1]}% (H1) of the pushes instead of {none[0]}% and {none[1]}%. Over the worn ages it loses {spans[0]} and {spans[1]} of the falls" in readme
     assert f"removes {ideal[0]}% (G1) and {ideal[1]}% (H1) of the falls that wear adds; with realistic ones {gone[0]}% and {gone[1]}%" in readme
     assert f"{gone[0]}% and {gone[1]}% of wear's falls still go away" in paper
     assert f"{own[0]} in 100 instead of {none[0]} (G1) and {own[1]} instead of {none[1]} (H1)" in paper
@@ -107,6 +108,8 @@ def test_realistic_motors_are_quoted_right() -> None:
     saved, caused = zip(*(((f["reflex"] > f["repaired"]).sum(), (f["reflex"] < f["repaired"]).sum()) for f in (falls["g1"], falls["h1"])), strict=True)
     assert f"prevented {saved[0]:,} falls and caused {caused[0]} on the G1, {saved[1]:,} and {caused[1]} on the H1" in notes
     assert all((f["repaired"].mean((1, 2)) <= f["reflex"].mean((1, 2))).all() for f in falls.values())       # "no robot of the 48 fell more"
+    worse = {r: 100 * (f["repaired"].mean(2) - f["reflex"].mean(2)) for r, f in falls.items()}
+    assert f"at single ages {(worse['h1'] > 0).sum()} of the H1s' 72 cases were worse, by at most {worse['h1'].max():.1f} falls per 100, and none of the G1s'" in notes and (worse["g1"] <= 0).all()
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:

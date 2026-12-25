@@ -496,15 +496,21 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 - **RM1, it still helps: met.** Repaired less uncorrected: −29.9 (−35.6 to −24.6) on the G1, −27.7 (−34.6 to −21.1) on the H1.
 - **RM2, it still removes at least half: met.** 59% (48 to 74) of wear's falls on the G1, 60% (50 to 71) on the H1. The goal was on the value; the G1's interval reaches just below half.
 - **RM3, no harm when new: met.** −3.3 (−12.3 to 3.4) on the G1, +0.9 (−1.7 to 3.6) on the H1.
-- **RM4, the repair is worth having on both walkers: missed.** Repaired less published: −8.2 (−12.8 to −3.8) on the G1, −2.4 (−5.6 to 0.7) on the H1, as expected.
+- **RM4, the repair is worth having on both walkers: missed.** On the practice robots the extra torque gave most of the repair's gain, knowing about load little. Repaired less published: −8.2 (−12.8 to −3.8) on the G1, −2.4 (−5.6 to 0.7) on the H1, as expected.
 
 So the published correction, unchanged, also helps with these motors: −21.7 (−25.9 to −17.5) and −25.3 (−31.5 to −19.5). With ideal motors (Stage AG, other robots) it removed 71% and 89%; realistic motors take a part of the benefit away, most of all on the H1. The load's share of friction was found as 0.25 on both walkers; it is 0.30.
+
+**What the independent review found, 2026-12-26.** It recomputed the numbers from the trials, and an arm whose correction knows nothing falls as often as the uncorrected one, so that one is not handicapped. Three things are less realistic than the table above says:
+
+- **Braking is too kind.** Unitree's code also lowers the braking limit to nothing between the two speeds; `motors.py` keeps all of it. With it lowered, 8 of the robots with 12 pushes each at the design life fell on (lowered against as tested, of 96) 80 and 81 uncorrected, 39 and 42 published, 34 and 30 repaired on the G1, and 82 and 82, 53 and 47, 45 and 46 on the H1. The result does not hang on it in this small check.
+- **Only the correction gets late speeds, and only the correction and the reader get the ± 0.26 rad/s.** The motors' own position loop has exact speeds, in every arm.
+- **The repaired reader and correction know the shape of the simulated friction** and find only its load share. Real friction will not have that shape exactly. The published ones do not know it, and still help.
 
 **Not tested here:** harsher motors than this mix, motors that heat up, and a real robot. The mix's noise is an upper bound, but its bandwidth, sticking and load share are taken from other machines or assumed.
 
 **Exploratory, worked out after the data were read:**
 
-- **Does correcting ever harm a robot?** Here no robot of the 48 fell more over its three worn ages because it corrected itself. Of 3,456 pushes on each walker, the correction prevented 1,211 falls and caused 177 on the G1, 1,099 and 142 on the H1. In Stage AG it was 0 of 24 G1s and 2 of 24 H1s, by at most 4.9 falls per 100. Those two had hardly suffered from their wear, so there was little to win.
+- **Does correcting ever harm a robot?** Here no robot of the 48 fell more over its three worn ages together because it corrected itself; at single ages 10 of the H1s' 72 cases were worse, by at most 10.4 falls per 100, and none of the G1s'. Of 3,456 pushes on each walker, the correction prevented 1,211 falls and caused 177 on the G1, 1,099 and 142 on the H1. In Stage AG it was 0 of 24 G1s and 2 of 24 H1s, by at most 4.9 falls per 100. Those two had hardly suffered from their wear, so there was little to win.
 - **A joint with heavy friction is read as a weak motor.** Joints to which wear had added at least 1.5 quiet torques of friction (2.0 on average) were read by the repaired robots as 0.6 (G1) and 0.9 (H1), and their loss as 0.69 and 0.62 where 0.13 and 0.15 were true. The cause was found on practice robots: such a joint is stuck most of the time, its jitter counts as movement, and friction that holds a stuck joint cancels a share of the motor's effort exactly as weakness does. The next stage repairs this.
 
 ## Stage EL: everyday life. Question, practice, the version that is tested and its goals, fixed 2026-12-26 before any of its seeds ran

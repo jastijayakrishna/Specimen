@@ -4,10 +4,12 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+import pytest
 
 from robot import ageing as ag
 from robot import ageing_motors as am
-from robot.motors import BAND, BATTERY, LATE, LINE, LOAD, STICKS, Motors
+from robot import sensing, simulated
+from robot.motors import BAND, BATTERY, LATE, LINE, LOAD, NOISE, STICKS, Motors
 
 
 def robot(asked: list[float], speed: list[float], time: float = 1.0) -> SimpleNamespace:
@@ -41,7 +43,28 @@ def test_the_speed_comes_late_and_a_new_run_starts_afresh() -> None:
     for k in (0, 1, 2, 3, 4, 0):
         w.data.time, w.data.qvel[6] = 0.002 * k, 100.0 * k
         late(w)
-    assert np.abs(np.array(felt) - [0, 0, 0, 100 * (3 - LATE), 100 * (4 - LATE), 0]).max() < 0.3
+    noise = np.abs(np.array(felt) - [0, 0, 0, 100 * (3 - LATE), 100 * (4 - LATE), 0])
+    assert noise.max() < 0.3 and 0.8 * NOISE < np.abs(am.NOISE).max() <= NOISE and noise.min() > 0
+
+
+def test_each_arm_has_its_own_correction_and_the_same_pushes(monkeypatch: Any) -> None:
+    assert [type(z.correction) if z else None for z in (am.correction(arm, [0.1], [1.0], 0.3, [10.0]) for arm in am.ARMS)] == [None, ag.Correction, am.Repaired]
+    given: list[Any] = []
+    monkeypatch.setattr(ag, "pushed", lambda task: given.append((task[0], task[1], task[3], task[4])) or (0, False))
+    for arm in am.ARMS:
+        am.tried(("g1", {"motors": True}, am.correction(arm, [0.1], [1.0], 0.3, [10.0])))
+    assert given[: ag.PUSHES] == given[ag.PUSHES : 2 * ag.PUSHES] == given[2 * ag.PUSHES :] and len({x[3] for x in given}) == ag.PUSHES
+
+
+@pytest.mark.sim
+def test_a_robot_with_realistic_motors_really_has_them_and_reads_noisier_speeds(monkeypatch: Any) -> None:
+    pytest.importorskip("sapien")
+    worn, noise, sensed = {"motors": True, "engine": "physx"}, [], sensing.sensed
+    assert isinstance(simulated.damaged("g1", worn).advance, Motors) and not isinstance(simulated.damaged("g1", {"engine": "physx"}).advance, Motors)
+    monkeypatch.setattr(sensing, "sensed", lambda *x: noise.append(x[4]) or sensed(*x))
+    ag.felt("g1", worn, None, [1], simulated.quiet_torques("g1"))
+    ag.felt("g1", {"engine": "physx"}, None, [1], simulated.quiet_torques("g1"))
+    assert noise == [NOISE, ag.SPEED_NOISE]
 
 
 def test_the_repaired_torque_is_what_the_joint_needs_after_the_friction_it_causes(monkeypatch: Any) -> None:
