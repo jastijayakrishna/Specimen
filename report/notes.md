@@ -617,3 +617,52 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 - SC3 is against one fixed stiffness. SC5 shows "not much worse", not "at least as good".
 - SC6 looks at the torque asked for, in quiet walks with a load and not in pushes; a walk that falls counts up to the fall, and a median hides the worst robots.
 - The stronger correction has no upper limit but the motor's. One badly wrong joint reading now changes the torque in every joint.
+
+## Stage SC results (`results/ageing-stronger.json`), read once, 2026-12-26: five of six verdicts met
+
+24 new robots of each walker, everyday life as in Stage EL, 48 pushes at each age. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| | G1 | H1 |
+|---|---|---|
+| Uncorrected | 26, 50, 82, 96 | 14, 37, 81, 99 |
+| Stage RM's reader | 19, 26, 42, 65 | 19, 26, 46, 59 |
+| New reader, present correction | 24, 32, 47, 69 | 17, 25, 49, 64 |
+| **New reader, stronger correction** | 20, 24, 32, 56 | 16, 23, 44, 55 |
+| Stiffer by 1.5, no reading | 19, 20, 49, 72 | 19, 27, 54, 78 |
+
+Intervals over robots and pushes, in falls per 100 pushes over the three worn ages.
+
+- **SC1, better on the G1: met.** Stronger less present: −12.1 (−16.0 to −8.2). It removes 77% of wear's falls (65 to 92), the present correction 53% (42 to 65).
+- **SC2, no loss on the H1: met.** −4.8 (−11.5 to 0.3). It reaches 0, so a gain on the H1 is not shown. It removes 54% (42 to 67), the present correction 46% (36 to 58).
+- **SC3, better than one fixed extra stiffness: met.** −9.8 (−13.7 to −6.0) on the G1, −12.0 (−16.8 to −7.5) on the H1.
+- **SC4, no harm when new: met.** Stronger less uncorrected: −5.4 (−10.7 to 0.2) and +1.9 (−1.4 to 5.6).
+- **SC5, not much worse than Stage RM's reader: met.** −7.1 (−10.4 to −4.0) and −2.6 (−5.9 to 0.3).
+- **SC6, it does not burn the motors: missed on the H1, narrowly.** The most loaded motor carries 1.05 times what it carries with the present correction on the G1 and 1.26 times on the H1, where 1.25 was allowed.
+
+**The cause of the miss, and why it is not worth another stage.** The stronger correction asks for more torque; that is all it does. On the H1 it buys no gain that is shown, so an H1 has no reason to use it: the present correction is enough there.
+
+**Robot by robot (exploratory).** Over its worn ages together every one of the 24 G1s fell less with the stronger correction than with the present one. Of the H1s 9 of 24 fell more, by at most 7.6 per 100. No robot of the 48 fell more than uncorrected.
+
+**The guess of Stage EL** is not proved: more torque everywhere helps the G1, which is not the same as knowing why the old reader did well.
+
+**Extra stiffness does not hurt a new G1 here (exploratory):** 19 falls per 100 against 26, where Stage AR, with ideal motors and harder pushes only, had found more than twice as many falls. The harm Stage AR found does not carry over to these motors and pushes; the loss at the worn ages does.
+
+### The calendar rival (`results/ageing-calendar.json`), read once, 2026-12-26: both goals missed
+
+The same robots, days and pushes. Each correction is told the average of what all 24 robots read at that age, joint by joint, instead of the robot's own reading. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| | G1 | H1 |
+|---|---|---|
+| Stronger correction, average reading | 21, 24, 41, 63 | 15, 25, 45, 58 |
+| Present correction, average reading | 22, 34, 54, 73 | 15, 25, 50, 71 |
+
+- **SC7, own reading better than the average one, stronger correction: missed, because of the H1.** Own less average: −5.4 (−8.9 to −1.9) on the G1, −1.6 (−4.8 to 1.6) on the H1. The rehearsal had shown no gain on the G1 either; with more robots and pushes there is one.
+- **SC8, the same with the present correction: missed on both,** on the G1 by very little: −4.3 (−8.5 to 0.1) and −3.2 (−7.7 to 2.2).
+
+**What it means.** In Stage AG, with ideal motors, no loads and fresh readings, a robot's own reading beat the average by 10.9 and 13.5. In everyday life with realistic motors the gap is less than half of that, and only on the G1 with the stronger correction is it clear. Most of the help there comes from a correction of the right size for the age, and knowing which joints of this robot are worn adds a little. The average still has to come from somewhere: here from robots that read themselves. The average reading with the stronger correction also falls less than the stiffer robot that reads nothing: −4.4 (−8.7 to −0.3) and −10.4 (−14.7 to −6.3) (exploratory).
+
+**Limits.** The rival knows each robot's age as a share of its design life exactly. A company knows hours, not wear, and here all robots wear at the same average speed; if some worked harder than others, the average would fit them less. That was not tested, so it is no excuse for the miss. Why the gap shrank is not known: the motors, the loads, the older readings and the mixed pushes all changed together.
+
+**The most loaded motor at the design life** (median, squares of the quiet torque; own reading: present 13.9 and 11.3, stronger 14.7 and 14.2): uncorrected 19.7 and 12.8, stiffer 12.1 and 8.4, average reading with the present correction 10.9 and 8.4, with the stronger one 13.0 and 9.5. So a robot that corrects by its own reading works its worst motor harder than the stiffer robot and than one told the average. That is a cost of repairing the worn joint, and heat may wear it out faster (Stage AH).
+
+**No further stage on this laptop.** Finding which of the four changes shrank the gap is a small step beside the open question, which is how a really worn robot falls and reads.

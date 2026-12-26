@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_everyday, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, real_g1, retrained, simulated
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
 from robot.stats import at_least
@@ -41,7 +41,7 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
                   f"without correction they climb to {none[0][3]} and {none[1][3]}, with each robot correcting its own wear to {self[0][3]} and {self[1][3]}",
                   f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at the hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
                   f"({pc(rg['rg3']['removed']['all joints']['value'])}%), against {pc(g['removed']['self']['value'])}% with simulated sensors",
-                  f"Making every joint stiffer removes {stiff[0]}% (G1) and {stiff[1]}% (H1)", f"The textbook integral term removes {integral[0]}% on the G1 and adds falls on the H1",
+                  f"making every joint stiffer removes {stiff[0]}% (G1) and {stiff[1]}% (H1)", f"The textbook integral term removes {integral[0]}% on the G1 and adds falls on the H1",
                   f"Reading its own wear removes {pc(g['removed']['self']['value'])}% and {pc(h['removed']['self']['value'])}%", f"In {kept[0]} of the {kept[1]} cases"):
         assert quote in readme, quote
     assert f"carries {g['wear_carried']['value']:.1f} times (G1) or {h['wear_carried']['value']:.1f} times (H1) the wear" in readme
@@ -151,6 +151,63 @@ def test_everyday_life_is_quoted_right() -> None:
 
     (a, b, c), (d, e, f) = ([f"{x:.2f}" for x in read[r]] for r in ("g1", "h1"))
     assert f"{a} on average on the G1 and {d} on the H1, were read as {b} and {e}; Stage RM's reader read {c} and {f}" in notes
+
+
+def test_the_stronger_correction_is_quoted_right() -> None:
+    sc, trials = read_json(ageing_stronger.OUT), read_trials(ageing_stronger.TRIALS)
+    notes = text(ROOT / "report" / "notes.md")
+    for name, arm in (("Uncorrected", "reflex"), ("Stage RM's reader", "repaired"), ("New reader, present correction", "everyday"),
+                      ("New reader, stronger correction", "stronger"), ("Stiffer by 1.5, no reading", "stiffer")):
+        assert f"| {name} | {' | '.join(', '.join(str(pc(x)) for x in sc[r]['fall_rate'][arm]) for r in ('g1', 'h1'))} |" in notes, name
+    for r in ("g1", "h1"):
+        exact = ageing.intervals(trials[r]["falls"], 8)
+        for other, ages in (("everyday", slice(1, None)), ("stiffer", slice(1, None)), ("repaired", slice(1, None)), ("reflex", slice(0, 1))):
+            x = exact(lambda v, p, other=other, ages=ages: (v["stronger"][p][:, ages] - v[other][p][:, ages]).mean())
+            value, low, high = (f"{100 * y:.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
+            assert f"{'' if value[0] == '−' else '+'}{value} ({low} to {high})" in notes, (r, other)
+        new, old = (f"{pc(x['value'])}% ({pc(x['ci95_with_pushes'][0])} to {pc(x['ci95_with_pushes'][1])})" for x in (exact(ageing.removed(arm)) for arm in ("stronger", "everyday")))
+        assert f"{new.split(' (')[0]} {'of wear' + chr(39) + 's falls ' if r == 'g1' else ''}({new.split(' (')[1]}, the present correction {old}" in notes, r
+    heat = [np.median(ageing_stronger.hottest(trials[r], "stronger")) / np.median(ageing_stronger.hottest(trials[r], "everyday")) for r in ("g1", "h1")]
+    assert f"carries {heat[0]:.2f} times what it carries with the present correction on the G1 and {heat[1]:.2f} times on the H1" in notes
+    rate = {r: {arm: np.array(f, float)[:, 1:].mean((1, 2)) for arm, f in t["falls"].items()} for r, t in trials.items()}
+    worse = 100 * (rate["h1"]["stronger"] - rate["h1"]["everyday"])
+    assert f"Of the H1s {(worse > 0).sum()} of 24 fell more, by at most {worse.max():.1f} per 100" in notes and (rate["g1"]["stronger"] < rate["g1"]["everyday"]).all()
+    assert all((x["stronger"] <= x["reflex"]).all() for x in rate.values())
+
+
+def test_the_average_reading_as_a_rival_is_quoted_right() -> None:
+    sc, aged, own, rival = read_json(ageing_stronger.OUT), read_trials(ageing.TRIALS), read_trials(ageing_stronger.TRIALS), read_trials(ageing_calendar.TRIALS)
+    readme, paper, notes, wrong = (text(ROOT / p) for p in ("README.md", "report/paper.typ", "report/notes.md", "ERRATUM.md"))
+    both = ("g1", "h1")
+    rate = {arm: [pc(sc[r]["fall_rate"][arm][2]) for r in both] for arm in ("stronger", "everyday", "reflex")}
+    assert f"G1s fall on {rate['stronger'][0]}% of the pushes instead of {rate['everyday'][0]}% with the correction of result 3 and {rate['reflex'][0]}% without one" in readme
+    gone = [sc[r]["removed"]["stronger"] for r in both]
+    assert f"it removes {pc(gone[0]['value'])}% ({pc(gone[0]['ci95_with_pushes'][0])} to {pc(gone[0]['ci95_with_pushes'][1])}) of the falls" in readme
+    assert f"loses {pc(gone[0]['value'])}% (G1) and {pc(gone[1]['value'])}% (H1) of wear's falls" in paper
+    assert f"carries {sc['h1']['hottest_motor']['stronger'] / sc['h1']['hottest_motor']['everyday']:.2f} times the load" in readme
+    assert "(by {:.1f} and {:.1f} per 100), but the stiffer robot".format(*(-100 * sc[r]["stronger_minus_stiffer"]["value"] for r in both)) in readme
+    assert "(by {:.1f} and {:.1f} falls per 100)".format(*(100 * np.mean(np.subtract(aged[r]["falls"]["fleet"], aged[r]["falls"]["self"], dtype=float)[:, 1:]) for r in both)) in readme
+    met, best = {}, {}
+    for r in both:
+        falls = own[r]["falls"] | {f"average {arm}": f for arm, f in rival[r]["falls"].items()}
+        exact = ageing.intervals(falls, 8)
+        for a, b in (("stronger", "average stronger"), ("everyday", "average everyday"), ("average stronger", "stiffer")):
+            x = exact(lambda v, p, a=a, b=b: (v[a][p][:, 1:] - v[b][p][:, 1:]).mean())
+            value, low, high = (f"{100 * y:.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
+            assert f"{value} ({low} to {high})" in notes, (r, a)
+            met[r, a], best[r, a] = x["ci95_with_pushes"][1] < 0, [value[1:], high[1:], low[1:]]
+    assert met == {(r, a): a == "average stronger" or (r, a) == ("g1", "stronger") for r in both for a in ("stronger", "everyday", "average stronger")}
+    (value, low, high), other = best["g1", "stronger"], best["h1", "stronger"][0]
+    assert f"the gap shrinks to {value} on the G1 and {other} on the H1" in readme
+    assert f"{value} falls per 100 ({low} to {high}) on the G1, and by an unclear {other} on the H1" in paper and f"({value} falls per 100, {low} to {high})" in wrong
+    for name, arm in (("Stronger", "stronger"), ("Present", "everyday")):
+        assert f"| {name} correction, average reading | {' | '.join(', '.join(str(pc(y)) for y in np.array(rival[r]['falls'][arm], float).mean((0, 2))) for r in both)} |" in notes
+    def hot(r: str, x: Any) -> float:
+        return float(np.median((np.array(x) / np.array(own[r]["torque"]) ** 2).max(1)))
+    heat = {arm: [hot(r, rival[r]["heat"][arm]) for r in both] for arm in ageing_calendar.HEATED}
+    mine = {arm: [float(np.median(ageing_stronger.hottest(own[r], arm))) for r in both] for arm in ageing_calendar.ARMS}
+    assert ("own reading: present {:.1f} and {:.1f}, stronger {:.1f} and {:.1f}): uncorrected {:.1f} and {:.1f}, stiffer {:.1f} and {:.1f}, average reading with the present correction {:.1f} and {:.1f}, "
+            "with the stronger one {:.1f} and {:.1f}.").format(*mine["everyday"], *mine["stronger"], *heat["reflex"], *heat["stiffer"], *heat["everyday"], *heat["stronger"]) in notes
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:

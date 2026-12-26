@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_everyday, ageing_motors, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, real_g1, retrained, simulated
 from robot.checkpoint import read_trials
 
 pytestmark = pytest.mark.slow
@@ -77,6 +77,24 @@ def test_stage_el_a_robot_reads_itself_with_a_load_and_is_pushed_hard_and_softly
         assert ageing_everyday.tried((robot, base, worn, z)) == t["falls"][arm][1][2][:6], arm
 
 
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stage_sc_a_robot_corrects_harder_with_its_own_or_the_average_reading(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t, average = read_trials(ageing_stronger.TRIALS)[robot], read_trials(ageing_calendar.TRIALS)[robot]
+    body, torque, share, base = t["bodies"][1], t["torque"], t["share"], ageing_stronger.BASE[robot]
+    fleet = {arm: ageing_calendar.average(t["lives"][arm]) for arm in ageing_calendar.ARMS}
+    z = ageing_everyday.told("stronger", body, fleet["stronger"], 1.0, share, torque)
+    assert ageing_calendar.heat((robot, base, 1, body, torque, z)) == average["heat"]["stronger"][1]
+    monkeypatch.setattr(ageing_everyday, "CHECKS", ageing_everyday.CHECKS[:2])
+    monkeypatch.setattr(ageing, "PUSHES", 6)
+    assert json.loads(json.dumps(ageing_everyday.lived((robot, base, 1, body, torque, "stronger", share)))) == t["lives"]["stronger"][1][:2]
+    worn = ageing_everyday.day(robot, base, 1, body, torque, 102, 1.0)
+    for falls, readings in ((t["falls"], {arm: lives[1] for arm, lives in t["lives"].items()}), (average["falls"], fleet)):
+        for arm in falls:
+            z = ageing_everyday.told(arm, body, readings.get(arm, []), 1.0, share, torque)
+            assert ageing_everyday.tried((robot, base, worn, z)) == falls[arm][1][2][:6], arm
+
+
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("sapien")
     t, aged = read_trials(retrained.TRIALS)["g1"], read_trials(ageing.TRIALS)["g1"]
@@ -87,6 +105,7 @@ def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(mo
         assert retrained.pushed(("g1", brain, 1, worn, 1.0, arm, z)) == t["falls"][arm][1][2][:6], arm
     for arm, mind in (("reflex", None), ("trained", brain)):
         assert retrained.pushed(("g1", mind, 1, retrained.at_home(worn), 1.0, arm, None)) == t["home"][arm][1][2][:6], arm
+    retrained.use("g1", None)                                   # or the next test's G1 would still walk with the trained network
 
 
 @pytest.mark.parametrize("robot", ["h1", "g1"])

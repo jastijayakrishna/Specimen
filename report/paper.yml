@@ -28,14 +28,6 @@ rma:
   author: ["Kumar, Ashish", "Fu, Zipeng", "Pathak, Deepak", "Malik, Jitendra"]
   date: 2021-07
   url: https://arxiv.org/abs/2107.04034
-cully:
-  type: article
-  title: "Robots that can adapt like animals"
-  author: ["Cully, Antoine", "Clune, Jeff", "Tarapore, Danesh", "Mouret, Jean-Baptiste"]
-  date: 2015
-  page-range: 503-507
-  serial-number: { doi: "10.1038/nature14422" }
-  parent: { type: periodical, title: Nature, volume: 521 }
 bittencourt:
   type: article
   title: "Modeling and Experiment Design for Identification of Wear in a Robot Joint Under Load and Temperature Uncertainties Based on Friction Data"

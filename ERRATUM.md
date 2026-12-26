@@ -27,3 +27,9 @@ No published number was found wrong. Several sentences said more than the number
 **The sensors are not the same either.** The correction gets joint speeds with 0.02 rad/s of noise, the walkers 1.5 rad/s. The paper now says so.
 
 **Seven of nine deliberate errors passed the fast tests.** Tests now catch five of them: the friction term removed, turned round or halved, the robot's own arm told its true wear, and arms pushed differently. A reader given noise-free sensors, and the trained walker's correction dropped, are not caught by them yet.
+
+## A sentence that said too much, 2026-12-26
+
+"Every robot needs its own reading" (README) and "each robot needs its own reading" (abstract of the paper) were written from tests with ideal motors. Stage SC repeated the comparison with realistic motors, loads and older readings. There a robot's own reading is clearly better than the average of all robots only on the G1 with the stronger correction (5.4 falls per 100, 1.9 to 8.9), and on the H1 a gain is not shown. No number was wrong; both sentences now say this.
+
+**A trap that no result fell into.** After Stage WR's test the G1 in that process kept walking with the trained network, so a later G1 test failed when the tests ran in another order. Stage WR's own runs choose the network anew for every task, and no other experiment loads it. The test now puts Unitree's network back.
