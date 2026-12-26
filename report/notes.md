@@ -604,6 +604,8 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 
 - **SC7, its own reading is worth more than the calendar:** fewer falls over the worn ages with its own reading, the interval below 0, on both walkers. Expected: met. In Stage AG a robot's own reading beat the average one by 10.9 and 13.5; the reviewer tried a simpler calendar on 8 of Stage EL's G1s, where robots with their own reading fell 17.7 less (3.6 to 30.7).
 
+**Changed the same day, after a rehearsal and still before any result was read: SC7 is now expected to be missed.** On the 8 practice robots a walker of Stage SC's rehearsal, 16 pushes each, the own reading fell only 0.8 less than the calendar on the G1 (9.6 less to 8.1 more) and 1.0 less on the H1 (7.6 less to 5.0 more). Stage AG's gap of 10.9 and 13.5 was measured with ideal motors, the present correction and full friction repair. The goal stays as it is. If it is missed, the README and the paper must say that with realistic motors and the stronger correction a robot's own reading has not been shown to beat the average reading of all robots of its age.
+
 **Also reported, without a goal:** the most loaded motor of the uncorrected, the stiffer and the calendar robot, in the same walks as SC6. The stiffer robot may well win there: on six robots of Stage EL a walker it loaded its worst motor less than the stronger correction did.
 
 **SC6 may be missed on the H1.** On those six robots the stronger correction loaded the worst motor 1.37 times as much as the present one. The goal stays as it is.
