@@ -606,7 +606,9 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 
 **Changed the same day, after a rehearsal and still before any result was read: SC7 is now expected to be missed.** On the 8 practice robots a walker of Stage SC's rehearsal, 16 pushes each, the own reading fell only 0.8 less than the calendar on the G1 (9.6 less to 8.1 more) and 1.0 less on the H1 (7.6 less to 5.0 more). Stage AG's gap of 10.9 and 13.5 was measured with ideal motors, the present correction and full friction repair. The goal stays as it is. If it is missed, the README and the paper must say that with realistic motors and the stronger correction a robot's own reading has not been shown to beat the average reading of all robots of its age.
 
-**Also reported, without a goal:** the most loaded motor of the uncorrected, the stiffer and the calendar robot, in the same walks as SC6. The stiffer robot may well win there: on six robots of Stage EL a walker it loaded its worst motor less than the stronger correction did.
+- **SC8, the same question for the present correction,** added at the same time because Stages RM and EL never had this rival: Stage EL's correction with a robot's own reading falls less over the worn ages than with the average reading, the interval below 0, on both walkers. Expected: not known. No practice was run for it. A miss touches what the README says of realistic motors and of everyday life, and will be said there.
+
+**Also reported, without a goal:** the most loaded motor of the uncorrected, the stiffer and the two calendar robots, in the same walks as SC6. The stiffer robot may well win there: on six robots of Stage EL a walker it loaded its worst motor less than the stronger correction did.
 
 **SC6 may be missed on the H1.** On those six robots the stronger correction loaded the worst motor 1.37 times as much as the present one. The goal stays as it is.
 

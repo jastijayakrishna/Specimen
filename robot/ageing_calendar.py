@@ -1,6 +1,6 @@
-"""Stage SC, one more arm: is a robot's own reading worth more than the calendar? The same stronger correction, told not what the robot
-reads but the average of what all 24 read at that age, joint by joint, on Stage SC's robots and pushes. And the load on the motors of the
-two arms that never walked for a reading. Protocol in report/notes.md.
+"""Stage SC, two more arms: is a robot's own reading worth more than the calendar? The stronger and the present correction, told not what
+the robot reads but the average of what all 24 read at that age, joint by joint, on Stage SC's robots and pushes. And the load on the motors
+of the arms that never walked for a reading. Protocol in report/notes.md.
 
     python -m robot.ageing_calendar --workers 16
 """
@@ -19,7 +19,8 @@ from robot.paths import RESULTS
 
 NAME = "ageing-calendar"
 OUT, TRIALS = RESULTS / f"{NAME}.json", RESULTS / f"{NAME}-trials.json.gz"
-HEATED = ("reflex", "stiffer", "calendar")
+ARMS = ("stronger", "everyday")                    # each told the average of the readings its own robots made
+HEATED = ("reflex", "stiffer", *ARMS)
 
 
 def average(lives: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
@@ -36,29 +37,29 @@ def heat(task: tuple[str, int, int, dict[str, Any], list[float], Any]) -> list[f
 
 def analysed(t: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
     """`t`: this run's trials of one walker; `s`: Stage SC's."""
-    interval = ag.intervals({"stronger": s["falls"]["stronger"], "calendar": t["falls"]})
-    gap = interval(lambda r, p: (r["stronger"][p][:, 1:] - r["calendar"][p][:, 1:]).mean())
-    return {"fall_rate": np.array(t["falls"], float).mean((0, 2)).round(4).tolist(), "stronger_minus_calendar": gap,
+    interval = ag.intervals({arm: s["falls"][arm] for arm in ARMS} | {f"average {arm}": f for arm, f in t["falls"].items()})
+    gap = {arm: interval(lambda r, p, arm=arm: (r[arm][p][:, 1:] - r[f"average {arm}"][p][:, 1:]).mean()) for arm in ARMS}
+    return {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()}, "own_minus_average": gap,
             "hottest_motor": {arm: round(float(np.median((np.array(h) / np.array(s["torque"]) ** 2).max(1))), 4) for arm, h in t["heat"].items()},
-            "verdicts": {"sc7": gap["ci95_with_pushes"][1] < 0}}
+            "verdicts": {goal: gap[arm]["ci95_with_pushes"][1] < 0 for goal, arm in (("sc7", "stronger"), ("sc8", "everyday"))}}
 
 
 def run(workers: int, base: dict[str, int], source: Any, out: Any) -> None:
     result: dict[str, Any] = {}
     trials: dict[str, Any] = {}
     for robot, s in read_trials(source / f"{sc.NAME}-trials.json.gz").items():
-        torque, bodies, share, fleet = s["torque"], s["bodies"], s["share"], average(s["lives"]["stronger"])
+        torque, bodies, share, fleet = s["torque"], s["bodies"], s["share"], {arm: average(s["lives"][arm]) for arm in ARMS}
         kept = Checkpoint(simulated.ROOT / f"{NAME}-{robot}.json", {"robot": robot, "bodies": bodies, "torque": torque, "fleet": fleet, "pushes": ag.PUSHES})
 
         def corrections(arm: str, age: float, bodies: Any = bodies, fleet: Any = fleet, share: float = share, torque: Any = torque) -> list[Any]:
-            return [None if arm == "reflex" else el.told("stronger" if arm == "calendar" else arm, b, fleet, age, share, torque) for b in bodies]
+            return [None if arm == "reflex" else el.told(arm, b, fleet.get(arm, []), age, share, torque) for b in bodies]
 
-        plan = [corrections("calendar", age) for age in el.PUSHED]
-        tasks = [(robot, base[robot], el.day(robot, base[robot], c, b, torque, 100 + k, age), plan[k][c]) for c, b in enumerate(bodies) for k, age in enumerate(el.PUSHED)]
-        falls = np.array(kept.collect_in("pushes", tasks, el.tried, workers)).reshape(len(bodies), len(el.PUSHED), ag.PUSHES)
+        plan = {(arm, k): corrections(arm, age) for arm in ARMS for k, age in enumerate(el.PUSHED)}
+        tasks = [(robot, base[robot], el.day(robot, base[robot], c, b, torque, 100 + k, age), plan[arm, k][c]) for arm in ARMS for c, b in enumerate(bodies) for k, age in enumerate(el.PUSHED)]
+        falls = np.array(kept.collect_in("pushes", tasks, el.tried, workers)).reshape(len(ARMS), len(bodies), len(el.PUSHED), ag.PUSHES)
         walks = [(robot, base[robot], c, b, torque, z) for arm in HEATED for c, (b, z) in enumerate(zip(bodies, corrections(arm, 1.0), strict=True))]
         rows = kept.collect_in("heat", walks, heat, workers)
-        trials[robot] = {"falls": falls.tolist(), "heat": {arm: rows[i * len(bodies) : (i + 1) * len(bodies)] for i, arm in enumerate(HEATED)}}
+        trials[robot] = {"falls": dict(zip(ARMS, falls.tolist(), strict=True)), "heat": {arm: rows[i * len(bodies) : (i + 1) * len(bodies)] for i, arm in enumerate(HEATED)}}
         result[robot] = analysed(trials[robot], s)
         write_json(out / f"{NAME}.json", result)
         write_trials(out / f"{NAME}-trials.json.gz", trials)

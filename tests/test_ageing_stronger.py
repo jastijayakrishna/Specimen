@@ -42,10 +42,12 @@ def test_the_goals_are_met_and_missed_as_written(joints: int, case: dict[str, An
 
 
 def test_the_calendar_goal_is_met_only_by_a_clear_gain() -> None:
-    rival = {"falls": trials(12)["falls"]["reflex"], "heat": {"calendar": [[8.0] * 12] * 10}}
+    always = trials(12)["falls"]["reflex"]
+    rival = {"falls": {"stronger": always, "everyday": always}, "heat": {"stiffer": [[8.0] * 12] * 10}}
     good = cal.analysed(rival, trials(12, **GOOD))
-    assert (good["verdicts"], good["stronger_minus_calendar"]["value"], good["hottest_motor"]) == ({"sc7": True}, -1.0, {"calendar": 2.0})
-    assert cal.analysed(rival, trials(12, **EQUAL))["verdicts"] == {"sc7": False}
+    assert (good["own_minus_average"]["stronger"]["value"], good["hottest_motor"]) == (-1.0, {"stiffer": 2.0})
+    assert good["verdicts"] == {"sc7": True, "sc8": False}
+    assert cal.analysed(rival, trials(12, everyday=(0, 0)))["verdicts"] == {"sc7": False, "sc8": True}
 
 
 def test_the_calendar_knows_the_average_of_the_readings_and_no_robot() -> None:
