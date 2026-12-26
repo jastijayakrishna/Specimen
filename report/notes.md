@@ -669,6 +669,6 @@ The size of the correction matters more than whose reading it uses: on the G1 th
 
 **The most loaded motor at the design life** (median, squares of the quiet torque; own reading: present 13.9 and 11.3, stronger 14.7 and 14.2): uncorrected 19.7 and 12.8, stiffer 12.1 and 8.4, average reading with the present correction 10.9 and 8.4, with the stronger one 13.0 and 9.5. So a robot that corrects by its own reading works its worst motor harder than the stiffer robot and than one told the average. That is a cost of repairing the worn joint, and heat may wear it out faster (Stage AH).
 
-**When this was fixed.** SC7 was committed before Stage SC had saved its G1 results; its lower expectation and SC8 a few minutes after, with the G1's results on disk but not read, and the H1's not yet run.
+**When this was fixed.** SC7 was committed before Stage SC had saved its G1 results; its lower expectation and SC8 a few minutes after, with the G1's results on disk but not read, and the H1's not yet finished.
 
 **No further stage on this laptop.** Finding which of the four changes shrank the gap is a small step beside the open question, which is how a really worn robot falls and reads.

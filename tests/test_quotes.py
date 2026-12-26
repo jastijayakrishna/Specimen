@@ -193,6 +193,10 @@ def test_the_average_reading_as_a_rival_is_quoted_right() -> None:
         exact = ageing.intervals(falls, 8)
         new = exact(lambda v, p: (v["stiffer"][p][:, 0] - v["reflex"][p][:, 0]).mean())
         assert "{:+.1f} ({:.1f} to {:.1f})".format(*(100 * y for y in (new["value"], *new["ci95_with_pushes"]))).replace("-", "−") in notes
+        if r == "g1":
+            half, gone_too = exact(lambda v, p: (v["everyday"][p][:, 1] - v["stiffer"][p][:, 1]).mean()), exact(ageing.removed("stiffer"))
+            assert "at half a life clearly worse, +{:.1f} ({:.1f} to {:.1f})".format(*(100 * y for y in (half["value"], *half["ci95_with_pushes"]))) in notes
+            assert "The stiffer G1 loses {}% ({} to {}) of wear's falls".format(*map(pc, (gone_too["value"], *gone_too["ci95_with_pushes"]))) in notes
         for a, b in (("stronger", "average stronger"), ("everyday", "average everyday"), ("average stronger", "stiffer"), ("average stronger", "everyday"), ("everyday", "stiffer")):
             x = exact(lambda v, p, a=a, b=b: (v[a][p][:, 1:] - v[b][p][:, 1:]).mean())
             value, low, high = (f"{100 * y:.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
