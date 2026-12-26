@@ -87,23 +87,23 @@ def test_a_robot_pushed_at_an_age_has_a_reading_a_quarter_of_a_life_old() -> Non
 
 def test_every_arm_carries_the_same_load_gets_the_same_pushes_and_its_own_reader(monkeypatch: pytest.MonkeyPatch) -> None:
     body, torque = {"unit": {"faults": []}, "wear": {"strength": [0.2], "friction": [1.0], "play": [0.0]}}, [10.0]
-    condition = el.day("g1", 3, body, torque, 102, 1.0)
+    condition = el.day("g1", 7, 3, body, torque, 102, 1.0)
     kg, place = condition["carried"]
     assert condition["motors"] and 0 < kg < el.CARRIED["g1"] and all(low <= x <= high for low, x, high in zip(el.PLACE[0], place, el.PLACE[1], strict=True))
     given: list[Any] = []
     monkeypatch.setattr(ag, "pushed", lambda task: given.append((task[1], task[4])) or (0, False))
     for z in (None, am.correction("repaired", [0.1], [1.0], 0.3, torque)):
-        el.tried(("g1", condition, z))
+        el.tried(("g1", 7, condition, z))
     assert given[: ag.PUSHES] == given[ag.PUSHES :] and all(x["carried"] == [kg, place] for x, _ in given)
     strengths = [x["push"] for x, _ in given]
     assert el.PUSH[0] <= min(strengths) < 0.9 and 1.35 < max(strengths) <= el.PUSH[1]
     used: list[str] = []
     reading = {"loss": [0.0], "friction": [0.0], "load": [0.0], "unread": [False]}
-    monkeypatch.setattr(el, "walked", lambda *x: {"fell": 0})
+    monkeypatch.setattr(el, "walked", lambda *x: {"fell": 0, "heat": np.zeros(1)})
     monkeypatch.setattr(el, "read", lambda *x: used.append("everyday") or reading)
     monkeypatch.setattr(ag, "read", lambda x, new, *rest: (used.append("repaired") if new else None) or reading)
     for arm in ("everyday", "repaired"):
-        el.lived(("g1", 3, body, torque, arm, 0.3))
+        el.lived(("g1", 7, 3, body, torque, arm, 0.3))
     assert used == ["everyday"] * len(el.CHECKS) + ["repaired"] * len(el.CHECKS)
 
 

@@ -572,3 +572,28 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 **Why the better reader does not save more falls.** On the G1 the old reader did better than the truth itself (−5.0 falls per 100, −8.5 to −1.7), on the H1 worse (+3.2, 0.6 to 5.8). Its mistake asks for more torque than the wear took: 1.40 times the quiet torque against 1.21 on the G1, 1.45 against 1.20 on the H1, in nearly every robot. On the G1 the robots driven harder gained more (rank correlation −0.4 or −0.5, by two ways of estimating it), on the H1 they did not. So a guess, for the G1 only: the correction is too gentle there, and the old reader makes up for it by accident. On the H1 reading still costs a few falls against the truth. The next stage tests the guess.
 
 **How harsh may the motors be? (practice, seeds 450,000,000 and 455,000,000; no goals.)** 16 robots of each walker at the design life, told their true wear, 24 pushes, empty hands; all six parts of Stage RM's mix scaled together. Share of wear's falls removed with motors 0 (ideal), 0.5, 1 (Stage RM), 1.5, 2 and 3 times as harsh: 82, 72, 56, 39, 27, 6% on the G1; 81, 65, 53, 28, 22, 12% on the H1. Falls saved per 100 at three times: 5 (0 to 11) and 7 (1 to 14). So the benefit fades steadily and is nearly gone at three times. The trials are practice runs and are not kept in the repository.
+
+## Stage SC: is a stronger correction better? Question, practice and goals, fixed 2026-12-26 before any of its seeds ran
+
+**The question.** In Stage EL a reader that was wrong made G1s fall less than one that was right, and less than the truth. The guess: the correction is too gentle, and a wrong reading made up for it by accident. If so, a right reading with a stronger correction should do at least as well. And the hostile question behind it: if more torque helps, why read the wear at all, and not simply make the robot stiffer?
+
+**Practice** (seeds 460,000,000 to 479,999,999, robots told their true wear a quarter of a life late, Stage EL's loads, pushes and motors, 24 pushes each). "Strength b" drives joints harder by b for each 20% of strength lost and each quiet torque of friction gained.
+
+- **How strong.** 24 robots of each walker at the design life, falls per 100. G1: present correction 59; b = 0.3, 0.5, 0.8, 1.2: 49, 43, 42, 43. H1: 41; 37, 39, 42, 40. So 0.5 is where the G1 stops gaining, and the H1 gains nothing that can be told from luck.
+- **Which joints does not matter.** The same extra torque spread over all joints, by their average wear, did as well as extra torque in the worn joints only: 43 on the G1, 40 on the H1. So the extra torque works for the robot as a whole; what each joint has lost is still given back to that joint.
+- **Checked on 12 other robots of each walker over the worn ages.** G1, falls per 100 less than with the present correction: 8.5 (2.5 to 14.3) with the extra torque in the worn joints, and 4.9 (0.2 to 9.6) more when spread over all joints. H1: no gain, 1.2 and 2.5 more falls. Spread over all joints it also loads the most loaded motor less than in the worn joints only (14.7 against 17.5 on the G1, 10.9 against 16.5 on the H1, in squares of the quiet torque; present correction 18.3 and 10.5). So it is spread over all joints.
+- **A rehearsal of the whole test** on 8 other practice robots of each walker, each reading itself, 16 pushes: strength 0.5 fell less than the present correction by 7.0 (−0.5 to 14.6) on the G1 and 2.1 (−6.0 to 10.4) on the H1, and less than the stiffer robot by 7.5 (−1.6 to 16.7) and 8.3 (0.0 to 17.2).
+- **A stiffer robot that reads nothing.** Every torque times 1.25, 1.5 or 2, all life long. At its best (1.5, or 2 on worn robots) it still fell on 5 to 11 pushes more per 100 over the worn ages than strength 0.5 in the worn joints, and at 2 new robots fell clearly more (38 against 26 on the G1, 32 against 7 on the H1). 1.5, Stage AR's value, is the rival in the test.
+
+**The test** (`ageing_stronger.py`; seeds from 540,000,000 for the H1 and 550,000,000 for the G1, read once): 24 new robots a walker, everything as in Stage EL. Five arms, all with the reflex: uncorrected; Stage RM's reader; the new reader with the present correction; **the new reader with every joint driven harder by 0.5 times the average wear**; stiffer by 1.5, without a reading. Every robot that reads lives its own life with its own correction. Intervals cover robots and pushes.
+
+- **SC1, stronger is better on the G1:** fewer falls over the worn ages than with the present correction, the interval below 0.
+- **SC2, and no loss on the H1:** at most 5 falls per 100 more, the whole interval.
+- **SC3, reading is worth having:** fewer falls than the stiffer robot that reads nothing, the interval below 0, on both walkers.
+- **SC4, no harm when new:** at most 5 falls per 100 more than uncorrected, the value, on both.
+- **SC5, a right reading is no longer a handicap:** at most 5 falls per 100 more than with Stage RM's reader, the whole interval, on both.
+- **SC6, it does not burn the motors:** at the design life each robot's most loaded motor carries at most 1.25 times the squared torque it carries with the present correction (medians over robots, value), on both.
+
+**Expected:** all met; SC2 and SC5 are the closest on the H1, where practice saw no gain at all.
+
+**Not in it:** whether more torque wears joints out faster. Stage AH showed that heat can run away; SC6 only looks at the load on the motors.

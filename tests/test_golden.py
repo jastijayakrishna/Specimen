@@ -68,11 +68,13 @@ def test_stage_el_a_robot_reads_itself_with_a_load_and_is_pushed_hard_and_softly
     body, torque, share, life = t["bodies"][1], t["torque"], t["share"], t["lives"]["everyday"][1]
     monkeypatch.setattr(ageing_everyday, "CHECKS", ageing_everyday.CHECKS[:2])
     monkeypatch.setattr(ageing, "PUSHES", 6)
-    assert json.loads(json.dumps(ageing_everyday.lived((robot, 1, body, torque, "everyday", share)))) == life[:2]
-    worn = ageing_everyday.day(robot, 1, body, torque, 102, 1.0)
+    base = ageing_everyday.BASE[robot]
+    lived = json.loads(json.dumps(ageing_everyday.lived((robot, base, 1, body, torque, "everyday", share))))
+    assert [{k: v for k, v in x.items() if k != "heat"} for x in lived] == life[:2]          # that stage did not save the heat
+    worn = ageing_everyday.day(robot, base, 1, body, torque, 102, 1.0)
     for arm in ageing_everyday.ARMS:
         z = ageing_everyday.told(arm, body, t["lives"].get(arm, [[], []])[1], 1.0, share, torque)
-        assert ageing_everyday.tried((robot, worn, z)) == t["falls"][arm][1][2][:6], arm
+        assert ageing_everyday.tried((robot, base, worn, z)) == t["falls"][arm][1][2][:6], arm
 
 
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -25,7 +25,7 @@ OUT, TRIALS = RESULTS / "ageing-motors.json", RESULTS / "ageing-motors-trials.js
 BASE = {"h1": 500_000_000, "g1": 510_000_000}       # robots +0; pushes +10,000; quiet walks from +100,000
 ARMS = ("reflex", "self", "repaired")               # uncorrected; the published reader and correction; the repaired ones
 SHARES = np.linspace(0, 1, 21)
-BOOST, WEAK, FLOOR = 0.15, 0.2, 0.3                 # extra torque for a joint that has lost WEAK of its strength or gained one quiet torque of friction; least share of a torque taken to pass friction
+BOOST, MORE, WEAK, FLOOR = 0.15, 0.5, 0.2, 0.3      # extra torque, repaired and stronger, for losing WEAK of the strength or gaining one quiet torque of friction; least share of a torque taken to pass friction
 NOISE = np.random.default_rng(400_900_000).uniform(-motors.NOISE, motors.NOISE, (HORIZON * DECIMATION, 12))
 
 
@@ -36,14 +36,26 @@ class Repaired(ag.Correction):
     share: float
     quiet: tuple[float, ...]
 
+    def harder(self, loss: np.ndarray, friction: np.ndarray) -> Any:
+        """How much harder than when new each joint is driven."""
+        return 1 + BOOST * np.clip(loss / WEAK + friction / self.quiet, 0, 1)
+
     def act(self, w: Any, speed: np.ndarray) -> None:
         n = w.legs
         u, limit, loss, friction = w.data.ctrl[:n], w.torque_limit[1 : n + 1], np.maximum(self.loss, 0), np.maximum(self.friction, 0)
-        asked = u * (1 + BOOST * np.clip(loss / WEAK + friction / self.quiet, 0, 1))
+        asked = u * self.harder(loss, friction)
         way = ag.direction(speed, asked, friction)
         needed = asked + way * (1 - self.share) * friction
         needed = needed / np.maximum(1 - self.share * friction / self.quiet * way * np.sign(needed), FLOOR)
         u[:] = np.clip(needed / np.clip(1 - loss, ag.WEAKEST, 1), limit[:, 0], limit[:, 1])
+
+
+@dataclass(frozen=True)
+class Stronger(Repaired):
+    """Drives every joint harder, by the average wear of all."""
+
+    def harder(self, loss: np.ndarray, friction: np.ndarray) -> Any:
+        return 1 + MORE * np.mean(loss / WEAK + friction / self.quiet)
 
 
 @dataclass
@@ -88,7 +100,9 @@ def first(task: tuple[str, int, dict[str, Any], list[float]]) -> list[float]:
 def correction(arm: str, loss: Any, friction: Any, share: float, torque: list[float]) -> Late | None:
     if arm == "reflex":
         return None
-    return Late(ag.Correction(tuple(loss), tuple(friction)) if arm == "self" else Repaired(tuple(loss), tuple(friction), share, tuple(torque)))
+    if arm == "self":
+        return Late(ag.Correction(tuple(loss), tuple(friction)))
+    return Late((Stronger if arm == "stronger" else Repaired)(tuple(loss), tuple(friction), share, tuple(torque)))
 
 
 def lived(task: tuple[str, int, dict[str, Any], list[float], str, float]) -> list[dict[str, Any]]:

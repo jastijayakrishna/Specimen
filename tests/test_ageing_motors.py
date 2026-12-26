@@ -82,6 +82,16 @@ def test_worn_joints_and_only_they_are_driven_harder() -> None:
     assert np.allclose(w.data.ctrl, [10, 10 * 1.075 / 0.9, 10 * 1.15 / 0.6])
 
 
+def test_the_stronger_correction_drives_every_joint_harder_by_the_average_wear_and_a_new_robot_not_at_all() -> None:
+    w = robot([10.0, 10.0], [0.0, 0.0])
+    am.Stronger((0.0, 0.2), (0.0, 0.0), 0.3, (10.0,) * 2).act(w, np.zeros(2))
+    assert np.allclose(w.data.ctrl, [10 * 1.25, 10 * 1.25 / 0.8])
+    new, z = robot([10.0], [0.0]), am.correction("stronger", [0.0], [0.0], 0.3, [10.0])
+    assert z is not None and isinstance(z.correction, am.Stronger)
+    z.correction.act(new, np.zeros(1))
+    assert new.data.ctrl[0] == 10
+
+
 def test_a_reader_that_knows_of_the_load_tells_its_friction_from_weakness_and_the_first_walks_give_the_share() -> None:
     rng = np.random.default_rng(0)
 
