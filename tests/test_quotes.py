@@ -191,15 +191,20 @@ def test_the_average_reading_as_a_rival_is_quoted_right() -> None:
     for r in both:
         falls = own[r]["falls"] | {f"average {arm}": f for arm, f in rival[r]["falls"].items()}
         exact = ageing.intervals(falls, 8)
-        for a, b in (("stronger", "average stronger"), ("everyday", "average everyday"), ("average stronger", "stiffer")):
+        new = exact(lambda v, p: (v["stiffer"][p][:, 0] - v["reflex"][p][:, 0]).mean())
+        assert "{:+.1f} ({:.1f} to {:.1f})".format(*(100 * y for y in (new["value"], *new["ci95_with_pushes"]))).replace("-", "−") in notes
+        for a, b in (("stronger", "average stronger"), ("everyday", "average everyday"), ("average stronger", "stiffer"), ("average stronger", "everyday"), ("everyday", "stiffer")):
             x = exact(lambda v, p, a=a, b=b: (v[a][p][:, 1:] - v[b][p][:, 1:]).mean())
             value, low, high = (f"{100 * y:.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
             assert f"{value} ({low} to {high})" in notes, (r, a)
-            met[r, a], best[r, a] = x["ci95_with_pushes"][1] < 0, [value[1:], high[1:], low[1:]]
-    assert met == {(r, a): a == "average stronger" or (r, a) == ("g1", "stronger") for r in both for a in ("stronger", "everyday", "average stronger")}
-    (value, low, high), other = best["g1", "stronger"], best["h1", "stronger"][0]
-    assert f"the gap shrinks to {value} on the G1 and {other} on the H1" in readme
-    assert f"{value} falls per 100 ({low} to {high}) on the G1, and by an unclear {other} on the H1" in paper and f"({value} falls per 100, {low} to {high})" in wrong
+            met[r, a, b], best[r, a, b] = x["ci95_with_pushes"][1] < 0, [value, low, high]
+    clear = {("g1", "stronger", "average stronger"), ("g1", "average stronger", "stiffer"), ("h1", "average stronger", "stiffer"), ("g1", "average stronger", "everyday"), ("h1", "everyday", "stiffer")}
+    assert {k for k, v in met.items() if v} == clear
+    more, less, most = best["g1", "everyday", "stiffer"]
+    assert f"({more} falls per 100 more, {less} to {most})" in readme and f"(+{more}, {less} to {most})" in paper
+    (value, high, low), other = ([x[1:] for x in best[r, "stronger", "average stronger"]] for r in both)
+    assert f"the gap shrinks to {value} on the G1 and {other[0]} on the H1" in readme
+    assert f"{value} falls per 100 ({low} to {high}) on the G1, and by an unclear {other[0]} on the H1" in paper and f"({value} falls per 100, {low} to {high})" in wrong
     for name, arm in (("Stronger", "stronger"), ("Present", "everyday")):
         assert f"| {name} correction, average reading | {' | '.join(', '.join(str(pc(y)) for y in np.array(rival[r]['falls'][arm], float).mean((0, 2))) for r in both)} |" in notes
     def hot(r: str, x: Any) -> float:
