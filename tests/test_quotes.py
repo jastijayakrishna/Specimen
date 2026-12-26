@@ -122,17 +122,35 @@ def test_everyday_life_is_quoted_right() -> None:
     assert f"{wrong['everyday'][0]:.1f}% and {wrong['everyday'][1]:.1f}% of its joint readings are badly wrong, against {wrong['repaired'][0]:.0f}% and {wrong['repaired'][1]:.0f}% before" in readme
     assert f"the old, wrong reader does better ({rate['repaired'][0][2]}%)" in readme
     assert el["verdicts"] == {"el1": True, "el2": True, "el3": True, "el4": False, "el5": False, "el6": True}
+    spans = [f"{pc(x['value'])}% ({pc(x['ci95_with_pushes'][0])} to {pc(x['ci95_with_pushes'][1])})" for x in (el[r]["removed"]["everyday"] for r in ("g1", "h1"))]
+    assert f"they lose {spans[0]} and {spans[1]} of the falls that wear adds" in readme and f"{spans[0]} of wear's falls on the G1, {spans[1]} on the H1" in notes
+    assert f"falls {100 * el['h1']['everyday_minus_perfect']['value']:.0f} per 100 more often than a robot told its true wear" in readme
+    truth = [ageing.intervals(trials[r]["falls"], 8)(lambda v, p: (v["repaired"][p][:, 1:] - v["perfect"][p][:, 1:]).mean()) for r in ("g1", "h1")]
+    old = [f"{100 * x['value']:+.1f} falls per 100, {100 * x['ci95_with_pushes'][0]:.1f} to {100 * x['ci95_with_pushes'][1]:.1f}".replace("-", "−") for x in truth]
+    assert old[0] in notes and old[1].replace(" falls per 100", "") in notes
+    fell = [el[r]["checks_everyday"]["walks_fell"] for r in ("g1", "h1")]
+    assert f"in {fell[0][5]} of 96 check walks at 1.25 design lives on the G1 and in {fell[1][5]} on the H1, at 1.0 in {fell[0][4]} and {fell[1][4]}" in notes and f"fell in {fell[1][5]} of 96 walks without any push" in readme
+    unread = [el[r]["unread"] for r in ("g1", "h1")]
+    assert f"{sum(x['joints'] for x in unread)} of {sum(x['of_joints'] for x in unread):,} joint readings were marked unread, and {sum(x['whole_checks'] for x in unread)} whole checks" in notes
+    worse = [int((np.mean(trials[r]["falls"]["everyday"], 2)[:, 1:] > np.mean(trials[r]["falls"]["reflex"], 2)[:, 1:]).sum()) for r in ("g1", "h1")]
+    assert f"at single ages {worse[0]} of the G1s' 72 cases were worse and {worse[1]} of the H1s'" in notes
     for name, arm in (("Uncorrected", "reflex"), ("Stage RM's reader", "repaired"), ("New reader", "everyday"), ("Told its true wear", "perfect")):
         assert f"| {name} | {' | '.join(', '.join(map(str, x)) for x in rate[arm])} |" in notes, name
+    read: dict[str, list[float]] = {}
     for r in ("g1", "h1"):
         for gap in ("everyday_minus_reflex", "everyday_minus_repaired", "everyday_minus_perfect", "everyday_minus_reflex_new"):
             value, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (el[r][gap]["value"], *el[r][gap]["ci95_with_pushes"]))
             assert f"{value} ({low} to {high})" in notes, (r, gap)
         t, ages = trials[r], np.array(ageing_everyday.CHECKS)[:, None]
-        true, seen = (np.array(x) for x in (ages * np.array([b["wear"]["friction"] for b in t["bodies"]])[:, None], [[x["friction"] for x in life] for life in t["lives"]["everyday"]]))
-        heavy = true >= 1.5
-        assert f"{true[heavy].mean():.2f} on" in notes and f"{(seen / t['torque'])[heavy].mean():.2f}" in notes
+        true = ages * np.array([b["wear"]["friction"] for b in t["bodies"]])[:, None]
+        read[r] = [true[true >= 1.5].mean(), *((np.array([[x["friction"] for x in life] for life in t["lives"][arm]]) / t["torque"])[true >= 1.5].mean() for arm in ("everyday", "repaired"))]
+        bad = [(np.abs(np.array([x[k]["loss"] for x in t["lives"]["everyday"]]) - age * np.array([b["wear"]["strength"] for b in t["bodies"]])) > 0.2)
+               | (np.abs(np.array([x[k]["friction"] for x in t["lives"]["everyday"]]) / t["torque"] - age * np.array([b["wear"]["friction"] for b in t["bodies"]])) > 0.75) for k, age in enumerate(ageing_everyday.CHECKS)]
+        assert f"{', '.join(f'{100 * x.mean():.1f}'.replace('0.0', '0') for x in bad)}% on the {r.upper()}" in notes
         assert (np.mean(t["falls"]["everyday"], 2)[:, 1:].mean(1) <= np.mean(t["falls"]["reflex"], 2)[:, 1:].mean(1)).all()
+
+    (a, b, c), (d, e, f) = ([f"{x:.2f}" for x in read[r]] for r in ("g1", "h1"))
+    assert f"{a} on average on the G1 and {d} on the H1, were read as {b} and {e}; Stage RM's reader read {c} and {f}" in notes
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:
