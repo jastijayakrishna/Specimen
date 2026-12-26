@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_motors, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
+from robot import ageing, ageing_everyday, ageing_motors, ageing_rivals, ageing_worlds, real_g1, retrained, simulated
 from robot.checkpoint import read_trials
 
 pytestmark = pytest.mark.slow
@@ -59,6 +59,20 @@ def test_stage_rm_a_robot_with_realistic_motors_reads_itself_and_is_pushed(robot
             assert json.loads(json.dumps(ageing_motors.lived((robot, 1, body, torque, arm, share)))) == life[:2]
         now = next((x for x in life if x["age"] == 1.0), {"loss": (), "friction": ()})
         assert ageing_motors.tried((robot, worn, ageing_motors.correction(arm, now["loss"], now["friction"], share, torque))) == t["falls"][arm][1][2][:6], arm
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stage_el_a_robot_reads_itself_with_a_load_and_is_pushed_hard_and_softly(robot: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t = read_trials(ageing_everyday.TRIALS)[robot]
+    body, torque, share, life = t["bodies"][1], t["torque"], t["share"], t["lives"]["everyday"][1]
+    monkeypatch.setattr(ageing_everyday, "CHECKS", ageing_everyday.CHECKS[:2])
+    monkeypatch.setattr(ageing, "PUSHES", 6)
+    assert json.loads(json.dumps(ageing_everyday.lived((robot, 1, body, torque, "everyday", share)))) == life[:2]
+    worn = ageing_everyday.day(robot, 1, body, torque, 102, 1.0)
+    for arm in ageing_everyday.ARMS:
+        z = ageing_everyday.told(arm, body, t["lives"].get(arm, [[], []])[1], 1.0, share, torque)
+        assert ageing_everyday.tried((robot, worn, z)) == t["falls"][arm][1][2][:6], arm
 
 
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:

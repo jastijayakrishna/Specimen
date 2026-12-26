@@ -8,6 +8,7 @@ import pytest
 
 from robot import ageing as ag
 from robot import ageing_everyday as el
+from robot import ageing_motors as am
 from robot import sensing, simulated
 
 KG, PLACE = 5.0, [0.3, -0.1, 0.35]
@@ -82,3 +83,31 @@ def test_a_robot_pushed_at_an_age_has_a_reading_a_quarter_of_a_life_old() -> Non
     own, true = (el.told(arm, body, life, 1.5, 0.25, [10.0]) for arm in ("everyday", "perfect"))
     assert own is not None and true is not None and el.told("reflex", body, life, 1.5, 0.25, [10.0]) is None
     assert np.allclose([own.correction.loss[0], own.correction.friction[0], true.correction.loss[0], true.correction.friction[0]], [0.125, 1.25, 0.25, 12.5])
+
+
+def test_every_arm_carries_the_same_load_gets_the_same_pushes_and_its_own_reader(monkeypatch: pytest.MonkeyPatch) -> None:
+    body, torque = {"unit": {"faults": []}, "wear": {"strength": [0.2], "friction": [1.0], "play": [0.0]}}, [10.0]
+    condition = el.day("g1", 3, body, torque, 102, 1.0)
+    kg, place = condition["carried"]
+    assert condition["motors"] and 0 < kg < el.CARRIED["g1"] and all(low <= x <= high for low, x, high in zip(el.PLACE[0], place, el.PLACE[1], strict=True))
+    given: list[Any] = []
+    monkeypatch.setattr(ag, "pushed", lambda task: given.append((task[1], task[4])) or (0, False))
+    for z in (None, am.correction("repaired", [0.1], [1.0], 0.3, torque)):
+        el.tried(("g1", condition, z))
+    assert given[: ag.PUSHES] == given[ag.PUSHES :] and all(x["carried"] == [kg, place] for x, _ in given)
+    strengths = [x["push"] for x, _ in given]
+    assert el.PUSH[0] <= min(strengths) < 0.9 and 1.35 < max(strengths) <= el.PUSH[1]
+    used: list[str] = []
+    reading = {"loss": [0.0], "friction": [0.0], "load": [0.0], "unread": [False]}
+    monkeypatch.setattr(el, "walked", lambda *x: {"fell": 0})
+    monkeypatch.setattr(el, "read", lambda *x: used.append("everyday") or reading)
+    monkeypatch.setattr(ag, "read", lambda x, new, *rest: (used.append("repaired") if new else None) or reading)
+    for arm in ("everyday", "repaired"):
+        el.lived(("g1", 3, body, torque, arm, 0.3))
+    assert used == ["everyday"] * len(el.CHECKS) + ["repaired"] * len(el.CHECKS)
+
+
+@pytest.mark.sim
+def test_a_push_is_as_strong_as_the_condition_says() -> None:
+    fell = [sum(ag.pushed(("h1", {"push": p}, None, False, 43_950_000 + i))[0] for i in range(12)) for p in (0.01, 3.0)]
+    assert fell[0] == 0 and fell[1] >= 10

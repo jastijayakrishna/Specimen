@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from robot import ageing, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained
+from robot import ageing, ageing_everyday, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained
 from robot.checkpoint import read_json, read_trials
 
 
@@ -35,6 +35,13 @@ def test_stage_rm(robot: str) -> None:
     saved = read_json(ageing_motors.OUT)
     assert same(ageing_motors.analysed(read_trials(ageing_motors.TRIALS)[robot]), saved[robot])
     assert saved["verdicts"] == {v: all(saved[r]["verdicts"][v] for r in ageing_motors.BASE) for v in ("rm1", "rm2", "rm3", "rm4")}
+
+
+@pytest.mark.parametrize("robot", ["h1", "g1"])
+def test_stage_el(robot: str) -> None:
+    saved = read_json(ageing_everyday.OUT)
+    assert same(ageing_everyday.analysed(read_trials(ageing_everyday.TRIALS)[robot]), saved[robot])
+    assert saved["verdicts"] == {v: all(saved[r]["verdicts"][v] for r in ageing_everyday.BASE) for v in ("el1", "el2", "el3", "el4", "el5", "el6")}
 
 
 def test_stage_ar() -> None:

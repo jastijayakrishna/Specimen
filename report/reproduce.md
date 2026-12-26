@@ -39,6 +39,7 @@ All of them run from a clean clone with the `physx` group. Each saves as it goes
 | `python -m robot.real_g1` | RG, RG2, RG3: the reader on recordings of real G1s, and simulated robots that correct from it (needs the data below) | under an hour |
 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction | a few hours |
 | `python -m robot.ageing_motors` | RM: the same with realistic motors | about 3 hours |
+| `python -m robot.ageing_everyday` | EL: everyday life: loads, old readings, weak and strong pushes | about 3 hours |
 | `python -m robot.ageing_rivals` | AR: stiffer joints, an integral term and another robot's reading | about 75 minutes |
 | `python -m robot.retrained --robot g1` | WR: Unitree's walker trained further on worn robots. Training repeats only to rounding, so the trained weights are kept in `results/retrained-trials.json.gz` | about 7.5 hours |
 | `python -m robot.gearbox --data path/to/ME-AD` | GB: a real robot arm whose gearbox failed (needs the CSV files of [ME-AD](https://zenodo.org/records/20817531), CC BY-SA 4.0) | a few minutes |

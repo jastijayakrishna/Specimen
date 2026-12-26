@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained, simulated
+from robot import ageing, ageing_everyday, ageing_motors, ageing_rivals, ageing_worlds, gearbox, real_g1, retrained, simulated
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
 from robot.stats import at_least
@@ -110,6 +110,29 @@ def test_realistic_motors_are_quoted_right() -> None:
     assert all((f["repaired"].mean((1, 2)) <= f["reflex"].mean((1, 2))).all() for f in falls.values())       # "no robot of the 48 fell more"
     worse = {r: 100 * (f["repaired"].mean(2) - f["reflex"].mean(2)) for r, f in falls.items()}
     assert f"at single ages {(worse['h1'] > 0).sum()} of the H1s' 72 cases were worse, by at most {worse['h1'].max():.1f} falls per 100, and none of the G1s'" in notes and (worse["g1"] <= 0).all()
+
+
+def test_everyday_life_is_quoted_right() -> None:
+    el, trials = read_json(ageing_everyday.OUT), read_trials(ageing_everyday.TRIALS)
+    readme, notes = text(ROOT / "README.md"), text(ROOT / "report" / "notes.md")
+    rate = {arm: [[pc(x) for x in el[r]["fall_rate"][arm]] for r in ("g1", "h1")] for arm in ageing_everyday.ARMS}
+    own, none = ([x[2] for x in rate[arm]] for arm in ("everyday", "reflex"))
+    wrong = {arm: [100 * el[r][f"checks_{arm}"]["badly_wrong"] for r in ("g1", "h1")] for arm in ("everyday", "repaired")}
+    assert f"robots fall on {own[0]}% (G1) and {own[1]}% (H1) of the pushes instead of {none[0]}% and {none[1]}%" in readme
+    assert f"{wrong['everyday'][0]:.1f}% and {wrong['everyday'][1]:.1f}% of its joint readings are badly wrong, against {wrong['repaired'][0]:.0f}% and {wrong['repaired'][1]:.0f}% before" in readme
+    assert f"the old, wrong reader does better ({rate['repaired'][0][2]}%)" in readme
+    assert el["verdicts"] == {"el1": True, "el2": True, "el3": True, "el4": False, "el5": False, "el6": True}
+    for name, arm in (("Uncorrected", "reflex"), ("Stage RM's reader", "repaired"), ("New reader", "everyday"), ("Told its true wear", "perfect")):
+        assert f"| {name} | {' | '.join(', '.join(map(str, x)) for x in rate[arm])} |" in notes, name
+    for r in ("g1", "h1"):
+        for gap in ("everyday_minus_reflex", "everyday_minus_repaired", "everyday_minus_perfect", "everyday_minus_reflex_new"):
+            value, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (el[r][gap]["value"], *el[r][gap]["ci95_with_pushes"]))
+            assert f"{value} ({low} to {high})" in notes, (r, gap)
+        t, ages = trials[r], np.array(ageing_everyday.CHECKS)[:, None]
+        true, seen = (np.array(x) for x in (ages * np.array([b["wear"]["friction"] for b in t["bodies"]])[:, None], [[x["friction"] for x in life] for life in t["lives"]["everyday"]]))
+        heavy = true >= 1.5
+        assert f"{true[heavy].mean():.2f} on" in notes and f"{(seen / t['torque'])[heavy].mean():.2f}" in notes
+        assert (np.mean(t["falls"]["everyday"], 2)[:, 1:].mean(1) <= np.mean(t["falls"]["reflex"], 2)[:, 1:].mean(1)).all()
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:

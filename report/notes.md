@@ -544,3 +544,29 @@ So the published correction, unchanged, also helps with these motors: −21.7 (�
 - The reader knows the load's form, one mass fixed to the trunk, and that the hands were empty when it was new. It is told neither the mass nor the place. A shifting backpack does not have that form.
 - EL6 averages over all ages, and young robots have little wear to misread. A reader that always said "no wear" would be badly wrong in 17% of the readings. The share at each age will be given too.
 - The loads stop at 8 and 3 kg because the walkers, which were never trained to carry, start to fall by themselves with more in front: with 8 kg the G1 fell in every walk.
+
+## Stage EL results (`results/ageing-everyday.json`), read once, 2026-12-26: four of six verdicts met
+
+24 new robots of each walker, realistic motors, a load of their own at every check and every age's pushes, readings a quarter of a design life old, 48 pushes of 0.75 to 1.5 m/s at each age. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| | G1 | H1 |
+|---|---|---|
+| Uncorrected | 27, 48, 82, 95 | 12, 28, 88, 98 |
+| Stage RM's reader | 23, 30, 39, 58 | 15, 21, 36, 60 |
+| **New reader** | 25, 36, 48, 65 | 13, 17, 35, 64 |
+| Told its true wear | 27, 37, 45, 61 | 12, 14, 33, 60 |
+
+Intervals over robots and pushes, in falls per 100 pushes over the three worn ages.
+
+- **EL1, it helps: met.** New reader less uncorrected: −25.4 (−31.1 to −20.2) on the G1, −32.5 (−37.5 to −28.0) on the H1.
+- **EL2, at least half: met.** 53% (44 to 64) of wear's falls on the G1, 55% (48 to 63) on the H1. Both intervals reach below half.
+- **EL3, no harm when new: met.** −1.6 (−5.2 to 1.9) and +1.0 (−1.7 to 3.6).
+- **EL4, fewer falls than with Stage RM's reader: missed on both.** On the G1 the new reader does worse, clearly: +7.0 (3.6 to 10.7). On the H1 there is no difference: −0.1 (−3.3 to 2.9). The gain expected on the H1 did not come.
+- **EL5, within 5 falls of being told the truth: missed on the H1.** +2.0 (−0.8 to 5.0) on the G1, +3.0 (0.8 to 5.4) on the H1.
+- **EL6, rarely badly wrong: met.** 0.6% and 0.3% of the joint readings, where Stage RM's reader has 14% and 18%. By age, from new to 1.25 design lives: 0, 0, 0, 0.7, 1.4, 1.7% on the G1; 0, 0, 0, 0, 0, 1.7% on the H1.
+
+**What went as hoped (exploratory).** Joints to which wear had added at least 1.5 quiet torques of friction, 1.96 on average on the G1 and 1.90 on the H1, were read as 1.76 and 1.63; Stage RM's reader read 0.84 and 1.01 on the same robots and took the rest for lost strength (0.64 and 0.60, where 0.11 and 0.13 were true). No robot of the 48 fell more over its worn ages because it corrected itself. 146 of 3,168 joint readings were marked unread, and 2 whole checks.
+
+**Why the better reader does not save more falls.** The old reader's mistake makes a robot drive its worn joints harder than their wear asks, and on the G1 that helps. It did better than the truth itself there (−5.0 falls per 100, −8.5 to −1.7), but not on the H1 (+3.2, 0.6 to 5.8). So the reading is no longer the weak part; the correction is too gentle. The next stage tests that.
+
+**How harsh may the motors be? (practice, seeds 450,000,000 and 455,000,000; no goals.)** 16 robots of each walker at the design life, told their true wear, 24 pushes, empty hands; all six parts of Stage RM's mix scaled together. Share of wear's falls removed, from ideal motors over 0.5, 1 (Stage RM), 1.5 and 2 to 3 times as harsh: 82, 72, 56, 39, 27, 6% on the G1; 81, 65, 53, 28, 22, 12% on the H1. So the benefit fades steadily and is nearly gone at three times.
