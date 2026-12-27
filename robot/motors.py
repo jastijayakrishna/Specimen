@@ -30,8 +30,7 @@ class Motors:
         else:                                       # the engine builds its joints in the first step
             friction = m.dof_frictionloss[6 : 6 + n] * (1 - LOAD + LOAD * np.abs(d.qfrc_actuator[6 : 6 + n]) / self.quiet)
             friction = friction * (1 + (STICKS - 1) * np.exp(-((speed / REST) ** 2)))
-            for j in range(n):
-                self.engine.hold(int(m.jnt_bodyid[1 + j]), friction[j])
+            self.engine.brake(m, friction)
         self.torque = self.torque + (asked - self.torque) * (1 - np.exp(-2 * np.pi * BAND * m.opt.timestep))
         most = self.drive * np.clip((self.none - np.abs(speed)) / (self.none - self.full), 0, 1)
         d.ctrl[:n] = np.where(self.torque * speed > 0, np.clip(self.torque, -most, most), np.clip(self.torque, -self.brake, self.brake))

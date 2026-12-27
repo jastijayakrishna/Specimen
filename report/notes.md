@@ -672,3 +672,49 @@ The size of the correction matters more than whose reading it uses: on the G1 th
 **When this was fixed.** SC7 was committed before Stage SC had saved its G1 results; its lower expectation and SC8 a few minutes after, with the G1's results on disk but not read, and the H1's not yet finished.
 
 **No further stage on this laptop.** Finding which of the four changes shrank the gap is a small step beside the open question, which is how a really worn robot falls and reads.
+
+## Stage TL: does a controller fall less if it is told which joints are worn? (`informed.py`), fixed 2026-12-27 before either network was trained
+
+**Why one more stage.** The notes said "no further stage on this laptop". This one changes the method, not a detail. So far the walking controller never knew that a joint was worn; the correction only asked that joint for more torque, which works the worst motor harder, and a robot's own reading was worth little more than the average of all robots. A controller that knows which joint is weak could walk differently: lean, shorten its steps, spare that joint. It is the last simulated stage, whatever it shows.
+
+**Not a new idea.** Joint health as an input is known: arXiv 2610.41348 (a simulated four-legged robot) and 2606.24466 (a real one with an arm). ShadowMimic (2612.29589) retrains a G1 for its measured wear; with the wrong leg's wear it completed 26% of the motions, with the right one 69%. In a short search I found nobody who tests a measured reading of gradual wear against the average of all robots, on a humanoid that is pushed.
+
+**Method.** G1 only. Unitree's whole network gets 24 more inputs: each leg joint's lost strength (in fifths) and friction (in quiet torques), as read. Their weights start at zero, so it starts as Unitree's. It is trained further with Stage WR's PPO: 120 rounds of 960 practice robots; every tenth round is scored on the same 400 others, and the best is kept. A second network is trained in exactly the same way, on the same practice robots, with zeros in these inputs. Both practise in Stage EL's everyday life, with realistic motors, loads and pushes from soft to hard, and with Stage SC's stronger correction from the robot's own reading.
+
+- **Practice readings are as wrong as real ones.** A practice robot is told its wear of a quarter of a life ago plus the errors that one of Stage SC's 24 robots made at about that age, all joints together. Stage SC's robots are therefore practice from now on. In the test the robots read themselves, with the unchanged reader.
+- **The worst motor costs pay.** On top of Stage WR's pay, each row loses 0.01 times the squared torque of the most loaded motor (in quiet torques, averaged over a step cycle, at most 50). Both networks have this.
+- **Practice is in MuJoCo, the test in PhysX**, because PhysX needs twice the time. Practice has no gear play. MuJoCo's dry friction creeps: a knee with 1,000 N m of friction still turned 0.19 rad in 0.4 s. Made firmer, it holds, and on 150 throwaway robots at the design life the two simulators then agreed on 81% of the falls instead of 74%; MuJoCo's robots still fell less (65% against 79%). Stage WR's rival was trained with the soft friction.
+
+**Test.** 24 new G1s (seeds from 560,000,000), Stage SC's ages, loads, readings and 48 pushes. Each network's alarm is set by Stage WR's rule.
+
+| Arm | Network | What the network is told | What the correction is told |
+|---|---|---|---|
+| none | Unitree's | | nothing: no correction |
+| today | Unitree's | | its own reading |
+| **own** | told | its own reading | its own reading |
+| wrong leg | told | its own, left and right swapped | its own reading |
+| average | told | the average of all 24 | the average of all 24 |
+| untold | untold | nothing | its own reading |
+| untold average | untold | nothing | the average of all 24 |
+| untold none | untold | nothing | nothing: no correction |
+
+*Untold* is the hard rival: it gets the same torque help and can feel a weak knee through its memory. *Untold average* is there because the told network never practised with averages, which could make *average* look worse than it should.
+
+**Goals**, over the three worn ages, 95% intervals over robots and pushes, upper end below 0 unless said otherwise:
+- **TL1, the rival is real:** *untold* falls less than *today*. If missed, the training was too weak and nothing may be concluded from TL2.
+- **TL2, telling helps:** *own* falls less than *untold*.
+- **TL3, the robot's own reading matters:** *own* falls less than *average* and less than *untold average*.
+- **TL4, the network listens:** *own* falls less than *wrong leg*.
+- **TL5, better than today:** *own* falls less than *today*.
+- **TL6, no harm when new:** *own* falls at most 5 per 100 more than *today*, the value.
+- **TL7, easier on the motors:** in the check walks at the design life the most loaded motor of *own* (median over robots) carries no more than that of *today*.
+
+**The line.** If TL2 or TL3 is missed, telling the controller is dropped and the README says that it did not help. No second try with other settings.
+
+**Also reported:** *untold none*, a company that trains on worn robots and reads nothing (it practised with a correction, so this is not its best); how well both networks follow the command; and the course of both trainings. If the validation score still rises at the end, training was not finished, and that is said next to the result, won or lost.
+
+**Expected:** TL1, TL4 and TL5 met. TL2 open, perhaps missed: the network's memory may feel a weak joint by itself. TL3 open: *own* beat *average* by 5.4 in Stage SC. TL6 and TL7 met.
+
+**Limits known now.** One training run of each network, one walker, about half of Stage WR's practice robots. It gives up "no retraining": a company would train once for all its robots.
+
+**Seen before this was fixed:** speed runs and a miniature of the whole stage (2 throwaway robots, 4 pushes, 4 rounds of 68 robots), and the 150 throwaway robots above. The settings of the training are Stage WR's; the price of the worst motor was chosen from the loads seen in one round, not tuned.

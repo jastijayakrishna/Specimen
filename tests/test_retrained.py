@@ -29,7 +29,7 @@ def test_a_walker_that_falls_in_quiet_walking_gets_no_alarm_threshold() -> None:
 def test_training_does_not_go_on_from_other_settings(tmp_path: Path) -> None:
     torch.save({"plan": {"ppo": "other"}}, tmp_path / "retrained-g1.pt")
     with pytest.raises(ValueError, match="other settings"):
-        wr.train("g1", simulated.quiet_torques("g1"), 1, tmp_path)
+        wr.train("g1", simulated.quiet_torques("g1"), 1, tmp_path, wr.Learner(wr.shipped("g1")[0], 47, 12, 33), wr.tried, 0, "retrained", {})
 
 
 @pytest.mark.sim

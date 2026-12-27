@@ -22,7 +22,7 @@ def robot(asked: list[float], speed: list[float], time: float = 1.0) -> SimpleNa
 def test_a_motor_lags_loses_its_torque_with_speed_and_rubs_harder_under_load_and_at_rest() -> None:
     held: dict[int, float] = {}
     given: list[np.ndarray] = []
-    engine: Any = SimpleNamespace(hold=held.__setitem__, advance=lambda m, d: given.append(d.ctrl.copy()))
+    engine: Any = SimpleNamespace(brake=lambda m, friction: held.update(enumerate(friction, 1)), advance=lambda m, d: given.append(d.ctrl.copy()))
     none = LINE["h1"][1][0] * BATTERY
     w = robot([1000.0] * 3 + [10.0] * 7, [1e-9, none, -none] + [5.0] * 7)
     motors = Motors(engine, "h1", [10.0] * 10)

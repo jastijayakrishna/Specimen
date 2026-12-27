@@ -8,7 +8,7 @@ and pushes, alone and together with the correction from its own reading.
 """
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import Executor, ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -132,9 +132,9 @@ def tried(task: tuple[str, Brain, np.ndarray | None, list[int], list[float]]) ->
     return out
 
 
-def everyone(pool: Executor, robot: str, brain: Brain, std: np.ndarray | None, first: int, count: int, torque: list[float]) -> list[Any]:
+def everyone(pool: Executor, record: Callable[[Any], list[Any]], robot: str, brain: Brain, std: np.ndarray | None, first: int, count: int, torque: list[float]) -> list[Any]:
     tasks = [(robot, brain, std, list(range(first + i, min(first + i + 4, first + count))), torque) for i in range(0, count, 4)]
-    return [x for rows in pool.map(tried, tasks) for x in rows]
+    return [x for rows in pool.map(record, tasks) for x in rows]
 
 
 class Net(nn.Module):
@@ -168,11 +168,8 @@ def cut(x: np.ndarray) -> np.ndarray:
 class Learner:
     """PPO on the whole network. The critic is told what the robot is not: its true wear, speed and floor."""
 
-    def __init__(self, robot: str, truth: int) -> None:
+    def __init__(self, weights: np.ndarray, reads: int, joints: int, truth: int) -> None:
         torch.manual_seed(0)
-        weights = shipped(robot)[0]
-        joints = 12 if robot == "g1" else 10
-        reads = 11 + 3 * joints
         self.net, self.log_std = Net(weights, reads, joints), nn.Parameter(torch.full((joints,), float(np.log(STD))))
         self.critic = nn.Sequential(nn.Linear(reads + truth, 256), nn.ELU(), nn.Linear(256, 128), nn.ELU(), nn.Linear(128, 1))
         self.adam = torch.optim.Adam([{"params": [*self.net.parameters(), self.log_std], "lr": RATE}, {"params": self.critic.parameters(), "lr": CRITIC_RATE}])
@@ -219,14 +216,13 @@ class Learner:
         return {"kl": round(float(np.mean(moved or [0])), 5), "critic": round(float(np.mean(missed)), 5), "rate": self.adam.param_groups[0]["lr"], "std": round(float(self.std().mean()), 5)}
 
 
-def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[str, Any]:
+def train(robot: str, torque: list[float], workers: int, folder: Path, learner: Learner, record: Callable[[Any], list[Any]], first: int, name: str, settings: dict[str, Any], iterations: int = ITERATIONS, count: int = EPISODES) -> dict[str, Any]:
     """The best-validated network, Unitree's own included, and the course of the training. A killed run continues where it stood."""
-    joints = len(torque)
-    learner, state = Learner(robot, 2 * joints + 9), folder / f"retrained-{robot}.pt"
-    plan = {"simulation": SIMULATION, "torque": torque, "practice": [PRACTICE[robot], AGES, EPISODES, CHECK, VALIDATION, simulated.STRENGTH],
-            "ppo": [WARMUP, EPOCHS, MINIBATCH, CHUNK, CLIP, LAMBDA, STD, KL, RATE, RATES, CRITIC_RATE, TRACKING]}
+    state, start = folder / f"{name}-{robot}.pt", learner.weights()
+    plan = {"simulation": SIMULATION, "torque": torque, "practice": [first, AGES, count, CHECK, VALIDATION, simulated.STRENGTH],
+            "ppo": [WARMUP, EPOCHS, MINIBATCH, CHUNK, CLIP, LAMBDA, STD, KL, RATE, RATES, CRITIC_RATE, TRACKING]} | settings
     history: list[dict[str, Any]] = []
-    best = {"iteration": -1, "weights": shipped(robot)[0].tolist()}
+    best = {"iteration": -1, "weights": start.tolist()}
     if state.is_file():
         saved = torch.load(state, weights_only=False)
         if saved.get("plan") != plan:
@@ -240,14 +236,14 @@ def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[s
     with ProcessPoolExecutor(workers, initializer=start_worker) as pool:
 
         def validated(weights: np.ndarray) -> dict[str, float]:
-            score, fell = np.mean(everyone(pool, robot, (weights, gyro), None, PRACTICE[robot] + 5_000_000, VALIDATION, torque), 0)
+            score, fell = np.mean(everyone(pool, record, robot, (weights, gyro), None, first + 5_000_000, VALIDATION, torque), 0)
             return {"validation": round(float(score), 6), "falls": round(float(fell), 6)}
 
         if not history:
-            history.append({"iteration": -1} | validated(shipped(robot)[0]))
+            history.append({"iteration": -1} | validated(start))
             print(history[-1], flush=True)
-        for i in range(len(history) - 1, ITERATIONS):
-            episodes = everyone(pool, robot, (learner.weights(), gyro), learner.std(), PRACTICE[robot] + i * EPISODES, EPISODES, torque)
+        for i in range(len(history) - 1, iterations):
+            episodes = everyone(pool, record, robot, (learner.weights(), gyro), learner.std(), first + i * count, count, torque)
             torch.set_num_threads(min(workers, 14))
             row: dict[str, Any] = {"iteration": i, "return": round(float(np.mean([e["score"] for e in episodes])), 5), "fell": round(float(np.mean([e["fell"] for e in episodes])), 5)}
             row |= learner.learn(episodes, i)
@@ -262,7 +258,7 @@ def train(robot: str, torque: list[float], workers: int, folder: Path) -> dict[s
     return best | {"history": history}
 
 
-def strolled(task: tuple[str, Brain | None, int]) -> dict[str, float]:
+def strolled(task: tuple[str, Brain | None, int], use: Callable[[str, Brain | None], Any] = use) -> dict[str, float]:
     """A quiet walk of the maker's robot: the highest alarm threshold it would set off, whether it fell, its error in following the command (m/s)."""
     robot, brain, seed = task
     walker, watch, errors = use(robot, brain), GyroAlarm(np.inf), []
@@ -320,7 +316,8 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
 def run(robot: str, workers: int) -> None:
     old = read_trials(ag.TRIALS)[robot]
     torque, bodies, ages = old["torque"], old["bodies"], (0.0, *ag.PUSHED)
-    best = train(robot, torque, workers, simulated.ROOT)
+    learner = Learner(shipped(robot)[0], 11 + 3 * len(torque), len(torque), 2 * len(torque) + 9)
+    best = train(robot, torque, workers, simulated.ROOT, learner, tried, PRACTICE[robot], "retrained", {})
     weights = np.array(best["weights"], np.float32)
     kept = Checkpoint(simulated.ROOT / f"retrained-{robot}.json", {"robot": robot, "bodies": bodies, "weights": best["weights"]})
     first = PRACTICE[robot] + 6_000_000

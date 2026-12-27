@@ -123,6 +123,11 @@ class PhysX:
         """Set the dry friction of the joint that carries a body: a brake with a torque limit."""
         self.links[body].joint.set_drive_property(0.0, STICK, float(friction), "force")
 
+    def brake(self, m: Any, friction: np.ndarray) -> None:
+        """Set the dry friction of the first joints."""
+        for j, f in enumerate(friction):
+            self.hold(int(m.jnt_bodyid[1 + j]), f)
+
     def advance(self, m: Any, d: Any) -> None:
         if d.time == 0:
             self.build(m, d)

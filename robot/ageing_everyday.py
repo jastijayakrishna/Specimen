@@ -75,13 +75,13 @@ def first(task: tuple[str, int, int, dict[str, Any], list[float]]) -> list[float
     return am.misfit(newborn(*task))
 
 
-def lived(task: tuple[str, int, int, dict[str, Any], list[float], str, float]) -> list[dict[str, Any]]:
+def lived(task: tuple[str, int, int, dict[str, Any], list[float], str, float], correct: Callable[..., Any] = am.correction) -> list[dict[str, Any]]:
     """What a robot reads of its wear at each check, correcting itself in between, and its motors' mean squared torque: their heat."""
     robot, base, c, body, torque, arm, share = task
     new = now = ag.read(newborn(robot, base, c, body, torque), None, None, share)
     out: list[dict[str, Any]] = []
     for k, age in enumerate(CHECKS, 1):
-        z = am.correction(arm, out[-1]["loss"], out[-1]["friction"], share, torque) if out else None
+        z = correct(arm, out[-1]["loss"], out[-1]["friction"], share, torque) if out else None
         x = walked(robot, base, c, day(robot, base, c, body, torque, k, age), torque, k, ag.EACH, z)
         now = (ag.read if arm == "repaired" else read)(x, new, now, share)
         worn = ag.corrected(new, now, torque)
