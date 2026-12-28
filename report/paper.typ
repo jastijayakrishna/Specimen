@@ -53,7 +53,7 @@ Retraining the controller for each worn robot means validating a new one, again 
 
 = Related work
 
-*Adapting to worn humanoids.* ShadowMimic @shadow identifies actuator changes from a G1's own logs and retrains its motion tracker for them, which it also tests on a real G1 with weakened gains. URA @ura improves motion trackers on a healthy and a heavily used G1 from 5–10 minutes of its experience. Both update a network for each robot and judge it by tracking error or completed motions. Neither shows how the risk of falling grows over a working life, or compares with a fleet-wide correction. RMA @rma adapts a policy online to changed bodies and ground, but has to be trained for it.
+*Adapting to worn humanoids.* ShadowMimic @shadow identifies actuator changes from a G1's own logs and retrains its motion tracker for them, which it also tests on a real G1 with weakened gains. URA @ura improves motion trackers on a healthy and a heavily used G1 from 5–10 minutes of its experience. Both update a network for each robot; neither shows how the risk of falling grows over a working life, or compares with a fleet-wide correction. RMA @rma adapts a policy online to changed bodies and ground, but has to be trained for it.
 
 *Reading actuators.* Identifying friction and motor parameters is classical; ActuatorTwin @twin does it for robot arms from commands and encoders alone, and wear of an industrial arm's joints has been estimated from its friction @bittencourt. We ask what a very simple such model buys in falls.
 
@@ -67,7 +67,7 @@ When the robot is new, 12 walks of 10 s give $ell$, $f$ and $b$ for each joint b
 
 *Correcting.* At every physics step the torque command $u$ becomes
 $ u' = (u + 0.7 f "sign"(dot(q))) / (1 - ell), $
-never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because overcompensated friction oscillates, and its sign is smoothed near standstill. A frozen push-recovery reflex from earlier work, triggered by the gyro, runs in every arm unless stated.
+never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because too much oscillates, and its sign is smoothed near standstill. A frozen push-recovery reflex from earlier work, triggered by the gyro, runs in every arm unless stated.
 
 = A working life in simulation
 
@@ -91,7 +91,7 @@ never beyond the current that gave the motor its peak torque when new. No motor 
     [Harm when new, points], pts(ag.g1.self_minus_reflex_new), pts(ag.h1.self_minus_reflex_new),
     table.hline())) <agtable>
 
-*Is a reading needed at all?* We gave the same robots what one would try first, each at its best setting on practice robots. Joints 1.5 times stiffer are a serious rival once a robot is worn, but take a new G1 from 14 to 31 falls in 100, and at the worn ages the robot's own reading still falls less: #pts(ar.g1.self_minus.stiffer) points on the G1 and #pts(ar.h1.self_minus.stiffer) on the H1. An integral term does little or harm: it works against the gap between target and angle by which a learned walker makes its torque.
+*Is a reading needed at all?* We gave the same robots what one would try first, each at its best setting on practice robots. Joints 1.5 times stiffer are a serious rival once a robot is worn, but take a new G1 from 14 to 31 falls in 100, and at the worn ages the robot's own reading still falls less: #pts(ar.g1.self_minus.stiffer) points on the G1 and #pts(ar.h1.self_minus.stiffer) on the H1. An integral term does little or harm.
 
 *Why not train on worn robots?* A company would. We trained Unitree's whole G1 network further with PPO, the algorithm that made it, on 216,000 practice robots, each with its own wear and the test's push, and gave it the same test robots (@rival). On new and half-worn robots it falls less than the reading. From the design life on the order turns, and over the three worn ages the reading wins by #pts(wr.g1.physx.self_minus_trained) points. Together they fall least, #pts(wr.g1.physx.both_minus_trained) points against training alone. The training is one run, on the G1 only, with about a tenth of the steps of Unitree's own recipe, and was still improving when it stopped. It was trained in MuJoCo, without gear play; tested there, it loses clearly only beyond the design life.
 
@@ -102,6 +102,8 @@ On the G1 a robot's own reading beats its true wear. Some friction is read as we
 *Realistic motors.* On 24 new robots of each model we gave the correction late (4 ms), noisy (0.26 rad/s) speeds, and the motors 60 Hz of torque bandwidth, limits close to Unitree's torque-speed lines on an empty battery, and friction that sticks and grows with load. A correction that knows this friction's shape, and drives worn joints up to 15% harder, removes #share(rm.g1.removed.repaired) and #share(rm.h1.removed.repaired) of wear's falls: 41 in 100 instead of 79 (G1) and 39 instead of 78 (H1) at the design life. Our first version removes #share(rm.g1.removed.self) and #share(rm.h1.removed.self), and only on the G1 is the difference clear.
 
 *Everyday life.* We added unknown loads (up to 3 and 8 kg), readings a quarter of a life old and pushes of 0.75 to 1.5 m/s. A robot that also reads its load, and drives every joint harder by the average wear it reads, loses 77% (G1) and 54% (H1) of wear's falls, on 48 more robots. Told the average reading of all robots of its age instead, it does nearly as well: its own is better by 5.4 falls per 100 (1.9 to 8.9) on the G1, and by an unclear 1.6 on the H1; our goal, a clear gain on both, was missed. With the weaker correction above, a G1 falls as often as one that is simply 1.5 times stiffer (+2.2, −1.7 to 6.6).
+
+*Telling the controller.* We trained the G1's network further in this everyday life, correction on, once told the reading and once untold. At the design life the untold one falls on 32% of 24 new robots' pushes (Unitree's: 41%). Telling did not help, a missed goal: +0.6 falls per 100 (−1.8 to 3.4).
 
 = Six ways to wear out
 

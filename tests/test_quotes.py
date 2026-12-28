@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, informed, real_g1, retrained, simulated
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
 from robot.stats import at_least
@@ -217,6 +217,40 @@ def test_the_average_reading_as_a_rival_is_quoted_right() -> None:
     mine = {arm: [float(np.median(ageing_stronger.hottest(own[r], arm))) for r in both] for arm in ageing_calendar.ARMS}
     assert ("own reading: present {:.1f} and {:.1f}, stronger {:.1f} and {:.1f}): uncorrected {:.1f} and {:.1f}, stiffer {:.1f} and {:.1f}, average reading with the present correction {:.1f} and {:.1f}, "
             "with the stronger one {:.1f} and {:.1f}.").format(*mine["everyday"], *mine["stronger"], *heat["reflex"], *heat["stiffer"], *heat["everyday"], *heat["stronger"]) in notes
+
+
+def test_telling_the_controller_its_wear_is_quoted_right() -> None:
+    saved, t = read_json(informed.OUT), read_trials(informed.TRIALS)
+    readme, paper, notes = (text(ROOT / p) for p in ("README.md", "report/paper.typ", "report/notes.md"))
+    results = notes.split("## Stage TL results")[1]
+    falls = {arm: np.array(f, float) for arm, f in t["falls"].items()}
+    rate = {arm: [pc(x) for x in f.mean((0, 2))] for arm, f in falls.items()}
+    for arm, x in rate.items():
+        assert f"| {arm} | {', '.join(map(str, x))} |" in results, arm
+    exact, worn, new = ageing.intervals(t["falls"], 8), slice(1, None), slice(0, 1)
+
+    def gap(a: str, b: str, ages: slice = worn) -> str:
+        x = exact(lambda v, p: (v[a][p][:, ages] - v[b][p][:, ages]).mean())
+        value, low, high = (f"{100 * y:.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
+        return f"{'' if value[0] == '−' else '+'}{value} ({low} to {high})"
+
+    for name, quote in (("Untold less today: ", gap("untold", "today")), ("Own less untold: ", gap("own", "untold")), ("Own less average: ", gap("own", "average")), ("Own less untold average: ", gap("own", "untold average")),
+                        ("Own less wrong leg: ", gap("own", "wrong leg")), ("met. Own less today: ", gap("own", "today")), ("when new: met. Own less today: ", gap("own", "today", new)), ("Untold less untold average: ", gap("untold", "untold average"))):
+        assert name + quote in results, name
+    assert f"*untold none* falls {gap('untold none', 'today')[1:]} per 100 more often".replace("*", "") in results
+    assert "carries {own:.2f} with own and {today:.2f} with today (squares of the quiet torque); {untold:.2f} with untold".format(**saved["hottest_motor"]) in results
+    assert f"with the wrong leg's wear {pc((falls['own'] != falls['wrong leg']).mean())}% of the pushes ended differently" in results
+    assert all((falls[arm].mean((0, 2)) < falls["today"].mean((0, 2))).all() for arm in ("own", "untold"))
+    for name, share, following in (("told", "19.75", "0.102"), ("untold", "19.0", "0.097")):
+        course = {i: (score, fell) for i, score, fell in saved["training"][name]["validation"]}
+        kept = saved["training"][name]["kept"]
+        assert kept == max(course, key=lambda i: course[i][0]) and course[kept][1] == float(share) / 100 and f"{saved['quiet_walks'][name]['error']:.3f}" == following
+        assert f"{'Round ' if name == 'told' else 'round '}{kept + 1} " in results and f"({share}%)" in results and f"{following} ({name})" in results
+    at_life = [rate[arm][2] for arm in ("untold", "today", "untold none")]
+    assert "falls on {}% of the pushes at the design life, against {}% for Unitree's with the same correction. Without the correction the trained one falls on {}%.".format(*at_life) in readme
+    assert "the untold one falls on {}% of 24 new robots' pushes (Unitree's: {}%)".format(*at_life) in paper
+    value, rest = gap("own", "untold").split(" (")
+    assert f"{value} falls per 100, {rest}" in readme and f"{value} falls per 100 ({rest}" in paper
 
 
 def test_the_heavy_knee_friction_the_reader_misses_is_quoted_right() -> None:

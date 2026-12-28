@@ -39,6 +39,8 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 6. **Simpler fixes do worse.** With ideal motors, making every joint stiffer removes 45% (G1) and 38% (H1) of the falls that wear adds, and makes a new G1 fall more than twice as often. **In everyday life with realistic motors stiffness is a serious rival:** it does not clearly harm a new robot, and on the G1 the correction of result 3 does no better than it (2.2 falls per 100 more, −1.7 to 6.6). There only the stronger correction of result 4 beats it. On the H1 both do (worked out after the test). The textbook integral term removes 11% on the G1 and adds falls on the H1. Reading its own wear removes 71% and 89%.
 7. **It beats a controller trained on worn robots once joints are really worn, and the two together are best.** This is the strongest rival I could build: Unitree's whole network trained further on 216,000 worn robots, each pushed as in the test. The trained controller is better on new and half-worn G1s. From the end of the design life on, reading the wear is better, and a trained controller that also reads its wear falls least. This is one training run, on the G1 only, and the split by age was worked out after the test. The rival was trained in MuJoCo, without gear play, and tested in PhysX. Tested in MuJoCo it also loses overall, but at the design life itself the difference is not clear there (−6.4 points, −13.9 to 1.2).
 
+   **In everyday life with realistic motors, training and the correction again work best together.** On 24 more G1s, a controller trained on worn robots that correct themselves falls on 32% of the pushes at the design life, against 41% for Unitree's with the same correction. Without the correction the trained one falls on 80%. **Telling the controller which joints are worn did not help:** it fell as often as one that was told nothing (+0.6 falls per 100, −1.8 to 3.4), and as often when it was told the wrong leg. I had set both as goals, missed them, and dropped the idea. One training run of each, G1 only.
+
 ![Falls over a G1's life. Trained on worn robots: 5 when new, 77 at the end. Correcting its own wear: 14 and 37. Both: 4 and 23](report/trained.png)
 
 8. **It names the broken part.** When only one joint went bad, the robot picked out the right one in 32 of 32 cases, at its first check.
@@ -84,6 +86,7 @@ uv run --no-sync python -m pytest
 | [`robot/real_g1.py`](robot/real_g1.py) | The same reading on recordings of real G1s |
 | [`robot/ageing_rivals.py`](robot/ageing_rivals.py) | The simpler fixes that need no reading |
 | [`robot/retrained.py`](robot/retrained.py) | The rival: Unitree's controller trained further on worn robots |
+| [`robot/informed.py`](robot/informed.py) | Telling the walking controller which joints are worn, which did not help |
 | [`robot/ageing_worlds.py`](robot/ageing_worlds.py) | Six different ways of wearing out |
 | [`robot/gearbox.py`](robot/gearbox.py) | The test on a robot arm whose gearbox really failed |
 | [`robot/sensing.py`](robot/sensing.py) | From a robot's own sensors to the torque each joint needed |

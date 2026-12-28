@@ -718,3 +718,40 @@ The size of the correction matters more than whose reading it uses: on the G1 th
 **Limits known now.** One training run of each network, one walker, about half of Stage WR's practice robots. It gives up "no retraining": a company would train once for all its robots.
 
 **Seen before this was fixed:** speed runs and a miniature of the whole stage (2 throwaway robots, 4 pushes, 4 rounds of 68 robots), and the 150 throwaway robots above. The settings of the training are Stage WR's; the price of the worst motor was chosen from the loads seen in one round, not tuned.
+
+## Stage TL results (`results/informed.json`), read once, 2026-12-28: four of seven goals met, telling the controller is dropped
+
+24 new G1s, everyday life as in Stage SC, 48 pushes at each age. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| Arm | Falls |
+|---|---|
+| none | 29, 57, 85, 97 |
+| today | 28, 39, 41, 54 |
+| **own** | 18, 28, 33, 49 |
+| wrong leg | 17, 27, 34, 51 |
+| average | 18, 29, 36, 51 |
+| untold | 17, 28, 32, 49 |
+| untold average | 20, 30, 35, 52 |
+| untold none | 20, 46, 80, 95 |
+
+Intervals over robots and pushes, in falls per 100 pushes, over the three worn ages unless said otherwise.
+
+- **TL1, the rival is real: met.** Untold less today: −8.7 (−12.1 to −5.4).
+- **TL2, telling helps: missed.** Own less untold: +0.6 (−1.8 to 3.4).
+- **TL3, the robot's own reading matters: missed.** Own less average: −1.9 (−5.9 to 2.1). Own less untold average: −2.3 (−6.0 to 1.8).
+- **TL4, the network listens: missed.** Own less wrong leg: −0.5 (−2.5 to 1.6).
+- **TL5, better than today: met.** Own less today: −8.0 (−11.0 to −5.2).
+- **TL6, no harm when new: met.** Own less today: −9.0 (−14.0 to −4.4).
+- **TL7, easier on the motors: met, by almost nothing.** The most loaded motor carries 13.46 with own and 13.58 with today (squares of the quiet torque); 13.56 with untold.
+
+**The line holds.** TL2 and TL3 are missed, so telling the controller is dropped. No second try. TL4 was expected to be met and was not.
+
+**What went wrong.** The message arrived: with the wrong leg's wear 12% of the pushes ended differently, about as often for the better as for the worse. The weights of the new inputs moved about as far as the others (0.014 against 0.016, root mean square), so the network was free to use them. It found nothing in them that prevents falls. Two likely reasons, not tested: the correction already gives the joints back most of what they lost, and the network's memory may feel the rest. Longer training might change this; the line above says that we do not try.
+
+**What did help: training with the correction on.** Both trained networks fall less than Unitree's with the same correction, at every age. The training does not replace the correction: without it, *untold none* falls 28.8 (23.2 to 34.3) per 100 more often than *today* (exploratory). It practised with a correction, so this is not the best that training alone can do.
+
+**Own reading or average, in the correction only (exploratory).** Untold less untold average: −2.9 (−6.5 to 1.0), not clear. In Stage SC, with Unitree's network, it was −5.4.
+
+**Training.** Of the 400 validation robots 29% fell at the start. Round 100 was kept for the told network (19.75%) and round 90 for the untold one (19.0%). Neither score rose after that, so training was not cut off too early. In 60 quiet walks each, no robot fell; the errors in following the command are 0.102 (told) and 0.097 (untold).
+
+**Limits.** One training run of each network, on the G1 only, so a gain of a few falls per 100 from telling is not ruled out: the interval of TL2 reaches −1.8. The run was stopped once between two rounds of the second training and resumed from the saved round.

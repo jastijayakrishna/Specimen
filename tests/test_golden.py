@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, informed, real_g1, retrained, simulated
 from robot.checkpoint import read_trials
 
 pytestmark = pytest.mark.slow
@@ -93,6 +93,24 @@ def test_stage_sc_a_robot_corrects_harder_with_its_own_or_the_average_reading(ro
         for arm in falls:
             z = ageing_everyday.told(arm, body, readings.get(arm, []), 1.0, share, torque)
             assert ageing_everyday.tried((robot, base, worn, z)) == falls[arm][1][2][:6], arm
+
+
+def test_stage_tl_the_told_and_the_untold_walker_read_themselves_and_are_pushed(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t = read_trials(informed.TRIALS)
+    body, torque, share = t["bodies"][1], t["torque"], t["share"]
+    minds = {"shipped": None} | {k: (np.array(b["weights"], np.float32), t["gyro"][k]) for k, b in t["brains"].items()}
+    monkeypatch.setattr(ageing_everyday, "CHECKS", ageing_everyday.CHECKS[:2])
+    monkeypatch.setattr(ageing, "PUSHES", 6)
+    try:
+        assert json.loads(json.dumps(informed.lived(("g1", minds["told"], True, 1, body, torque, share)))) == t["lives"]["own"][1][:2]
+        worn = ageing_everyday.day("g1", informed.BASE, 1, body, torque, 102, 1.0)
+        for arm, (network, _, _) in informed.ARMS.items():
+            lives = t["lives"][informed.READERS[network]]
+            z = informed.told(arm, lives, ageing_calendar.average(lives), 1, 1.0, share, torque)
+            assert informed.pushed(("g1", minds[network], worn, z)) == t["falls"][arm][1][2][:6], arm
+    finally:
+        informed.use("g1", None)
 
 
 def test_stage_wr_the_trained_walker_with_and_without_its_reading_and_at_home(monkeypatch: pytest.MonkeyPatch) -> None:
