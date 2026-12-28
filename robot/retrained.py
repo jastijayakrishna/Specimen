@@ -168,8 +168,8 @@ def cut(x: np.ndarray) -> np.ndarray:
 class Learner:
     """PPO on the whole network. The critic is told what the robot is not: its true wear, speed and floor."""
 
-    def __init__(self, weights: np.ndarray, reads: int, joints: int, truth: int) -> None:
-        torch.manual_seed(0)
+    def __init__(self, weights: np.ndarray, reads: int, joints: int, truth: int, seed: int = 0) -> None:
+        torch.manual_seed(seed)
         self.net, self.log_std = Net(weights, reads, joints), nn.Parameter(torch.full((joints,), float(np.log(STD))))
         self.critic = nn.Sequential(nn.Linear(reads + truth, 256), nn.ELU(), nn.Linear(256, 128), nn.ELU(), nn.Linear(128, 1))
         self.adam = torch.optim.Adam([{"params": [*self.net.parameters(), self.log_std], "lr": RATE}, {"params": self.critic.parameters(), "lr": CRITIC_RATE}])

@@ -755,3 +755,26 @@ Intervals over robots and pushes, in falls per 100 pushes, over the three worn a
 **Training.** Of the 400 validation robots 29% fell at the start. Round 100 was kept for the told network (19.75%) and round 90 for the untold one (19.0%). Neither score rose after that, but the pay in practice still rose slightly (from 1.381 to 1.395 and from 1.386 to 1.397 between rounds 81 to 100 and 101 to 120), so more training might help a little. In 60 quiet walks each, no robot fell; the errors in following the command are 0.102 (told) and 0.097 (untold).
 
 **Limits.** One training run of each network, on the G1 only, so a gain of a few falls per 100 from telling is not ruled out: the interval of TL2 reaches −1.8. The rule for the size of the training steps was the same, but it gave the told network smaller ones (0.000068 against 0.000090 on average up to the kept round), which works against telling. The run was stopped once between two rounds of the second training and resumed from the saved round.
+
+## Stage TR: does training with the correction on help again, from another random start? (`repeated.py`), fixed 2026-12-28 before the training
+
+**Why.** In Stage TL, a network trained on worn robots with the correction on fell less than Unitree's with the same correction: 41 falls per 100 became 32 at the design life. That is one training run, and the first thing an expert would ask is whether it was luck. Stage TL was to be the last simulated stage; this one tests no new idea, it repeats that result. The dropped idea, telling the controller its wear, stays dropped.
+
+**Method.** Stage TL's untold training once more, with the same settings, 120 rounds of 960 practice robots, but other practice robots, pushes and validation robots (seeds from 590,000,000) and another starting critic. The best of the validated rounds is kept, and its alarm is set by Stage WR's rule. The start of the network itself is Unitree's again.
+
+**Test.** 24 new G1s (seeds from 580,000,000) in PhysX, with Stage SC's ages, loads, readings and 48 pushes. Three arms, all with the stronger correction from the robot's own reading: *today* (Unitree's network), *first* (Stage TL's untold network, unchanged) and *second* (the new one).
+
+**Goals**, 95% intervals over robots and pushes:
+- **TR1, the training helps again:** *second* falls less than *today* over the three worn ages, upper end below 0.
+- **TR2, the first network was not lucky with its test robots:** *first* falls less than *today* over the worn ages, upper end below 0.
+- **TR3, no harm when new:** *second* falls at most 5 per 100 more than *today*, the value.
+
+**Also reported:** *second* less *first*, how well the new network follows the command, and the course of the training.
+
+**The line.** If TR1 is missed, the README says that the gain from training did not repeat. No third training to turn the result.
+
+**Expected:** all three met, with a gain of 5 to 10 falls per 100.
+
+**Limits known now.** Two trainings show whether the gain comes back, not how much it varies from training to training; the intervals do not cover that. One walker, the G1, in simulation. Both trainings draw the misreadings in practice from the same 24 robots of Stage SC.
+
+**Seen before this was fixed:** Stage TL's results, and a miniature of this stage on throwaway robots.
