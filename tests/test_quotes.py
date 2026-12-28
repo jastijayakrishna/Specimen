@@ -246,9 +246,19 @@ def test_telling_the_controller_its_wear_is_quoted_right() -> None:
         kept = saved["training"][name]["kept"]
         assert kept == max(course, key=lambda i: course[i][0]) and course[kept][1] == float(share) / 100 and f"{saved['quiet_walks'][name]['error']:.3f}" == following
         assert f"{'Round ' if name == 'told' else 'round '}{kept + 1} " in results and f"({share}%)" in results and f"{following} ({name})" in results
+        practice = [np.mean([x["return"] for x in t["brains"][name]["history"] if "return" in x and a <= x["iteration"] + 1 < a + 20]) for a in (81, 101)]
+        assert f"from {practice[0]:.3f} to {practice[1]:.3f}" in results and course[-1][1] == 0.29 and "29% fell at the start" in results
+    step = [np.mean([x["rate"] for x in b["history"] if "rate" in x and x["iteration"] <= b["iteration"]]) for b in t["brains"].values()]
+    assert "({:.6f} against {:.6f} on average".format(*step) in results
+    network = informed.Told(np.array(t["brains"]["told"]["weights"], np.float32), 12).net.memory.weight_ih_l0.detach().numpy()
+    assert "reached {1:.3f}, against {0:.2f} for".format(*(np.sqrt((network[:, x] ** 2).mean()) for x in (slice(47), slice(47, None)))) in results
     at_life = [rate[arm][2] for arm in ("untold", "today", "untold none")]
-    assert "falls on {}% of the pushes at the design life, against {}% for Unitree's with the same correction. Without the correction the trained one falls on {}%.".format(*at_life) in readme
+    assert "falls on {}% of the pushes at the design life, against {}% for Unitree's with the same correction. Without the correction the trained one falls on {}%, but".format(*at_life) in readme
     assert "the untold one falls on {}% of 24 new robots' pushes (Unitree's: {}%)".format(*at_life) in paper
+    value, rest = gap("own", "average").split(" (")
+    assert f"({value}, {rest}" in readme
+    own = exact(lambda v, p: (v["untold average"][p][:, worn] - v["untold"][p][:, worn]).mean())
+    assert "({:.1f}, {:.1f} to {:.1f}; worked out".format(*(100 * y for y in (own["value"], *own["ci95_with_pushes"]))).replace("-", "−") in readme
     value, rest = gap("own", "untold").split(" (")
     assert f"{value} falls per 100, {rest}" in readme and f"{value} falls per 100 ({rest}" in paper
 

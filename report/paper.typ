@@ -103,7 +103,7 @@ On the G1 a robot's own reading beats its true wear. Some friction is read as we
 
 *Everyday life.* We added unknown loads (up to 3 and 8 kg), readings a quarter of a life old and pushes of 0.75 to 1.5 m/s. A robot that also reads its load, and drives every joint harder by the average wear it reads, loses 77% (G1) and 54% (H1) of wear's falls, on 48 more robots. Told the average reading of all robots of its age instead, it does nearly as well: its own is better by 5.4 falls per 100 (1.9 to 8.9) on the G1, and by an unclear 1.6 on the H1; our goal, a clear gain on both, was missed. With the weaker correction above, a G1 falls as often as one that is simply 1.5 times stiffer (+2.2, −1.7 to 6.6).
 
-*Telling the controller.* We trained the G1's network further in this everyday life, correction on, once told the reading and once untold. At the design life the untold one falls on 32% of 24 new robots' pushes (Unitree's: 41%). Telling did not help, a missed goal: +0.6 falls per 100 (−1.8 to 3.4).
+*Telling the controller.* We trained the G1's network further in this everyday life, correction on, once told the reading and once untold. At the design life the untold one falls on 32% of 24 new robots' pushes (Unitree's: 41%). Telling did not help: +0.6 falls per 100 (−1.8 to 3.4), and own against average reading is not clear either; both were goals. One run of each; the network hardly learned to use the reading.
 
 = Six ways to wear out
 
