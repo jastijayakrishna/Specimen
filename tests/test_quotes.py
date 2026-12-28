@@ -250,7 +250,7 @@ def test_telling_the_controller_its_wear_is_quoted_right() -> None:
         assert f"from {practice[0]:.3f} to {practice[1]:.3f}" in results and course[-1][1] == 0.29 and "29% fell at the start" in results
     step = [np.mean([x["rate"] for x in b["history"] if "rate" in x and x["iteration"] <= b["iteration"]]) for b in t["brains"].values()]
     assert "({:.6f} against {:.6f} on average".format(*step) in results
-    network = informed.Told(np.array(t["brains"]["told"]["weights"], np.float32), 12).net.memory.weight_ih_l0.detach().numpy()
+    network = informed.Told(np.array(t["brains"]["told"]["weights"], np.float32), 12).net.state_dict()["memory.weight_ih_l0"].numpy()
     assert "reached {1:.3f}, against {0:.2f} for".format(*(np.sqrt((network[:, x] ** 2).mean()) for x in (slice(47), slice(47, None)))) in results
     at_life = [rate[arm][2] for arm in ("untold", "today", "untold none")]
     assert "falls on {}% of the pushes at the design life, against {}% for Unitree's with the same correction. Without the correction the trained one falls on {}%, but".format(*at_life) in readme
