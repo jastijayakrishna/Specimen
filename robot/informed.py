@@ -122,11 +122,11 @@ def mistakes(robot: str) -> tuple[float, dict[float, np.ndarray]]:
     return t["share"], out
 
 
-def practised(robot: str, seed: int, torque: list[float]) -> tuple[dict[str, Any], np.ndarray, np.ndarray]:
+def practised(robot: str, seed: int, torque: list[float], worn: bool = True) -> tuple[dict[str, Any], np.ndarray, np.ndarray]:
     """A practice robot on one of its days, pushed as in the test, and what it reads of itself: its wear OLD ago, misread as a real reading of
-    about that age was."""
+    about that age was. Not `worn`: the same robot on its first day."""
     rng = np.random.default_rng([seed, 2])
-    body, age = ag.life(rng, robot, torque, seed), float(rng.uniform(*wr.AGES))
+    body, age = ag.life(rng, robot, torque, seed), float(rng.uniform(*wr.AGES)) * worn
     then, errors = max(age - el.OLD, 0.0), mistakes(robot)[1]
     nearest = errors[min(errors, key=lambda a: abs(a - then))]
     loss, friction = np.split(then * np.r_[body["wear"]["strength"], body["wear"]["friction"]] + nearest[rng.integers(len(nearest))], 2)
@@ -134,12 +134,12 @@ def practised(robot: str, seed: int, torque: list[float]) -> tuple[dict[str, Any
     return condition, loss, friction * torque
 
 
-def tried(task: tuple[str, wr.Brain, np.ndarray | None, list[int], list[float]], informed: bool) -> list[Any]:
+def tried(task: tuple[str, wr.Brain, np.ndarray | None, list[int], list[float]], informed: bool, worn: bool = True) -> list[Any]:
     """Practice episodes, as in Stage WR, with realistic motors, a load, a correction and, for the informed network, its reading."""
     robot, brain, std, seeds, torque = task
     out: list[Any] = []
     for seed in seeds:
-        (condition, loss, friction), walker = practised(robot, seed, torque), use(robot, brain)
+        (condition, loss, friction), walker = practised(robot, seed, torque, worn), use(robot, brain)
         simulated.damaged(robot, condition)
         walker.advance = Motors(Home(), robot, torque)
         m, joints = walker.model, slice(6, 6 + walker.legs)

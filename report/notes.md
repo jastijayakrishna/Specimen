@@ -804,3 +804,29 @@ Intervals over robots and pushes, in falls per 100 pushes, over the three worn a
 **Training.** Of the 400 new validation robots 29% fell at the start and 19.5% at the end. The last round, 120, was the best and was kept. Most of the late gain came in that last check: the three before it were flat, at 21 to 22% falls, and one check of 400 robots is uncertain by about 2 points. The pay in practice still rose slightly (from 1.382 to 1.389 between rounds 81 to 100 and 101 to 120), so more training might help a little. In 60 quiet walks no robot fell; the error in following the command is 0.095.
 
 **Limits.** Two trainings show that the gain comes back, not how much it varies between trainings; the intervals do not cover that. Both start from Unitree's network, use the same settings and draw their misreadings from the same 24 robots. G1 only, in simulation.
+
+## Stage NW: does it matter that the practice robots were worn? (`unworn.py`), fixed 2026-12-29 before the training. The last simulated stage
+
+**Why.** Stages TL and TR trained a network on worn robots with the correction on, and it fell less, but on new robots by as much as on worn ones. So the training may only have made a better walker, and practising on *worn* robots may have added nothing. The only way to know is a network that never met a worn robot.
+
+**Method.** Stage TR's training once more, with everything equal: the same start of network and critic, practice robots, floors, loads, pushes, batch order and settings, 120 rounds of 960. One thing differs: every practice robot is met on its first day, with none of its wear, and with the reading errors that Stage SC's robots made when new. Differences between units, warm motors and the correction stay on. Its validation robots are unworn too, because someone who practises only on new robots would choose the network so. The alarm is set by Stage WR's rule.
+
+**Test.** 24 new G1s (seeds from 600,000,000) in PhysX, with the ages, loads, readings and 48 pushes of Stage SC. Four arms, all with the stronger correction from the robot's own reading: *today* (Unitree's network), *first* and *second* (Stages TL and TR, unchanged) and *unworn* (the new one).
+
+**Goals**, 95% intervals over robots and pushes:
+- **NW1, training without wear helps too:** *unworn* falls less than *today* over the three worn ages, upper end below 0.
+- **NW2, practising on worn robots matters:** *first* and *second* each fall less than *unworn* over the worn ages, both upper ends below 0.
+- **NW3, it helps against wear itself:** the falls that wear adds (the mean of the worn ages less new) are fewer for the mean of *first* and *second* than for *unworn*, upper end below 0.
+
+**What will be said, whatever comes.**
+- NW2 met: practising on worn robots mattered. Only if NW3 is met too: it protects against wear itself.
+- NW2 missed, and the interval of the mean of *first* and *second* less *unworn* over the worn ages lies wholly within 3 falls per 100 either way: practising on worn robots made no difference of 3 or more, and the gain is that of a better walker.
+- NW2 missed and that interval is wider or off to one side: not decided. It is written so, and no further run is made to decide it.
+
+**Expected:** NW1 met. NW2 and NW3 open, NW3 probably missed: Stages TL and TR saw no sign of it.
+
+**The line.** This is the last simulated stage, whatever it shows. No other training, setting or seed after it.
+
+**Limits known now.** One training without wear against two with it, so a difference of a few falls can still be the luck of one training; the intervals do not cover that. The correction is on in every arm, so this says nothing about training that replaces it. G1 only, in simulation.
+
+**Seen before this was fixed:** the results of Stages TL and TR, and a miniature of this stage on throwaway robots.
