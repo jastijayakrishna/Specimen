@@ -6,6 +6,7 @@ from typing import Any
 
 import numpy as np
 
+from report import render_video
 from robot import (
     ageing,
     ageing_calendar,
@@ -348,6 +349,12 @@ def test_the_second_training_is_quoted_right() -> None:
     assert kept == max(course, key=lambda r: r[1])[0] == course[-1][0] and f"The last round, {kept + 1}," in results
     assert f"{pc(course[0][2])}% fell at the start and {100 * course[-1][2]:.1f}% at the end" in results
     assert saved["quiet_walks"]["fell"] == 0 and f"the command is {saved['quiet_walks']['error']:.3f}." in results
+
+
+def test_the_videos_caption_is_right() -> None:
+    _, _, push, days = render_video.played(read_trials(ageing_stronger.TRIALS)["g1"])
+    caption = f"at most {max(d['carried'][0] for d in days):.1f} kg). It is one of the softer pushes: {push:.2f} m/s, where the test goes from {ageing_everyday.PUSH[0]} to {ageing_everyday.PUSH[1]}."
+    assert caption in text(ROOT / "README.md") and push < np.quantile(ageing_everyday.PUSH, 0.3)
 
 
 def test_the_short_readme_is_quoted_right() -> None:

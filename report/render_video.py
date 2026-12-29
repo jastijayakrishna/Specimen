@@ -36,6 +36,13 @@ def chosen(t: dict[str, Any]) -> tuple[int, int]:
     return c, int(np.flatnonzero((new[c] == 0) & (worn[c] == 1) & (own[c] == 0))[0])
 
 
+def played(t: dict[str, Any]) -> tuple[int, int, float, list[dict[str, Any]]]:
+    """The robot, the push, its strength, and the robot's condition when new and when worn, as Stage SC had them."""
+    (c, i), base = chosen(t), sc.BASE[ROBOT]
+    push = float(np.random.default_rng([base, 99]).uniform(*el.PUSH, ag.PUSHES)[i])
+    return c, i, push, [el.day(ROBOT, base, c, t["bodies"][c], t["torque"], 100 + el.PUSHED.index(a), a) | {"push": push} for a in (0.0, AGE)]
+
+
 def filmed(condition: dict[str, Any], correction: Any, seed: int) -> tuple[np.ndarray, int | None]:
     """Every pose of a push run, one per control step, carried on past the fall; and the step it fell at."""
     poses: list[np.ndarray] = []
@@ -76,11 +83,9 @@ def light(model: Any) -> None:
 
 
 def main() -> None:
-    t, base = read_trials(sc.TRIALS)[ROBOT], sc.BASE[ROBOT]
-    c, i = chosen(t)
-    seed, torque, body = base + 10_000 + i, t["torque"], t["bodies"][c]
-    push = float(np.random.default_rng([base, 99]).uniform(*el.PUSH, ag.PUSHES)[i])
-    new, worn = (el.day(ROBOT, base, c, body, torque, 100 + el.PUSHED.index(a), a) | {"push": push} for a in (0.0, AGE))
+    t = read_trials(sc.TRIALS)[ROBOT]
+    c, i, push, (new, worn) = played(t)
+    seed, torque, body = sc.BASE[ROBOT] + 10_000 + i, t["torque"], t["bodies"][c]
     runs = [filmed(new, None, seed), filmed(worn, None, seed), filmed(worn, el.told("stronger", body, t["lives"]["stronger"][c], AGE, t["share"], torque), seed)]
     assert [f is not None for _, f in runs] == [False, True, False], "not the archived outcomes"
     episode = Episode(simulated.damaged(ROBOT, new), seed, push)
