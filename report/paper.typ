@@ -113,7 +113,7 @@ We chose the rates of wear above, since nobody seems to have published any for l
 
 *One bad joint.* In all 32 robots the reader named the bad joint at the first check, a quarter into its life. Averaging over a fleet is useless here (2% of wear's falls removed on the G1). The robot's own reading removes 78% on the H1 but 49% on the G1, just short of our target of half: 8 of 16 G1s, but no H1, drew a bad ankle, where it removes 26%, against 72% at the G1's hips and knees.
 
-*Heat, and a runaway.* A corrected joint works harder, runs hotter and may wear faster. Joints got #two(ah.g1.heat.dose_self_minus_never.value) (G1) and #two(ah.h1.heat.dose_self_minus_never.value) (H1) design lives more wear with the correction than without, and one G1 knee got 54. A cap at twice a motor's torque, on 32 new robots of each model, did not cure it: a robot's most worn joint still got #lives(cap.g1.capped.worst_joint_minus_never) (G1) and #lives(cap.h1.capped.worst_joint_minus_never) (H1) design lives more than without a correction. Robots told their exact wear ran away too, so the reading is not to blame.
+*Heat, and a runaway.* A corrected joint works harder, runs hotter and may wear faster. Joints got #two(ah.g1.heat.dose_self_minus_never.value) (G1) and #two(ah.h1.heat.dose_self_minus_never.value) (H1) design lives more wear with the correction than without, and one G1 knee got 54. A cap at twice the torque asked for, on 32 new robots of each model, did not cure it: a robot's most worn joint still got #lives(cap.g1.capped.worst_joint_minus_never) (G1) and #lives(cap.h1.capped.worst_joint_minus_never) (H1) design lives more than without a correction. Robots told their exact wear ran away too, so the reading is not to blame.
 
 = The reader on a real G1
 
