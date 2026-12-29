@@ -59,7 +59,7 @@ Retraining the controller for each worn robot means validating a new one, again 
 
 = Method
 
-#figure(image("paper-frames.png", width: 100%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself. Picked by a fixed rule (video in the repository).]) <frames>
+#figure(image("paper-frames.png", width: 100%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself (realistic motors, everyday life). Picked by a fixed rule (video in the repository).]) <frames>
 
 *Reading.* From joint angles, speeds and the pelvis IMU, inverse dynamics on the maker's model gives the torque $tau_"need"$ each joint's motion needed; the robot knows the torque $tau_"ask"$ it asked for. With one foot on the ground the contact force follows from the pelvis's own balance and need not be measured. A weak motor falls short in proportion to its effort; friction works against the motion:
 $ tau_"need" - tau_"ask" = - ell thin tau_"ask" - f thin "sign"(dot(q)) + b. $

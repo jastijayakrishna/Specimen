@@ -8,7 +8,7 @@
 
 ![The same push on the same G1: when new it stays up, worn without the correction it falls, worn with the correction it stays up](report/ageing.gif)
 
-*The same robot and the same push, three times. "Worn" means every leg joint at the end of its design life. This is one push, picked by a [fixed rule](report/render_video.py); this picture uses ideal motors, the chart below realistic ones.*
+*The same robot and the same push, three times. "Worn" means every leg joint at the end of its design life. This is one push of the everyday test in the chart below, picked by a [fixed rule](report/render_video.py), of medium strength and with almost nothing to carry (0.3 kg).*
 
 ## The problem
 

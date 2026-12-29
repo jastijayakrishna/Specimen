@@ -1,4 +1,5 @@
-"""Render the README's video: one G1 and one push, three times: new, worn without the correction, worn with it. Saved robots, saved outcomes.
+"""Render the README's video: one G1 and one push, three times: new, worn without the correction, worn with it.
+Saved robots and outcomes of Stage SC: everyday life, and the stronger correction.
 
 The clip is chosen by a rule: at the design life, the robot whose fall rates are nearest the fleet's, and the first push it stands when new,
 falls when worn and stands when it corrects itself. Every outcome shown must be the archived one, or the program stops.
@@ -14,6 +15,8 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from robot import ageing as ag
+from robot import ageing_everyday as el
+from robot import ageing_stronger as sc
 from robot import simulated
 from robot.checkpoint import read_trials
 from robot.walker import CTRL_HZ, DECIMATION, Episode, fallen
@@ -26,14 +29,14 @@ INK, PAPER, ARROW, FELL, STOOD = "#191919", "#ffffff", "#f47230", "#c62828", "#2
 
 
 def chosen(t: dict[str, Any]) -> tuple[int, int]:
-    k = 1 + ag.PUSHED.index(AGE)
-    worn, own, new = (np.array(t["falls"][a])[:, i] for a, i in (("reflex", k), ("self", k), ("reflex", 0)))
+    k = el.PUSHED.index(AGE)
+    worn, own, new = (np.array(t["falls"][a])[:, i] for a, i in (("reflex", k), ("stronger", k), ("reflex", 0)))
     rates = np.c_[worn.mean(1), own.mean(1)]
     c = int(np.argmin(np.abs(rates - rates.mean(0)).sum(1)))
     return c, int(np.flatnonzero((new[c] == 0) & (worn[c] == 1) & (own[c] == 0))[0])
 
 
-def filmed(condition: dict[str, Any], correction: ag.Correction | None, seed: int) -> tuple[np.ndarray, int | None]:
+def filmed(condition: dict[str, Any], correction: Any, seed: int) -> tuple[np.ndarray, int | None]:
     """Every pose of a push run, one per control step, carried on past the fall; and the step it fell at."""
     poses: list[np.ndarray] = []
     fell: list[int] = []
@@ -73,13 +76,14 @@ def light(model: Any) -> None:
 
 
 def main() -> None:
-    t = read_trials(ag.TRIALS)[ROBOT]
+    t, base = read_trials(sc.TRIALS)[ROBOT], sc.BASE[ROBOT]
     c, i = chosen(t)
-    seed, torque, body = ag.BASE[ROBOT] + 10_000 + i, t["torque"], t["bodies"][c]
-    state = {a: ag.aged(body, a, torque, np.random.default_rng([ag.BASE[ROBOT], c, 100 + k])) for k, a in enumerate((0.0, *ag.PUSHED))}
-    runs = [filmed(state[0.0], None, seed), filmed(state[AGE], None, seed), filmed(state[AGE], ag.correction("self", body, AGE, torque, t["lives"][c]), seed)]
+    seed, torque, body = base + 10_000 + i, t["torque"], t["bodies"][c]
+    push = float(np.random.default_rng([base, 99]).uniform(*el.PUSH, ag.PUSHES)[i])
+    new, worn = (el.day(ROBOT, base, c, body, torque, 100 + el.PUSHED.index(a), a) | {"push": push} for a in (0.0, AGE))
+    runs = [filmed(new, None, seed), filmed(worn, None, seed), filmed(worn, el.told("stronger", body, t["lives"]["stronger"][c], AGE, t["share"], torque), seed)]
     assert [f is not None for _, f in runs] == [False, True, False], "not the archived outcomes"
-    episode = Episode(simulated.damaged(ROBOT, state[0.0]), seed, simulated.STRENGTH)
+    episode = Episode(simulated.damaged(ROBOT, new), seed, push)
     at, along = episode.at, np.array([np.cos(episode.angle), np.sin(episode.angle), 0.0])
 
     model = simulated.damaged(ROBOT, {}).model
@@ -114,7 +118,7 @@ def main() -> None:
     palette = Image.fromarray(np.vstack([np.asarray(frames[k]) for k in (0, len(frames) // 5, -1)] + [np.asarray(Image.new("RGB", (3 * WIDE, 40), x)) for x in (FELL, STOOD, ARROW)])).quantize(96)          # one palette for all, so still parts stay still
     frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(OUT, save_all=True, append_images=frames[1:], duration=[1000 // FPS] * (len(frames) - 1) + [round(1000 * HOLD)], loop=0, optimize=True)
-    print(f"robot {c}, push {i}: {len(frames)} pictures, {OUT.stat().st_size / 1e6:.1f} MB")
+    print(f"robot {c}, push {i} of {push:.2f} m/s, carrying {new['carried'][0]:.1f} kg when new and {worn['carried'][0]:.1f} kg when worn: {len(frames)} pictures, {OUT.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":
