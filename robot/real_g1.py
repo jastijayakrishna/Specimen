@@ -39,10 +39,11 @@ def body() -> tuple[Any, Any, list[int], dict[int, list[int]]]:
     return model, mujoco.MjData(model), feet, {f: [g for g in range(model.ngeom) if model.geom_bodyid[g] == f and model.geom_contype[g]] for f in feet}        # type: ignore[attr-defined]
 
 
-def recorded(clip: Path) -> dict[str, np.ndarray]:
+def recorded(clip: Path, points: Any = ()) -> dict[str, np.ndarray]:
     """One recording: time, the legs' speeds and motor torques as logged, and, at each usable sample, the torque the motion needed at each
     joint. Usable: one foot clearly lower than the other for the whole smoothing width. The torques balance on that foot, so the force on
-    it need not be measured. All of it is smoothed as the simulated robots' sensors are."""
+    it need not be measured. All of it is smoothed as the simulated robots' sensors are. load: what one more kg at each of `points` (body, place
+    on it) would ask of each joint."""
     m, d, feet, soles = body()
     joints, t = np.load(clip / "joints.npy").astype(float), np.load(clip / "time_ns.npy") / 1e9
     imu, pose = (np.array(np.load(clip / f"{k}.npy", mmap_mode="r")[0], float) for k in ("imus", "pose"))
@@ -59,19 +60,30 @@ def recorded(clip: Path) -> dict[str, np.ndarray]:
     edge, reach = m.jnt_range[1 : N + 1], int(np.ceil(3 * width))
     foot[np.any((q[:, :N] < edge[:, 0] + sensing.LIMIT_GAP) | (q[:, :N] > edge[:, 1] - sensing.LIMIT_GAP), axis=1)] = -1
     at = [k for k in range(reach, len(t) - reach, EVERY) if foot[k] >= 0 and np.all(foot[k - reach : k + reach + 1] == foot[k])]
-    needed, inertia, turned = [], np.zeros((m.nv, m.nv)), np.zeros(9)
+    needed, loads, inertia, turned = [], [], np.zeros((m.nv, m.nv)), np.zeros(9)
     for k in at:
         d.qpos[:], d.qvel[:] = qpos[k], np.r_[0, 0, 0, gyro[k], dq[k]]
         mujoco.mj_fwdPosition(m, d)        # type: ignore[attr-defined]
         mujoco.mj_fwdVelocity(m, d)        # type: ignore[attr-defined]
         mujoco.mj_fullM(m, inertia, d.qM)        # type: ignore[attr-defined]
         mujoco.mju_quat2Mat(turned, qpos[k, 3:7])        # type: ignore[attr-defined]
-        force = inertia @ np.r_[turned.reshape(3, 3) @ accel[k] + m.opt.gravity, turn[k], ddq[k]] + d.qfrc_bias
+        qacc = np.r_[turned.reshape(3, 3) @ accel[k] + m.opt.gravity, turn[k], ddq[k]]
+        force = inertia @ qacc + d.qfrc_bias
         jacp, jacr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
         mujoco.mj_jacBody(m, d, jacp, jacr, feet[foot[k]])        # type: ignore[attr-defined]
         jac = np.r_[jacp, jacr]
-        needed.append(force[6 : 6 + N] - jac[:, 6 : 6 + N].T @ np.linalg.solve(jac[:, :6].T, force[:6]))
-    return {"time": t - t[0], "speed": joints[:, :N, 1], "torque": joints[:, :N, 2], "width": np.array(width), "at": np.array(at, int), "needed": np.array(needed).reshape(-1, N), "stance": foot[at]}
+        held = [force[:6]]
+        for body_name, point in points:                       # one more kg there
+            on, move, change = m.body(body_name).id, np.zeros((3, m.nv)), np.zeros((3, m.nv))
+            place = d.xpos[on] + d.xmat[on].reshape(3, 3) @ point
+            mujoco.mj_jac(m, d, move, None, place, on)        # type: ignore[attr-defined]
+            mujoco.mj_jacDot(m, d, change, None, place, on)        # type: ignore[attr-defined]
+            held.append(move[:, :6].T @ (move @ qacc + change @ d.qvel - m.opt.gravity))
+        borne = -jac[:, 6 : 6 + N].T @ np.linalg.solve(jac[:, :6].T, np.array(held).T)
+        needed.append(force[6 : 6 + N] + borne[:, 0])
+        loads.append(borne[:, 1:].T)
+    return {"time": t - t[0], "speed": joints[:, :N, 1], "torque": joints[:, :N, 2], "width": np.array(width), "at": np.array(at, int), "needed": np.array(needed).reshape(-1, N), "stance": foot[at],
+            "load": np.array(loads).reshape(len(at), len(points), N).swapaxes(0, 1)}
 
 
 def lag(clip: dict[str, np.ndarray], reach: int = 12) -> float:

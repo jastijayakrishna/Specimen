@@ -830,3 +830,21 @@ Intervals over robots and pushes, in falls per 100 pushes, over the three worn a
 **Limits known now.** One training without wear against two with it, so a difference of a few falls can still be the luck of one training; the intervals do not cover that. The correction is on in every arm, so this says nothing about training that replaces it. G1 only, in simulation.
 
 **Seen before this was fixed:** the results of Stages TL and TR, and a miniature of this stage on throwaway robots.
+
+## Stage RL: does the everyday reader work on a real G1's signals? (`real_g1_loads.py`), fixed 2026-12-29 before the test robot was read this way
+
+**Why.** Stage EL's reader, which tells wear from a load, was only ever used on simulated robots. The recordings of Stage RG are here, and nothing needs to be simulated, so this is no exception to the line drawn under Stage NW.
+
+**Method.** Stage RG3's recordings, checks and treatment of the ankles. To the real signals are added, by calculation: nothing; a load of 0 to 3 kg on the torso at one of eight places; the wear of Stage AG's 24 G1s at 0.5, 1 and 1.5 design lives; or both. The motors are taken to have been asked for all of it while the robot made the same motion. The load moves with the torso, while the reader takes it to be fixed to the pelvis. Friction is read as constant, which is how it is added. Three readers: *first* (Stage AG's), *everyday* (Stage EL's, unchanged) and *repaired*.
+
+**What practice showed (robots 10708 and 11083).** The everyday reader fails. On a robot that carries nothing it reads a load of −6.9 and −8.8 kg, and at hips and knees a loss that is wrong by 0.15 and 0.17 (the first reader: 0.07 and 0.08). **Cause:** the maker's model is wrong about the real robot by more than about our simulated ones. The first reading has no load in it, so it puts that error into the joints; the later ones move it into a load, and the difference looks like wear. **Repair:** the load is fitted in the first reading too, and only changes since then count. That takes the false loss back to 0.07 on both.
+
+With wear and a load added, the repaired reader is still no better than the first: 18% and 13% of the hip and knee readings badly wrong against 10% and 12%. It hardly sees the load (it reads 0.2 and 0.7 kg more where 1.6 kg was added) and takes some friction for load.
+
+**Test:** robot 10871, the session of Stage RG2, once. **It is not a fresh robot:** the first reader has been read on it three times. No reader with a load in it has.
+
+- **RL1, no false wear:** with nothing added, the repaired reader is off by at most 0.10 in loss and 0.15 in friction at hips and knees (root mean square; RG1's lines).
+- **RL2, wear is read back beside a load:** with wear and load added, its loss correlates at least 0.5 and its friction at least 0.8 with what was added (RG2's lines).
+- **RL3, it is worth having:** with wear and load added, fewer of its hip and knee readings are badly wrong than of the first reader's.
+
+**Expected:** RL1 met; RL2 open, one practice robot missed it on loss (0.48); RL3 missed, as on both practice robots. If RL3 is missed, the README will say that the better reader of Stage EL is better in simulation only.
