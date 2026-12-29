@@ -360,7 +360,7 @@ def test_the_short_readme_is_quoted_right() -> None:
     for quote in (f"climb to {none[0][3]} and {none[1][3]}, with the average correction to {average[0]} and {average[1]}, with each robot correcting its own wear to {own[0][3]} and {own[1][3]}",
                   f"the G1 falls on {own[0][2]}% of the pushes instead of {none[0][2]}%, the H1 on {own[1][2]}% instead of {none[1][2]}%",
                   f"{ideal['self'][0]}% and {ideal['self'][1]}% instead of {ideal['reflex'][0]}%",
-                  f"a correlation of {read_json(real_g1.OUT)['rg3']['read_back']['hips_knees']['friction']['corr']:.2f} at the hips and knees",
+                  "at the hips and knees at a correlation of {:.2f} and {:.2f}".format(*(read_json(real_g1.OUT)["rg3"]["read_back"]["hips_knees"][k]["corr"] for k in ("friction", "loss"))),
                   f"the right joint in {gearbox_counts['named']} of {len(gearbox.TEST)} motions and gave false alarms in {gearbox_counts['false_alarm']}"):
         assert quote in readme, quote
 
@@ -383,6 +383,8 @@ def test_the_everyday_reader_on_a_real_robot_is_quoted_right() -> None:
     assert wrong[0] in readme and wrong[0] in paper and 0.45 < before["nothing"]["everyday"]["badly_wrong"] < 0.55
     first, repaired = (100 * after["wear and load"][r]["badly_wrong"] for r in ("first", "repaired"))
     assert f"({first:.1f}% against {repaired:.1f}%; worked out" in readme
+    fewer = [100 * x["load"][r]["badly_wrong"] for x in (before, after) for r in ("repaired", "first")]
+    assert "({:.1f}% against {:.1f}%)".format(*fewer[:2]) in readme and "{:.1f}% against {:.1f}% as registered, {:.1f}% against {:.1f}% without".format(*fewer) in results
     load = f"{before['nothing']['everyday']['load_read']:.1f} kg".replace("-", "−")
     assert load in readme and load in paper
     more = [x[a]["repaired"]["load_read"] - x[b]["repaired"]["load_read"] for x in saved["possible only"].values() for a, b in (("load", "nothing"), ("wear and load", "wear"))]

@@ -877,6 +877,8 @@ Robot 10871, 43 later checks as recorded, 72 with something added to each of the
 
 RL1 and RL2 would then be met on all three robots, and RL3 still missed on all three.
 
+**Where the repaired reader wins (exploratory).** With a load and no wear it is badly wrong less often than the first: 4.7% against 8.2% as registered, 0.0% against 5.9% without impossible samples. So it gives fewer false alarms on a loaded robot that is not worn.
+
 **What it means.** On real signals the simple first reader is the one to use. The everyday reader as it is in Stage EL would do harm: it takes the maker's wrong body model for 7 to 9 kg that are not there. With the load fitted in the first reading too that is cured, but it then reads friction worse than the first reader (off by 0.33 against 0.21, wear and load added). It cannot weigh a light load either: where 1.6 kg was added on average, it read 0.5 to 0.7 kg more than without. In simulation the same reader was badly wrong in under 1% of the readings, probably because the simulated robots differ from the maker's model by less than a real one does. **A reader that wins in simulation has not won.**
 
 **Not taken further.** The rule against glitches should be used from now on. A better body model of the robot at hand would attack the cause itself; it needs a robot.

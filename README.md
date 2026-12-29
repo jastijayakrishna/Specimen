@@ -29,11 +29,11 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 ![Falls per 100 pushes over a robot's life in everyday use: without correction they climb to 96 and 99, with the average correction to 63 and 58, with each robot correcting its own wear to 56 and 55](report/everyday.png)
 
-*Simulation. This is the everyday test, not the easy one: slow, limited, sticky motors; a load the robot is not told about; readings a quarter of a life old; pushes from soft to hard. 24 robots of each model. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work-and-other-studies).*
+*Simulation. This is the everyday test, not the easy one: slow, limited, sticky motors; a load the robot is not told about; readings a quarter of a life old; pushes from soft to hard. The correction is the stronger of the two I tried ([result 4](report/results.md#results)); on the H1 it is not shown to beat the gentler one. 24 robots of each model. Shaded: 95% intervals over robots and pushes. All of them also use a push-recovery reflex from [earlier work](#earlier-work-and-other-studies).*
 
 1. **It falls much less.** At the end of the design life the G1 falls on 32% of the pushes instead of 82%, the H1 on 44% instead of 81%. With ideal motors both do better still: 26% and 24% instead of 61%.
 2. **The correction does most of the work; a robot's own reading adds a little.** A robot that is told the average wear of all robots its age does nearly as well: its own reading saves 5.4 more falls per 100 pushes on the G1, and on the H1 a gain is not shown. I had set a clear gain on both as the goal, and missed it.
-3. **The wear can be read from a real robot's signals.** On recordings of a real G1, friction added by calculation is read back at a correlation of 0.96 at the hips and knees. The simplest reader is the best one there: a cleverer one that won in simulation lost on the real signals.
+3. **Added friction can be read from a real robot's signals; lost strength less well.** Both were added to recordings of a real G1 by calculation, and read back at the hips and knees at a correlation of 0.96 and 0.73. The reader had been repaired after this robot was first seen. The simplest reader is the best one there: a cleverer one that won in simulation lost on the real signals.
 
 **Where it loses:** a controller [trained on 216,000 worn robots](report/results.md) is better while joints are new or half worn. Once they are really worn, reading the wear is better, and the two together are best (ideal motors, one training run, G1 only).
 
