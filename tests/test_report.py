@@ -67,6 +67,7 @@ def test_the_guides_code_reads_known_wear_leaves_the_ankles_alone_and_corrects_a
         rows = speed.copy(), (needed + friction * np.tanh(speed / 0.1)) / (1 - loss), needed.copy()
         rows[2][7] = 1000                                      # a sensor was wrong
         rows[2][:, 4] *= off                                   # the ankle's contact point is not where the model has it
+        rows[2][:] += (off != 1) * quiet * (np.abs(np.tanh(speed / 0.1)) < 0.45) * rng.choice([-1, 1], speed.shape)        # nearly still joints read badly
         return rows
 
     space = guide(quiet=quiet, limit=limit, ankles=[4], first_walks=walk(0.0, 0.0, 1.0), todays_walk=walk(loss, friction, 0.2))

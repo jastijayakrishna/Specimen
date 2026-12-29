@@ -384,7 +384,7 @@ def test_the_everyday_reader_on_a_real_robot_is_quoted_right() -> None:
     first, repaired = (100 * after["wear and load"][r]["badly_wrong"] for r in ("first", "repaired"))
     assert f"({first:.1f}% against {repaired:.1f}%; worked out" in readme
     fewer = [100 * x["load"][r]["badly_wrong"] for x in (before, after) for r in ("repaired", "first")]
-    assert "({:.1f}% against {:.1f}%)".format(*fewer[:2]) in readme and "{:.1f}% against {:.1f}% as registered, {:.1f}% against {:.1f}% without".format(*fewer) in results
+    assert "({:.1f}% against {:.1f}%; worked out".format(*fewer[:2]) in readme and "{:.1f}% against {:.1f}% as registered, {:.1f}% against {:.1f}% without".format(*fewer) in results
     load = f"{before['nothing']['everyday']['load_read']:.1f} kg".replace("-", "−")
     assert load in readme and load in paper
     more = [x[a]["repaired"]["load_read"] - x[b]["repaired"]["load_read"] for x in saved["possible only"].values() for a, b in (("load", "nothing"), ("wear and load", "wear"))]

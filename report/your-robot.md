@@ -57,6 +57,8 @@ Run it from a checkout of this repository after `uv sync --locked --group physx`
 - **It asks motors for more.** `limit` is a peak, not what a motor can give all day. Watch its temperature, and keep the maker's own limits and emergency stop on.
 - **Stop correcting a joint that gets hotter or wears faster than the others.** If heat speeds up wear, correcting can feed on itself: in simulation a few joints ran away. Such a joint needs replacing.
 - **Bring the correction in slowly,** from none to full over several walks in the harness, and take it out if the robot shakes.
+- **Correct only what two or three checks agree on.** On a real G1 without wear, one 40 s check was wrong by up to 0.27 of a joint's strength.
+- **Do not expect our fall numbers.** This version is more careful than the one in our tests: it leaves out the ankles and refuses very worn joints.
 - **Do not believe a sudden jump.** Wear is slow; a big change since the last check is far more likely an error. The limit of 0.4 in the code is our choice, not a measured one.
 
 ## What went wrong for us, so that it does not for you
