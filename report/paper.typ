@@ -53,13 +53,13 @@ Retraining the controller for each worn robot means validating a new one, again 
 
 = Related work
 
-*Adapting to worn humanoids.* ShadowMimic @shadow identifies actuator changes from a G1's own logs and retrains its motion tracker for them, which it also tests on a real G1 with weakened gains. URA @ura improves motion trackers on a healthy and a heavily used G1 from 5–10 minutes of its experience. Both update a network for each robot; neither shows how the risk of falling grows over a working life, or compares with a fleet-wide correction. RMA @rma adapts a policy online to changed bodies and ground, but has to be trained for it.
+*Adapting to worn humanoids.* ShadowMimic @shadow identifies actuator changes from a G1's own logs and retrains its motion tracker for them, which it also tests on a real G1 with weakened gains. URA @ura improves motion trackers on a healthy and a heavily used G1 from 5–10 minutes of its experience. Both update a network for each robot. ReTone @retone leaves the controller frozen, as we do, and learns to adapt the joints' stiffness beneath it, on two real humanoids with emulated weakness. None shows how the risk of falling grows over a working life, or compares with a fleet-wide correction. RMA @rma adapts a policy online to changed bodies and ground, but has to be trained for it.
 
 *Reading actuators.* Identifying friction and motor parameters is classical; ActuatorTwin @twin does it for robot arms from commands and encoders alone, and wear of an industrial arm's joints has been estimated from its friction @bittencourt. We ask what a very simple such model buys in falls.
 
 = Method
 
-#figure(image("paper-frames.png", width: 100%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself (realistic motors, everyday life). Picked by a fixed rule (video in the repository).]) <frames>
+#figure(image("paper-frames.png", width: 80%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself (realistic motors, everyday life). Picked by a fixed rule (video in the repository).]) <frames>
 
 *Reading.* From joint angles, speeds and the pelvis IMU, inverse dynamics on the maker's model gives the torque $tau_"need"$ each joint's motion needed; the robot knows the torque $tau_"ask"$ it asked for. With one foot on the ground the contact force follows from the pelvis's own balance and need not be measured. A weak motor falls short in proportion to its effort; friction works against the motion:
 $ tau_"need" - tau_"ask" = - ell thin tau_"ask" - f thin "sign"(dot(q)) + b. $
@@ -109,7 +109,7 @@ On the G1 a robot's own reading beats its true wear. Some friction is read as we
 
 #figure(image("worlds.png", width: 100%), scope: "parent", placement: top, caption: [Falls at the end of the design life in six kinds of wear; 16 new robots for each kind and model, each with its own 48 pushes.]) <worlds>
 
-We chose the rates of wear above, since nobody seems to have published any for legged robots. So we tried six kinds, each on new robots (@worlds): the mix above; motors that only weaken; joints that only stiffen; gears four times as loose; one joint that loses half its strength and gains two quiet torques of friction; and wear that speeds up with each motor's heat. In all twelve cases robots that corrected their own wear fell less than uncorrected ones and than those given the fleet's average.
+We chose the rates of wear above, since we found only one wear test of a legged robot's joint, 57 hours on 3D-printed gears @urs. So we tried six kinds, each on new robots (@worlds): the mix above; motors that only weaken; joints that only stiffen; gears four times as loose; one joint that loses half its strength and gains two quiet torques of friction; and wear that speeds up with each motor's heat. In all twelve cases robots that corrected their own wear fell less than uncorrected ones and than those given the fleet's average.
 
 *One bad joint.* In all 32 robots the reader named the bad joint at the first check, a quarter into its life. Averaging over a fleet is useless here (2% of wear's falls removed on the G1). The robot's own reading removes 78% on the H1 but 49% on the G1, just short of our target of half: 8 of 16 G1s, but no H1, drew a bad ankle, where it removes 26%, against 72% at the G1's hips and knees.
 
@@ -152,5 +152,5 @@ The test that matters next needs one real G1: add known friction to a knee with 
 
 *Reproducibility.* Protocols, targets and expected outcomes were committed before each run, failures are kept, and tests rebuild the tables from saved trials; the #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/notes.md")[lab notebook] has all of it.
 
-#set text(size: 8.4pt)
+#set text(size: 7.8pt)
 #bibliography("paper.yml", title: "References", style: "ieee")

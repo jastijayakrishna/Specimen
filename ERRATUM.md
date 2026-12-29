@@ -33,3 +33,7 @@ No published number was found wrong. Several sentences said more than the number
 "Every robot needs its own reading" (README) and "each robot needs its own reading" (abstract of the paper) were written from tests with ideal motors. Stage SC repeated the comparison with realistic motors, loads and older readings. There a robot's own reading is clearly better than the average of all robots only on the G1 with the stronger correction (5.4 falls per 100, 1.9 to 8.9), and on the H1 a gain is not shown. No number was wrong; both sentences now say this.
 
 **A trap that no result fell into.** After Stage WR's test the G1 in that process kept walking with the trained network, so a later G1 test failed when the tests ran in another order. Stage WR's own runs choose the network anew for every task, and no other experiment loads it. The test now puts Unitree's network back.
+
+## A test we had missed, 2026-12-29
+
+The README and the paper said that no wear rates seem to have been published for the joints of legged robots. There is at least one test: [Urs et al.](https://arxiv.org/abs/2202.12395) ran two 3D-printed joints for 57 hours on a walking robot's recorded torques. Play grew by about 0.013 rad in each; efficiency fell by 3.5% in the first 8 to 10 hours and came back. By our design life play is 0.005 rad on average, less than theirs after 57 hours. No number changes; both texts now name it.

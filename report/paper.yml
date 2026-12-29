@@ -36,3 +36,15 @@ bittencourt:
   page-range: 1694-1706
   serial-number: { doi: "10.1109/tmech.2013.2293001" }
   parent: { type: periodical, title: "IEEE/ASME Transactions on Mechatronics", volume: 19 }
+retone:
+  type: article
+  title: "ReTone: Adapting Joint Impedance Beneath Frozen Humanoid Motion Trackers"
+  author: ["Shi, Junyu", "Sun, Yong", "Xu, Yuyang", "Zhang, Zhiyuan", "Nie, Qiang"]
+  date: 2026-12
+  url: https://arxiv.org/abs/2612.38709
+urs:
+  type: article
+  title: "Design and Characterization of 3D Printed, Open-Source Actuators for Legged Locomotion"
+  author: ["Urs, Karthik", "Adu, Challen Enninful", "Rouse, Elliott J.", "Moore, Talia Y."]
+  date: 2022-02
+  url: https://arxiv.org/abs/2202.12395

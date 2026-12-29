@@ -831,6 +831,8 @@ Intervals over robots and pushes, in falls per 100 pushes, over the three worn a
 
 **Seen before this was fixed:** the results of Stages TL and TR, and a miniature of this stage on throwaway robots.
 
+**Never run (decided 2026-12-29, before any training).** Whatever it showed, no main result would change, only a few sentences about the G1's second training. And it could easily have ended "not decided": the intervals of Stage TR were about ±2.7 falls per 100, so an equal result would have had to land almost on zero to fit within ±3. So it is not known whether practising on worn robots matters, and nothing here says that it does. The code and its tests stay (`unworn.py`).
+
 ## Stage RL: does the everyday reader work on a real G1's signals? (`real_g1_loads.py`), fixed 2026-12-29 before the test robot was read this way
 
 **Why.** Stage EL's reader, which tells wear from a load, was only ever used on simulated robots. The recordings of Stage RG are here, and nothing needs to be simulated, so this is no exception to the line drawn under Stage NW.
