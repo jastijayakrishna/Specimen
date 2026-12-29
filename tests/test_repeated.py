@@ -9,6 +9,7 @@ import torch
 from robot import informed as tl
 from robot import repeated as tr
 from robot import retrained as wr
+from robot.checkpoint import read_trials
 
 
 def test_another_seed_starts_another_critic_and_the_same_walker(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -20,6 +21,17 @@ def test_another_seed_starts_another_critic_and_the_same_walker(monkeypatch: pyt
     assert np.array_equal(a.weights(), b.weights()) and not torch.equal(a.critic[0].weight, b.critic[0].weight)
     assert second[6] - first[6] == 20_000_000 and second[7] != first[7] and second[8] == first[8] | {"seed": 1} and second[9:] == first[9:]
     assert second[5].func is first[5].func and second[5].keywords == first[5].keywords
+
+
+def test_each_arm_walks_with_its_own_network_on_new_robots() -> None:
+    new, old = np.ones(3, np.float32), read_trials(tl.TRIALS)
+    minds = tr.networks(new, 0.5)
+    first, second = minds["first"], minds["second"]
+    assert tuple(minds) == tr.ARMS and minds["today"] is None and first is not None and second is not None
+    assert second[0] is new and second[1] == 0.5
+    assert np.array_equal(first[0], np.array(old["brains"]["untold"]["weights"], np.float32)) and first[1] == old["gyro"]["untold"]
+    assert len({tr.BASE, tr.PRACTICE, tl.BASE, tl.PRACTICE}) == 4
+    assert tr.BASE == 580_000_000                     # the saved robots' seeds
 
 
 @pytest.mark.parametrize(("change", "missed"), [({}, set()), ({"second": 10}, {"tr1"}), ({"first": 10}, {"tr2"}), ({"new": 2}, {"tr3"}), ({"new": 1}, set())])

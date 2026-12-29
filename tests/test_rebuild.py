@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, informed, real_g1, retrained
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, informed, real_g1, repeated, retrained
 from robot.checkpoint import read_json, read_trials
 
 
@@ -66,6 +66,12 @@ def test_stage_tl() -> None:
     saved = read_json(informed.OUT)
     assert same(informed.analysed(read_trials(informed.TRIALS)), saved)
     assert saved["verdicts"] == {"tl1": True, "tl2": False, "tl3": False, "tl4": False, "tl5": True, "tl6": True, "tl7": True}
+
+
+def test_stage_tr() -> None:
+    saved = read_json(repeated.OUT)
+    assert same(repeated.analysed(read_trials(repeated.TRIALS)), saved)
+    assert saved["verdicts"] == {"tr1": True, "tr2": True, "tr3": True}
 
 
 def test_stage_gb() -> None:

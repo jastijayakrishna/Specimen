@@ -35,6 +35,12 @@ def trained(torque: list[float], workers: int, first: int = PRACTICE) -> dict[st
     return wr.train(ROBOT, torque, workers, simulated.ROOT, learner, partial(tl.tried, informed=False), first, NAME, settings, tl.ITERATIONS, tl.EPISODES)
 
 
+def networks(weights: np.ndarray, gyro: float) -> dict[str, wr.Brain | None]:
+    """Each arm's network and alarm, given the new one's."""
+    before = read_trials(tl.TRIALS)
+    return {"today": None, "first": (np.array(before["brains"]["untold"]["weights"], np.float32), before["gyro"]["untold"]), "second": (weights, gyro)}
+
+
 def lived(task: tuple[Any, ...]) -> list[dict[str, Any]]:
     """What a robot with this network reads of itself, corrected by its last reading."""
     base, brain, c, body, torque, share = task
@@ -65,7 +71,6 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
 
 
 def run(workers: int) -> None:
-    before = read_trials(tl.TRIALS)
     torque, share = simulated.quiet_torques(ROBOT), tl.mistakes(ROBOT)[0]
     brain = trained(torque, workers)
     rng = np.random.default_rng([BASE, 1])
@@ -73,14 +78,15 @@ def run(workers: int) -> None:
     kept = Checkpoint(simulated.ROOT / f"{NAME}.json", {"bodies": bodies, "torque": torque, "share": share, "arms": ARMS, "weights": brain["weights"], "pushes": ag.PUSHES})
     weights = np.array(brain["weights"], np.float32)
     walks = kept.collect_in("walks", [(ROBOT, (weights, 0.0), PRACTICE + 6_000_000 + j) for j in range(wr.WALKS)], partial(wr.strolled, use=tl.use), workers)
-    minds = {"today": None, "first": (np.array(before["brains"]["untold"]["weights"], np.float32), before["gyro"]["untold"]), "second": (weights, wr.calibrated(walks))}
+    gyro = wr.calibrated(walks)
+    minds = networks(weights, gyro)
     rows = kept.collect_in("lives", [(BASE, minds[arm], c, b, torque, share) for arm in ARMS for c, b in enumerate(bodies)], lived, workers)
     lives = {arm: rows[i * len(bodies) : (i + 1) * len(bodies)] for i, arm in enumerate(ARMS)}
     print("checks done", flush=True)
     tasks = [(BASE, minds[arm], el.day(ROBOT, BASE, c, b, torque, 100 + k, age), tl.correcting(*tl.reading(lives[arm], [], "own", c, age), share, torque, False))  # type: ignore[misc]
              for arm in ARMS for c, b in enumerate(bodies) for k, age in enumerate(el.PUSHED)]
     falls = np.array(kept.collect_in("pushes", tasks, pushed, workers)).reshape(len(ARMS), len(bodies), len(el.PUSHED), ag.PUSHES)
-    trials = {"torque": torque, "bodies": bodies, "share": share, "brain": brain, "gyro": minds["second"][1], "walks": walks, "lives": lives, "falls": dict(zip(ARMS, falls.tolist(), strict=True))}
+    trials = {"torque": torque, "bodies": bodies, "share": share, "brain": brain, "gyro": gyro, "walks": walks, "lives": lives, "falls": dict(zip(ARMS, falls.tolist(), strict=True))}
     write_trials(TRIALS, trials)
     write_json(OUT, analysed(trials))
     print("done", flush=True)

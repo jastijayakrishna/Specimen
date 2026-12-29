@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, informed, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, gearbox, informed, real_g1, repeated, retrained, simulated
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
 from robot.stats import at_least
@@ -291,3 +291,44 @@ def test_no_number_the_paper_prints_was_rounded_to_a_tie_when_saved() -> None:
                 ties.add(name + keys)
     assert printed > 80
     assert ties == {"ag.g1.self_minus_fleet"}                          # -125 of 1,152 pushes, -0.108507: -10.9 points is right
+
+
+def test_the_second_training_is_quoted_right() -> None:
+    saved, t, before = read_json(repeated.OUT), read_trials(repeated.TRIALS), read_trials(informed.TRIALS)
+    readme, paper, notes = (text(ROOT / p) for p in ("README.md", "report/paper.typ", "report/notes.md"))
+    results = notes.split("## Stage TR results")[1]
+    falls = {arm: np.array(f, float) for arm, f in t["falls"].items()}
+    for arm, f in falls.items():
+        assert f"| {arm} | {', '.join(str(pc(x)) for x in f.mean((0, 2)))} |" in results, arm
+    exact, worn, new = ageing.intervals(t["falls"], 8), slice(1, None), slice(0, 1)
+
+    def gap(a: str, b: str, ages: slice = worn) -> list[str]:
+        x = exact(lambda v, p: (v[a][p][:, ages] - v[b][p][:, ages]).mean())
+        return [f"{100 * y:+.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"])]
+
+    second, first = gap("second", "today"), gap("first", "today")
+    for name, (value, low, high) in (("met. Second less today: ", second), ("met. First less today: ", first), ("Second less today when new: ", gap("second", "today", new)), ("Second less first: ", gap("second", "first"))):
+        assert f"{name}{value} ({low} to {high.lstrip('+')})" in results, name
+    (a, b, c), (d, e, f) = ([x.lstrip("−") for x in (v, high, low)] for v, low, high in (second, first))
+    assert f"it falls {a} per 100 less often than Unitree's ({b} to {c}) over the worn ages, and the first one {d} ({e} to {f})" in readme
+    assert f"{a} falls per 100 fewer than Unitree's over the worn ages ({b} to {c})" in paper
+    was = {arm: np.array(before["falls"][arm], float)[:, worn].mean() for arm in ("untold", "today")}
+    assert f"In Stage TL it was {100 * (was['untold'] - was['today']):.1f}.".replace("-", "−") in results
+    better = [int((falls[arm][:, worn].mean((1, 2)) < falls["today"][:, worn].mean((1, 2))).sum()) for arm in ("first", "second")]
+    assert "on {} of 24 robots with the first network and on {} with the second".format(*better) in results
+    assert f"{pc((falls['first'] != falls['second']).mean())}% of the pushes ended differently" in results
+    def added(f: dict[str, Any], arm: str) -> str:
+        x = ageing.intervals(f, 8)(lambda v, p: sum(s * (v[k][p][:, worn].mean() - v[k][p][:, new].mean()) for k, s in ((arm, 1), ("today", -1))))
+        value, low, high = (f"{100 * y:+.1f}".replace("-", "−") for y in (x["value"], *x["ci95_with_pushes"]))
+        return f"{value} ({low} to {high.lstrip('+')})"
+
+    assert f"Less today that is {added(t['falls'], 'first')} and {added(t['falls'], 'second')}, and {added(before['falls'], 'untold')} for Stage TL's untold" in results
+    assert "are {:.1f} per 100 for today, {:.1f} for first and {:.1f} for second".format(*(100 * (falls[arm][:, worn].mean() - falls[arm][:, new].mean()) for arm in repeated.ARMS)) in results
+    assert "carries {:.2f} with today, {:.2f} with first and {:.2f} with second".format(*(np.median(ageing_stronger.hottest(t, arm)) for arm in repeated.ARMS)) in results
+    practice = [np.mean([x["return"] for x in t["brain"]["history"] if "return" in x and a <= x["iteration"] + 1 < a + 20]) for a in (81, 101)]
+    assert f"from {practice[0]:.3f} to {practice[1]:.3f} between" in results
+    course, kept = saved["training"]["validation"], saved["training"]["kept"]
+    assert "flat, at {} to {}% falls".format(*(f(pc(x[2]) for x in course[-4:-1]) for f in (min, max))) in results
+    assert kept == max(course, key=lambda r: r[1])[0] == course[-1][0] and f"The last round, {kept + 1}," in results
+    assert f"{pc(course[0][2])}% fell at the start and {100 * course[-1][2]:.1f}% at the end" in results
+    assert saved["quiet_walks"]["fell"] == 0 and f"the command is {saved['quiet_walks']['error']:.3f}." in results

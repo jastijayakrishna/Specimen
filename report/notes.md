@@ -778,3 +778,29 @@ Intervals over robots and pushes, in falls per 100 pushes, over the three worn a
 **Limits known now.** Two trainings show whether the gain comes back, not how much it varies from training to training; the intervals do not cover that. One walker, the G1, in simulation. Both trainings draw the misreadings in practice from the same 24 robots of Stage SC.
 
 **Seen before this was fixed:** Stage TL's results, and a miniature of this stage on throwaway robots.
+
+## Stage TR results (`results/repeated.json`), read once, 2026-12-29: all three goals met
+
+24 new G1s, 48 pushes at each age. Falls per 100 pushes when new and at 0.5, 1 and 1.5 design lives:
+
+| Arm | Falls |
+|---|---|
+| today | 23, 30, 40, 63 |
+| first | 16, 21, 32, 55 |
+| second | 15, 23, 31, 54 |
+
+Intervals over robots and pushes, in falls per 100 pushes, over the three worn ages unless said otherwise.
+
+- **TR1, the training helps again: met.** Second less today: −8.4 (−11.0 to −5.8).
+- **TR2, the first network was not lucky with its test robots: met.** First less today: −8.5 (−11.4 to −5.6). In Stage TL it was −8.7.
+- **TR3, no harm when new: met.** Second less today when new: −7.6 (−12.2 to −2.8).
+
+**Second less first:** +0.1 (−2.7 to 2.7). The two trainings gained the same, but they are not the same network: 16% of the pushes ended differently, and the changes that they made to Unitree's weights point in almost unrelated directions (cosine 0.05). The gain was there on 24 of 24 robots with the first network and on 23 with the second (exploratory).
+
+**The training is not shown to help against wear itself (exploratory, found in review).** New robots gain as much as worn ones. The falls that wear adds, the mean of the worn ages less new, are 21.7 per 100 for *today*, 20.2 for *first* and 20.8 for *second*. Less *today* that is −1.5 (−6.5 to 3.6) and −0.9 (−6.0 to 4.2), and +2.3 (−3.4 to 7.8) for Stage TL's *untold*. So this training makes the G1 steadier against these pushes, loads and motors at every age. No network was trained on unworn robots, so it is open whether practising on worn ones mattered. The same holds for "What did help" in Stage TL's results above.
+
+**The motors** work about as hard: at the design life the most loaded one carries 15.46 with *today*, 15.69 with *first* and 15.28 with *second* (squares of the quiet torque, median over robots).
+
+**Training.** Of the 400 new validation robots 29% fell at the start and 19.5% at the end. The last round, 120, was the best and was kept. Most of the late gain came in that last check: the three before it were flat, at 21 to 22% falls, and one check of 400 robots is uncertain by about 2 points. The pay in practice still rose slightly (from 1.382 to 1.389 between rounds 81 to 100 and 101 to 120), so more training might help a little. In 60 quiet walks no robot fell; the error in following the command is 0.095.
+
+**Limits.** Two trainings show that the gain comes back, not how much it varies between trainings; the intervals do not cover that. Both start from Unitree's network, use the same settings and draw their misreadings from the same 24 robots. G1 only, in simulation.

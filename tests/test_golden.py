@@ -8,8 +8,9 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, informed, real_g1, retrained, simulated
+from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, informed, real_g1, repeated, retrained, simulated
 from robot.checkpoint import read_trials
+from robot.paths import ROOT
 
 pytestmark = pytest.mark.slow
 
@@ -109,6 +110,26 @@ def test_stage_tl_the_told_and_the_untold_walker_read_themselves_and_are_pushed(
             lives = t["lives"][informed.READERS[network]]
             z = informed.told(arm, lives, ageing_calendar.average(lives), 1, 1.0, share, torque)
             assert informed.pushed(("g1", minds[network], worn, z)) == t["falls"][arm][1][2][:6], arm
+    finally:
+        informed.use("g1", None)
+
+
+def test_stage_tr_the_second_training_walks_reads_itself_and_is_pushed(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("sapien")
+    t, before = read_trials(repeated.TRIALS), read_trials(informed.TRIALS)
+    body, torque, share = t["bodies"][1], t["torque"], t["share"]
+    minds = repeated.networks(np.array(t["brain"]["weights"], np.float32), t["gyro"])
+    x, y = (np.array(w, float) - informed.widened(retrained.shipped("g1")[0], 12) for w in (t["brain"]["weights"], before["brains"]["untold"]["weights"]))
+    assert f"(cosine {x @ y / np.linalg.norm(x) / np.linalg.norm(y):.2f})" in (ROOT / "report" / "notes.md").read_text(encoding="utf-8")
+    monkeypatch.setattr(ageing_everyday, "CHECKS", ageing_everyday.CHECKS[:2])
+    monkeypatch.setattr(ageing, "PUSHES", 6)
+    try:
+        assert json.loads(json.dumps(repeated.lived((repeated.BASE, minds["second"], 1, body, torque, share)))) == t["lives"]["second"][1][:2]
+        worn = ageing_everyday.day("g1", repeated.BASE, 1, body, torque, 102, 1.0)
+        for arm, mind in minds.items():
+            reading = informed.reading(t["lives"][arm], [], "own", 1, 1.0)
+            assert reading is not None
+            assert repeated.pushed((repeated.BASE, mind, worn, informed.correcting(*reading, share, torque, False))) == t["falls"][arm][1][2][:6], arm
     finally:
         informed.use("g1", None)
 

@@ -44,6 +44,7 @@ All of them run from a clean clone with the `physx` group. Each saves as it goes
 | `python -m robot.ageing_rivals` | AR: stiffer joints, an integral term and another robot's reading | about 75 minutes |
 | `python -m robot.retrained --robot g1` | WR: Unitree's walker trained further on worn robots. Training repeats only to rounding, so the trained weights are kept in `results/retrained-trials.json.gz` | about 7.5 hours |
 | `python -m robot.informed` | TL: a controller that is told its wear, and one that is not. The trained weights are kept in `results/informed-trials.json.gz` | about 17 hours |
+| `python -m robot.repeated` | TR: the untold controller of TL trained once more, from another random start (needs TL's trials, which are in the repository) | about 7 hours |
 | `python -m robot.gearbox --data path/to/ME-AD` | GB: a real robot arm whose gearbox failed (needs the CSV files of [ME-AD](https://zenodo.org/records/20817531), CC BY-SA 4.0) | a few minutes |
 
 `robot.real_g1` reads the recordings of three real G1s (843 MB, CC BY 4.0, Qiu et al., arXiv 2610.25988) and MuJoCo Menagerie's G1, each pinned to one commit:
