@@ -8,7 +8,21 @@ from typing import Any
 import numpy as np
 import pytest
 
-from robot import ageing, ageing_calendar, ageing_everyday, ageing_motors, ageing_rivals, ageing_stronger, ageing_worlds, informed, real_g1, repeated, retrained, simulated
+from robot import (
+    ageing,
+    ageing_calendar,
+    ageing_everyday,
+    ageing_motors,
+    ageing_rivals,
+    ageing_stronger,
+    ageing_worlds,
+    informed,
+    real_g1,
+    real_g1_loads,
+    repeated,
+    retrained,
+    simulated,
+)
 from robot.checkpoint import read_trials
 from robot.paths import ROOT
 
@@ -173,3 +187,13 @@ def test_stage_rg_a_real_recording_gives_its_saved_reading() -> None:
     for stage, air in (("rg2", ()), ("rg3", real_g1.ANKLES)):
         new, (i, start) = real_g1.first(clips, torque, air), real_g1.checks(clips)[real_g1.FIRST]
         assert real_g1.change(clips[i], start, torque, new, air=air) == t[stage]["quiet"]["own"][0]
+
+
+def test_stage_rl_a_real_recording_with_wear_and_a_load_gives_its_saved_reading() -> None:
+    paths = sorted(real_g1.LOGS.glob(f"{real_g1.WALKING['11083']}*"))
+    if not paths or not real_g1.MODEL.exists():
+        pytest.skip("needs the real G1 recordings: report/reproduce.md")
+    aged = read_trials(ageing.TRIALS)["g1"]
+    clips = [real_g1_loads.possible(real_g1.recorded(path, real_g1_loads.points())) for path in paths]
+    saved = {case: rows[:3] for case, rows in read_trials(real_g1_loads.TRIALS)["possible only"]["11083"].items()}
+    assert {case: rows[:3] for case, rows in real_g1_loads.tried(clips, np.array(aged["torque"]), aged["bodies"][:1]).items()} == saved

@@ -117,9 +117,9 @@ We chose the rates of wear above, since nobody seems to have published any for l
 
 = The reader on a real G1
 
-No public recording comes with known wear. The recordings @ssio hold joint angles, speeds, torque estimates, pelvis IMU and pose of three G1s, under other controllers than ours. The reader and its settings are those of the simulation, except that one rule, a friction bound for joints that stand still, is off, because on two practice robots it took sensor error for friction. The third robot is the test.
+No public recording comes with known wear. The recordings @ssio hold joint angles, speeds, torque estimates, pelvis IMU and pose of three G1s, under other controllers than ours. The reader is that of the simulation, but its friction bound for joints that stand still is off: on two practice robots it took sensor error for friction. The third robot is the test.
 
-*It failed first.* All four targets were missed: the test robot seemed to wear within minutes. The cause: in its first recording, torques and motion are 35 ms out of step, against at most 10 ms in its other six. The first reading is kept for life, so one bad recording spoiled all that followed, and correcting from it could do harm. Two repairs followed, after we had seen this robot: recordings out of step by more than 20 ms are refused; and the ankles are read only while their foot is in the air. In stance the unknown contact point swamps the ankle's friction.
+*It failed first.* All four targets were missed: the test robot seemed to wear within minutes. The cause: in its first recording, torques and motion are 35 ms out of step, against at most 10 ms in its other six. The first reading is kept for life, so one bad recording spoiled all that followed, and correcting from it could do harm. Two repairs followed, after we had seen this robot: recordings more than 20 ms out of step are refused, and the ankles are read only with their foot in the air, since in stance the unknown contact point swamps their friction.
 
 #figure(image("real-g1.png", width: 100%), scope: "parent", placement: top, caption: [Real signals of G1 robot 10871. Wear is added to the recording (the torque its motors would have been asked for, had they made the same motion with worn joints) and read back from 40 s checks. Orange: nothing added.]) <real>
 
@@ -136,13 +136,13 @@ No public recording comes with known wear. The recordings @ssio hold joint angle
     [Wear's falls removed in simulation], share(rg.rg.removed.at("all joints")), share(rg.rg3.removed.at("all joints")),
     table.hline())) <realtable>
 
-*From real readings to falls.* We gave the simulated G1s the wear readings that the real signals produced, errors and all (@realtable). Half of wear's falls went away. Our target, the lower end of the interval at one half, was missed twice, narrowly. The simulated sensors' readings remove 71% on the same robots. Starting from another robot's first reading triples or quadruples the false loss, so a robot must be its own reference.
+*From real readings to falls.* We gave the simulated G1s the wear readings that the real signals produced, errors and all (@realtable). Half of wear's falls went away. Our target, the lower end of the interval at one half, was missed twice, narrowly. The simulated sensors' readings remove 71% on the same robots. The everyday reader, which also reads a load, does worse here: it took the model's error for −8.5 kg and, repaired, still misread more joints than the simple one (12.7% against 8.3%; all three goals missed). Starting from another robot's first reading triples or quadruples the false loss, so a robot must be its own reference.
 
 = What does not work
 
-*Knowing when to stop.* A simulated twin worn as read, pushed in the robot's place, was meant to say when a robot should leave service. It is weak: in 13 of 37 cases in which it kept a worn G1 in service, that robot already fell at least 10 points more often than new ones.
+*Knowing when to stop.* A simulated twin, worn as read and pushed, was meant to say when a robot should leave service. It is weak: in 13 of 37 cases it kept in service a G1 that already fell at least 10 points more often than new ones.
 
-*Our first intervals were too narrow.* The registered intervals ignored that all robots shared the same pushes; those here do not. With them, one of seven registered verdicts on the working life no longer holds: that on the H1 a robot's own reading comes within 5 points of its true wear.
+*Our first intervals were too narrow.* They ignored that all robots shared the same pushes; those here do not. With them, one of seven registered verdicts on the working life falls: that on the H1 a robot's own reading comes within 5 points of its true wear.
 
 = Limits, and the next step
 
@@ -150,6 +150,7 @@ The falls are simulated, most of them with ideal motors. Some motor numbers are 
 
 The test that matters next needs one real G1: add known friction to a knee with a brake, let the robot walk for five minutes, read it, correct it, and push.
 
-*Reproducibility.* Every stage's protocol, targets and expected outcome were committed before its simulations ran, failures are kept, and the tables are rebuilt from saved trials by the test suite; the #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/notes.md")[lab notebook] has all of it.
+*Reproducibility.* Protocols, targets and expected outcomes were committed before each run, failures are kept, and tests rebuild the tables from saved trials; the #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/notes.md")[lab notebook] has all of it.
 
+#set text(size: 8.4pt)
 #bibliography("paper.yml", title: "References", style: "ieee")

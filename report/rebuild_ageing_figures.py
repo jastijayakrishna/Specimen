@@ -13,6 +13,7 @@ from matplotlib.lines import Line2D
 from PIL import Image
 
 from robot import ageing as ag
+from robot import ageing_calendar, ageing_stronger
 from robot import ageing_worlds as aw
 from robot import real_g1 as rg
 from robot import retrained as wr
@@ -33,15 +34,15 @@ def plain(ax: Any, title: str) -> None:
     ax.tick_params(axis="y", length=0)
 
 
-def ageing(ax: Any, name: str, falls: dict[str, Any], lines: Any) -> None:
-    """Falls over a robot's life, one named line for each arm."""
+def ageing(ax: Any, name: str, falls: dict[str, Any], lines: Any, apart: float = 0) -> None:
+    """Falls over a robot's life, one named line for each arm; the names of the last two lines are moved `apart` from each other."""
     ages, interval = 100 * np.array([0, *ag.PUSHED]), ag.intervals(falls)
     for arm, label, color, dash in lines:
         at = [interval(lambda x, p, arm=arm, k=k: 100 * x[arm][p, k].mean()) for k in range(len(ages))]
         mean, (lo, hi) = [x["value"] for x in at], np.transpose([x["ci95_with_pushes"] for x in at])
         ax.fill_between(ages, lo, hi, color=color, alpha=0.14, lw=0)
         ax.plot(ages, mean, color=color, lw=2, ls=dash, marker="o", ms=7, mec="white", mew=1.5)
-        ax.text(155, mean[-1], f"{mean[-1]:.0f}  {label}", va="center", fontsize=9, color=INK, linespacing=1.15)
+        ax.text(155, mean[-1] + {"fleet": apart, "self": -apart}.get(arm, 0), f"{mean[-1]:.0f}  {label}", va="center", fontsize=9, color=INK, linespacing=1.15)
     plain(ax, name)
     ax.set_xticks(ages, ["new", "50%", "100%", "150%"])
     ax.set_xlim(-5, 218)
@@ -66,6 +67,17 @@ def life() -> Any:
     for ax, (robot, name) in zip(axes, NAMES, strict=True):
         ageing(ax, name, trials[robot]["falls"], LINES)
     axes[0].set_ylabel("Falls per 100 hard pushes", color=INK)
+    fig.supxlabel("Share of the design life used", fontsize=10, color=INK)
+    return fig
+
+
+def everyday() -> Any:
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), sharey=True, layout="constrained")
+    own, average = read_trials(ageing_stronger.TRIALS), read_trials(ageing_calendar.TRIALS)
+    for ax, (robot, name) in zip(axes, NAMES, strict=True):
+        falls = {"reflex": own[robot]["falls"]["reflex"], "fleet": average[robot]["falls"]["stronger"], "self": own[robot]["falls"]["stronger"]}
+        ageing(ax, name, falls, [(arm, {"fleet": "Told the average\nwear of all robots"}.get(arm, label), *look) for arm, label, *look in LINES], apart=6)
+    axes[0].set_ylabel("Falls per 100 pushes", color=INK)
     fig.supxlabel("Share of the design life used", fontsize=10, color=INK)
     return fig
 
@@ -129,7 +141,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})
-    for name, draw in (("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
+    for name, draw in (("everyday", everyday), ("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
         draw().savefig(args.output / f"{name}.png", dpi=200, facecolor="white")
 
 

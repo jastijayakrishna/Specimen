@@ -1,6 +1,6 @@
 shadow:
   type: article
-  title: "ShadowMimic: Frozen Proprioceptive Dynamics for Humanoid Motion Tracking and Structured Hardware Adaptation"
+  title: "ShadowMimic: Structured Adaptation of Humanoid Motion Trackers via a Frozen Proprioceptive Predictor"
   author: ["Jin, Fangcheng", "Wang, Yuqi", "Yuan, Xiaoze", "Yang, Guodong", "Zhang, Zhengtao", "Li, En", "Yu, Xinran", "Sun, Hongzheng", "Hui, Xiaolong", "Yang, Tianbo", "Liu, Boqian"]
   date: 2026-12
   url: https://arxiv.org/abs/2612.29589

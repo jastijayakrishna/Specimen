@@ -1,0 +1,912 @@
+{
+  "registered": {
+    "10871": {
+      "nothing": {
+        "readings": 43,
+        "first": {
+          "rmse": [
+            0.086547,
+            0.099807
+          ],
+          "badly_wrong": 0.026163,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.230871,
+            0.138267
+          ],
+          "badly_wrong": 0.508721,
+          "load_read": -8.532674,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.098232,
+            0.161632
+          ],
+          "badly_wrong": 0.034884,
+          "load_read": 0.880121,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.37903,
+            0.304116
+          ],
+          "badly_wrong": 0.081597,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.423724,
+            0.30431
+          ],
+          "badly_wrong": 0.546875,
+          "load_read": -8.355319,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.367058,
+            0.317193
+          ],
+          "badly_wrong": 0.046875,
+          "load_read": 0.945476,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.090919,
+            0.168499
+          ],
+          "badly_wrong": 0.034722,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.745486,
+            0.954938
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.218981,
+            0.30393
+          ],
+          "badly_wrong": 0.414931,
+          "load_read": -9.195051,
+          "load_true": 0.0,
+          "corr": [
+            0.452178,
+            0.896443
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.122769,
+            0.364322
+          ],
+          "badly_wrong": 0.119792,
+          "load_read": 0.3388,
+          "load_true": 0.0,
+          "corr": [
+            0.549194,
+            0.853754
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.358609,
+            0.751145
+          ],
+          "badly_wrong": 0.083333,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.233345,
+            0.461148
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.384742,
+            0.80502
+          ],
+          "badly_wrong": 0.434028,
+          "load_read": -8.260165,
+          "load_true": 1.557443,
+          "corr": [
+            0.176868,
+            0.307285
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.347009,
+            0.830692
+          ],
+          "badly_wrong": 0.126736,
+          "load_read": 1.125678,
+          "load_true": 1.557443,
+          "corr": [
+            0.173192,
+            0.284643
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": false,
+        "rl2": false,
+        "rl3": false
+      }
+    },
+    "10708": {
+      "nothing": {
+        "readings": 11,
+        "first": {
+          "rmse": [
+            0.074415,
+            0.061251
+          ],
+          "badly_wrong": 0.011364,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.150502,
+            0.067487
+          ],
+          "badly_wrong": 0.193182,
+          "load_read": -6.915773,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.07167,
+            0.057671
+          ],
+          "badly_wrong": 0.022727,
+          "load_read": -0.153864,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.118159,
+            0.101274
+          ],
+          "badly_wrong": 0.036458,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.179055,
+            0.075999
+          ],
+          "badly_wrong": 0.253472,
+          "load_read": -6.803749,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.09639,
+            0.071487
+          ],
+          "badly_wrong": 0.072917,
+          "load_read": -0.035619,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.096401,
+            0.311691
+          ],
+          "badly_wrong": 0.081597,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.751802,
+            0.901241
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.134999,
+            0.422793
+          ],
+          "badly_wrong": 0.184028,
+          "load_read": -7.038101,
+          "load_true": 0.0,
+          "corr": [
+            0.493443,
+            0.853188
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.111447,
+            0.444283
+          ],
+          "badly_wrong": 0.142361,
+          "load_read": -0.263821,
+          "load_true": 0.0,
+          "corr": [
+            0.591549,
+            0.848373
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.131705,
+            0.309221
+          ],
+          "badly_wrong": 0.104167,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.564771,
+            0.891674
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.151435,
+            0.425255
+          ],
+          "badly_wrong": 0.211806,
+          "load_read": -6.739308,
+          "load_true": 1.557443,
+          "corr": [
+            0.432268,
+            0.85457
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.121463,
+            0.445998
+          ],
+          "badly_wrong": 0.175347,
+          "load_read": 0.086729,
+          "load_true": 1.557443,
+          "corr": [
+            0.483892,
+            0.84811
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": true,
+        "rl2": false,
+        "rl3": false
+      }
+    },
+    "11083": {
+      "nothing": {
+        "readings": 4,
+        "first": {
+          "rmse": [
+            0.083148,
+            0.105793
+          ],
+          "badly_wrong": 0.0625,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.168643,
+            0.097488
+          ],
+          "badly_wrong": 0.21875,
+          "load_read": -8.758675,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.067995,
+            0.088536
+          ],
+          "badly_wrong": 0.03125,
+          "load_read": -1.2794,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.11451,
+            0.111153
+          ],
+          "badly_wrong": 0.111111,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.172141,
+            0.098275
+          ],
+          "badly_wrong": 0.234375,
+          "load_read": -8.127882,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.073812,
+            0.089601
+          ],
+          "badly_wrong": 0.022569,
+          "load_read": -0.668292,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.097521,
+            0.274038
+          ],
+          "badly_wrong": 0.111111,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.732773,
+            0.924732
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.137877,
+            0.395518
+          ],
+          "badly_wrong": 0.173611,
+          "load_read": -8.966532,
+          "load_true": 0.0,
+          "corr": [
+            0.675431,
+            0.903514
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.103706,
+            0.414157
+          ],
+          "badly_wrong": 0.118056,
+          "load_read": -1.303758,
+          "load_true": 0.0,
+          "corr": [
+            0.640028,
+            0.896981
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.115676,
+            0.288155
+          ],
+          "badly_wrong": 0.123264,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.620654,
+            0.914202
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.139066,
+            0.395759
+          ],
+          "badly_wrong": 0.171875,
+          "load_read": -8.05595,
+          "load_true": 1.557443,
+          "corr": [
+            0.651432,
+            0.894977
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.104767,
+            0.415645
+          ],
+          "badly_wrong": 0.130208,
+          "load_read": -0.542821,
+          "load_true": 1.557443,
+          "corr": [
+            0.634296,
+            0.888387
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": true,
+        "rl2": true,
+        "rl3": false
+      }
+    }
+  },
+  "possible only": {
+    "10871": {
+      "nothing": {
+        "readings": 43,
+        "first": {
+          "rmse": [
+            0.0742,
+            0.090422
+          ],
+          "badly_wrong": 0.017442,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.206154,
+            0.088287
+          ],
+          "badly_wrong": 0.508721,
+          "load_read": -7.917658,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.060048,
+            0.122901
+          ],
+          "badly_wrong": 0.0,
+          "load_read": 1.400293,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.110178,
+            0.103823
+          ],
+          "badly_wrong": 0.059028,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.214082,
+            0.087842
+          ],
+          "badly_wrong": 0.539931,
+          "load_read": -7.192312,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.061422,
+            0.12698
+          ],
+          "badly_wrong": 0.0,
+          "load_read": 2.036165,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.078867,
+            0.151284
+          ],
+          "badly_wrong": 0.03125,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.805922,
+            0.963827
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.180939,
+            0.266738
+          ],
+          "badly_wrong": 0.359375,
+          "load_read": -7.976267,
+          "load_true": 0.0,
+          "corr": [
+            0.54562,
+            0.958121
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.09481,
+            0.334909
+          ],
+          "badly_wrong": 0.078125,
+          "load_read": 1.445544,
+          "load_true": 0.0,
+          "corr": [
+            0.786287,
+            0.914078
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.104277,
+            0.20938
+          ],
+          "badly_wrong": 0.0625,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.668541,
+            0.930158
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.187245,
+            0.262822
+          ],
+          "badly_wrong": 0.402778,
+          "load_read": -7.132403,
+          "load_true": 1.557443,
+          "corr": [
+            0.522118,
+            0.962033
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.093725,
+            0.334358
+          ],
+          "badly_wrong": 0.090278,
+          "load_read": 2.186475,
+          "load_true": 1.557443,
+          "corr": [
+            0.757005,
+            0.915122
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": true,
+        "rl2": true,
+        "rl3": false
+      }
+    },
+    "10708": {
+      "nothing": {
+        "readings": 11,
+        "first": {
+          "rmse": [
+            0.07419,
+            0.057717
+          ],
+          "badly_wrong": 0.011364,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.124729,
+            0.058769
+          ],
+          "badly_wrong": 0.102273,
+          "load_read": -6.115382,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.059161,
+            0.041489
+          ],
+          "badly_wrong": 0.0,
+          "load_read": 0.275964,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.08813,
+            0.091553
+          ],
+          "badly_wrong": 0.026042,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.132755,
+            0.059526
+          ],
+          "badly_wrong": 0.114583,
+          "load_read": -5.644346,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.060973,
+            0.041711
+          ],
+          "badly_wrong": 0.0,
+          "load_read": 0.751507,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.097178,
+            0.307056
+          ],
+          "badly_wrong": 0.081597,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.743711,
+            0.906529
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.109689,
+            0.390123
+          ],
+          "badly_wrong": 0.100694,
+          "load_read": -6.129347,
+          "load_true": 0.0,
+          "corr": [
+            0.595776,
+            0.891326
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.108329,
+            0.411444
+          ],
+          "badly_wrong": 0.121528,
+          "load_read": 0.271068,
+          "load_true": 0.0,
+          "corr": [
+            0.715299,
+            0.890499
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.106561,
+            0.300537
+          ],
+          "badly_wrong": 0.104167,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.659548,
+            0.906937
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.112135,
+            0.382792
+          ],
+          "badly_wrong": 0.104167,
+          "load_read": -5.560051,
+          "load_true": 1.557443,
+          "corr": [
+            0.602136,
+            0.899701
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.108334,
+            0.402809
+          ],
+          "badly_wrong": 0.125,
+          "load_read": 0.894817,
+          "load_true": 1.557443,
+          "corr": [
+            0.689337,
+            0.900083
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": true,
+        "rl2": true,
+        "rl3": false
+      }
+    },
+    "11083": {
+      "nothing": {
+        "readings": 4,
+        "first": {
+          "rmse": [
+            0.081966,
+            0.099075
+          ],
+          "badly_wrong": 0.0625,
+          "load_read": 0.0,
+          "load_true": 0.0
+        },
+        "everyday": {
+          "rmse": [
+            0.156479,
+            0.09302
+          ],
+          "badly_wrong": 0.1875,
+          "load_read": -8.3686,
+          "load_true": 0.0
+        },
+        "repaired": {
+          "rmse": [
+            0.067824,
+            0.083425
+          ],
+          "badly_wrong": 0.03125,
+          "load_read": -1.21745,
+          "load_true": 0.0
+        }
+      },
+      "load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.113644,
+            0.105876
+          ],
+          "badly_wrong": 0.104167,
+          "load_read": 0.0,
+          "load_true": 1.557443
+        },
+        "everyday": {
+          "rmse": [
+            0.160569,
+            0.094101
+          ],
+          "badly_wrong": 0.213542,
+          "load_read": -7.726267,
+          "load_true": 1.557443
+        },
+        "repaired": {
+          "rmse": [
+            0.073794,
+            0.084722
+          ],
+          "badly_wrong": 0.024306,
+          "load_read": -0.594746,
+          "load_true": 1.557443
+        }
+      },
+      "wear": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.097591,
+            0.267033
+          ],
+          "badly_wrong": 0.109375,
+          "load_read": 0.0,
+          "load_true": 0.0,
+          "corr": [
+            0.747621,
+            0.933324
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.1262,
+            0.382673
+          ],
+          "badly_wrong": 0.114583,
+          "load_read": -8.466356,
+          "load_true": 0.0,
+          "corr": [
+            0.691166,
+            0.910226
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.105984,
+            0.403139
+          ],
+          "badly_wrong": 0.121528,
+          "load_read": -1.143513,
+          "load_true": 0.0,
+          "corr": [
+            0.648332,
+            0.904084
+          ]
+        }
+      },
+      "wear and load": {
+        "readings": 72,
+        "first": {
+          "rmse": [
+            0.115479,
+            0.286787
+          ],
+          "badly_wrong": 0.125,
+          "load_read": 0.0,
+          "load_true": 1.557443,
+          "corr": [
+            0.624573,
+            0.915903
+          ]
+        },
+        "everyday": {
+          "rmse": [
+            0.129061,
+            0.382998
+          ],
+          "badly_wrong": 0.144097,
+          "load_read": -7.644,
+          "load_true": 1.557443,
+          "corr": [
+            0.669837,
+            0.903376
+          ]
+        },
+        "repaired": {
+          "rmse": [
+            0.10577,
+            0.404778
+          ],
+          "badly_wrong": 0.130208,
+          "load_read": -0.456935,
+          "load_true": 1.557443,
+          "corr": [
+            0.644569,
+            0.896828
+          ]
+        }
+      },
+      "verdicts": {
+        "rl1": true,
+        "rl2": true,
+        "rl3": false
+      }
+    }
+  }
+}

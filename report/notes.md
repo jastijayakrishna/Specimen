@@ -848,3 +848,35 @@ With wear and a load added, the repaired reader is still no better than the firs
 - **RL3, it is worth having:** with wear and load added, fewer of its hip and knee readings are badly wrong than of the first reader's.
 
 **Expected:** RL1 met; RL2 open, one practice robot missed it on loss (0.48); RL3 missed, as on both practice robots. If RL3 is missed, the README will say that the better reader of Stage EL is better in simulation only.
+
+## Stage RL results (`results/real-g1-loads.json`, "registered"; read once, 2026-12-29): all three goals missed
+
+Robot 10871, 43 later checks as recorded, 72 with something added to each of the other cases. Hips and knees; loss / friction.
+
+| | First reader | Everyday reader | Repaired |
+|---|---|---|---|
+| Nothing added: false wear | 0.09 / 0.10 | 0.23 / 0.14 | 0.10 / 0.16 |
+| Nothing added: load read | – | −8.5 kg | +0.9 kg |
+| Wear and load: correlation with what was added | 0.23 / 0.46 | 0.18 / 0.31 | 0.17 / 0.28 |
+| Wear and load: readings badly wrong | 8.3% | 43.4% | 12.7% |
+
+- **RL1 missed**, on friction by little (0.16, at most 0.15 allowed).
+- **RL2 missed** (0.17 and 0.28; 0.5 and 0.8 were needed). The first reader misses these lines too.
+- **RL3 missed:** 12.7% badly wrong against the first reader's 8.3%.
+
+**The cause of the low correlations: sensor glitches, and a flaw in this test.** In a few samples the measured accelerations jump, and the motion seems to need up to 4,791 N m from joints whose motors give at most 139. The load added by calculation is multiplied by the same jump, so the motors were taken to have been asked for torques that no motor was ever asked for. Two of the 72 readings with a load are off by 4 and 6 because of it.
+
+**Repair, after the test robot was seen (exploratory; "possible only").** Samples whose motion needs more than some motor's peak torque are left out; this needs no knowledge of wear. It drops 1.0% of the test robot's samples (539 of 54,892) and 3.4% and 1.8% of the practice robots'. Not all of them need be glitches: the model or the contact point can be wrong too. Same table:
+
+| | First reader | Everyday reader | Repaired |
+|---|---|---|---|
+| Nothing added: false wear | 0.07 / 0.09 | 0.21 / 0.09 | 0.06 / 0.12 |
+| Nothing added: load read | – | −7.9 kg | +1.4 kg |
+| Wear and load: correlation with what was added | 0.67 / 0.93 | 0.52 / 0.96 | 0.76 / 0.92 |
+| Wear and load: readings badly wrong | 6.2% | 40.3% | 9.0% |
+
+RL1 and RL2 would then be met on all three robots, and RL3 still missed on all three.
+
+**What it means.** On real signals the simple first reader is the one to use. The everyday reader as it is in Stage EL would do harm: it takes the maker's wrong body model for 7 to 9 kg that are not there. With the load fitted in the first reading too that is cured, but it then reads friction worse than the first reader (off by 0.33 against 0.21, wear and load added). It cannot weigh a light load either: where 1.6 kg was added on average, it read 0.5 to 0.7 kg more than without. In simulation the same reader was badly wrong in under 1% of the readings, probably because the simulated robots differ from the maker's model by less than a real one does. **A reader that wins in simulation has not won.**
+
+**Not taken further.** The rule against glitches should be used from now on. A better body model of the robot at hand would attack the cause itself; it needs a robot.

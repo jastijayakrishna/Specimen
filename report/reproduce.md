@@ -27,7 +27,7 @@ uv run --no-sync python -m pytest -m slow              # robots of every headlin
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke`.
 
-The README's charts and video rebuild from the same saved trials: `python report/rebuild_ageing_figures.py` and `python report/render_video.py` (the video simulates its three runs again and needs the `physx` group). The paper is typeset with typst 0.15 and reads its tables from `results/`: `typst compile --root . report/paper.typ`.
+The charts and the video rebuild from the same saved trials: `python report/rebuild_ageing_figures.py` and `python report/render_video.py` (the video simulates its three runs again and needs the `physx` group). The paper is typeset with typst 0.15 and reads its tables from `results/`: `typst compile --root . report/paper.typ`.
 
 ## Run the experiments again
 
@@ -37,6 +37,7 @@ All of them run from a clean clone with the `physx` group. Each saves as it goes
 |---|---|---|
 | `python -m robot.ageing` | AG: robots that wear out and correct for it | a few hours |
 | `python -m robot.real_g1` | RG, RG2, RG3: the reader on recordings of real G1s, and simulated robots that correct from it (needs the data below) | under an hour |
+| `python -m robot.real_g1_loads` | RL: the everyday reader on the same recordings, with a load added; nothing is simulated | about a minute |
 | `python -m robot.ageing_worlds` | AH: six ways of wearing; with `--capped`, AH2: a limit on the correction | a few hours |
 | `python -m robot.ageing_motors` | RM: the same with realistic motors | about 3 hours |
 | `python -m robot.ageing_everyday` | EL: everyday life: loads, old readings, weak and strong pushes | about 3 hours |
@@ -47,7 +48,7 @@ All of them run from a clean clone with the `physx` group. Each saves as it goes
 | `python -m robot.repeated` | TR: the untold controller of TL trained once more, from another random start (needs TL's trials, which are in the repository) | about 7 hours |
 | `python -m robot.gearbox --data path/to/ME-AD` | GB: a real robot arm whose gearbox failed (needs the CSV files of [ME-AD](https://zenodo.org/records/20817531), CC BY-SA 4.0) | a few minutes |
 
-`robot.real_g1` reads the recordings of three real G1s (843 MB, CC BY 4.0, Qiu et al., arXiv 2610.25988) and MuJoCo Menagerie's G1, each pinned to one commit:
+`robot.real_g1` and `robot.real_g1_loads` read the recordings of three real G1s (843 MB, CC BY 4.0, Qiu et al., arXiv 2610.25988) and MuJoCo Menagerie's G1, each pinned to one commit:
 
 ```bash
 uvx --from huggingface_hub hf download Open-IO/humanoid-g1-odometry --repo-type dataset --revision db621c57833e08a812b2ec8491aa0ca81f0ecb33 --local-dir data/real-g1

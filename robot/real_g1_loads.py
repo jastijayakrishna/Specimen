@@ -2,7 +2,7 @@
 
 Wear and a load on the torso are added to the recorded signals by calculation, as wear is in Stage RG. Nothing is simulated.
 
-    python -m robot.real_g1_loads --workers 7        (recordings and robot model: report/reproduce.md)
+    python -m robot.real_g1_loads --workers 14        (recordings and robot model: report/reproduce.md)
 """
 
 import argparse
@@ -24,6 +24,7 @@ from robot.stats import at_least
 OUT, TRIALS = RESULTS / "real-g1-loads.json", RESULTS / "real-g1-loads-trials.json.gz"
 READERS = ("first", "everyday", "repaired")         # Stage AG's; Stage EL's; the same with the load fitted in the first reading too
 CASES = ("nothing", "load", "wear", "wear and load")
+PASSES = ("registered", "possible only")             # as fixed before the test; and, found afterwards, without samples that no motor could have made
 KNOWN = len(ev.POINTS)                              # the reader's own load columns come first, then the places where a load is really put
 PLACES = np.random.default_rng(5).uniform(*ev.PLACE, (8, 3))
 
@@ -92,18 +93,24 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def main(workers: int, robots: list[str]) -> None:
-    torque, bodies, trials = np.array(simulated.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]["bodies"], {}
+def possible(clip: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """The recording without the samples whose motion needed more torque than some motor can give: there a sensor or the model was wrong. Added after the test."""
+    fine = np.all(np.abs(clip["needed"]) <= rg.body()[0].jnt_actfrcrange[1 : rg.N + 1, 1], axis=1)
+    return clip | {k: clip[k][fine] for k in ("at", "needed", "stance")} | {"load": clip["load"][:, fine]}
+
+
+def main(workers: int) -> None:
+    torque, bodies = np.array(simulated.quiet_torques("g1")), read_trials(ag.TRIALS)["g1"]["bodies"]
     with ProcessPoolExecutor(workers, initializer=start_worker) as pool:
-        for robot in robots:
-            clips = list(pool.map(partial(rg.recorded, points=points()), sorted(p for p in rg.LOGS.glob(f"{rg.WALKING[robot]}*") if p.is_dir())))
-            trials[robot] = tried([x for x in clips if rg.lag(x) <= rg.LATE], torque, bodies)
+        of = {robot: pool.map(partial(rg.recorded, points=points()), sorted(p for p in rg.LOGS.glob(f"{start}*") if p.is_dir())) for robot, start in rg.WALKING.items()}
+        in_step = {robot: [x for x in clips if rg.lag(x) <= rg.LATE] for robot, clips in of.items()}
+        runs = {(pas, robot): pool.submit(tried, clips if pas == "registered" else [possible(x) for x in clips], torque, bodies) for robot, clips in in_step.items() for pas in PASSES}
+        trials = {pas: {robot: runs[pas, robot].result() for robot in in_step} for pas in PASSES}
     write_trials(TRIALS, trials)
-    write_json(OUT, {robot: analysed(t) for robot, t in trials.items()})
+    write_json(OUT, {pas: {robot: analysed(t) for robot, t in of_robot.items()} for pas, of_robot in trials.items()})
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", type=int, default=7)
-    parser.add_argument("--robots", nargs="+", default=list(rg.WALKING))
-    main(**vars(parser.parse_args()))
+    parser.add_argument("--workers", type=int, default=14)
+    main(parser.parse_args().workers)
