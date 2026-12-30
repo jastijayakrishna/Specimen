@@ -74,7 +74,7 @@ Falls in the same 24 pushes
   worn, correcting itself     4
 ```
 
-This is the first robot the program makes, not a chosen one, and it does better than average: over the 24 G1s of the everyday test the falls went from 82% to 32%, with readings a quarter of a life old instead of fresh ones. `--seed 2` makes another robot, `--robot h1` the H1.
+This is the first robot the program makes, not a chosen one, and it does better than average: over the 24 G1s of the everyday test the falls went from 82% to 32%, with readings a quarter of a life old instead of fresh ones. `--seed 2` makes another robot, `--robot h1` the H1. These numbers are from Windows; on Linux some digits differ a little, and the corrected robot falls 5 times.
 
 ## What it cannot do yet
 

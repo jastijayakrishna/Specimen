@@ -889,4 +889,18 @@ RL1 and RL2 would then be met on all three robots, and RL3 still missed on all t
 
 `python -m robot.demo` shows one robot of the everyday test with seeds that no experiment uses (from 950,000,000). It is no experiment and has no goals.
 
-Its first version read the robot once when new and once at the design life. An H1's right knee with 38.5 N m of added friction then read 5.2. The cause is the reader's hold on its last reading (`TRUST` in `ageing_everyday.py`: as much as 100 samples for lost strength, 4 for friction), together with a nearly stuck joint, which gives few samples. On five H1s and two G1s, the single check missed more than half of a badly worn joint's friction on five; with the experiments' check at every quarter of the life and the correction in between, that knee read 35. One H1 knee with 55 N m still read 21. No result changes, since every experiment checks at every quarter. The demonstration now does so too, and the limit is in `results.md`.
+Its first version read the robot once when new and once at the design life. An H1's right knee with 38.5 N m of added friction then read 5.2. On seven robots (H1 seeds 1 to 5, G1 seeds 1 and 2) the single check missed about half or more of the friction of the most worn joint, in N m, on five. The seed was never changed, but the way of reading was, after its output had been seen: the falls of the corrected robot went from 7 to 4 of 24 (G1) and from 19 to 5 (H1).
+
+**The cause, measured on the two stiffest knees** (true friction 38.5 and 55.4 N m):
+
+| How the robot was read | Seed 1 | Seed 2 |
+|---|---|---|
+| Single check | 5.2 | 0.6 |
+| Single check, almost no hold on the last reading (`TRUST` 0.01) | 9.8 | 7.3 |
+| Check at every quarter, never corrected | 18.2 | 7.1 |
+| Single check, walking with the correction for its true wear | 36.3 | 41.8 |
+| Check at every quarter, corrected in between, as in the experiments | 35.2 | 20.9 |
+
+What helps most is the correction: a nearly stuck joint hardly moves, so it can hardly be read until it is helped. The hold on the last reading is the smaller part here. A first draft of this entry had it the other way round; the review found that.
+
+**Does it change a result?** Every simulated experiment with this reader checks at every quarter and corrects in between. Stage RL read real signals once from new, so there the hold could have cost the reader its win. It did not: with almost no hold it is wrong more often, not less (with wear and a load added and impossible samples left out: 12.2% of the test robot's joints instead of 9.0%, against 6.2% for the first reader; worse on the other two robots too), and RL3 stays missed.

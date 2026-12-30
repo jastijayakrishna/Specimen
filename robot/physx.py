@@ -10,7 +10,7 @@ import mujoco
 import numpy as np
 
 with warnings.catch_warnings():                 # it warns about a package that is not needed here
-    warnings.simplefilter("ignore")
+    warnings.filterwarnings("ignore", message="pinnochio")
     import sapien
     from sapien import physx
 
