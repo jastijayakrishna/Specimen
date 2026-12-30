@@ -17,6 +17,7 @@ from robot import (
     ageing_worlds,
     gearbox,
     informed,
+    layer,
     real_g1,
     real_g1_loads,
     repeated,
@@ -401,3 +402,27 @@ def test_the_everyday_reader_on_a_real_robot_is_quoted_right() -> None:
     more = [x[a]["repaired"]["load_read"] - x[b]["repaired"]["load_read"] for x in saved["possible only"].values() for a, b in (("load", "nothing"), ("wear and load", "wear"))]
     assert f"it read {min(more):.1f} to {max(more):.1f} kg more" in results
     assert "off by {1:.2f} against {0:.2f}".format(*(after["wear and load"][r]["rmse"][1] for r in ("first", "repaired"))) in results
+
+
+def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers() -> None:
+    r, readme, notes = read_json(layer.OUT), text(ROOT / "README.md"), text(ROOT / "report" / "notes.md")
+    c, age, me = r["comparisons"], r["falls by age"], "self, stiffer"
+    count = lambda arm, kinds=("even", "two"), ages=slice(1, None): sum(sum(age[k][arm][ages]) for k in kinds)  # noqa: E731
+    shown = ("none", "stiffest", "one for all", "average", me, "true, stiffer")
+    for falls in [*c["UL2"].values(), {a: count(a) for a in shown}]:
+        assert "| " + " | ".join(f"{falls[a]:d}" for a in shown) + " |" in readme
+    low, high = (pc(x) for x in c["UL1"]["interval"])
+    every, early = slice(None), slice(0, 2)
+    unitree, deep = c["UL2"]["Unitree"], c["UL2"]["DeepMind"]
+    for quote in (f"removed {pc(c['UL1']['value'])}% of the falls (95% interval {low} to {high})",
+                  f"{count(me, ages=every)} falls against {count('one for all', ages=every)} in {8 * r['walks per number']:,} walks",
+                  f"({count(me, ['two'])} against {count('average', ['two'])})", f"({count(me, ['even'])} falls against {count('average', ['even'])})",
+                  f"{count(me, ages=slice(0, 1))} falls with it and {count('none', ages=slice(0, 1))} without", f"({unitree['self']} falls against {unitree[me]})",
+                  f"fell in {r['falls in check walks']['DeepMind']} of their 448 check walks", f"ran {pc(r['heat over no correction, worn'][me] - 1)}% hotter"):
+        assert quote in readme, quote
+    for quote in (f"fell {count('none'):,} times in 4,608 walks with no correction and {count(me)} times", f"{count(me)} against {count('stiffest')} for stiffest",
+                  f"from {count('none'):,} to {count('stiffer')}; the reading alone to {count('self')}; both to {count(me)}; the true wear, told, to {count('true, stiffer')}",
+                  f"in {sum(r['falls in check walks'].values())} of their 3,584 check walks", f"{count(me, ages=early)} falls against {count('one for all', ages=early)} for one for all",
+                  f"at one design life {count(me, ages=slice(2, 3))} against {count('one for all', ages=slice(2, 3))}, at one and a half {count(me, ages=slice(3, 4))} against {count('one for all', ages=slice(3, 4))}",
+                  f"({deep['stiffest']} against {deep[me]})"):
+        assert quote in notes, quote

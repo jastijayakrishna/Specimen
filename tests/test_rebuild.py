@@ -14,8 +14,10 @@ from robot import (
     ageing_rivals,
     ageing_stronger,
     ageing_worlds,
+    brains,
     gearbox,
     informed,
+    layer,
     real_g1,
     real_g1_loads,
     repeated,
@@ -113,3 +115,15 @@ def test_stage_ah() -> None:
     assert same(ageing_worlds.verdicts({r: saved[r] for r in ageing_worlds.BASE}), saved["verdicts"])
     capped = read_json(ageing_worlds.OUT2)
     assert same({robot: ageing_worlds.analysed_capped(t) for robot, t in read_trials(ageing_worlds.TRIALS2).items()}, capped)
+
+
+def test_stage_ul() -> None:
+    assert same(layer.analysed(read_trials(layer.TRIALS)), read_json(layer.OUT))
+
+
+def test_stage_ul_does_not_rest_on_one_controller(monkeypatch: pytest.MonkeyPatch) -> None:
+    trials, every = read_trials(layer.TRIALS), dict(brains.BRAINS)
+    for out in every:
+        monkeypatch.setattr(brains, "BRAINS", {n: b for n, b in every.items() if n != out})
+        met = layer.analysed([t for t in trials if t["task"][0] != out])["met"]
+        assert met["UL3"] and met["UL4"] and met["UL6"], out

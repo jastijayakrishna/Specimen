@@ -931,3 +931,16 @@ What helps most is the correction: a nearly stuck joint hardly moves, so it can 
 **Expected.** UL1, UL3, UL5 and UL6 met. UL2 is the least sure: under the Booster's two controllers practice showed small gains. UL4 met, but not by much (practice: 23 falls of 640, 2 to 50). DeepMind's walk hardly uses the ankle motors, so their strength is read badly, and robots will fall in their check walks there.
 
 **What it cannot show.** No loose gears, realistic motors, unknown loads or heat, which the everyday test (Stage EL) had. The two kinds of wear are chosen, not measured. The reader is given the maker's exact model apart from each robot's own masses. ReTone (arXiv 2612.38709), which is trained for each controller and robot, is not compared.
+
+**Result, 2026-12-31, run once.** All six goals met.
+
+- **UL1 met.** Worn robots fell 1,071 times in 4,608 walks with no correction and 318 times with the method: 70% fewer (67 to 74).
+- **UL2 met.** Fewer falls under each of the eight controllers, from 63 against 6 (Amazon's first on the G1) to 94 against 72 (FALCON).
+- **UL3 met.** 373 falls against 522 for *one for all* in 6,144 walks: 2.4 fewer per 100 walks (1.7 to 3.2).
+- **UL4 met.** With two bad joints 175 against 244 for *average* in 2,304 walks: 3.0 fewer per 100 (1.6 to 4.6).
+- **UL5 met.** New robots fell 55 times with it and 55 without; upper end of the interval 0.8 per 100.
+- **UL6 met.** 318 against 518 for *stiffest*: 4.3 fewer per 100 (3.5 to 5.3).
+
+**Without a goal.** Even wear: 143 against 165 for *average*, not a clear difference (-0.1 to 2.2 per 100). The gains alone take falls from 1,071 to 579; the reading alone to 466; both to 318; the true wear, told, to 245. The worn motors ran 27% hotter than with no correction, and 23% with *stiffest*. The robots fell in 157 of their 3,584 check walks, 126 of them under DeepMind's controller; those falls are part of a real life and are not in the counts above. Strength was read there at a correlation of only 0.27, against 0.72 to 0.92 elsewhere.
+
+**Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. Up to half a design life the reading is no better than either average (new and half-worn robots: 107 falls against 99 for *one for all*); at one design life 77 against 111, at one and a half 189 against 312. Under DeepMind's controller *stiffest* fell less than the method (87 against 98), and under Unitree's the reading alone did (44 against 75), so one stiffness does not suit every controller. Eight of the 512 lives, one per controller, were run again and came out identical.
