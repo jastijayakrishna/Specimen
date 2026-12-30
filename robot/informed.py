@@ -223,17 +223,14 @@ def told(arm: str, lives: list[Any], fleet: list[Any], c: int, age: float, share
 
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(b: str, ages: slice, a: str = "own") -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()},
-                           "own_minus": {arm: gap(arm, worn) for arm in ARMS if arm != "own"}, "own_minus_today_new": gap("today", new), "untold_minus_today": gap("today", worn, "untold"),
+                           "own_minus": {arm: gap("own", arm) for arm in ARMS if arm != "own"}, "own_minus_today_new": gap("own", "today", ag.NEW), "untold_minus_today": gap("untold", "today"),
                            "hottest_motor": {arm: round(float(np.median(sc.hottest(t, arm))), 4) for arm in t["lives"]},
                            "walks_fell": {arm: np.sum([[x["fell"] for x in life] for life in lives], 0).tolist() for arm, lives in t["lives"].items()},
-                           "quiet_walks": {k: {"fell": int(sum(x["fell"] for x in v)), "error": round(float(np.mean([x["error"] for x in v])), 4)} for k, v in t["walks"].items()},
-                           "training": {k: {"kept": b["iteration"], "validation": [[h["iteration"], h["validation"], h["falls"]] for h in b["history"] if "validation" in h]} for k, b in t["brains"].items()}}
+                           "quiet_walks": {k: wr.strolls(v) for k, v in t["walks"].items()},
+                           "training": {k: wr.course(b["iteration"], b["history"]) for k, b in t["brains"].items()}}
     high = {arm: x["ci95_with_pushes"][1] for arm, x in out["own_minus"].items()}
     out["verdicts"] = {"tl1": out["untold_minus_today"]["ci95_with_pushes"][1] < 0, "tl2": high["untold"] < 0, "tl3": max(high["average"], high["untold average"]) < 0, "tl4": high["wrong leg"] < 0,
                        "tl5": high["today"] < 0, "tl6": bool(at_least(0.05, out["own_minus_today_new"]["value"])), "tl7": out["hottest_motor"]["own"] <= out["hottest_motor"]["today"]}

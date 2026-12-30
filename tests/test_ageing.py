@@ -80,6 +80,9 @@ def test_a_moving_joint_is_helped_the_way_it_moves_by_part_of_its_friction_over_
     data = SimpleNamespace(ctrl=np.array([1.0, 1.0]), qvel=np.r_[np.zeros(6), 5.0, -5.0], time=0.0)
     ag.Correction((0.5, 0.5), (4.0, 4.0))(SimpleNamespace(data=data, legs=2, torque_limit=limit, model=SimpleNamespace(opt=SimpleNamespace(timestep=0.002))))
     assert np.allclose(data.ctrl, [(1 + 0.7 * 4) / 0.5, (1 - 0.7 * 4) / 0.5])
+    data.ctrl[:] = 1.0
+    ag.Correction((-0.5, -0.5), (-4.0, -4.0))(SimpleNamespace(data=data, legs=2, torque_limit=limit, model=SimpleNamespace(opt=SimpleNamespace(timestep=0.002))))
+    assert data.ctrl.tolist() == [1.0, 1.0]                                      # a reading below zero corrects nothing
 
 
 def test_the_own_arm_is_told_the_reading_and_the_perfect_arm_the_truth() -> None:

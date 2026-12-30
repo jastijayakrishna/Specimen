@@ -140,6 +140,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})
     for name, draw in (("everyday", everyday), ("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
         draw().savefig(args.output / f"{name}.png", dpi=200, facecolor="white")

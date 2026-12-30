@@ -28,14 +28,11 @@ def hottest(t: dict[str, Any], arm: str) -> np.ndarray:
 
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r["stronger"][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()}, "share": t["share"],
-                           "removed": {arm: interval(ag.removed(arm)) for arm in ARMS[1:]}, "stronger_minus_reflex_new": gap("reflex", new)}
-    out |= {f"stronger_minus_{b}": gap(b, worn) for b in ARMS if b != "stronger"}
+                           "removed": {arm: interval(ag.removed(arm)) for arm in ARMS[1:]}, "stronger_minus_reflex_new": gap("stronger", "reflex", ag.NEW)}
+    out |= {f"stronger_minus_{b}": gap("stronger", b) for b in ARMS if b != "stronger"}
     out["walks_fell"] = {arm: np.sum([[x["fell"] for x in life] for life in lives], 0).tolist() for arm, lives in t["lives"].items()}
     out["hottest_motor"] = {arm: round(float(np.median(hottest(t, arm))), 4) for arm in t["lives"]}
     high = {b: out[f"stronger_minus_{b}"]["ci95_with_pushes"][1] for b in ARMS if b != "stronger"}

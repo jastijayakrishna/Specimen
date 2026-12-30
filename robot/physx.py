@@ -86,8 +86,6 @@ class PhysX:
                 joint.armature, joint.friction = np.array([m.dof_armature[dof]], np.float32), 0.0
                 joint.set_drive_velocity_target(0.0)
             self.links.append(link)
-            if parent:
-                self.hold(b, m.dof_frictionloss[int(m.body_dofadr[b])])
         for link in self.links[1:]:
             entity = sapien.Entity()
             entity.add_component(link)
@@ -103,30 +101,28 @@ class PhysX:
         self.robot.set_root_angular_velocity((rotation(d.qpos[3:7]) @ d.qvel[3:6]).astype(np.float32))
         self.robot.set_root_linear_velocity(d.qvel[:3].astype(np.float32))
         self.limit, self.gain, self.damping, self.com = m.jnt_actfrcrange[1:].T.copy(), m.actuator_gainprm[:, 0].copy(), m.dof_damping[6:].copy(), m.body_ipos[1].copy()
-        self.gap = {j: [0.0, 0.0] for j in self.walker.play}                                      # each worn gear's motor: angle and speed inside its play
+        self.armature, self.gap = m.dof_armature[6:].tolist(), {j: (0.0, 0.0) for j in self.walker.play}      # each worn gear's motor: angle and speed inside its play
+        self.joints = [self.links[b].joint for b in m.jnt_bodyid[1:]]
+        self.brake(m, m.dof_frictionloss[6:])
 
     def delivered(self, m: Any, torque: np.ndarray) -> np.ndarray:
         """The torque that reaches the joints: with gear play, none while the motor crosses the play after its torque reverses."""
-        out = torque.copy()
+        out, dt = torque.tolist(), m.opt.timestep
         for j, width in self.walker.play.items():
-            angle, speed = self.gap[j]
-            if angle * np.sign(torque[j]) >= width:
+            (angle, speed), pull = self.gap[j], out[j]
+            if (angle if pull > 0 else -angle if pull < 0 else 0.0) >= width:
                 speed = 0.0
             else:
                 out[j] = 0.0
-                speed += torque[j] / m.dof_armature[6 + j] * m.opt.timestep
-                angle = float(np.clip(angle + speed * m.opt.timestep, -width, width))
-            self.gap[j] = [angle, speed]
-        return out
+                speed += pull / self.armature[j] * dt
+                angle = min(max(angle + speed * dt, -width), width)
+            self.gap[j] = angle, speed
+        return np.array(out)
 
-    def hold(self, body: int, friction: float) -> None:
-        """Set the dry friction of the joint that carries a body: a brake with a torque limit."""
-        self.links[body].joint.set_drive_property(0.0, STICK, float(friction), "force")
-
-    def brake(self, m: Any, friction: np.ndarray) -> None:
-        """Set the dry friction of the first joints."""
-        for j, f in enumerate(friction):
-            self.hold(int(m.jnt_bodyid[1 + j]), f)
+    def brake(self, _: Any, friction: np.ndarray) -> None:
+        """Set the dry friction of the first joints: a brake with a torque limit."""
+        for joint, limit in zip(self.joints, friction.tolist(), strict=False):
+            joint.set_drive_property(0.0, STICK, limit, "force")
 
     def advance(self, m: Any, d: Any) -> None:
         if d.time == 0:

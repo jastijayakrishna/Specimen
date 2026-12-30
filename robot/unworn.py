@@ -31,21 +31,18 @@ def networks(weights: np.ndarray, gyro: float) -> dict[str, wr.Brain | None]:
 
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     def both(r: Any, p: Any, ages: slice) -> Any:
         return ((r["first"][p] + r["second"][p]) / 2 - r["unworn"][p])[:, ages].mean()
 
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()},
-                           "unworn_minus_today": gap("unworn", "today", worn), "unworn_minus_today_new": gap("unworn", "today", new),
-                           "second_minus_unworn": gap("second", "unworn", worn), "first_minus_unworn": gap("first", "unworn", worn),
-                           "both_minus_unworn": interval(lambda r, p: both(r, p, worn)), "both_minus_unworn_new": interval(lambda r, p: both(r, p, new)),
-                           "added_by_wear": interval(lambda r, p: both(r, p, worn) - both(r, p, new)),
-                           "quiet_walks": {"fell": int(sum(x["fell"] for x in t["walks"])), "error": round(float(np.mean([x["error"] for x in t["walks"]])), 4)},
-                           "training": {"kept": t["brain"]["iteration"], "validation": [[h["iteration"], h["validation"], h["falls"]] for h in t["brain"]["history"] if "validation" in h]}}
+                           "unworn_minus_today": gap("unworn", "today"), "unworn_minus_today_new": gap("unworn", "today", ag.NEW),
+                           "second_minus_unworn": gap("second", "unworn"), "first_minus_unworn": gap("first", "unworn"),
+                           "both_minus_unworn": interval(lambda r, p: both(r, p, ag.WORN)), "both_minus_unworn_new": interval(lambda r, p: both(r, p, ag.NEW)),
+                           "added_by_wear": interval(lambda r, p: both(r, p, ag.WORN) - both(r, p, ag.NEW)),
+                           "quiet_walks": wr.strolls(t["walks"]),
+                           "training": wr.course(t["brain"]["iteration"], t["brain"]["history"])}
     low, high = out["both_minus_unworn"]["ci95_with_pushes"]
     out["verdicts"] = {"nw1": out["unworn_minus_today"]["ci95_with_pushes"][1] < 0,
                        "nw2": max(out[f"{arm}_minus_unworn"]["ci95_with_pushes"][1] for arm in ("first", "second")) < 0, "nw3": out["added_by_wear"]["ci95_with_pushes"][1] < 0}

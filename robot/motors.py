@@ -13,6 +13,11 @@ LINE = {"g1": ([22.63, 14.5, 22.63, 14.5, 30.86, 30.86], [35.52, 22.7, 35.52, 22
         "h1": ([14.0, 14.0, 14.0, 8.8, 4.95], [25.6, 25.6, 25.6, 16.0, 9.0], [150, 150, 150, 240, 40], [182.8, 182.8, 182.8, 292.5, 40])}
 
 
+def within(x: Any, low: Any, high: Any) -> Any:
+    """np.clip, several times as fast on the few numbers of a physics step."""
+    return np.minimum(np.maximum(x, low), high)
+
+
 class Motors:
     """Takes the place of the PhysX robot's step function."""
 
@@ -20,7 +25,7 @@ class Motors:
         """quiet: each joint's mean |torque| in quiet walking, at which its friction is as large as the model says."""
         self.engine, self.quiet = engine, np.array(quiet)
         full, none, self.drive, self.brake = (np.tile(x, 2) for x in LINE[robot])
-        self.full, self.none = full * BATTERY, none * BATTERY
+        self.none, self.fading = none * BATTERY, none * BATTERY - full * BATTERY
 
     def __call__(self, m: Any, d: Any) -> None:
         n = len(self.quiet)
@@ -32,7 +37,8 @@ class Motors:
             friction = friction * (1 + (STICKS - 1) * np.exp(-((speed / REST) ** 2)))
             self.engine.brake(m, friction)
         self.torque = self.torque + (asked - self.torque) * (1 - np.exp(-2 * np.pi * BAND * m.opt.timestep))
-        most = self.drive * np.clip((self.none - np.abs(speed)) / (self.none - self.full), 0, 1)
-        d.ctrl[:n] = np.where(self.torque * speed > 0, np.clip(self.torque, -most, most), np.clip(self.torque, -self.brake, self.brake))
+        most = self.drive * within((self.none - np.abs(speed)) / self.fading, 0, 1)
+        most = np.where(self.torque * speed > 0, most, self.brake)
+        d.ctrl[:n] = within(self.torque, -most, most)
         self.engine.advance(m, d)
         d.ctrl[:n] = asked                          # the robot knows what it asked for, not what it got

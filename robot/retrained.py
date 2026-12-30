@@ -224,7 +224,7 @@ def train(robot: str, torque: list[float], workers: int, folder: Path, learner: 
     history: list[dict[str, Any]] = []
     best = {"iteration": -1, "weights": start.tolist()}
     if state.is_file():
-        saved = torch.load(state, weights_only=False)
+        saved = torch.load(state, weights_only=True)
         if saved.get("plan") != plan:
             raise ValueError(f"{state} was trained with other settings: move it away to train again")
         learner.net.load_state_dict(saved["net"])
@@ -281,6 +281,16 @@ def calibrated(walks: list[dict[str, float]]) -> float:
     return float(np.sort([x["peak"] for x in walks])[-ALARMS - 1])
 
 
+def strolls(walks: list[dict[str, float]]) -> dict[str, Any]:
+    """How many quiet walks fell, and their mean error in following the command."""
+    return {"fell": int(sum(x["fell"] for x in walks)), "error": round(float(np.mean([x["error"] for x in walks])), 4)}
+
+
+def course(kept: int, history: list[dict[str, Any]]) -> dict[str, Any]:
+    """The round whose network was kept, and every validation: round, score, falls."""
+    return {"kept": kept, "validation": [[h["iteration"], h["validation"], h["falls"]] for h in history if "validation" in h]}
+
+
 def lived(task: tuple[Any, ...]) -> dict[str, Any]:
     use(task[0], task[1])
     return ag.lived((task[0], *task[2:]))
@@ -295,19 +305,14 @@ def pushed(task: tuple[Any, ...]) -> list[int]:
 def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
     """The trained walker's falls beside Stage AG's on the same robots, ages and pushes, and the same in MuJoCo, where it was trained."""
     falls = {arm: aged["falls"][arm] for arm in ("reflex", "self")} | t["falls"]
-    out: dict[str, Any] = {"quiet_walks": {k: {"fell": int(sum(x["fell"] for x in v)), "error": round(float(np.mean([x["error"] for x in v])), 4)} for k, v in t["walks"].items()}, "gyro": t["gyro"],
-                           "training": {"kept": t["kept"], "validation": [[h["iteration"], h["validation"], h["falls"]] for h in t["history"] if "validation" in h]}}
+    out: dict[str, Any] = {"quiet_walks": {k: strolls(v) for k, v in t["walks"].items()}, "gyro": t["gyro"], "training": course(t["kept"], t["history"])}
     for name, f in (("physx", falls), ("mujoco", t["home"])):
         interval = ag.intervals(f, 6)
-
-        def gap(a: str, b: str, ages: slice, interval: Any = interval) -> dict[str, Any]:
-            return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
-        worn, new = slice(1, None), slice(0, 1)
+        gap = ag.gaps(interval)
         out[name] = {"fall_rate": {arm: np.mean(np.array(x, float), (0, 2)).round(6).tolist() for arm, x in f.items()}, "removed": {arm: interval(ag.removed(arm)) for arm in f if arm != "reflex"},
-                     "trained_minus_reflex": gap("trained", "reflex", worn), "self_minus_trained": gap("self", "trained", worn), "trained_minus_reflex_new": gap("trained", "reflex", new)}
+                     "trained_minus_reflex": gap("trained", "reflex"), "self_minus_trained": gap("self", "trained"), "trained_minus_reflex_new": gap("trained", "reflex", ag.NEW)}
         if "both" in f:
-            out[name] |= {"both_minus_trained": gap("both", "trained", worn), "both_minus_self": gap("both", "self", worn)}
+            out[name] |= {"both_minus_trained": gap("both", "trained"), "both_minus_self": gap("both", "self")}
     p = out["physx"]
     out["verdicts"] = {v: p[k]["ci95_with_pushes"][1] < 0 for v, k in (("wr1", "trained_minus_reflex"), ("wr2", "self_minus_trained"), ("wr3", "both_minus_trained"))}
     return out

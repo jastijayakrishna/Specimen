@@ -55,15 +55,11 @@ def analysed(t: dict[str, Any], aged: dict[str, Any]) -> dict[str, Any]:
     """The rivals' falls beside Stage AG's on the same robots, ages and pushes."""
     falls = {arm: aged["falls"][arm] for arm in ("reflex", "self", "fleet")} | t["falls"]
     interval = ag.intervals(falls)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
-    worn, new = slice(1, None), slice(0, 1)
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.mean(np.array(f, float), (0, 2)).round(4).tolist() for arm, f in falls.items()},
                            "removed": {arm: interval(ag.removed(arm)) for arm in t["falls"]},
-                           "self_minus": {arm: gap("self", arm, worn) for arm in t["falls"]}, "harm_when_new": {arm: gap(arm, "reflex", new) for arm in ("stiffer", "integral")},
-                           "other_minus_fleet": gap("other", "fleet", worn)}
+                           "self_minus": {arm: gap("self", arm) for arm in t["falls"]}, "harm_when_new": {arm: gap(arm, "reflex", ag.NEW) for arm in ("stiffer", "integral")},
+                           "other_minus_fleet": gap("other", "fleet")}
     return out | {"verdicts": {f"ar{i + 1}": out["self_minus"][arm]["ci95_with_pushes"][1] < 0 for i, arm in enumerate(("stiffer", "integral", "other"))}}
 
 

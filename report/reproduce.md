@@ -20,9 +20,9 @@ git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658ba
 ## Run the test suite
 
 ```bash
-uv run --no-sync python -m pytest                      # unit tests, and the saved results rebuilt from their trials
-uv run --no-sync python -m pytest -m "not slow"        # with the simulation tests, as CI runs it
-uv run --no-sync python -m pytest -m slow              # robots of every headline stage walked, read and pushed again: each must give its archived outcome exactly (about 10 minutes)
+uv run --no-sync python -m pytest                        # unit tests, and the saved results rebuilt from their trials
+uv run --no-sync python -m pytest -m "not slow" -n 8     # with the simulation tests, as CI runs them: half a minute in 8 processes
+uv run --no-sync python -m pytest -m slow -n 8           # robots of every headline stage walked, read and pushed again: each must give its archived outcome exactly (about 5 minutes)
 ```
 
 If Windows denies atomic renames in the default temp directory, add `--basetemp .pytest_cache/research-smoke`.

@@ -79,7 +79,6 @@ def unthrottled() -> None:
     which cores run the work, never its numbers."""
     if sys.platform == "win32":
         import ctypes
-        import warnings
 
         kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
         kernel.GetCurrentProcess.restype = ctypes.c_void_p   # a 64-bit handle; the default int cuts it to an invalid one

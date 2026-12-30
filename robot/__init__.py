@@ -1,1 +1,1 @@
-"""Is this robot still safe? Predicting a humanoid's hidden fall risk from its own quiet walking."""
+"""A humanoid that reads its own joint wear from ordinary walking, corrects it, and falls less."""

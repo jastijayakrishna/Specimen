@@ -1,5 +1,6 @@
 """The PhysX robot is the MuJoCo robot in another engine: same body, exact repeats, and faults that carry over."""
 
+from types import SimpleNamespace
 from typing import Any
 
 import mujoco
@@ -37,6 +38,23 @@ def test_every_fault_changes_the_walk_and_leaves_with_the_robot(fault: dict[str,
     healthy = walked("g1", rows=30)[1]
     assert not np.array_equal(healthy, walked("g1", fault, rows=30)[1])
     assert np.array_equal(healthy, walked("g1", rows=30)[1])
+
+
+def test_a_loose_gear_passes_no_torque_until_its_motor_has_crossed_the_play_either_way() -> None:
+    from robot.physx import PhysX
+    for way in (50.0, -50.0):
+        gear: Any = SimpleNamespace(walker=SimpleNamespace(play={0: 0.01}), armature=[1.0], gap={0: (0.0, 0.0)})
+        got = [PhysX.delivered(gear, SimpleNamespace(opt=SimpleNamespace(timestep=0.002)), np.array([t, 7.0])).tolist() for t in [way] * 20 + [-way] * 20]
+        lost = [t == 0 for t, _ in got]
+        assert lost == [True] * 10 + [False] * 10 + [True] * 14 + [False] * 6           # half the play from the middle, all of it after a reversal
+        assert got[19] == [way, 7.0] and got[39] == [-way, 7.0]
+
+
+def test_every_joint_gets_its_own_friction() -> None:
+    walker, _ = walked("g1", rows=1)
+    engine, friction = walker.advance.__self__, np.arange(1.0, 13.0)
+    engine.brake(walker.model, friction)
+    assert [engine.links[b].joint.force_limit for b in walker.model.jnt_bodyid[1:]] == friction.tolist()
 
 
 def test_damage_is_felt_after_another_robot_was_simulated_in_the_same_process() -> None:

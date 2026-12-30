@@ -38,7 +38,7 @@ def heat(task: tuple[str, int, int, dict[str, Any], list[float], Any]) -> list[f
 def analysed(t: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
     """`t`: this run's trials of one walker; `s`: Stage SC's."""
     interval = ag.intervals({arm: s["falls"][arm] for arm in ARMS} | {f"average {arm}": f for arm, f in t["falls"].items()})
-    gap = {arm: interval(lambda r, p, arm=arm: (r[arm][p][:, 1:] - r[f"average {arm}"][p][:, 1:]).mean()) for arm in ARMS}
+    gap = {arm: ag.gaps(interval)(arm, f"average {arm}") for arm in ARMS}
     return {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()}, "own_minus_average": gap,
             "hottest_motor": {arm: round(float(np.median((np.array(h) / np.array(s["torque"]) ** 2).max(1))), 4) for arm, h in t["heat"].items()},
             "verdicts": {goal: gap[arm]["ci95_with_pushes"][1] < 0 for goal, arm in (("sc7", "stronger"), ("sc8", "everyday"))}}

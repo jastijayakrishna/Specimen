@@ -12,7 +12,7 @@ in service.
 import argparse
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from typing import Any
 
 import numpy as np
@@ -37,10 +37,11 @@ WARMTH = {"strength": (0.95, 1.0), "friction": (0.8, 1.2)}       # what temperat
 FEED, SLOW, SPEED_NOISE = 0.7, 0.2, 0.02          # share of the added friction fed forward; rad/s below which its sign is blurred; the motors' speed noise
 WEAKEST = 0.3                                     # no motor is taken for weaker than this
 TURN, MOVING, STILL, HELD = 0.1, 0.3, 0.5, 0.95   # rad/s that counts as moving; mean direction above which a joint moves, below which it is still; quantile
+WORN, NEW = slice(1, None), slice(0, 1)           # the pushed ages at which a robot is worn, and new
 TRUST = 1.0                                       # how strongly a reading holds to the one before it, in samples of a joint at its quiet torque
 
 
-def unit(rng: np.random.Generator, robot: str, torque: list[float], seed: int) -> dict[str, Any]:
+def unit(rng: np.random.Generator, torque: list[float], seed: int) -> dict[str, Any]:
     """A new robot of its own: masses and inertias (drawn from `seed`), motor strengths, joint frictions, encoder zeros and the floor's grip."""
     n = len(torque)
     level, extra = rng.uniform(1 - UNIT["strength"], 1 + UNIT["strength"], n), rng.uniform(0, UNIT["friction"], n) * np.array(torque)
@@ -55,7 +56,7 @@ def unit(rng: np.random.Generator, robot: str, torque: list[float], seed: int) -
 def life(rng: np.random.Generator, robot: str, torque: list[float], seed: int) -> dict[str, Any]:
     """A new unit, and how much each of its joints wears by its design life: exponential, so most joints wear a little and a few a lot."""
     n = len(torque)
-    return {"unit": unit(rng, robot, torque, seed),
+    return {"unit": unit(rng, torque, seed),
             "wear": {k: np.minimum(rng.exponential(mean, n), most).round(5).tolist() for k, (mean, most) in WEAR.items()}}
 
 
@@ -101,14 +102,17 @@ class Correction:
         noise = speed_noise(w.legs)
         self.act(w, w.data.qvel[6 : 6 + w.legs] + noise[round(w.data.time / w.model.opt.timestep) % len(noise)])
 
+    @cached_property
+    def wear(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Lost strength and added friction, none below zero, and the strength that is left. Worked out once, not at every step."""
+        loss = np.maximum(self.loss, 0)
+        return loss, np.maximum(self.friction, 0), np.clip(1 - loss, WEAKEST, 1)
+
     def act(self, w: Any, speed: np.ndarray) -> None:
         """Change the torques asked, given the joints' speeds as felt."""
-        n = w.legs
-        u = w.data.ctrl[:n]
-        gain, friction = np.clip(1 - np.maximum(self.loss, 0), WEAKEST, 1), FEED * np.maximum(self.friction, 0)
-        push = friction * direction(speed, u, friction)
-        limit = w.torque_limit[1 : n + 1]
-        u[:] = np.clip((u + push) / gain, limit[:, 0], limit[:, 1])
+        u, limit, (_, added, left) = w.data.ctrl[: w.legs], w.torque_limit[1 : w.legs + 1], self.wear
+        friction = FEED * added
+        u[:] = motors.within((u + friction * direction(speed, u, friction)) / left, limit[:, 0], limit[:, 1])
 
 
 def felt(robot: str, condition: dict[str, Any], correction: Correction | None, seeds: list[int], torque: list[float], points: Any = ()) -> dict[str, Any]:
@@ -290,6 +294,11 @@ def intervals(falls: dict[str, Any], digits: int = 4) -> Any:
     return interval
 
 
+def gaps(interval: Any) -> Any:
+    """A function that gives how much more often one arm falls than another over some of the pushed ages, with the intervals of `interval`."""
+    return lambda a, b, ages=WORN: interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
+
+
 def removed(arm: str, base: str = "reflex") -> Any:
     """The share of the falls that wear adds to `base`, over the worn ages, that an arm takes away."""
     return lambda r, p: 1 - (r[arm][p][:, 1:].mean() - r[base][p, 0].mean()) / (r[base][p][:, 1:].mean() - r[base][p, 0].mean())
@@ -306,19 +315,15 @@ def analysed(t: dict[str, Any]) -> dict[str, Any]:
     """Fall rates by arm and age, and the verdicts, with 95% bootstrap intervals."""
     torque, lives, interval = np.array(t["torque"]), t["lives"], intervals(t["falls"])
     rate = {arm: np.array(f, float).mean(2) for arm, f in t["falls"].items()}                           # robots x (new, PUSHED)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
-    worn, new = slice(1, None), slice(0, 1)
+    gap = gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: r.mean(0).round(4).tolist() for arm, r in rate.items()},
                            "removed": {arm: interval(removed(arm)) for arm in (*ARMS[1:], "fleet")} | {"bare": interval(removed("bare", "alone"))},
-                           "self_minus_average": gap("self", "average", worn), "self_minus_fleet": gap("self", "fleet", worn), "self_minus_perfect": gap("self", "perfect", worn), "self_minus_reflex_new": gap("self", "reflex", new),
+                           "self_minus_average": gap("self", "average"), "self_minus_fleet": gap("self", "fleet"), "self_minus_perfect": gap("self", "perfect"), "self_minus_reflex_new": gap("self", "reflex", NEW),
                            "wear_carried": interval(carried),
                            "oldest_self_minus_new_alone": interval(lambda r, p: (r["self"][p, -1] - r["alone"][p, 0]).mean())}
     twins = {k: np.array(v, float).mean(2) - np.mean(t["twin_new"]) for k, v in t["twins"].items()}
-    out["service"] = {"self": served(twins["self"], rate["self"][:, worn]), "stop_when_worn": served(twins["never"], rate["reflex"][:, worn])}
-    out["twin_spearman"] = {k: round(rho(twins[k].ravel(), (rate[arm][:, worn] - rate["reflex"][:, :1]).ravel()), 4) for k, arm in (("self", "self"), ("never", "reflex"))}
+    out["service"] = {"self": served(twins["self"], rate["self"][:, WORN]), "stop_when_worn": served(twins["never"], rate["reflex"][:, WORN])}
+    out["twin_spearman"] = {k: round(rho(twins[k].ravel(), (rate[arm][:, WORN] - rate["reflex"][:, :1]).ravel()), 4) for k, arm in (("self", "self"), ("never", "reflex"))}
     true = {k: np.array([b["wear"][k] for b in t["bodies"]]) for k in ("strength", "friction")}
     for history in ("self", "never"):
         rows = []

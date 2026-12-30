@@ -8,7 +8,7 @@ worn joints a little harder. The share of friction that the load carries is foun
 
 import argparse
 from dataclasses import dataclass, field
-from functools import partial
+from functools import cached_property, partial
 from typing import Any
 
 import numpy as np
@@ -36,25 +36,33 @@ class Repaired(ag.Correction):
     share: float
     quiet: tuple[float, ...]
 
-    def harder(self, loss: np.ndarray, friction: np.ndarray) -> Any:
+    @cached_property
+    def harder(self) -> Any:
         """How much harder than when new each joint is driven."""
+        loss, friction, _ = self.wear
         return 1 + BOOST * np.clip(loss / WEAK + friction / self.quiet, 0, 1)
 
+    @cached_property
+    def rubs(self) -> Any:
+        """The friction that each unit of a joint's torque causes."""
+        return self.share * self.wear[1] / self.quiet
+
     def act(self, w: Any, speed: np.ndarray) -> None:
-        n = w.legs
-        u, limit, loss, friction = w.data.ctrl[:n], w.torque_limit[1 : n + 1], np.maximum(self.loss, 0), np.maximum(self.friction, 0)
-        asked = u * self.harder(loss, friction)
+        u, limit, (_, friction, left) = w.data.ctrl[: w.legs], w.torque_limit[1 : w.legs + 1], self.wear
+        asked = u * self.harder
         way = ag.direction(speed, asked, friction)
         needed = asked + way * (1 - self.share) * friction
-        needed = needed / np.maximum(1 - self.share * friction / self.quiet * way * np.sign(needed), FLOOR)
-        u[:] = np.clip(needed / np.clip(1 - loss, ag.WEAKEST, 1), limit[:, 0], limit[:, 1])
+        needed = needed / np.maximum(1 - self.rubs * way * np.sign(needed), FLOOR)
+        u[:] = motors.within(needed / left, limit[:, 0], limit[:, 1])
 
 
 @dataclass(frozen=True)
 class Stronger(Repaired):
     """Drives every joint harder, by the average wear of all."""
 
-    def harder(self, loss: np.ndarray, friction: np.ndarray) -> Any:
+    @cached_property
+    def harder(self) -> Any:
+        loss, friction, _ = self.wear
         return 1 + MORE * np.mean(loss / WEAK + friction / self.quiet)
 
 
@@ -130,14 +138,11 @@ def tried(task: tuple[str, dict[str, Any], Late | None]) -> list[int]:
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
     """Fall rates by arm and age, the falls the corrections take away, how well the robots read, and the verdicts."""
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()}, "share": t["share"],
-                           "removed": {arm: interval(ag.removed(arm)) for arm in ARMS[1:]}, "repaired_minus_self": gap("repaired", "self", worn)}
-    out |= {f"{arm}_minus_reflex": gap(arm, "reflex", worn) for arm in ARMS[1:]} | {f"{arm}_minus_reflex_new": gap(arm, "reflex", new) for arm in ARMS[1:]}
+                           "removed": {arm: interval(ag.removed(arm)) for arm in ARMS[1:]}, "repaired_minus_self": gap("repaired", "self")}
+    out |= {f"{arm}_minus_reflex": gap(arm, "reflex") for arm in ARMS[1:]} | {f"{arm}_minus_reflex_new": gap(arm, "reflex", ag.NEW) for arm in ARMS[1:]}
     true = {k: np.array([b["wear"][k] for b in t["bodies"]]) for k in ("strength", "friction")}
     for arm, lives in t["lives"].items():
         out[f"checks_{arm}"] = [{"age": age, "loss_rmse": round(float(np.sqrt(np.mean((np.array([x[k]["loss"] for x in lives]) - age * true["strength"]) ** 2))), 4),

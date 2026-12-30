@@ -108,15 +108,12 @@ def tried(task: tuple[str, int, dict[str, Any], Any]) -> list[int]:
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
     """Fall rates by arm and age, the falls the corrections take away, how often a joint is read badly wrong, and the verdicts."""
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()}, "share": t["share"],
                            "removed": {arm: interval(ag.removed(arm)) for arm in ARMS[1:]}}
-    out |= {f"{a}_minus_{b}": gap(a, b, worn) for a, b in (("everyday", "reflex"), ("everyday", "repaired"), ("everyday", "perfect"), ("repaired", "reflex"))}
-    out |= {f"{arm}_minus_reflex_new": gap(arm, "reflex", new) for arm in ARMS[1:]}
+    out |= {f"{a}_minus_{b}": gap(a, b) for a, b in (("everyday", "reflex"), ("everyday", "repaired"), ("everyday", "perfect"), ("repaired", "reflex"))}
+    out |= {f"{arm}_minus_reflex_new": gap(arm, "reflex", ag.NEW) for arm in ARMS[1:]}
     ages = np.array(CHECKS)[:, None]
     for arm, lives in t["lives"].items():
         off = {k: np.array([[x[k] for x in life] for life in lives]) / size - ages * np.array([b["wear"][w] for b in t["bodies"]])[:, None]

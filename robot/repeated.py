@@ -56,16 +56,13 @@ def pushed(task: tuple[Any, ...]) -> list[int]:
 
 
 def analysed(t: dict[str, Any]) -> dict[str, Any]:
-    interval, worn, new = ag.intervals(t["falls"]), slice(1, None), slice(0, 1)
-
-    def gap(a: str, b: str, ages: slice) -> dict[str, Any]:
-        return interval(lambda r, p: (r[a][p][:, ages] - r[b][p][:, ages]).mean())
-
+    interval = ag.intervals(t["falls"])
+    gap = ag.gaps(interval)
     out: dict[str, Any] = {"fall_rate": {arm: np.array(f, float).mean((0, 2)).round(4).tolist() for arm, f in t["falls"].items()},
-                           "second_minus_today": gap("second", "today", worn), "first_minus_today": gap("first", "today", worn), "second_minus_first": gap("second", "first", worn),
-                           "second_minus_today_new": gap("second", "today", new),
-                           "quiet_walks": {"fell": int(sum(x["fell"] for x in t["walks"])), "error": round(float(np.mean([x["error"] for x in t["walks"]])), 4)},
-                           "training": {"kept": t["brain"]["iteration"], "validation": [[h["iteration"], h["validation"], h["falls"]] for h in t["brain"]["history"] if "validation" in h]}}
+                           "second_minus_today": gap("second", "today"), "first_minus_today": gap("first", "today"), "second_minus_first": gap("second", "first"),
+                           "second_minus_today_new": gap("second", "today", ag.NEW),
+                           "quiet_walks": wr.strolls(t["walks"]),
+                           "training": wr.course(t["brain"]["iteration"], t["brain"]["history"])}
     out["verdicts"] = {"tr1": out["second_minus_today"]["ci95_with_pushes"][1] < 0, "tr2": out["first_minus_today"]["ci95_with_pushes"][1] < 0,
                        "tr3": bool(at_least(0.05, out["second_minus_today_new"]["value"]))}
     return out
