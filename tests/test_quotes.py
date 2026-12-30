@@ -92,6 +92,8 @@ def test_the_limits_beside_the_results_are_quoted_right() -> None:
     hips = back["hips_knees"]
     assert f"with a correlation of {hips['friction']['corr']:.2f} for friction and {hips['loss']['corr']:.2f} for lost strength" in paper
     assert "#gb.named of 15 motions (our target: 12) and gave false alarms in #gb.false_alarm (at most 3 allowed)" in paper and len(gearbox.TEST) == 15
+    timed = sum(read_json(gearbox.OUT)[op]["slower_checks_before_the_end"] is not None for op in gearbox.TEST)
+    assert f"named the right joint in {counts['named']} of 15 motions and gave false alarms in {counts['false_alarm']}." in paper and f"timing the arm's cycle alone showed the failure in {timed}." in paper
     home = read_trials(retrained.TRIALS)["g1"]["home"]
     gap = ageing.intervals({arm: home[arm] for arm in ("self", "trained")})(lambda r, p: (r["self"][p, 2] - r["trained"][p, 2]).mean())
     points, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (gap["value"], *gap["ci95_with_pushes"]))

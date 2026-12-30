@@ -42,7 +42,7 @@
   Jaya Krishna J · independent research · December 2026 · #link("https://github.com/jastijayakrishna/Specimen")[code, data and lab notebook]
 ]
 
-*Abstract.* A humanoid that works every day wears: its motors weaken, its joints stiffen, its gears loosen. It can go on walking normally while it becomes far more likely to fall when someone bumps into it. Can it notice its own wear in ordinary walking and correct for it, its walking controller unchanged? Each joint needs two numbers, a loss of strength and an added friction, found by least squares from 40 s of walking against the same robot when new; the motors are then asked for what the wear takes away. In simulation with ideal motors, on 48 robots of two models that differ in their build, the falls that wear adds drop by 71% (Unitree G1) and 89% (H1) over a working life and half as long again. Giving every robot the fleet's average correction does clearly worse, and so do stiffer joints and an integral term, which read nothing. With more realistic motors, on 48 new robots, 59% and 60% of wear's falls still go away; with loads and older readings as well, a robot's own reading beats the fleet's average only a little on the G1, and not clearly on the H1. The method holds in six kinds of wear, but where heat speeds up wear the correction can feed on itself. Training the G1's controller further on 216,000 worn robots does better than reading while joints are fresh, and worse once they are really worn; the two together fall least. On recordings of a real G1 the first reader failed. Repaired after we had seen that robot, it finds wear added to the signals at hips and knees with a correlation of 0.96 for friction and 0.73 for lost strength, and simulated robots that correct from those readings lose half of wear's falls. On a real robot arm whose gearbox failed, a simpler reader mostly missed the damage. How fast real joints wear is not known, and no fall was tested on a real robot.
+*Abstract.* A humanoid that works every day wears: its motors weaken, its joints stiffen, its gears loosen. It can go on walking normally while it becomes far more likely to fall when someone bumps into it. Can it notice its own wear in ordinary walking and correct for it, its walking controller unchanged? Each joint needs two numbers, a loss of strength and an added friction, found by least squares from 40 s of walking against the same robot when new; the motors are then asked for what the wear takes away. In simulation with ideal motors, on 48 robots of two models, the falls that wear adds when they are pushed drop by 71% (Unitree G1) and 89% (H1) over a working life and half as long again. There, giving every robot the fleet's average correction does clearly worse, and so do stiffer joints and an integral term, which read nothing. With more realistic motors, on 48 new robots, 59% and 60% of wear's falls still go away; with loads and older readings as well, a robot's own reading beats the fleet's average only a little on the G1, and not clearly on the H1, and stiffer joints do as well as our weaker correction on the G1. The method holds in six kinds of wear, but where heat speeds up wear the correction can feed on itself. Training the G1's controller further on 216,000 worn robots does better than reading while joints are fresh, and worse once they are really worn; the two together fall least. On recordings of a real G1 the reader first failed. Repaired after we had seen that robot, it finds wear added to the signals at hips and knees with a correlation of 0.96 for friction and 0.73 for lost strength, and simulated robots that correct from those readings lose half of wear's falls. On a real robot arm whose gearbox failed, a simpler reader named the right joint in 9 of 15 motions and gave false alarms in 10. How fast real joints wear is not known, and no fall was tested on a real robot.
 
 = The problem
 
@@ -50,7 +50,7 @@ Watching a robot walk hides danger. In #link("https://github.com/jastijayakrishn
 
 Retraining the controller for each worn robot means validating a new one each time. We leave it alone and give each motor back what it has lost.
 
-*What is new here*, as far as we could find: (i) fall risk measured over a simulated working life, new to 1.5 design lives, with and without correction; (ii) a test of whether each robot needs its own reading, against a fleet-wide update of the same strength and a controller trained on worn robots; (iii) the reader's errors measured on real humanoid signals, and those errors carried back into the fall tests. Noticing wear and adapting to it is *not* new.
+*What is new here*, as far as we could find: (i) fall risk over a simulated working life, with and without correction; (ii) a test of whether each robot needs its own reading, against a fleet-wide update of the same strength and a controller trained on worn robots; (iii) the reader's errors measured on real humanoid signals, and those errors carried back into the fall tests. Noticing wear and adapting to it is *not* new.
 
 = Related work
 
@@ -60,15 +60,15 @@ Retraining the controller for each worn robot means validating a new one each ti
 
 = Method
 
-#figure(image("paper-frames.png", width: 66%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself (realistic motors, everyday life). Picked by a fixed rule (video in the repository).]) <frames>
+#figure(image("paper-frames.png", width: 62%), placement: top, caption: [The same G1 and the same push: when new, worn to the end of its design life, and worn but correcting itself (realistic motors, everyday life). Picked by a fixed rule (video in the repository).]) <frames>
 
 *Reading.* From joint angles, speeds and the pelvis IMU, inverse dynamics on the maker's model gives the torque $tau_"need"$ each joint's motion needed; the robot knows the torque $tau_"ask"$ it asked for. With one foot on the ground the contact force follows from the pelvis's own balance and need not be measured. A weak motor falls short in proportion to its effort; friction works against the motion:
 $ tau_"need" - tau_"ask" = - ell thin tau_"ask" - f thin "sign"(dot(q)) + b. $
-When the robot is new, 12 walks of 10 s give $ell$, $f$ and $b$ for each joint by least squares. The offset $b$ is the maker's model being wrong about this robot and is kept for life. Each later check, 4 walks, updates $ell$ and $f$ from the last reading. Wear is always the change since the same robot was new, so constant errors of the model cancel.
+When the robot is new, 12 walks of 10 s give $ell$, $f$ and $b$ for each joint by least squares. The offset $b$ is the maker's model being wrong about this robot and is kept for life. Each later check, 4 walks, updates $ell$ and $f$ from the last reading. Wear is the change since new, so constant errors of the model cancel.
 
 *Correcting.* At every physics step the torque command $u$ becomes
 $ u' = (u + 0.7 f "sign"(dot(q))) / (1 - ell), $
-never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because too much oscillates, and its sign is smoothed near standstill. A frozen push-recovery reflex from earlier work, triggered by the gyro, runs in every arm unless stated.
+never beyond the current that gave the motor its peak torque when new. No motor is taken for weaker than 30% of new. Friction is fed forward only in part, because too much oscillates, and its sign is smoothed near standstill. A push-recovery reflex from earlier work runs in every arm unless stated.
 
 = A working life in simulation
 
@@ -104,7 +104,7 @@ On the G1 a robot's own reading beats its true wear. Some friction is read as we
 
 *Everyday life.* We added unknown loads (up to 3 and 8 kg), readings a quarter of a life old and pushes of 0.75 to 1.5 m/s. A robot that also reads its load, and drives every joint harder by the average wear it reads, loses 77% (G1) and 54% (H1) of wear's falls, on 48 more robots. Told the average reading of all robots of its age instead, it does nearly as well: its own is better by 5.4 falls per 100 (1.9 to 8.9) on the G1, and by an unclear 1.6 on the H1; our goal, a clear gain on both, was missed. With the weaker correction above, a G1 falls as often as one that is simply 1.5 times stiffer (+2.2, −1.7 to 6.6).
 
-*Telling the controller.* We trained the G1's network further in this everyday life, correction on, told the reading or not. At the design life the untold one falls on 32% of 24 new robots' pushes (Unitree's: 41%). A second run from another random start gained as much on 24 more: 8.4 falls per 100 fewer than Unitree's over the worn ages (5.8 to 11.0). New robots gain as much, so this is not shown to reduce the falls that wear adds. Telling did not help: +0.6 falls per 100 (−1.8 to 3.4), and own against average reading is not clear either; both were goals.
+*Telling the controller.* We trained the G1's network further in this everyday life, correction on, told the reading or not. At the design life the untold one falls on 32% of 24 new robots' pushes (Unitree's: 41%). A second run from another random start gained as much on 24 more: 8.4 falls per 100 fewer than Unitree's over the worn ages (5.8 to 11.0). New robots gain as much, so this is not shown to reduce the falls that wear adds. Telling did not help, in one training that hardly learned to use the reading: +0.6 falls per 100 (−1.8 to 3.4), and own against average reading is not clear either; both were goals.
 
 = Six ways to wear out
 
@@ -118,7 +118,7 @@ We chose the rates of wear above, since we found only one wear test of a legged 
 
 = The reader on a real G1
 
-No public recording comes with known wear. The recordings @ssio are of three G1s under other controllers than ours. The reader is that of the simulation, but its friction bound for joints that stand still is off: on two practice robots it took sensor error for friction. The third robot is the test.
+No public recording comes with known wear. The recordings @ssio are of three G1s under other controllers than ours; their torques are the motors' own estimates. The reader is that of the simulation, but its friction bound for joints that stand still is off: on two practice robots it took sensor error for friction. The third is the test.
 
 *It failed first.* All four targets were missed: the test robot seemed to wear within minutes. The cause: in its first recording, torques and motion are 35 ms out of step, against at most 10 ms in its other six. The first reading is kept for life, so one bad recording spoiled all that followed, and correcting from it could do harm. Two repairs followed, after we had seen this robot: recordings more than 20 ms out of step are refused, and the ankles are read only with their foot in the air, since in stance the unknown contact point swamps their friction.
 
@@ -141,19 +141,17 @@ No public recording comes with known wear. The recordings @ssio are of three G1s
 
 = What does not work
 
-*Knowing when to stop.* A simulated twin, worn as read and pushed, was meant to say when a robot should leave service. It is weak: in 13 of 37 cases it kept in service a G1 that already fell at least 10 points more often than new ones.
+*Knowing when to stop.* A simulated twin, worn as read and pushed, was meant to say when a robot should leave service. It is weak: in 13 of 37 cases it kept a G1 that already fell at least 10 points more often than new ones.
 
-*Real damage, mostly missed.* On public recordings of a robot arm whose gearbox was run until it failed @mead, a simpler reader of the same kind named the right joint in #gb.named of 15 motions (our target: 12) and gave false alarms in #gb.false_alarm (at most 3 allowed); that joint did raise an alarm near the end in #gb.found.
+*Real damage: two of three targets missed.* On recordings of a robot arm whose gearbox failed @mead, a simpler reader named the right joint in #gb.named of 15 motions (our target: 12) and gave false alarms in #gb.false_alarm (at most 3 allowed). That joint raised an alarm near the end in #gb.found, which means little beside so many false ones, and timing the arm's cycle alone showed the failure in 12.
 
 *Our first intervals were too narrow.* They ignored that all robots shared the same pushes; those here do not. With them, one of seven registered verdicts on the working life falls: that on the H1 a robot's own reading comes within 5 points of its true wear.
 
-= Limits, and the next step
+= Limits
 
-The falls are simulated, most of them with ideal motors. Some motor numbers are assumed; friction that grows with speed is untested. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, so an age is a share of a life, not a number of years.
+All falls are simulated, most of them with ideal motors. Some motor numbers are assumed; friction that grows with speed is untested. The wear added to the real signals assumes that a worn robot would have made the same motion. The rates of wear are chosen, so an age is a share of a life, not a number of years.
 
-The test that matters next needs one real G1: add known friction to a knee with a brake, let the robot walk for five minutes, read it, correct it, and push.
-
-*Reproducibility.* Protocols, targets and expected outcomes were committed before each run, failures are kept, and tests rebuild the tables from saved trials; the #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/notes.md")[lab notebook] has all of it.
+*Reproducibility.* Targets were committed before each main test, failures are kept, and tests rebuild the tables from saved trials; the #link("https://github.com/jastijayakrishna/Specimen/blob/main/report/notes.md")[lab notebook] has all of it.
 
 #set text(size: 7.8pt)
 #bibliography("paper.yml", title: "References", style: "ieee")
