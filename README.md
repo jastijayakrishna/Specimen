@@ -45,15 +45,18 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 Every controller assumes that a joint delivers the torque it asks for. Wear breaks that promise for all of them, so the correction should work *underneath* any controller. I put it, with no training and the same settings each time, under eight published walking controllers it was never made for, on two robots: [Amazon's](https://github.com/amazon-far/holosoma) (two for the Unitree G1, two for the Booster T1), [Unitree's newer one](https://github.com/unitreerobotics/unitree_rl_lab), [Google DeepMind's](https://github.com/google-deepmind/mujoco_playground), [FALCON](https://github.com/LeCAR-Lab/FALCON) and [OpenTrack](https://github.com/GalaxyGeneralRobotics/OpenTrack).
 
-Falls in 400 simulated walks per column (8 controllers, the same 10 robots under each controller for the same robot model, 5 walks each, most with a push):
+Falls in 640 simulated walks per number (8 controllers, the same 16 robots under each controller for the same robot model, 5 walks each, most with a push). "Stiffer" means every joint 1.5 times as stiff and damped:
 
-| Wear | New | Worn | Stiffer joints | Average correction | **Own reading** | True wear, told |
-|---|---|---|---|---|---|---|
-| Every leg joint a little, a few a lot | 16 | 193 | 92 | 93 | **59** | 47 |
-| Two bad leg joints, the rest fine | 16 | 144 | 89 | 103 | **80** | 64 |
+| | No correction | Average correction | **Own reading** | True wear, told |
+|---|---|---|---|---|
+| **Wear in every leg joint** (22 falls when new) | 322 | 147 | 109 | 73 |
+| the same, and stiffer | 163 | 72 | **68** | 37 |
+| **Two bad leg joints** (22 when new) | 202 | 162 | 121 | 111 |
+| the same, and stiffer | 138 | 134 | **111** | 97 |
 
-- **What it shows so far:** with wear in every joint, a robot's own reading beats simply making its joints 1.5 times as stiff, by 33 falls (95% interval 11 to 56). It is ahead of the average correction both times, but neither gain is certain.
-- **Where it does not win:** with two bad joints, it is not shown to beat stiffer joints. Under DeepMind's controller stiffer joints did as well or better, lost strength was read badly, and robots fell during their check walks.
+- **What it shows so far:** a robot that reads itself falls much less, with no training, under controllers from five projects. Own reading and stiffer joints together do best of all that a robot could do by itself: 179 falls instead of 524, over both kinds of wear.
+- **How much the reading itself adds depends on the wear.** With two bad joints it beats the average correction, also when both are stiffer (23 fewer falls, 95% interval 2 to 50). With wear in every joint and stiffer joints, the average correction does as well (72 against 68). It is told the true average wear, which a real fleet would have to measure.
+- **Where it does not win:** under Unitree's controller stiffer joints made the robots fall more once they read themselves. Under DeepMind's, lost strength was read badly, and robots fell in 60 of their 192 check walks.
 - **Under a ninth controller**, [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), which copies human motions, 24 worn G1s fell in 89 of 96 runs, 45 with the average correction and 29 with their own reading (6 when new).
 - **What is missing:** loose gears and realistic motors, which the main results above do have.
 
