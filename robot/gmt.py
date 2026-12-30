@@ -1,9 +1,10 @@
 """Practice only, exploratory: Specimen's reader, unchanged, under a controller it has never seen (GMT). Each robot is its own G1 (masses, motor
 strengths, frictions), wears step by step, reads its own legs from one walk per check, and is corrected by what it read.
 
-    python gmt_reads.py data/gmt 15 24 even|two"""
+    python -m robot.gmt data/gmt 15 24 even|two"""
 import json
 import os
+import pickle
 import sys
 import types
 from itertools import product
@@ -11,16 +12,48 @@ from multiprocessing import Pool
 
 import mujoco
 import numpy as np
+import torch
 from scipy.ndimage import gaussian_filter1d
 
-import gmt_trial as gt
 from robot import ageing, sensing
 from robot.informed import FIRM
 
-N, LEGS, ROBOTS, FIRST = 23, 12, 24, 1000
+N, LEGS, FIRST, SECONDS = 23, 12, 1000, 10.0
 AGES, FEET, PELVIS = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5), ("left_ankle_roll_link", "right_ankle_roll_link"), 1
 AVERAGE = {"even": (0.0993, 0.4908), "two": (0.35 / 6, 1.75 / 6)}    # each kind's true mean by the design life: share of strength, quiet torques of friction
 ARMS, MOTIONS, PUSHES = ("new", "worn", "average", "self", "true"), ("basic_walk", "walk_stand"), (0.0, 1.0)
+
+
+class Blind:                                        # GMT's script opens a window; this stands in for it
+    def __init__(self, *_):
+        self.cam = types.SimpleNamespace()
+
+    def render(self):
+        pass
+
+    def close(self):
+        pass
+
+
+class Arrays(pickle.Unpickler):                     # the motion files are downloaded pickles: let them build numpy arrays and nothing else
+    def find_class(self, module, name):
+        if module.split(".")[0] == "numpy" and name in ("_reconstruct", "ndarray", "dtype", "scalar", "_frombuffer"):
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError(f"{module}.{name}")
+
+
+class Fell(Exception):
+    pass
+
+
+def start(folder):
+    sys.modules["mujoco_viewer"] = types.SimpleNamespace(MujocoViewer=Blind)  # type: ignore
+    sys.modules["tqdm"] = types.SimpleNamespace(tqdm=lambda x, **_: x)  # type: ignore
+    pickle.load = lambda f, **_: Arrays(f).load()
+    os.chdir(folder)
+    sys.path.append(os.getcwd())
+    torch.set_num_threads(1)
+    sys.stdout = open(os.devnull, "w")
 
 
 def two(rng):
@@ -37,22 +70,22 @@ def prepare(m):
     sensing.SIGMA, sensing.EVERY = 10, 10
     feet = [m.body(f).id for f in FEET]
     soles = {f: [g for g in range(m.ngeom) if m.geom_bodyid[g] == f and (m.geom_contype[g] or m.geom_conaffinity[g])] for f in feet}
-    floor = next(g for g in range(m.ngeom) if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE)
+    floor = next(g for g in range(m.ngeom) if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE)  # type: ignore
     joints = m.actuator_trnid[:N, 0]
-    sensing.nominal.update(robot="gmt", model=m, data=mujoco.MjData(m), soles=soles, floor=floor, limit=m.jnt_actfrcrange[joints].copy(), range=m.jnt_range[joints].copy())
+    sensing.nominal.update(robot="gmt", model=m, data=mujoco.MjData(m), soles=soles, floor=floor, limit=m.jnt_actfrcrange[joints].copy(), range=m.jnt_range[joints].copy())  # type: ignore
     return feet
 
 
 def walk(motion, push, seed, body, wear, fix, keep):
     """One run. body: this unit's masses, strengths and frictions; wear, fix: (loss, friction) per leg joint, there and corrected for."""
-    import sim2sim
+    import sim2sim  # type: ignore
     env = sim2sim.HumanoidEnv("assets/pretrained_checkpoints/pretrained.pt", f"assets/motions/{motion}.pkl", device="cpu")
-    env.sim_duration, m = gt.SECONDS, env.model
+    env.sim_duration, m = SECONDS, env.model
     rng, noise = np.random.default_rng([seed, 1]), np.random.default_rng([seed, 2])
     when, way, limit, n, log = int(1000 * rng.uniform(3, 5)), rng.uniform(0, 2 * np.pi), env.torque_limits[:LEGS], 0, []
     m.body_mass[:] *= body["mass"]
     m.body_inertia[:] *= np.array(body["mass"])[:, None]
-    mujoco.mj_setConst(m, mujoco.MjData(m))
+    mujoco.mj_setConst(m, mujoco.MjData(m))  # type: ignore
     m.dof_solref[6:], m.dof_solimp[6:] = FIRM           # MuJoCo's own dry friction creeps: a light ankle feels only 0.6 of it
     left = np.array(body["strength"]) * np.maximum(1 - wear[0], 0.05)
     m.dof_frictionloss[6 : 6 + LEGS] += np.array(body["friction"]) + wear[1]
@@ -69,22 +102,22 @@ def walk(motion, push, seed, body, wear, fix, keep):
         d.ctrl[:LEGS] = u * left
         if n == when:
             d.qvel[:2] += push * np.array([np.cos(way), np.sin(way)])
-        mujoco.mj_step(m, d)
+        mujoco.mj_step(m, d)  # type: ignore
         n += 1
         if d.qpos[2] < 0.45 or 1 - 2 * (d.qpos[4] ** 2 + d.qpos[5] ** 2) < 0.3:
-            raise gt.Fell
+            raise Fell
 
     sim2sim.mujoco = types.SimpleNamespace(**{**vars(mujoco), "mj_step": step})
     try:
         env.run()
-    except gt.Fell:
+    except Fell:
         return True, log[1000:-1000]                # the fall itself is not walking
     return False, log[1000:]
 
 
 def quiet_torque():
     """Each joint's mean |torque| in the maker's robot's quiet walk."""
-    import sim2sim
+    import sim2sim  # type: ignore
     m = sim2sim.HumanoidEnv("assets/pretrained_checkpoints/pretrained.pt", "assets/motions/basic_walk.pkl", device="cpu").model
     body, none = {"mass": np.ones(m.nbody), "strength": np.ones(LEGS), "friction": np.zeros(LEGS)}, (np.zeros(LEGS), np.zeros(LEGS))
     return np.mean([np.abs(x[2]) for x in walk("basic_walk", 0.0, 0, body, none, none, True)[1]], 0)
@@ -105,7 +138,7 @@ def told(log, seed, quiet):
 
 def life(task):
     seed, quiet, kind = task
-    import sim2sim
+    import sim2sim  # type: ignore
     m = sim2sim.HumanoidEnv("assets/pretrained_checkpoints/pretrained.pt", "assets/motions/basic_walk.pkl", device="cpu").model
     prepare(m)
     rng, legs = np.random.default_rng([seed, 5]), quiet[:LEGS]
@@ -133,7 +166,7 @@ def life(task):
 if __name__ == "__main__":
     workers, robots, kind = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     out = os.path.abspath(f"data/gmt-reads-{kind}.json")
-    with Pool(workers, gt.start, (sys.argv[1],), maxtasksperchild=1) as pool:
+    with Pool(workers, start, (sys.argv[1],), maxtasksperchild=1) as pool:
         quiet = np.array(pool.apply(quiet_torque))
         lives = pool.map(life, [(FIRST + s, quiet, kind) for s in range(robots)], chunksize=1)
     with open(out, "w") as f:
@@ -143,5 +176,5 @@ if __name__ == "__main__":
         print(f"{mo:10} push {p:g}:", ", ".join(f"{a} {table[i, j, k]}/{robots}" for k, a in enumerate(ARMS)))
     for i, name in enumerate(("strength", "friction")):
         t, r = (np.array([x[k][i] for x in lives]).ravel() for k in ("true", "read"))
-        print(name, "read against true: correlation", round(np.corrcoef(t, r)[0, 1], 2), "mean error", round(np.abs(t - r).mean(), 3), "mean wear", round(t.mean(), 3), "slope", round((t @ r) / (t @ t), 2))
+        print(name, "read against true: correlation", round(np.corrcoef(t, r)[0, 1], 2), "mean error", round(np.abs(t - r).mean(), 3), "mean wear", round(t.mean(), 3), "slope", round((t @ r) / (t @ t), 2))  # type: ignore
     print("falls in the", len(AGES), "check walks:", sum(x["stumbles"] for x in lives))

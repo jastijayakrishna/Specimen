@@ -1,0 +1,57 @@
+"""The wear layer under published controllers: its motors, its rivals and its sums. The controllers themselves are not in the repository."""
+
+from types import SimpleNamespace
+
+import numpy as np
+
+from robot import brains, layer
+
+
+def motors(loss: float, fix: layer.Wear, push: float = 0.0) -> tuple[layer.Motors, SimpleNamespace]:
+    m = SimpleNamespace(jnt_actfrcrange=np.tile([-50.0, 50.0], (30, 1)), dof_frictionloss=np.zeros(35))
+    return layer.Motors("g1", m, np.full(12, 1 - loss), np.zeros(12), fix, 1, push, False), SimpleNamespace(qpos=np.zeros(36), qvel=np.zeros(35), time=0.0)
+
+
+def test_a_worn_motor_never_gives_more_than_its_share_of_the_new_limit() -> None:
+    fix = np.full(12, 0.4), np.full(12, 30.0)
+    for ask in (45.0, -45.0, 500.0):
+        worn, d = motors(0.4, fix)
+        given = worn(d, np.full(29, ask))
+        assert np.allclose(np.abs(given[:12]), 0.6 * 50) and np.all(given[12:] == ask)
+
+
+def test_the_right_correction_gives_what_the_controller_asked_for() -> None:
+    worn, d = motors(0.4, (np.full(12, 0.4), np.zeros(12)))
+    assert np.allclose(worn(d, np.full(29, 20.0)), 20.0)
+    worn, d = motors(0.4, layer.NONE)
+    assert np.allclose(worn(d, np.full(29, 20.0))[:12], 12.0)
+
+
+def test_the_averages_are_the_true_ones_and_a_new_robot_has_none() -> None:
+    for kind, mean in layer.AVERAGE.items():
+        wear = np.mean([layer.drawn(kind, np.random.default_rng(s)) for s in range(4000)], (0, 2))
+        assert np.allclose(wear, mean, rtol=0.05)
+    size = np.full(12, 10.0)
+    assert not np.any(layer.fixes("two", 0.0, size, layer.NONE, layer.NONE)["average"])
+    one = layer.fixes("two", 0.0, size, layer.NONE, layer.NONE)["one for all"]
+    assert np.allclose([one[0][0], one[1][0] / 10], 0.75 * np.mean(list(layer.AVERAGE.values()), 0))
+
+
+def test_the_comparisons_count_the_falls() -> None:
+    trials, me = [], layer.ARMS.index("self, stiffer")
+    for kind in layer.KINDS:
+        for seed in range(4):
+            for name in brains.BRAINS:
+                falls = np.ones((4, 3, len(layer.ARMS)), int)
+                falls[0] = 0
+                falls[1:, :2, me] = 0                # new robots never fall; worn ones always, but for two of three pushes with their own reading
+                wear = [np.random.default_rng([seed, a]).uniform(size=(2, 12)).tolist() for a in range(4)]
+                trials.append({"task": [name, kind, seed], "falls": falls.tolist(), "heat": np.ones(falls.shape).tolist(), "stumbles": 1, "true": wear, "read": wear})
+    r = layer.analysed(trials)
+    c = r["comparisons"]
+    assert c["UL1"] == {"value": 0.6667, "interval": [0.6667, 0.6667]} and c["UL6"]["value"] == 0.6667 and c["UL3"]["value"] == 0.5 and c["UL5"]["value"] == 0
+    assert c["UL2"]["Unitree"]["none"] == 72 and c["UL2"]["Unitree"]["self, stiffer"] == 24
+    assert all(r["met"].values()) and r["walks per number"] == 96 and r["falls in check walks"]["Unitree"] == 8
+    for t in trials:
+        t["falls"] = np.array(t["falls"])[..., [me, *range(1, me), 0, *range(me + 1, len(layer.ARMS))]].tolist()
+    assert not any(layer.analysed(trials)["met"][k] for k in ("UL1", "UL2", "UL3", "UL4", "UL6"))

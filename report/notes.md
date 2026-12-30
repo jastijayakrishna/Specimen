@@ -904,3 +904,30 @@ Its first version read the robot once when new and once at the design life. An H
 What helps most is the correction: a nearly stuck joint hardly moves, so it can hardly be read until it is helped. The hold on the last reading is the smaller part here. A first draft of this entry had it the other way round; the review found that.
 
 **Does it change a result?** Every simulated experiment with this reader checks at every quarter and corrects in between. Stage RL read real signals once from new, so there the hold could have cost the reader its win. It did not: with almost no hold it is wrong more often, not less (with wear and a load added and impossible samples left out: 12.2% of the test robot's joints instead of 9.0%, against 6.2% for the first reader; worse on the other two robots too), and RL3 stays missed.
+
+## Stage UL: one wear layer under other people's controllers (`layer.py`, `brains.py`), fixed 2026-12-31 before any of its robots ran
+
+**The question.** Every controller assumes that a joint gives the torque it is asked for, and wear breaks that whoever wrote the controller. Can one layer beneath the controller, with no training and the same settings each time, make worn robots fall less under controllers it was never made for? And does a robot need to read its own wear for that, or would one average correction or stiffer joints do as well?
+
+**The controllers**, frozen, each as its own project runs it: two of Amazon's for the Unitree G1 and two for the Booster T1 (holosoma), Unitree's newer walker (unitree_rl_lab), DeepMind's (MuJoCo Playground), FALCON's and OpenTrack's. Every G1 controller drives the same G1 body.
+
+**The robots.** 64 designs, 32 with each kind of wear, each under every controller: its own masses (± 5%), motor strengths (± 5%) and joint frictions. *Even*: Stage AG's wear, every leg joint, most a little and a few a lot. *Two*: two of the twelve leg joints wear badly (strength −20 to −50%, friction 1.5 to 2 usual torques by the design life), the others not at all. Tested new, at half a design life, at one and at one and a half, each time with three walks of 10 s: no push, a sudden 0.5 m/s, a sudden 1 m/s. In MuJoCo, with dry friction made hard, because as shipped it gave a light ankle only 0.6 of the friction set. A worn motor gives its share of what is asked, and what is asked never passes the new motor's limit.
+
+**The arms**, on the same robots and pushes: *none*; *stiffer* and *stiffest* (every gain 1.5 and 2 times as high, nothing read); *one for all* (stiffer, and one correction for every robot: the true average wear over all robots tested, new ones too); *average* (stiffer, and the true average of this kind of wear at this very age, which no real robot would be told); *self* (its own reading: three walks when new, then one walk at every quarter of a life); ***self, stiffer***, the method; *true, stiffer* (told its true wear, a ceiling).
+
+**Practice**, on seeds 0 to 8,005 and none after: the numbers in the README. It fixed three things. The reader takes a foot for lifted at 6 mm instead of 20 mm, because it could read nothing under OpenTrack's walker. The gains: on 16 robots, 1.5 suited the average correction best (57 falls of 384, against 59 to 98 at the other four), the true one nearly (34, best 31), and 2 the robot that only stiffens (68, against 70 to 153), so that rival gets 2. And everything measured with the soft friction was thrown away.
+
+**Goals.** Falls counted over all eight controllers; 95% intervals from 10,000 resamples of the robots within each kind of wear, with all that a robot went through kept together. The comparisons are paired: every arm has the same robots, commands and pushes.
+
+- **UL1** On worn robots the method removes at least half of the falls (lower end of the interval at least 40%).
+- **UL2** It falls less than no correction under each of the eight controllers (counts, worn robots).
+- **UL3, the main one** Over every robot and age, new ones too, it falls less than *one for all* (interval above 0).
+- **UL4** With two bad joints it falls less than *average* (interval above 0).
+- **UL5** On new robots it does no harm: at most 3 more falls per 100 walks than none (upper end of the interval).
+- **UL6** On worn robots it falls less than *stiffest* (interval above 0).
+
+**Reported without a goal:** the method against *average* with even wear, where practice showed a tie (68 falls against 72 of 640), what the gains alone add, the motors' heat (in the rehearsal 31% more than with no correction), how well each controller's walk could be read, and falls during the check walks.
+
+**Expected.** UL1, UL3, UL5 and UL6 met. UL2 is the least sure: under the Booster's two controllers practice showed small gains. UL4 met, but not by much (practice: 23 falls of 640, 2 to 50). DeepMind's walk hardly uses the ankle motors, so their strength is read badly, and robots will fall in their check walks there.
+
+**What it cannot show.** No loose gears, realistic motors, unknown loads or heat, which the everyday test (Stage EL) had. The two kinds of wear are chosen, not measured. The reader is given the maker's exact model apart from each robot's own masses. ReTone (arXiv 2612.38709), which is trained for each controller and robot, is not compared.

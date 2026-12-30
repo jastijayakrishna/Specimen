@@ -56,6 +56,21 @@ git clone https://github.com/google-deepmind/mujoco_menagerie.git data/humanoid/
 git -C data/humanoid/menagerie checkout --detach 1b86ece576591213e2b666ebf59508454200ca97
 ```
 
+`robot.layer` (Stage UL, about 2 hours with 15 workers) runs other projects' controllers, each pinned to one commit, and one more package:
+
+```bash
+get() { git clone "https://github.com/$1.git" "data/src-$2" && git -C "data/src-$2" checkout --detach "$3"; }
+get amazon-far/holosoma holosoma 7ae6a21133f7572ee9bb3aa2033f4dd9df9be711
+get unitreerobotics/unitree_rl_lab unitree_rl_lab 4960b84732b0c2ec593dccbfe963fda1bcd7b1e3
+get google-deepmind/mujoco_playground mujoco_playground dbea7383c6cf4518c49dd8ae5292a771c790eece
+get LeCAR-Lab/FALCON FALCON a967a6d8494f57777cf8d266a644ac8e45833301
+get GalaxyGeneralRobotics/OpenTrack OpenTrack cb9b751993a2483e5d1805a2565ddbfe950c04c9
+uv pip install onnxruntime==1.32.0
+python -m robot.layer
+```
+
+`python -m robot.gmt data/gmt 15 24 even` (or `two`) repeats the practice under [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), cloned to `data/gmt` at commit `2a590de25a1eb08e47491977a738549c22f16e1f`. The practice tables of the README came from the code at commit `af27d02`.
+
 ## The earlier studies
 
 The code, results and instructions of the two earlier studies are on the branches [`safety-study`](https://github.com/jastijayakrishna/Specimen/blob/safety-study/report/reproduce.md) and [`recovery-study`](https://github.com/jastijayakrishna/Specimen/blob/recovery-study/report/reproduce.md). `results/walker-settings.json` holds the few numbers this study takes from them, unchanged: the push-recovery reflex, the contact estimate, the alarm's threshold, and each joint's mean torque in quiet walking.

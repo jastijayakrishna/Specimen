@@ -1,12 +1,15 @@
 """Published humanoid controllers, frozen, on one common body per robot. Each is a function from what the robot senses to joint targets, 50 times a
 second; the motors turn targets into torque with the gains that its authors ship. Inputs follow each project's own deployment code."""
+from copy import deepcopy
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 import mujoco
 import numpy as np
 import yaml
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parents[1] / "data"
 HOLO, DEEP = DATA / "src-holosoma/src", DATA / "src-mujoco_playground/rss2025/mujoco_playground/experimental/sim2sim/onnx"
 BODY = {"g1": HOLO / "holosoma/holosoma/data/robots/g1/g1_29dof.xml", "t1": HOLO / "holosoma/holosoma/data/robots/t1/t1_29dof.xml"}
 LEGS = {"g1": np.arange(12), "t1": np.arange(17, 29)}
@@ -16,10 +19,11 @@ BENT = [-0.312, 0, 0, 0.669, -0.363, 0] * 2 + [0, 0, 0] + [0.2, 0.2, 0, 0.6, 0, 
 T1 = [0, 0, 0.2, -1.35, 0, -0.5, 0, 0, 0, 0.2, 1.35, 0, 0.5, 0, 0, 0, 0] + [-0.2, 0, 0, 0.4, -0.25, 0] * 2
 
 
-def model(robot):
+@cache
+def made(robot: str) -> Any:
     """The robot on a flat floor, its joint friction hard as in a real gearbox (MuJoCo's own creeps)."""
-    s = mujoco.MjSpec.from_file(str(BODY[robot]))
-    s.worldbody.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1], friction=[1.0, 0.005, 0.0001], contype=1, conaffinity=1, condim=3)
+    s = mujoco.MjSpec.from_file(str(BODY[robot]))  # type: ignore[attr-defined]
+    s.worldbody.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1], friction=[1.0, 0.005, 0.0001], contype=1, conaffinity=1, condim=3)  # type: ignore[attr-defined]
     m = s.compile()
     m.opt.timestep = DT
     none = ~m.jnt_actfrclimited[1:].astype(bool)           # the T1's file gives its motors' limits elsewhere
@@ -28,31 +32,48 @@ def model(robot):
     return m
 
 
+def model(robot: str) -> Any:
+    """A robot of its own, to be changed at will."""
+    return deepcopy(made(robot))
+
+
+@cache
+def network(file: Path) -> Any:
+    import onnxruntime as ort  # type: ignore
+    o = ort.SessionOptions()
+    o.intra_op_num_threads = o.inter_op_num_threads = 1
+    return ort.InferenceSession(str(file), o, providers=["CPUExecutionProvider"])
+
+
 class Sense:
     """The robot's state as its controller wants it."""
 
     def __init__(self, d):
         r = np.zeros(9)
-        mujoco.mju_quat2Mat(r, d.qpos[3:7])
+        mujoco.mju_quat2Mat(r, d.qpos[3:7])  # type: ignore[attr-defined]
         self.down, self.gyro, self.q, self.v = -r.reshape(3, 3)[2], d.qvel[3:6].copy(), d.qpos[7:].copy(), d.qvel[6:].copy()
         self.velocity = r.reshape(3, 3).T @ d.qvel[:3]
 
 
 class Brain:
     robot, still, period, scale = "g1", BENT, 1.0, 0.25
+    file: Any
+    kp: Any
+    kd: Any
 
     def __init__(self):
-        import onnxruntime as ort
-        o = ort.SessionOptions()
-        o.intra_op_num_threads = o.inter_op_num_threads = 1
-        self.net = ort.InferenceSession(str(self.file), o, providers=["CPUExecutionProvider"])
+        self.net = network(self.file)
         self.still, self.input = np.array(self.still, float), self.net.get_inputs()[0].name
         self.setup()
         self.kp, self.kd = np.array(self.kp, float), np.array(self.kd, float)
-        self.last, self.phase = np.zeros(self.net.get_outputs()[0].shape[-1] if isinstance(self.net.get_outputs()[0].shape[-1], int) else 12), np.array([0.0, np.pi])
+        size = self.net.get_outputs()[0].shape[-1]
+        self.last, self.phase = np.zeros(size if isinstance(size, int) else 12), np.array([0.0, np.pi])
 
-    def setup(self):
-        pass
+    def setup(self) -> None:
+        """What the project's own files say: gains, resting pose."""
+
+    def see(self, s: Any, c: Any) -> Any:
+        raise NotImplementedError
 
     def __call__(self, s, command):
         x = np.concatenate([np.ravel(p) for p in self.see(s, np.array(command, float))]).astype(np.float32)
@@ -163,18 +184,18 @@ BRAINS = {b.__name__: b for b in (AmazonPPO, AmazonSAC, Unitree, DeepMind, Falco
 
 def walk(brain, m, seconds, command, hook=None):
     """Whether it fell, and how far it went (m). hook(data, asked) returns the torque each motor really gives."""
-    d = mujoco.MjData(m)
+    d = mujoco.MjData(m)  # type: ignore[attr-defined]
     d.qpos[7:], d.qpos[2] = brain.still, 0.0
-    mujoco.mj_forward(m, d)
-    low = min(mujoco.mj_geomDistance(m, d, g, m.geom("floor").id, 5.0, None) for g in range(m.ngeom) if m.geom_bodyid[g] and (m.geom_contype[g] or m.geom_conaffinity[g]))
+    mujoco.mj_forward(m, d)  # type: ignore[attr-defined]
+    low = min(mujoco.mj_geomDistance(m, d, g, m.geom("floor").id, 5.0, None) for g in range(m.ngeom) if m.geom_bodyid[g] and (m.geom_contype[g] or m.geom_conaffinity[g]))  # type: ignore[attr-defined]
     d.qpos[2] = height = 0.002 - low
-    limit = m.jnt_actfrcrange[1:]
+    limit, target = m.jnt_actfrcrange[1:], brain.still
     for t in range(int(seconds / DT)):
         if t % SUB == 0:
             target = brain(Sense(d), command)
         asked = np.clip(brain.kp * (target - d.qpos[7:]) - brain.kd * d.qvel[6:], limit[:, 0], limit[:, 1])
         d.ctrl[:] = asked if hook is None else hook(d, asked)
-        mujoco.mj_step(m, d)
+        mujoco.mj_step(m, d)  # type: ignore[attr-defined]
         if d.qpos[2] < 0.6 * height or 1 - 2 * (d.qpos[4] ** 2 + d.qpos[5] ** 2) < 0.3:
             return t * DT, d.qpos[:2].copy()
     return None, d.qpos[:2].copy()

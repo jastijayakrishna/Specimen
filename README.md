@@ -41,7 +41,7 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 ## In progress: the same layer under other people's controllers
 
-**Practice results, not a finished test.** No goals were set beforehand, and I changed one setting of the reader (how high a foot must be lifted, from 20 mm to 6 mm) after seeing that it read nothing under one of these walkers and little under another. The final test, on new robots, comes next.
+**Practice results, not a finished test.** No goals were set beforehand, and I changed one setting of the reader (how high a foot must be lifted, from 20 mm to 6 mm) after seeing that it read nothing under one of these walkers and little under another. The final test, on new robots, comes next; [its goals](report/notes.md) (Stage UL) were fixed before it ran.
 
 Every controller assumes that a joint delivers the torque it asks for. Wear breaks that promise for all of them, so the correction should work *underneath* any controller. I put it, with no training and the same settings each time, under eight published walking controllers it was never made for, on two robots: [Amazon's](https://github.com/amazon-far/holosoma) (two for the Unitree G1, two for the Booster T1), [Unitree's newer one](https://github.com/unitreerobotics/unitree_rl_lab), [Google DeepMind's](https://github.com/google-deepmind/mujoco_playground), [FALCON](https://github.com/LeCAR-Lab/FALCON) and [OpenTrack](https://github.com/GalaxyGeneralRobotics/OpenTrack).
 
@@ -62,7 +62,7 @@ Falls in 640 simulated walks per number (8 controllers, the same 16 robots under
 
 The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already adapts five frozen controllers and was shown on real robots. It is trained separately for each controller and robot; this layer is not trained. The two have not been compared.
 
-Code: [the layer](layer.py), [the eight controllers](brains.py), [GMT](gmt_reads.py).
+Code: [the layer](robot/layer.py), [the eight controllers](robot/brains.py), [GMT](robot/gmt.py).
 
 ## See it yourself, in about two minutes
 
