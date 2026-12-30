@@ -39,6 +39,28 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 [All nine results, with every number and limit](report/results.md)
 
+## In progress: the same layer under other people's controllers
+
+**Practice results, not a finished test.** No goals were set beforehand, and I changed one setting of the reader (how high a foot must be lifted, from 20 mm to 6 mm) after seeing that it read nothing under one of these walkers and little under another. The final test, on new robots, comes next.
+
+Every controller assumes that a joint delivers the torque it asks for. Wear breaks that promise for all of them, so the correction should work *underneath* any controller. I put it, with no training and the same settings each time, under eight published walking controllers it was never made for, on two robots: [Amazon's](https://github.com/amazon-far/holosoma) (two for the Unitree G1, two for the Booster T1), [Unitree's newer one](https://github.com/unitreerobotics/unitree_rl_lab), [Google DeepMind's](https://github.com/google-deepmind/mujoco_playground), [FALCON](https://github.com/LeCAR-Lab/FALCON) and [OpenTrack](https://github.com/GalaxyGeneralRobotics/OpenTrack).
+
+Falls in 400 simulated walks per column (8 controllers, the same 10 robots under each controller for the same robot model, 5 walks each, most with a push):
+
+| Wear | New | Worn | Stiffer joints | Average correction | **Own reading** | True wear, told |
+|---|---|---|---|---|---|---|
+| Every leg joint a little, a few a lot | 16 | 193 | 92 | 93 | **59** | 47 |
+| Two bad leg joints, the rest fine | 16 | 144 | 89 | 103 | **80** | 64 |
+
+- **What it shows so far:** with wear in every joint, a robot's own reading beats simply making its joints 1.5 times as stiff, by 33 falls (95% interval 11 to 56). It is ahead of the average correction both times, but neither gain is certain.
+- **Where it does not win:** with two bad joints, it is not shown to beat stiffer joints. Under DeepMind's controller stiffer joints did as well or better, lost strength was read badly, and robots fell during their check walks.
+- **Under a ninth controller**, [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), which copies human motions, 24 worn G1s fell in 89 of 96 runs, 45 with the average correction and 29 with their own reading (6 when new).
+- **What is missing:** loose gears and realistic motors, which the main results above do have.
+
+The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already adapts five frozen controllers and was shown on real robots. It is trained separately for each controller and robot; this layer is not trained. The two have not been compared.
+
+Code: [the layer](layer.py), [the eight controllers](brains.py), [GMT](gmt_reads.py).
+
 ## See it yourself, in about two minutes
 
 ```bash
