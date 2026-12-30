@@ -1,4 +1,4 @@
-"""Stage UL: one wear layer under published controllers it was never made for. Protocol in report/notes.md.
+"""Stage UL: one wear layer under eight published controllers. Protocol in report/notes.md.
 
 The same reader and correction, with the same settings, work under eight walkers from five projects, on two robots. The same worn robots walk under
 every controller. Each has its own masses, motor strengths and joint frictions; its legs wear; at every quarter of a design life it reads itself
@@ -52,7 +52,8 @@ def prepare(m: Any, robot: str) -> None:
 
 class Motors:
     """The worn legs, and the layer that asks them for what their wear takes away. A worn motor gives its share of what is asked, and what is
-    asked never passes the new motor's limit, so it never gives more than its share of that limit."""
+    asked never passes the new motor's limit, so it never gives more than its share of that limit.
+    Except the G1's hip rolls: their model has two limits, 139 N m here and 88 in MuJoCo's motors, so a worn one can still reach 88 (report/notes.md)."""
 
     def __init__(self, robot: str, m: Any, left: np.ndarray, added: np.ndarray, fix: Wear, seed: int, push: float, keep: bool) -> None:
         self.legs, self.left, self.keep = brains.LEGS[robot], left, keep

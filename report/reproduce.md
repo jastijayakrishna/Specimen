@@ -69,7 +69,7 @@ uv pip install onnxruntime==1.32.0
 python -m robot.layer
 ```
 
-`python -m robot.gmt data/gmt 15 24 even` (or `two`) repeats the practice under [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), cloned to `data/gmt` at commit `2a590de25a1eb08e47491977a738549c22f16e1f`. The practice tables of the README came from the code at commit `af27d02`.
+`python -m robot.gmt data/gmt 15 24 even` (or `two`) repeats the practice under [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), cloned to `data/gmt` at commit `2a590de25a1eb08e47491977a738549c22f16e1f`. The practice tables, in the README of commit `a785878`, came from the code at commit `af27d02`. `onnxruntime` is not in the lock file, so a later `uv sync` removes it. The `get` above needs bash.
 
 ## The earlier studies
 

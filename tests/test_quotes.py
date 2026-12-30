@@ -414,10 +414,11 @@ def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers() -> N
     low, high = (pc(x) for x in c["UL1"]["interval"])
     every, early = slice(None), slice(0, 2)
     unitree, deep = c["UL2"]["Unitree"], c["UL2"]["DeepMind"]
-    for quote in (f"removed {pc(c['UL1']['value'])}% of the falls (95% interval {low} to {high})",
+    for quote in (f"fell {pc(c['UL1']['value'])}% less often (95% interval {low} to {high})",
+                  f"{count('none'):,} falls down to {count(me)}", f"bring the falls to {count('stiffer')}, and the reading alone to {count('self')}",
                   f"{count(me, ages=every)} falls against {count('one for all', ages=every)} in {8 * r['walks per number']:,} walks",
                   f"({count(me, ['two'])} against {count('average', ['two'])})", f"({count(me, ['even'])} falls against {count('average', ['even'])})",
-                  f"{count(me, ages=slice(0, 1))} falls with it and {count('none', ages=slice(0, 1))} without", f"({unitree['self']} falls against {unitree[me]})",
+                  f"{count(me, ages=slice(0, 1))} falls with it and {count('none', ages=slice(0, 1))} without", f"({unitree['self']} falls against {unitree[me]}, and {c['UL2']['Falcon']['self']} against {c['UL2']['Falcon'][me]})",
                   f"fell in {r['falls in check walks']['DeepMind']} of their 448 check walks", f"ran {pc(r['heat over no correction, worn'][me] - 1)}% hotter"):
         assert quote in readme, quote
     for quote in (f"fell {count('none'):,} times in 4,608 walks with no correction and {count(me)} times", f"{count(me)} against {count('stiffest')} for stiffest",
