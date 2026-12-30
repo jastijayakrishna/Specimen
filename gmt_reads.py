@@ -1,7 +1,7 @@
 """Practice only, exploratory: Specimen's reader, unchanged, under a controller it has never seen (GMT). Each robot is its own G1 (masses, motor
 strengths, frictions), wears step by step, reads its own legs from one walk per check, and is corrected by what it read.
 
-    python gmt_reads.py data/gmt [workers]"""
+    python gmt_reads.py data/gmt 15 24 even|two"""
 import json
 import os
 import sys
@@ -15,11 +15,21 @@ from scipy.ndimage import gaussian_filter1d
 
 import gmt_trial as gt
 from robot import ageing, sensing
+from robot.informed import FIRM
 
 N, LEGS, ROBOTS, FIRST = 23, 12, 24, 1000
 AGES, FEET, PELVIS = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5), ("left_ankle_roll_link", "right_ankle_roll_link"), 1
-AVERAGE = (0.0993, 0.4908)                          # the mean of Stage AG's wear by the design life: share of strength, quiet torques of friction
+AVERAGE = {"even": (0.0993, 0.4908), "two": (0.35 / 6, 1.75 / 6)}    # each kind's true mean by the design life: share of strength, quiet torques of friction
 ARMS, MOTIONS, PUSHES = ("new", "worn", "average", "self", "true"), ("basic_walk", "walk_stand"), (0.0, 1.0)
+
+
+def two(rng):
+    """Two leg joints of the twelve wear out badly, the others not at all."""
+    bad = np.isin(np.arange(LEGS), rng.choice(LEGS, 2, replace=False))
+    return {"strength": bad * rng.uniform(0.2, 0.5, LEGS), "friction": bad * rng.uniform(1.5, 2.0, LEGS)}
+
+
+WEARS = {"even": lambda rng: ageing.life(rng, "g1", [1.0] * LEGS, 0)["wear"], "two": two}
 
 
 def prepare(m):
@@ -43,6 +53,7 @@ def walk(motion, push, seed, body, wear, fix, keep):
     m.body_mass[:] *= body["mass"]
     m.body_inertia[:] *= np.array(body["mass"])[:, None]
     mujoco.mj_setConst(m, mujoco.MjData(m))
+    m.dof_solref[6:], m.dof_solimp[6:] = FIRM           # MuJoCo's own dry friction creeps: a light ankle feels only 0.6 of it
     left = np.array(body["strength"]) * np.maximum(1 - wear[0], 0.05)
     m.dof_frictionloss[6 : 6 + LEGS] += np.array(body["friction"]) + wear[1]
     added, keeps = ageing.FEED * np.maximum(fix[1], 0), np.clip(1 - np.maximum(fix[0], 0), ageing.WEAKEST, 1)
@@ -93,13 +104,13 @@ def told(log, seed, quiet):
 
 
 def life(task):
-    seed, quiet = task
+    seed, quiet, kind = task
     import sim2sim
     m = sim2sim.HumanoidEnv("assets/pretrained_checkpoints/pretrained.pt", "assets/motions/basic_walk.pkl", device="cpu").model
     prepare(m)
     rng, legs = np.random.default_rng([seed, 5]), quiet[:LEGS]
     body = {"mass": rng.uniform(0.95, 1.05, m.nbody), "strength": rng.uniform(0.95, 1.05, LEGS), "friction": rng.uniform(0, 0.1, LEGS) * legs}
-    w = ageing.life(np.random.default_rng([seed, 0]), "g1", legs.tolist(), seed)["wear"]
+    w = WEARS[kind](np.random.default_rng([seed, 0]))
     full, none = (np.array(w["strength"]), np.array(w["friction"]) * legs), (np.zeros(LEGS), np.zeros(LEGS))
     stumbles, logs = 0, []
     for k in range(3):
@@ -114,16 +125,17 @@ def life(task):
             last = ageing.read(told(log, seed * 100 + 10 + i, quiet), new, last)
             fix = tuple((np.subtract(last[k], new[k])[:LEGS] * (legs if k == "friction" else 1)) for k in ("loss", "friction"))
     worn = (full[0] * AGES[-1], full[1] * AGES[-1])
-    fixes = {"new": none, "worn": none, "average": (np.full(LEGS, AVERAGE[0] * AGES[-1]), AVERAGE[1] * AGES[-1] * legs), "self": fix, "true": worn}
+    fixes = {"new": none, "worn": none, "average": (np.full(LEGS, AVERAGE[kind][0] * AGES[-1]), AVERAGE[kind][1] * AGES[-1] * legs), "self": fix, "true": worn}
     falls = [walk(mo, p, seed, body, none if a == "new" else worn, fixes[a], False)[0] for mo, p, a in product(MOTIONS, PUSHES, ARMS)]
     return {"seed": seed, "falls": falls, "stumbles": stumbles, "true": [(worn[0]).tolist(), (worn[1] / legs).tolist()], "read": [fix[0].tolist(), (fix[1] / legs).tolist()]}
 
 
 if __name__ == "__main__":
-    out, robots = os.path.abspath("data/gmt-reads.json"), int((sys.argv + ["", ""])[3] or ROBOTS)
-    with Pool(int((sys.argv + ["15"])[2]), gt.start, (sys.argv[1],), maxtasksperchild=1) as pool:
+    workers, robots, kind = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+    out = os.path.abspath(f"data/gmt-reads-{kind}.json")
+    with Pool(workers, gt.start, (sys.argv[1],), maxtasksperchild=1) as pool:
         quiet = np.array(pool.apply(quiet_torque))
-        lives = pool.map(life, [(FIRST + s, quiet) for s in range(robots)], chunksize=1)
+        lives = pool.map(life, [(FIRST + s, quiet, kind) for s in range(robots)], chunksize=1)
     with open(out, "w") as f:
         json.dump(lives, f)
     table = np.sum([x["falls"] for x in lives], 0).reshape(len(MOTIONS), len(PUSHES), len(ARMS))
