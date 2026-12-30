@@ -884,3 +884,9 @@ RL1 and RL2 would then be met on all three robots, and RL3 still missed on all t
 **What it means.** On real signals the simple first reader is the one to use. The everyday reader as it is in Stage EL would do harm: it takes the maker's wrong body model for 7 to 9 kg that are not there. With the load fitted in the first reading too that is cured, but it then reads friction worse than the first reader (off by 0.33 against 0.21, wear and load added). It cannot weigh a light load either: where 1.6 kg was added on average, it read 0.5 to 0.7 kg more than without. In simulation the same reader was badly wrong in under 1% of the readings, probably because the simulated robots differ from the maker's model by less than a real one does. **A reader that wins in simulation has not won.**
 
 **Not taken further.** The rule against glitches should be used from now on. A better body model of the robot at hand would attack the cause itself; it needs a robot.
+
+## A demonstration, and what it showed about the reader (`demo.py`), 2026-12-30, exploratory
+
+`python -m robot.demo` shows one robot of the everyday test with seeds that no experiment uses (from 950,000,000). It is no experiment and has no goals.
+
+Its first version read the robot once when new and once at the design life. An H1's right knee with 38.5 N m of added friction then read 5.2. The cause is the reader's hold on its last reading (`TRUST` in `ageing_everyday.py`: as much as 100 samples for lost strength, 4 for friction), together with a nearly stuck joint, which gives few samples. On five H1s and two G1s, the single check missed more than half of a badly worn joint's friction on five; with the experiments' check at every quarter of the life and the correction in between, that knee read 35. One H1 knee with 55 N m still read 21. No result changes, since every experiment checks at every quarter. The demonstration now does so too, and the limit is in `results.md`.

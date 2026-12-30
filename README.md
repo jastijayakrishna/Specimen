@@ -39,6 +39,43 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 [All nine results, with every number and limit](report/results.md)
 
+## See it yourself, in about two minutes
+
+```bash
+git clone https://github.com/jastijayakrishna/Specimen.git
+cd Specimen
+git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym      # Unitree's own walkers
+git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658bac64f254b7d2d4b
+uv sync --locked --group physx
+uv run --no-sync python -m robot.demo
+```
+
+A new simulated G1 wears out, reads itself while it walks, and gets the same 24 pushes three times:
+
+```text
+                              lost strength    added friction (N m)
+joint                           true    read         true    read
+left_hip_pitch_joint              7%      4%          8.6    10.0
+left_hip_roll_joint               2%      8%         12.3    12.4
+left_hip_yaw_joint                4%     10%          5.5     5.5
+left_knee_joint                   6%      4%          0.3     0.2
+left_ankle_pitch_joint            0%     -0%          0.2     0.2
+left_ankle_roll_joint            21%     19%          2.0     2.0
+right_hip_pitch_joint             0%      2%          3.5     3.8
+right_hip_roll_joint              8%      5%          2.2     2.4
+right_hip_yaw_joint               0%      8%         10.8    11.1
+right_knee_joint                  0%     -1%          1.0     0.9
+right_ankle_pitch_joint           6%      9%          1.5     1.2
+right_ankle_roll_joint            1%      3%          3.8     3.9
+
+Falls in the same 24 pushes
+  new                         5
+  worn                       24
+  worn, correcting itself     4
+```
+
+This is the first robot the program makes, not a chosen one, and it does better than average: over the 24 G1s of the everyday test the falls went from 82% to 32%, with readings a quarter of a life old instead of fresh ones. `--seed 2` makes another robot, `--robot h1` the H1.
+
 ## What it cannot do yet
 
 - **No fall was tested on a real robot**, and the real recordings contain no known wear.
@@ -54,12 +91,9 @@ You need joint speeds, the torques you asked for, and a model of the robot. A fe
 
 ## Why you can check it
 
-Every main test's goal was written down and committed **before** it ran. Failed tests stay in the [lab notebook](report/notes.md), which calls results worked out afterwards "exploratory". The main results are rebuilt from saved trials by the test suite on every push; numbers from practice tests are not.
+Every main test's goal was written down and committed **before** it ran. Failed tests stay in the [lab notebook](report/notes.md), which calls results worked out afterwards "exploratory". The main results are rebuilt from saved trials by the test suite on every push; numbers from practice tests are not. After the setup above:
 
 ```bash
-git clone https://github.com/unitreerobotics/unitree_rl_gym.git data/humanoid/unitree_rl_gym      # Unitree's own walkers
-git -C data/humanoid/unitree_rl_gym checkout --detach 276801e46c5d433564f24658bac64f254b7d2d4b
-uv sync --locked --group physx
 uv run --no-sync python -m pytest
 ```
 

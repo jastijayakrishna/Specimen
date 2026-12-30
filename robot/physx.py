@@ -3,12 +3,16 @@
 strength, friction, floor, links) carries over and nothing of an earlier run does. Contacts, joint limits, dry friction and integration
 are PhysX's. MuJoCo's `data` holds the PhysX state after each step, so the same code senses, controls and judges both robots."""
 
+import warnings
 from typing import Any
 
 import mujoco
 import numpy as np
-import sapien
-from sapien import physx
+
+with warnings.catch_warnings():                 # it warns about a package that is not needed here
+    warnings.simplefilter("ignore")
+    import sapien
+    from sapien import physx
 
 GRAVITY: Any = np.array([0, 0, -9.81], np.float32)
 ITERATIONS = (32, 4)            # solver iterations, position and velocity: with the trainer's 4 and 1 the healthy G1 falls in 1 of 4 quiet walks
