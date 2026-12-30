@@ -14,8 +14,8 @@ from scipy.ndimage import gaussian_filter1d
 import brains
 from robot import ageing, sensing
 
-AGES, SECONDS, NEW_WALKS, FIRST = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5), 10.0, 3, 5000
-ARMS, PUSHES = ("new", "worn", "stiffer", "average", "self", "true"), (0.0, 0.5, 0.5, 1.0, 1.0)
+AGES, SECONDS, NEW_WALKS, FIRST = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5), 10.0, 3, 6000
+ARMS, PUSHES = ("new", "new+", "worn", "worn+", "average", "average+", "self", "self+", "true", "true+"), (0.0, 0.5, 0.5, 1.0, 1.0)      # +: every gain 1.5 times as high
 AVERAGE = {"even": (0.0993, 0.4908), "two": (0.35 / 6, 1.75 / 6)}      # each kind's true mean by the design life: share of strength, reference torques
 STIFFER = 1.5
 
@@ -125,8 +125,8 @@ def life(task):
             last = ageing.read(told(log, s, torque), new, last)
             fix = np.subtract(last["loss"], new["loss"])[legs], np.subtract(last["friction"], new["friction"])[legs] * size
     worn, average = (full[0] * AGES[-1], full[1] * AGES[-1]), (np.full(12, AVERAGE[kind][0] * AGES[-1]), AVERAGE[kind][1] * AGES[-1] * size)
-    fixes = {"new": NONE, "worn": NONE, "stiffer": NONE, "average": average, "self": fix, "true": worn}
-    falls = [[walk(name, body, NONE if a == "new" else worn, fixes[a], seed * 100 + 50 + i, p, stiffer=STIFFER if a == "stiffer" else 1.0)[0] is not None for a in ARMS] for i, p in enumerate(PUSHES)]
+    fixes = {"new": NONE, "worn": NONE, "average": average, "self": fix, "true": worn}
+    falls = [[walk(name, body, NONE if a[:3] == "new" else worn, fixes[a.rstrip("+")], seed * 100 + 50 + i, p, stiffer=STIFFER if a[-1] == "+" else 1.0)[0] is not None for a in ARMS] for i, p in enumerate(PUSHES)]
     return {"name": name, "seed": seed, "falls": falls, "stumbles": stumbles, "true": [worn[0].tolist(), (worn[1] / size).tolist()], "read": [fix[0].tolist(), (fix[1] / size).tolist()]}
 
 
@@ -136,7 +136,7 @@ if __name__ == "__main__":
         each = dict(zip(brains.BRAINS, pool.map(quiet, brains.BRAINS), strict=True))
         torque = {r: np.mean([q for n, q in each.items() if brains.BRAINS[n].robot == r], 0) for r in brains.BODY}
         lives = pool.map(life, [(n, FIRST + s, kind, torque[brains.BRAINS[n].robot]) for s in range(robots) for n in names], chunksize=1)
-    with open(f"data/layer-{kind}.json", "w") as f:
+    with open(f"data/layer-{kind}-{FIRST}-{robots}.json", "w") as f:
         json.dump(lives, f)
     print(f"{'falls of ' + str(robots * len(PUSHES)):14}", *(f"{a:>8}" for a in ARMS), "   strength r, friction r; stumbles")
     for n in [*names, None]:
