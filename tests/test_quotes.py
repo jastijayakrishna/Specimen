@@ -69,7 +69,6 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
     assert stiff_new > 2 * none[0][0] and ar["h1"]["removed"]["integral"]["ci95_with_pushes"][1] < 0       # "more than twice as often", "adds falls on the H1"
     walks = [[r[k][-1]["walks_fell"] for r in (g, h)] for k in ("checks_never", "checks_self")]
     for quote in (f"drop by {pc(g['removed']['self']['value'])}% (Unitree G1) and {pc(h['removed']['self']['value'])}% (H1)",
-                  f"a correlation of {back['hips_knees']['friction']['corr']:.2f} at hips and knees and {back['ankles']['friction']['corr']:.2f} at the ankles",
                   f"from {none[0][0]} to {none[0][2]} in 100 (G1) and from {none[1][0]} to {none[1][2]} (H1)", f"fall on {self[0][2]} and {self[1][2]}.", f"it leaves {fleets[0][2]} and {fleets[1][2]}.",
                   f"fell in {walks[0][0]} and {walks[0][1]} of {ageing.ROBOTS * ageing.EACH} walks, corrected ones in {walks[1][0]} and {walks[1][1]}",
                   f"({pc(ah['g1']['one bad joint']['removed']['fleet']['value'])}% of wear's falls removed on the G1)",
@@ -90,6 +89,9 @@ def test_the_readme_and_the_paper_quote_the_results() -> None:
 def test_the_limits_beside_the_results_are_quoted_right() -> None:
     readme, paper = text(ROOT / "README.md"), text(ROOT / "report" / "paper.typ")
     counts, back = read_json(gearbox.OUT)["counts"], read_json(real_g1.OUT)["rg3"]["read_back"]
+    hips = back["hips_knees"]
+    assert f"with a correlation of {hips['friction']['corr']:.2f} for friction and {hips['loss']['corr']:.2f} for lost strength" in paper
+    assert "#gb.named of 15 motions (our target: 12) and gave false alarms in #gb.false_alarm (at most 3 allowed)" in paper and len(gearbox.TEST) == 15
     home = read_trials(retrained.TRIALS)["g1"]["home"]
     gap = ageing.intervals({arm: home[arm] for arm in ("self", "trained")})(lambda r, p: (r["self"][p, 2] - r["trained"][p, 2]).mean())
     points, low, high = (f"{100 * x:.1f}".replace("-", "−") for x in (gap["value"], *gap["ci95_with_pushes"]))
