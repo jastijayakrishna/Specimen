@@ -23,8 +23,9 @@ def test_a_motor_lags_loses_its_torque_with_speed_and_rubs_harder_under_load_and
     held: dict[int, float] = {}
     given: list[np.ndarray] = []
     engine: Any = SimpleNamespace(brake=lambda m, friction: held.update(enumerate(friction, 1)), advance=lambda m, d: given.append(d.ctrl.copy()))
-    none = LINE["h1"][1][0] * BATTERY
-    w = robot([1000.0] * 3 + [10.0] * 7, [1e-9, none, -none] + [5.0] * 7)
+    none, half = LINE["h1"][1][0] * BATTERY, (LINE["h1"][0][0] + LINE["h1"][1][0]) / 2 * BATTERY
+    asked = [1000.0] * 3 + [10.0] * 2 + [1000.0] + [10.0] * 4
+    w = robot(asked, [1e-9, none, -none, 5.0, 5.0, half] + [5.0] * 4)
     motors = Motors(engine, "h1", [10.0] * 10)
     w.data.time = 0
     motors(w.model, w.data)
@@ -33,8 +34,9 @@ def test_a_motor_lags_loses_its_torque_with_speed_and_rubs_harder_under_load_and
     w.data.time, w.data.qfrc_actuator[6:] = 1.0, 30.0
     motors(w.model, w.data)
     assert given[1][:3].tolist() == [150.0, 0.0, 182.8]                            # hardly moving: all of it; at the no-load speed: none to drive, all to brake
+    assert np.isclose(given[1][5], 75.0)                                            # halfway between full and no torque: half
     assert np.allclose([held[1], held[4]], [(1 + 2 * LOAD) * STICKS, 1 + 2 * LOAD])      # three times the quiet torque
-    assert w.data.ctrl.tolist() == [1000.0] * 3 + [10.0] * 7                                   # the robot sees what it asked for
+    assert w.data.ctrl.tolist() == asked                            # the robot sees what it asked for
 
 
 def test_the_speed_comes_late_and_a_new_run_starts_afresh() -> None:

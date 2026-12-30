@@ -38,7 +38,7 @@ bittencourt:
   parent: { type: periodical, title: "IEEE/ASME Transactions on Mechatronics", volume: 19 }
 retone:
   type: article
-  title: "ReTone: Adapting Joint Impedance Beneath Frozen Humanoid Motion Trackers"
+  title: "ReTone: Online Joint Impedance Adaptation for Any Frozen Humanoid Motion Tracker"
   author: ["Shi, Junyu", "Sun, Yong", "Xu, Yuyang", "Zhang, Zhiyuan", "Nie, Qiang"]
   date: 2026-12
   url: https://arxiv.org/abs/2612.38709

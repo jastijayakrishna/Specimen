@@ -136,7 +136,7 @@ At mild wear the twins of Stage AG hardly tell robots apart (correlation with th
 
 ## Stage AH: does Stage AG's result depend on how joints are assumed to wear? (`ageing_worlds.py`), fixed before any of its seeds ran
 
-Written 2026-12-23. **Not a small increment:** Stage AG's weakest point is that its wear is chosen. Nobody seems to have published how fast legged robots' joints wear, so instead of defending one choice, this stage tries six, one of which feeds on itself.
+Written 2026-12-23. **Not a small increment:** Stage AG's weakest point is that its wear is chosen. Nobody seems to have published how fast legged robots' joints wear (wrong: one test exists, see `ERRATUM.md`, 2026-12-29), so instead of defending one choice, this stage tries six, one of which feeds on itself.
 
 **Robots.** In each world 16 fresh PhysX units per walker, checked at 0.25, 0.5, 0.75 and 1 design life, pushed 48 times when new and at 1. Each robot has its own pushes, the same in all its arms, so an interval over robots covers the luck of the pushes too.
 

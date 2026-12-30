@@ -36,4 +36,4 @@ No published number was found wrong. Several sentences said more than the number
 
 ## A test we had missed, 2026-12-29
 
-The README and the paper said that no wear rates seem to have been published for the joints of legged robots. There is at least one test: [Urs et al.](https://arxiv.org/abs/2202.12395) ran two 3D-printed joints for 57 hours on a walking robot's recorded torques. Play grew by about 0.013 rad in each; efficiency fell by 3.5% in the first 8 to 10 hours and came back. By our design life play is 0.005 rad on average, less than theirs after 57 hours. No number changes; both texts now name it.
+The README and the paper said that no wear rates seem to have been published for the joints of legged robots. There is at least one test: [Urs et al.](https://arxiv.org/abs/2202.12395) ran two 3D-printed joints for 57 hours on a walking robot's recorded torques. Play grew by 0.026 rad over the pair, so by 0.013 rad per joint on average. Efficiency fell by 3.5% in the first 8 to 10 hours and came back (their abstract says 2%). No number of ours changes. `report/results.md` and the paper now name the test; the README no longer makes the claim.
