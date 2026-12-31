@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from robot import brains, layer
 
@@ -63,3 +64,17 @@ def test_the_comparisons_count_the_falls() -> None:
     for t in trials:
         t["falls"] = np.array(t["falls"])[..., [me, *range(1, me), 0, *range(me + 1, len(layer.ARMS))]].tolist()
     assert not any(layer.analysed(trials)["met"][k] for k in ("UL1", "UL2", "UL3", "UL4", "UL6"))
+
+
+def test_a_robot_that_falls_at_once_when_new_never_corrects_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    corrected = []
+
+    def fallen(name, body, wear, fix, seed, push=0.0, keep=False, stiffer=1.0, motors="ideal"):
+        corrected.append(np.any(fix[0]) and keep)
+        return True, 1.0, []
+
+    monkeypatch.setattr(layer, "walk", fallen)
+    monkeypatch.setattr(layer, "prepare", lambda *_: None)
+    monkeypatch.setattr(brains, "model", lambda _: SimpleNamespace(nbody=30))
+    life = layer.lived(("Unitree", "two", 0, [10.0] * 29, "4 ms late"))
+    assert not any(corrected) and np.all(life["falls"]) and not np.any(life["read"]) and life["stumbles"] == len(layer.CHECKS)

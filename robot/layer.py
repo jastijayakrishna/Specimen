@@ -133,14 +133,15 @@ def lived(task: tuple[str, str, int, list[float], str]) -> dict[str, Any]:
     rng, size = np.random.default_rng([seed, 5]), torque[legs]
     body = {"mass": rng.uniform(0.95, 1.05, m.nbody), "strength": rng.uniform(0.95, 1.05, 12), "friction": rng.uniform(0, 0.1, 12) * size}
     loss, friction = drawn(kind, np.random.default_rng([seed, 0]))
-    logs = [told(walk(name, body, NONE, NONE, seed * 100 + k, keep=True, motors=motors)[2], seed * 100 + k, torque) for k in range(NEW_WALKS)]
-    new = last = ageing.read({k: np.concatenate([x[k] for x in logs]) for k in logs[0]}, None, None)
+    walks = [(seed * 100 + k, walk(name, body, NONE, NONE, seed * 100 + k, keep=True, motors=motors)[2]) for k in range(NEW_WALKS)]
+    logs = [told(log, s, torque) for s, log in walks if len(log) > 1]         # a robot that falls at once cannot be read, and without a reading when new it never corrects itself
+    new = last = ageing.read({k: np.concatenate([x[k] for x in logs]) for k in logs[0]}, None, None) if logs else {}
     own, out = NONE, {"motors": motors, "task": [name, kind, seed], "falls": [], "heat": [], "stumbles": 0, "true": [], "read": []}
     for i, age in enumerate(CHECKS):
         wear, s = (loss * age, friction * age * size), seed * 100 + 10 + i
         fell, _, log = walk(name, body, wear, own, s, keep=True, motors=motors)
         out["stumbles"] += fell
-        if len(log) > 750:
+        if logs and len(log) > 750:
             last = ageing.read(told(log, s, torque), new, last)
             own = np.subtract(last["loss"], new["loss"])[legs], np.subtract(last["friction"], new["friction"])[legs] * size
         if age in TESTED:
