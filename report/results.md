@@ -29,6 +29,22 @@ The numbers behind the README, with every limit that was found. A "life" is a de
 
 ![Wear added to a real G1's signals against what the robot reads](real-g1.png)
 
+## The same layer under other people's controllers
+
+The table and the main result are in the [README](../README.md#the-same-layer-under-other-peoples-controllers). Two settings, the joint stiffness and how high a foot must be lifted to count as lifted, were chosen in practice under these same controllers, on other robots.
+
+- **Reading its own wear beats one average correction for every robot:** 278 falls against 445 in 6,144 walks, new robots included. When two joints are bad it also beats an average that is told the kind of wear and the robot's age (153 against 265).
+- **New robots are not harmed:** 41 falls with it and 41 without.
+- **It still works with later motors, but the joints tremble more.** With torque 4 ms late, on 16 of these robots, worn ones fell 93 times instead of 345 (155 with joints only 1.5 times as stiff), and new ones 22 times with it and 22 without. It gave nothing there under FALCON (16 against 16) and one T1 controller (12 against 12). In a small practice check new robots' joints shook up to twice as much with the extra stiffness, most on the T1. With joints 2 times as stiff new robots fell 127 times. With ideal motors it was 71 instead of 300.
+- **The extra stiffness is not always worth it.** Without DeepMind's controller, reading alone did as well (192 falls against 199). Under FALCON it did better (44 against 66), perhaps because FALCON is trained against outside forces; that is not tested.
+- **Where it does not win.** When every joint wears, it is only just better than the average told the kind and the age (84 falls against 110). Up to half a design life it is no better than that average: the gain comes later. Under DeepMind's controller lost strength was read badly, and robots fell in 81 of their 448 check walks.
+- **What it costs:** the worn motors ran 32% hotter than with no correction, in walks without a push. It is protection until the joint is replaced, not a way to run a dying motor for good.
+- **What is missing:** loose gears, loads, the motors' speed limit, friction that grows with load, and joint speeds that reach the correction late, which the everyday test of results 3 and 4 does have. The two kinds of wear are chosen, not measured. Each robot read itself at the very age it was tested, not months before.
+- **This is the second test.** The first gave 70%, but its motors answered at once, one joint had a wrong torque limit, and it raised the damping too, which in practice, with torque 4 ms late, made even new robots shake and fall under two of the controllers. Its numbers are in the [notebook](notes.md).
+- **Practice only, no goals set:** under a ninth controller, [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), which copies human motions, 24 worn G1s fell in 89 of 96 runs, 45 with the average correction and 29 with their own reading (6 when new). With two bad joints the gain was smaller: 75, 55 and 37 (5 when new).
+
+The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already adapts five frozen controllers and was shown on real robots. It is trained separately for each controller and robot; this layer is not trained. The two have not been compared.
+
 ## What it cannot do yet, in full
 
 - **No fall was tested on a real robot.** The real recordings contain no known wear and no falls, so I added wear to their signals by calculation.
@@ -61,6 +77,8 @@ The numbers behind the README, with every limit that was found. A "life" is a de
 | [`robot/retrained.py`](../robot/retrained.py) | The rival: Unitree's controller trained further on worn robots |
 | [`robot/informed.py`](../robot/informed.py) | A controller trained on robots that correct themselves, told its wear or not; telling did not help |
 | [`robot/repeated.py`](../robot/repeated.py) | The untold one trained a second time, from another random start: the same gain |
+| [`robot/layer.py`](../robot/layer.py) · [`robot/brains.py`](../robot/brains.py) | The correction under eight controllers made by others, and those controllers |
+| [`robot/gmt.py`](../robot/gmt.py) | Practice under a ninth controller, GMT, which copies human motions |
 | [`robot/ageing_worlds.py`](../robot/ageing_worlds.py) | Six different ways of wearing out |
 | [`robot/gearbox.py`](../robot/gearbox.py) | The test on a robot arm whose gearbox really failed |
 | [`robot/sensing.py`](../robot/sensing.py) | From a robot's own sensors to the torque each joint needed |
