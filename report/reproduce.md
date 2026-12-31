@@ -56,7 +56,7 @@ git clone https://github.com/google-deepmind/mujoco_menagerie.git data/humanoid/
 git -C data/humanoid/menagerie checkout --detach 1b86ece576591213e2b666ebf59508454200ca97
 ```
 
-`robot.layer` (Stage UL, about 1 hour 35 minutes with 15 workers) runs other projects' controllers, each pinned to one commit, and one more package:
+`robot.layer` (Stage UL, about 2 hours 30 minutes with 15 workers) runs other projects' controllers, each pinned to one commit, and one more package:
 
 ```bash
 get() { git clone "https://github.com/$1.git" "data/src-$2" && git -C "data/src-$2" checkout --detach "$3"; }
@@ -68,6 +68,8 @@ get GalaxyGeneralRobotics/OpenTrack OpenTrack cb9b751993a2483e5d1805a2565ddbfe95
 uv pip install onnxruntime==1.32.0
 python -m robot.layer
 ```
+
+The first test (`results/layer-first*`) ran at commit `a785878`.
 
 `python -m robot.gmt data/gmt 15 24 even` (or `two`) repeats the practice under [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), cloned to `data/gmt` at commit `2a590de25a1eb08e47491977a738549c22f16e1f`. The practice tables, in the README of commit `a785878`, came from the code at commit `af27d02`. `onnxruntime` is not in the lock file, so a later `uv sync` removes it. The `get` above needs bash.
 

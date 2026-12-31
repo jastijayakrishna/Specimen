@@ -500,7 +500,7 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 
 So the published correction, unchanged, also helps with these motors: −21.7 (−25.9 to −17.5) and −25.3 (−31.5 to −19.5). With ideal motors (Stage AG, other robots) it removed 71% and 89%; realistic motors take a part of the benefit away, most of all on the H1. The load's share of friction was found as 0.25 on both walkers; it is 0.30.
 
-**What the independent review found, 2026-12-26.** It recomputed the numbers from the trials, and an arm whose correction knows nothing falls as often as the uncorrected one (163 against 161 of 192 pushes on the G1, 160 against 157 on the H1; 8 robots each at the design life), so that one is not handicapped. Three things are less realistic than the table above says:
+**What a second check found, 2026-12-26.** The numbers were computed again from the trials, and an arm whose correction knows nothing falls as often as the uncorrected one (163 against 161 of 192 pushes on the G1, 160 against 157 on the H1; 8 robots each at the design life), so that one is not handicapped. Three things are less realistic than the table above says:
 
 - **Braking is too kind.** Unitree's code also lowers the braking limit to nothing between the two speeds; `motors.py` keeps all of it. With it lowered, 8 of the robots with 12 pushes each at the design life fell on (lowered against as tested, of 96) 80 and 81 uncorrected, 39 and 42 published, 34 and 30 repaired on the G1, and 82 and 82, 53 and 47, 45 and 46 on the H1. The result does not hang on it in this small check.
 - **Only the correction gets late speeds, and only the correction and the reader get the ± 0.26 rad/s.** The motors' own position loop has exact speeds, in every arm.
@@ -537,7 +537,7 @@ So the published correction, unchanged, also helps with these motors: −21.7 (�
 
 **Not in it:** a load in a swinging hand, a load picked up during a walk, and wear faster than the checks.
 
-**Made clearer on 2026-12-26 after an independent review of the frozen code, while the test ran and before any of its results were read.** No goal and no code changed.
+**Made clearer on 2026-12-26 after a second check of the frozen code, while the test ran and before any of its results were read.** No goal and no code changed.
 
 - EL2, EL3 and EL6 are judged on the value, EL1, EL4 and EL5 on the interval; so the frozen code has it.
 - EL5 compares with a robot told its true wear, as old as the reading and used by the same correction. That is no ceiling: that robot knows nothing of the day's temperature, of gear play or of the friction's exact load share, and in Stage AG the G1 did better with its own reading than with the truth. Meeting EL5 means that the reading does about as well as the true wear in this correction, not that nothing better is possible.
@@ -645,7 +645,7 @@ Intervals over robots and pushes, in falls per 100 pushes over the three worn ag
 
 **The guess of Stage EL** is not proved: more torque everywhere helps the G1, which is not the same as knowing why the old reader did well.
 
-**On the G1 the present correction does no better than a plain stiffer robot (exploratory; found by the reviewer).** Present correction less stiffer by 1.5, over the worn ages: +2.2 (−1.7 to 6.6) on the G1, and at half a life clearly worse, +11.9 (5.7 to 19.1); −7.2 (−12.1 to −2.3) on the H1. The stiffer G1 loses 58% (46 to 73) of wear's falls. So Stage AR's win over stiffness, with ideal motors, holds here on the G1 only for the stronger correction. Stage RM and Stage EL did not have this rival.
+**On the G1 the present correction does no better than a plain stiffer robot (exploratory; found in a second check).** Present correction less stiffer by 1.5, over the worn ages: +2.2 (−1.7 to 6.6) on the G1, and at half a life clearly worse, +11.9 (5.7 to 19.1); −7.2 (−12.1 to −2.3) on the H1. The stiffer G1 loses 58% (46 to 73) of wear's falls. So Stage AR's win over stiffness, with ideal motors, holds here on the G1 only for the stronger correction. Stage RM and Stage EL did not have this rival.
 
 **Extra stiffness is not clearly bad for a new robot here (exploratory).** Stiffer less uncorrected when new: −6.6 (−15.9 to 2.4) on the G1 and +4.8 (−0.6 to 10.2) on the H1. In Stage AR, with ideal motors and hard pushes only, it more than doubled a new G1's falls.
 
@@ -945,7 +945,7 @@ What helps most is the correction: a nearly stuck joint hardly moves, so it can 
 
 **Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. Up to half a design life the reading is no better than either average (new and half-worn robots: 107 falls against 99 for *one for all*); at one design life 77 against 111, at one and a half 189 against 312. Under DeepMind's controller *stiffest* fell less than the method (87 against 98), and under Unitree's the reading alone did (44 against 75), so one stiffness does not suit every controller. Eight of the 512 lives, one per controller, were run again and came out identical.
 
-**After an independent review, 2026-12-31.** The reviewer recounted every goal from the saved walks with their own code and found the same numbers. What they found wrong or missing:
+**After a second check, 2026-12-31.** Every goal was counted again from the saved walks with separate code, and the numbers are the same. What was wrong or missing:
 
 - **A torque limit was wrong for one joint.** The protocol says that what is asked never passes the new motor's limit. The G1's model holds two limits for the hip rolls, 139 N m for the joint and 88 for its motor. The layer used 139 and MuJoCo then cut at 88, so a hip roll that had lost up to 37% of its strength could still give the full 88. Every arm had this. Run again on practice robots with 88 in both places (six G1 controllers, eight robots, ages 1 and 1.5, 288 walks per number), falls went from 125 to 124 with no correction, 58 to 60 for *stiffest*, 50 to 50 for *one for all*, 43 to 43 for *average* and 36 to 34 for the method. The test's numbers stay as they were run.
 - **FALCON** belongs with Unitree: the reading alone fell less there than with stiffer joints (61 against 72, and 76 for the true wear with stiffer joints).
@@ -954,3 +954,28 @@ What helps most is the correction: a nearly stuck joint hardly moves, so it can 
 - **The stiffness of 1.5** was chosen on the average and the true correction, never on the robot's own reading.
 - **Practice tables** named above are in the README of commit `a785878`. A ninth walker, GMT, was only used in practice: 24 G1s, 96 runs; new, worn, average, own reading, true wear: 6, 89, 45, 29, 34 falls with even wear and 5, 75, 55, 37, 43 with two bad joints. TWIST was downloaded and never run.
 - **All G1 controllers walk holosoma's G1**, not each project's own model, and OpenTrack's one-second start of its command is left out.
+
+## Stage UL again, with slow motors, one corrected limit and no extra damping: fixed 2026-12-31 before any of its robots ran
+
+**Why again.** Two faults of the first test, the second one serious. The G1's hip rolls had a wrong limit (above). And its motors gave their torque at once, while the method made every joint not only 1.5 times as stiff but 1.5 times as damped. Practice with late motors shows what that hides:
+
+- **New robots, three walks each, with torque 4 ms late:** with stiffness and damping at 1.5 all three fell under Unitree's and under OpenTrack's controller; with the controllers' own gains one and none. With torque 10 ms late every controller fell with its own gains, so that says nothing about the layer.
+- **Worn robots** (8 a controller, ages 1 and 1.5, pushes of 0.5 and 1 m/s; falls of 256):
+
+| | ideal motors | 60 Hz and 2 ms late | 4 ms late |
+|---|---|---|---|
+| no correction | 103 | 97 | 115 |
+| only 1.5 times as stiff and damped | 59 | 49 | 99 |
+| only 1.5 / 2 times as stiff | 46 / 38 | 45 / 35 | 63 / 83 |
+| *average* / own reading, own gains | 55 / 37 | 50 / 29 | 78 / 57 |
+| *average* / own reading, 1.25 times as stiff | 31 / 27 | 36 / 23 | 62 / 45 |
+| *average* / own reading, 1.5 times as stiff | 30 / 24 | 33 / 24 | 52 / 45 |
+| *average* / own reading, 1.5 times as stiff and damped | 45 / 31 | 30 / 25 | 98 / 93 |
+
+Damping is what a delay turns into shaking, so the damping now stays as each controller's authors set it. 1.5 times as stiff is best for the average correction and as good as anything for the robot's own reading; only stiffening does best at 2, except 4 ms late. So **every correction, the rivals' and the method's, is 1.5 times as stiff**, and *stiffest* is 2.
+
+**The test.** The same code, arms and ages and **the same six goals, word for word** (UL1 to UL6 above), on 64 new designs (seeds from 22,000 and 23,000, read once). They are judged with *slow* motors: each torque comes 2 ms late and through a bandwidth of 60 Hz, which was measured on a similar actuator (Stage RM). The hip rolls' limit is 88 N m everywhere. **Reported without a goal,** on the first 16 of these robots: the same with ideal motors, and with torque 4 ms late.
+
+**Expected.** UL1, UL2, UL3 and UL5 met. UL4 and UL6 are less sure than before: without the extra damping, the average correction and the stiffest robot both got better in practice (30 and 38 falls of 256 with ideal motors, where they had 45 and 59 at 1.5 with it). Practice had *average* against the method at 33 against 24, too few to be sure.
+
+**What it still leaves out:** loose gears, the motors' speed limit, friction that grows with load, loads, and late joint speeds in the correction itself. The first test's result stays in this notebook, with its trials in `results/layer-first*`; the README will give this one, whatever it is.

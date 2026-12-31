@@ -7,9 +7,9 @@ import numpy as np
 from robot import brains, layer
 
 
-def motors(loss: float, fix: layer.Wear, push: float = 0.0) -> tuple[layer.Motors, SimpleNamespace]:
-    m = SimpleNamespace(jnt_actfrcrange=np.tile([-50.0, 50.0], (30, 1)), dof_frictionloss=np.zeros(35))
-    return layer.Motors("g1", m, np.full(12, 1 - loss), np.zeros(12), fix, 1, push, False), SimpleNamespace(qpos=np.zeros(36), qvel=np.zeros(35), time=0.0)
+def motors(loss: float, fix: layer.Wear, push: float = 0.0, late: int = 0, band: float = 0.0) -> tuple[layer.Motors, SimpleNamespace]:
+    m = SimpleNamespace(jnt_actfrcrange=np.tile([-50.0, 50.0], (30, 1)), dof_frictionloss=np.zeros(35), nv=35)
+    return layer.Motors("g1", m, np.full(12, 1 - loss), np.zeros(12), fix, 1, push, False, late, band), SimpleNamespace(qpos=np.zeros(36), qvel=np.zeros(35), time=0.0)
 
 
 def test_a_worn_motor_never_gives_more_than_its_share_of_the_new_limit() -> None:
@@ -25,6 +25,14 @@ def test_the_right_correction_gives_what_the_controller_asked_for() -> None:
     assert np.allclose(worn(d, np.full(29, 20.0)), 20.0)
     worn, d = motors(0.4, layer.NONE)
     assert np.allclose(worn(d, np.full(29, 20.0))[:12], 12.0)
+
+
+def test_a_slow_motor_gives_its_torque_late_and_gradually() -> None:
+    late, d = motors(0.0, layer.NONE, late=2)
+    assert [late(d, np.full(29, x))[20] for x in (10.0, 20.0, 30.0, 40.0)] == [0, 0, 10, 20]
+    slow, d = motors(0.0, layer.NONE, band=60.0)
+    first, second = (slow(d, np.full(29, 10.0))[0] for _ in range(2))
+    assert np.allclose([first, second], [10 * (1 - np.exp(-2 * np.pi * 60 * k * brains.DT)) for k in (1, 2)])
 
 
 def test_the_averages_are_the_true_ones_and_a_new_robot_has_none() -> None:

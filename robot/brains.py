@@ -26,8 +26,9 @@ def made(robot: str) -> Any:
     s.worldbody.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1], friction=[1.0, 0.005, 0.0001], contype=1, conaffinity=1, condim=3)  # type: ignore[attr-defined]
     m = s.compile()
     m.opt.timestep = DT
-    none = ~m.jnt_actfrclimited[1:].astype(bool)           # the T1's file gives its motors' limits elsewhere
-    m.jnt_actfrcrange[1:][none] = m.actuator_ctrlrange[none]
+    motor, joint = m.actuator_ctrlrange[:, 1], m.jnt_actfrcrange[1:, 1]                    # a file may limit the motor, the joint or both: the smaller holds
+    most = np.where(m.jnt_actfrclimited[1:].astype(bool), np.minimum(motor, joint), motor)
+    m.jnt_actfrcrange[1:] = np.c_[-most, most]
     m.dof_solref[6:], m.dof_solimp[6:] = (0.004, 1.0), (0.99, 0.999, 0.001, 0.5, 2.0)
     return m
 

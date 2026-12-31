@@ -22,10 +22,12 @@ from robot.checkpoint import Checkpoint, start_worker, write_json, write_trials
 from robot.paths import RESULTS, ROOT
 
 OUT, TRIALS = RESULTS / "layer.json", RESULTS / "layer-trials.json.gz"
-KINDS, ROBOTS, SECONDS, NEW_WALKS, BOOT = {"even": 20_000, "two": 21_000}, 32, 10.0, 3, 10_000       # each kind's first seed
+KINDS, ROBOTS, SECONDS, NEW_WALKS, BOOT = {"even": 22_000, "two": 23_000}, 32, 10.0, 3, 10_000       # each kind's first seed
 CHECKS, TESTED, PUSHES = tuple(k / 4 for k in range(7)), (0.0, 0.5, 1.0, 1.5), (0.0, 0.5, 1.0)       # ages in design lives; sudden changes of speed (m/s)
+FIRST = RESULTS / "layer-first.json", RESULTS / "layer-first-trials.json.gz"          # the first test, whose damping rose too and whose hip rolls had a wrong limit
+MOTORS = {"slow": (1, 60.0, 1), "ideal": (0, 0.0, 4), "4 ms late": (2, 0.0, 4)}       # how late the torque comes (steps of 2 ms), its bandwidth (Hz; 0: at once), and the share of the robots tested with them
 GAIN = {"none": 1.0, "stiffer": 1.5, "stiffest": 2.0, "one for all": 1.5, "average": 1.5, "self": 1.0, "self, stiffer": 1.5, "true, stiffer": 1.5}
-ARMS = tuple(GAIN)                                  # and how many times as high every gain is: in practice 1.5 suited the averages best, 2 a robot that only stiffens
+ARMS = tuple(GAIN)                                  # and how many times as stiff every joint is, its damping unchanged: in practice 1.5 suited the averages best, 2 a robot that only stiffens
 AVERAGE = {"even": (0.0993, 0.4908), "two": (0.35 / 6, 1.75 / 6)}   # each kind's true mean by the design life: share of strength, usual torques of friction
 LIFT = 0.006                                        # a foot this high is in the air (m); Specimen's 0.02 came from walkers that lift their feet high
 Wear = tuple[np.ndarray, np.ndarray]                # lost strength (share) and added friction (N m) of each leg joint
@@ -52,10 +54,9 @@ def prepare(m: Any, robot: str) -> None:
 
 class Motors:
     """The worn legs, and the layer that asks them for what their wear takes away. A worn motor gives its share of what is asked, and what is
-    asked never passes the new motor's limit, so it never gives more than its share of that limit.
-    Except the G1's hip rolls: their model has two limits, 139 N m here and 88 in MuJoCo's motors, so a worn one can still reach 88 (report/notes.md)."""
+    asked never passes the new motor's limit, so it never gives more than its share of that limit."""
 
-    def __init__(self, robot: str, m: Any, left: np.ndarray, added: np.ndarray, fix: Wear, seed: int, push: float, keep: bool) -> None:
+    def __init__(self, robot: str, m: Any, left: np.ndarray, added: np.ndarray, fix: Wear, seed: int, push: float, keep: bool, late: int = 0, band: float = 0.0) -> None:
         self.legs, self.left, self.keep = brains.LEGS[robot], left, keep
         self.log: list[Any] = []
         self.limit, self.added = m.jnt_actfrcrange[1:][self.legs, 1], ageing.FEED * np.maximum(fix[1], 0)
@@ -64,6 +65,7 @@ class Motors:
         way = rng.uniform(0, 2 * np.pi)
         self.when, self.kick = rng.uniform(3, 5), push * np.array([np.cos(way), np.sin(way)])
         self.heat, self.steps = 0.0, 0
+        self.coming, self.reached, self.share = [np.zeros(m.nv - 6)] * late, np.zeros(m.nv - 6), 1 - np.exp(-2 * np.pi * band * brains.DT) if band else 1.0
         m.dof_frictionloss[6 + self.legs] += added
 
     def __call__(self, d: Any, asked: np.ndarray) -> np.ndarray:
@@ -78,20 +80,22 @@ class Motors:
         given[legs] = u * self.left
         if self.when <= d.time < self.when + brains.DT:
             d.qvel[:2] += self.kick
-        return given
+        self.coming.append(given)
+        self.reached = self.reached + (self.coming.pop(0) - self.reached) * self.share
+        return self.reached
 
 
-def walk(name: str, body: dict[str, np.ndarray], wear: Wear, fix: Wear, seed: int, push: float = 0.0, keep: bool = False, stiffer: float = 1.0) -> tuple[bool, float, list[Any]]:
+def walk(name: str, body: dict[str, np.ndarray], wear: Wear, fix: Wear, seed: int, push: float = 0.0, keep: bool = False, stiffer: float = 1.0, motors: str = "ideal") -> tuple[bool, float, list[Any]]:
     """Whether it fell; its motors' heat, as the mean squared share of the limit asked for; and the walk after its first second."""
     b = brains.BRAINS[name]()
-    b.kp, b.kd = b.kp * stiffer, b.kd * stiffer
+    b.kp = b.kp * stiffer
     m, rng = brains.model(b.robot), np.random.default_rng([seed, 3])
     m.body_mass[:] *= body["mass"]
     m.body_inertia[:] *= body["mass"][:, None]
     mujoco.mj_setConst(m, mujoco.MjData(m))  # type: ignore[attr-defined]
-    motors = Motors(b.robot, m, body["strength"] * np.maximum(1 - wear[0], 0.05), body["friction"] + wear[1], fix, seed, push, keep)
-    fell = brains.walk(b, m, SECONDS, (rng.uniform(0.3, 0.7), rng.uniform(-0.1, 0.1), rng.uniform(-0.2, 0.2)), motors)[0] is not None
-    return fell, motors.heat / motors.steps, motors.log[500:-500] if fell else motors.log[500:]
+    motor = Motors(b.robot, m, body["strength"] * np.maximum(1 - wear[0], 0.05), body["friction"] + wear[1], fix, seed, push, keep, *MOTORS[motors][:2])
+    fell = brains.walk(b, m, SECONDS, (rng.uniform(0.3, 0.7), rng.uniform(-0.1, 0.1), rng.uniform(-0.2, 0.2)), motor)[0] is not None
+    return fell, motor.heat / motor.steps, motor.log[500:-500] if fell else motor.log[500:]
 
 
 def told(log: list[Any], seed: int, torque: np.ndarray) -> dict[str, Any]:
@@ -120,21 +124,21 @@ def fixes(kind: str, age: float, size: np.ndarray, own: Wear, wear: Wear) -> dic
             "self": own, "self, stiffer": own, "true, stiffer": wear}
 
 
-def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
+def lived(task: tuple[str, str, int, list[float], str]) -> dict[str, Any]:
     """One robot's life under one controller: falls and heat by age, push and arm, and what it read."""
-    name, kind, seed, usual_torque = task
+    name, kind, seed, usual_torque, motors = task
     robot, torque = brains.BRAINS[name].robot, np.array(usual_torque)
     legs, m = brains.LEGS[robot], brains.model(robot)
     prepare(m, robot)
     rng, size = np.random.default_rng([seed, 5]), torque[legs]
     body = {"mass": rng.uniform(0.95, 1.05, m.nbody), "strength": rng.uniform(0.95, 1.05, 12), "friction": rng.uniform(0, 0.1, 12) * size}
     loss, friction = drawn(kind, np.random.default_rng([seed, 0]))
-    logs = [told(walk(name, body, NONE, NONE, seed * 100 + k, keep=True)[2], seed * 100 + k, torque) for k in range(NEW_WALKS)]
+    logs = [told(walk(name, body, NONE, NONE, seed * 100 + k, keep=True, motors=motors)[2], seed * 100 + k, torque) for k in range(NEW_WALKS)]
     new = last = ageing.read({k: np.concatenate([x[k] for x in logs]) for k in logs[0]}, None, None)
-    own, out = NONE, {"task": [name, kind, seed], "falls": [], "heat": [], "stumbles": 0, "true": [], "read": []}
+    own, out = NONE, {"motors": motors, "task": [name, kind, seed], "falls": [], "heat": [], "stumbles": 0, "true": [], "read": []}
     for i, age in enumerate(CHECKS):
         wear, s = (loss * age, friction * age * size), seed * 100 + 10 + i
-        fell, _, log = walk(name, body, wear, own, s, keep=True)
+        fell, _, log = walk(name, body, wear, own, s, keep=True, motors=motors)
         out["stumbles"] += fell
         if len(log) > 750:
             last = ageing.read(told(log, s, torque), new, last)
@@ -142,7 +146,7 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
         if age in TESTED:
             fix, runs = fixes(kind, age, size, own, wear), []
             for p, push in enumerate(PUSHES):
-                runs.append([walk(name, body, wear, fix[a], seed * 100 + 50 + 10 * TESTED.index(age) + p, push, stiffer=GAIN[a])[:2] for a in ARMS])
+                runs.append([walk(name, body, wear, fix[a], seed * 100 + 50 + 10 * TESTED.index(age) + p, push, stiffer=GAIN[a], motors=motors)[:2] for a in ARMS])
             out["falls"].append([[int(r[0]) for r in row] for row in runs])
             out["heat"].append([[round(r[1], 5) for r in row] for row in runs])
             out["true"].append([(wear[0]).round(4).tolist(), (wear[1] / size).round(4).tolist()])
@@ -181,24 +185,29 @@ def analysed(trials: list[dict[str, Any]]) -> dict[str, Any]:
             "reading, correlation of strength and friction": corr, "falls in check walks": {n: int(sum(t["stumbles"] for t in trials if t["task"][0] == n)) for n in names}}
 
 
+def by_motors(trials: list[dict[str, Any]]) -> dict[str, Any]:
+    """The goals are judged with slow motors."""
+    return {w: analysed([t for t in trials if t["motors"] == w]) for w in MOTORS}
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=15)
     p.add_argument("--practice", type=int, default=0, help="this many practice robots of each kind, printed and not saved")
-    p.add_argument("--run-dir", type=Path, default=ROOT / "data" / "layer")
+    p.add_argument("--run-dir", type=Path, default=ROOT / "data" / "layer-slow")
     args = p.parse_args()
-    robots = {k: [(6_200 if args.practice else first) + s for s in range(args.practice or ROBOTS)] for k, first in KINDS.items()}
+    robots = {k: [(6_600 if args.practice else first) + s for s in range(args.practice or ROBOTS)] for k, first in KINDS.items()}
     with Pool(args.workers, start_worker) as pool:
         each = dict(zip(brains.BRAINS, pool.map(usual, brains.BRAINS), strict=True))
         torque = {r: np.mean([q for n, q in each.items() if brains.BRAINS[n].robot == r], 0).round(4).tolist() for r in brains.BODY}
-    tasks = [(n, k, s, torque[brains.BRAINS[n].robot]) for k in KINDS for s in robots[k] for n in brains.BRAINS]
-    plan = {"stage": "UL", "robots": robots, "ages": TESTED, "pushes": PUSHES, "arms": GAIN, "usual torque": torque}
+    tasks = [(n, k, s, torque[brains.BRAINS[n].robot], w) for w, (*_, share) in MOTORS.items() for k in KINDS for s in robots[k][: max(1, len(robots[k]) // share)] for n in brains.BRAINS]
+    plan = {"stage": "UL", "robots": robots, "ages": TESTED, "pushes": PUSHES, "arms": GAIN, "motors": MOTORS, "usual torque": torque}
     trials = Checkpoint(args.run_dir / f"layer{'-practice' * bool(args.practice)}.json", plan).collect_in("lives", tasks, lived, args.workers)
     if args.practice:
-        print(json.dumps(analysed(trials), indent=1))
+        print(json.dumps(by_motors(trials), indent=1))
     else:
         write_trials(TRIALS, trials)
-        write_json(OUT, analysed(trials))
+        write_json(OUT, by_motors(trials))
 
 
 if __name__ == "__main__":

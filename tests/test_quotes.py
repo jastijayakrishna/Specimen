@@ -405,7 +405,7 @@ def test_the_everyday_reader_on_a_real_robot_is_quoted_right() -> None:
 
 
 def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers() -> None:
-    r, readme, notes = read_json(layer.OUT), text(ROOT / "README.md"), text(ROOT / "report" / "notes.md")
+    r, readme, notes = read_json(layer.FIRST[0]), text(ROOT / "README.md"), text(ROOT / "report" / "notes.md")
     c, age, me = r["comparisons"], r["falls by age"], "self, stiffer"
     count = lambda arm, kinds=("even", "two"), ages=slice(1, None): sum(sum(age[k][arm][ages]) for k in kinds)  # noqa: E731
     shown = ("none", "stiffest", "one for all", "average", me, "true, stiffer")
