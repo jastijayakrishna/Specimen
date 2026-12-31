@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import mujoco
 import numpy as np
 import pytest
 
@@ -78,3 +79,30 @@ def test_a_robot_that_falls_at_once_when_new_never_corrects_itself(monkeypatch: 
     monkeypatch.setattr(brains, "model", lambda _: SimpleNamespace(nbody=30))
     life = layer.lived(("Unitree", "two", 0, [10.0] * 29, "4 ms late"))
     assert not any(corrected) and np.all(life["falls"]) and not np.any(life["read"]) and life["stumbles"] == len(layer.CHECKS)
+
+
+def test_a_walk_raises_the_stiffness_alone_and_gets_the_motors_it_asks_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    met = {}
+
+    def walked(brain, m, seconds, command, motor):
+        met.update(kp=brain.kp, kd=brain.kd, late=len(motor.coming), share=motor.share)
+        motor.steps = 1
+        return None, None
+
+    body = mujoco.MjModel.from_xml_string("<mujoco><worldbody><body><freejoint/><geom size='1'/></body></worldbody></mujoco>")  # type: ignore[attr-defined]
+    real, robot = layer.Motors, SimpleNamespace(jnt_actfrcrange=np.tile([-50.0, 50.0], (30, 1)), dof_frictionloss=np.zeros(35), nv=35)
+    monkeypatch.setattr(layer, "Motors", lambda name, _, *a: real(name, robot, *a))
+    monkeypatch.setattr(brains, "walk", walked)
+    monkeypatch.setattr(brains, "model", lambda _: body)
+    monkeypatch.setitem(brains.BRAINS, "Unitree", lambda: SimpleNamespace(robot="g1", kp=np.array([100.0]), kd=np.array([2.0])))
+    new = {"mass": np.ones(2), "strength": np.ones(12), "friction": np.zeros(12)}
+    for kind, (late, band, _) in layer.MOTORS.items():
+        layer.walk("Unitree", new, layer.NONE, layer.NONE, 1, stiffer=1.5, motors=kind)
+        assert met["kp"] == 150 and met["kd"] == 2 and met["late"] == late and (met["share"] < 1) == bool(band)
+
+
+def test_the_smaller_of_two_torque_limits_holds() -> None:
+    joint = "<body><joint name='{0}' {1}/><geom size='1'/></body>"
+    m = mujoco.MjModel.from_xml_string("<mujoco><worldbody><body><freejoint/><geom size='1'/>" + joint.format("a", "actuatorfrcrange='-139 139'") + joint.format("b", "actuatorfrcrange='-50 50'") + joint.format("c", "")  # type: ignore[attr-defined]
+                                       + "</body></worldbody><actuator><motor joint='a' ctrlrange='-88 88'/><motor joint='b' ctrlrange='-60 60'/><motor joint='c' ctrlrange='-45 45'/></actuator></mujoco>")
+    assert brains.limits(m).tolist() == [88, 50, 45]

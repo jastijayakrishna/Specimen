@@ -991,13 +991,17 @@ Damping is what a delay turns into shaking, so the damping now stays as each con
 
 **Without a goal.** Even wear: 84 against 110 for *average* (0.1 to 2.3 fewer per 100). The stiffness alone takes the falls from 1,022 to 437; the reading alone to 347; both to 237; the true wear, told, to 202. The worn motors ran 32% hotter, and 34% with *stiffest*. The robots fell in 112 of their 3,584 check walks, 81 of them under DeepMind's controller.
 
-| 16 robots, worn / new falls | no correction | *stiffest* | *average* | reading alone | the method |
-|---|---|---|---|---|---|
-| ideal motors | 300 / 10 | 102 / 22 | 100 / 6 | 135 / 10 | 71 / 7 |
-| torque 4 ms late | 345 / 22 | 287 / 127 | 130 / 19 | 153 / 29 | 93 / 22 |
+| 16 robots, worn / new falls | no correction | *stiffer* | *stiffest* | *one for all* | *average* | reading alone | the method |
+|---|---|---|---|---|---|---|---|
+| ideal motors | 300 / 10 | 132 / 6 | 102 / 22 | 112 / 11 | 100 / 6 | 135 / 10 | 71 / 7 |
+| torque 4 ms late | 345 / 22 | 155 / 19 | 287 / 127 | 156 / 19 | 130 / 19 | 153 / 29 | 93 / 22 |
 
-With torque 4 ms late the method did no better than nothing under FALCON and one T1 controller (16 against 16, 12 against 12). New robots under Unitree's fell 9 times of 48 with it, 8 without and 17 with the reading alone. New robots' motors ran 23% hotter with it than without, as they did with slow motors (22%), so there is no sign of shaking.
+*Stiffest* harms new robots with slow motors too: 91 falls against 41 with no correction. *Stiffer*, 1.5 times, does not (36), and the method beats it as well: 237 against 437 on worn robots.
 
-**Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. Without DeepMind's the falls drop by 66% (61 to 71), and the reading alone does as well as the method (192 against 199). On the G1 alone they drop by 83% (80 to 85). On the T1 alone by 14% (11% more to 33% fewer): nothing is shown there. The T1 hardly falls before one and a half design lives, and told its true wear it falls as often (69), so there is little to win. FALCON's authors train it against outside forces, which may be why more stiffness hurts it; not tested.
+With torque 4 ms late the method did no better than nothing under FALCON and one T1 controller (16 against 16, 12 against 12). New robots under Unitree's fell 9 times of 48 with it, 8 without and 17 with the reading alone. New robots' motors ran 23% hotter with it than without, and 22% with slow motors.
+
+**The joints do tremble more** (practice, seeds 6700 to 6703, new robots, no push, nothing corrected; joint speed above 15 Hz in the legs, rad/s, median of four walks). With torque 4 ms late, own stiffness against 1.5 times: 0.49 against 1.07 and 0.48 against 1.04 on the T1, 1.80 against 2.39 under OpenTrack, 0.43 against 0.68 under FALCON, 0.80 against 0.90 under Unitree's, no clear change under the other three. With slow motors it is 1.0 to 1.7 times as much. None of these walks fell because of it, but a real gearbox would feel it.
+
+**Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. The interval of UL1 is for these eight controllers; with the controllers too drawn by chance it is 47 to 89%. Without DeepMind's the falls drop by 66% (61 to 71), and the reading alone does as well as the method (192 against 199). On the G1 alone they drop by 83% (80 to 85). On the T1 alone by 14% (11% more to 33% fewer): nothing is shown there. The T1 hardly falls before one and a half design lives, and told its true wear it falls as often (69), so there is little to win. The reading alone also did better under Amazon's second G1 controller (6 against 11). FALCON's authors train it against outside forces, which may be why more stiffness hurts it; not tested.
 
 **The run stopped once.** With torque 4 ms late a new robot fell within two seconds of its first walk, and the code could not read a walk that short. All robots of the goals and of the ideal motors were done by then. Such a walk is now left out; 14 finished lives were run again with the change and came out identical, and the last 70 followed.

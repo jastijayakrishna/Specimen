@@ -440,18 +440,27 @@ def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers(monkey
     less = [pc(x["comparisons"]["UL1"]["value"]) for x in (r, rest, g1, t1)]
     span = [[pc(q) for q in x["comparisons"]["UL1"]["interval"]] for x in (rest, g1)]
     worse, better = t1["comparisons"]["UL1"]["interval"]
-    falcon, check = c["UL2"]["Falcon"], r["falls in check walks"]
+    falcon, check, by = c["UL2"]["Falcon"], r["falls in check walks"], late["comparisons"]["UL2"]
+    deep, saves = c["UL2"]["DeepMind"], falls(r, "none") - falls(r, me)
+    assert 0.45 < (deep["none"] - deep[me]) / saves < 0.55
+    walks = {k: [float(np.mean([t["heat"][0][0][layer.ARMS.index(a)] for t in read_trials(layer.TRIALS) if t["motors"] == k])) for a in (me, "none")] for k in ("4 ms late", "slow")}
+    warm = {k: pc(a / b - 1) for k, (a, b) in walks.items()}
     hot = pc(r["heat over no correction, worn"][me] - 1)
-    for quote in (f"fell {less[0]}% less often (95% interval {low} to {high}), and {less[1]}% less often without DeepMind's", f"{falls(r, 'none'):,} falls down to {falls(r, me)}", f"there it is {less[2]}%; on the T1", f"it is {less[3]}% and may be chance",
+    for quote in (f"fell {less[0]}% less often (95% interval {low} to {high}, for these eight controllers), and {less[1]}% less often without DeepMind's", f"{falls(r, 'none'):,} falls down to {falls(r, me)}", f"there it is {less[2]}%; on the T1", f"it is {less[3]}% and may be chance",
                   f"{falls(r, me, ages=every)} falls against {falls(r, 'one for all', ages=every)} in {8 * r['walks per number']:,} walks", f"({falls(r, me, ('two',))} against {falls(r, 'average', ('two',))})",
                   f"({falls(r, me, ('even',))} falls against {falls(r, 'average', ('even',))})", f"{falls(r, me, ages=new)} falls with it and {falls(r, 'none', ages=new)} without",
-                  f"worn ones fell {falls(late, me)} times instead of {falls(late, 'none')} and new ones {falls(late, me, ages=new)} times with it and {falls(late, 'none', ages=new)} without",
-                  f"new robots fell {falls(late, 'stiffest', ages=new)} times", f"it was {falls(ideal, me)} instead of {falls(ideal, 'none')}", f"({falls(rest, 'self')} falls against {falls(rest, me)})",
+                  f"worn ones fell {falls(late, me)} times instead of {falls(late, 'none')} ({falls(late, 'stiffer')} with joints only 1.5 times as stiff), and new ones {falls(late, me, ages=new)} times with it and {falls(late, 'none', ages=new)} without",
+                  f"new robots fell {falls(late, 'stiffest', ages=new)} times", f"under FALCON ({by['Falcon'][me]} against {by['Falcon']['none']}) and one T1 controller ({by['BoosterSAC'][me]} against {by['BoosterSAC']['none']})", f"it was {falls(ideal, me)} instead of {falls(ideal, 'none')}", f"({falls(rest, 'self')} falls against {falls(rest, me)})",
                   f"({falcon['self']} against {falcon[me]})", f"fell in {check['DeepMind']} of their 448 check walks", f"ran {hot}% hotter"):
         assert quote in readme, quote
     for quote in (f"fell {falls(r, 'none'):,} times in 4,608 walks with no correction and {falls(r, me)} times", f"{falls(r, me)} against {falls(r, 'stiffest')} for stiffest", f"{falls(r, me, ages=every)} falls against {falls(r, 'one for all', ages=every)} for one for all",
                   f"from {falls(r, 'none'):,} to {falls(r, 'stiffer')}; the reading alone to {falls(r, 'self')}; both to {falls(r, me)}; the true wear, told, to {falls(r, 'true, stiffer')}", f"ran {hot}% hotter, and {pc(r['heat over no correction, worn']['stiffest'] - 1)}% with",
                   f"in {sum(check.values())} of their 3,584 check walks, {check['DeepMind']} of them", f"by {less[1]}% ({span[0][0]} to {span[0][1]})", f"by {less[2]}% ({span[1][0]} to {span[1][1]})",
+                  f"it is {c['UL2']['BoosterPPO']['none']} against {c['UL2']['BoosterPPO'][me]} and {c['UL2']['BoosterSAC']['none']} against {c['UL2']['BoosterSAC'][me]}",
+                  *(f"{100 * (falls(r, rival, kinds, ages) - falls(r, me, kinds, ages)) / walked:.1f} fewer per 100 ({100 * c[g]['interval'][0]:.1f} to {100 * c[g]['interval'][1]:.1f})"
+                    for g, rival, kinds, ages, walked in (("UL3", "one for all", ("even", "two"), every, 6144), ("UL4", "average", ("two",), slice(1, None), 2304), ("UL6", "stiffest", ("even", "two"), slice(1, None), 4608))),
+                  f"ran {warm['4 ms late']}% hotter with it than without, and {warm['slow']}% with slow", f"{falls(r, 'stiffest', ages=new)} falls against {falls(r, 'none', ages=new)} with no correction", f"does not ({falls(r, 'stiffer', ages=new)})",
+                  f"{falls(r, me)} against {falls(r, 'stiffer')} on worn", f"({c['UL2']['AmazonSAC']['self']} against {c['UL2']['AmazonSAC'][me]})",
                   f"by {less[3]}% ({pc(-worse)}% more to {pc(better)}% fewer)", f"told its true wear it falls as often ({falls(t1, 'true, stiffer')})",
-                  *(f"| {name} | " + " | ".join(f"{falls(x, a)} / {falls(x, a, ages=new)}" for a in ("none", "stiffest", "average", "self", me)) + " |" for name, x in (("ideal motors", ideal), ("torque 4 ms late", late)))):
+                  *(f"| {name} | " + " | ".join(f"{falls(x, a)} / {falls(x, a, ages=new)}" for a in ("none", "stiffer", "stiffest", "one for all", "average", "self", me)) + " |" for name, x in (("ideal motors", ideal), ("torque 4 ms late", late)))):
         assert quote in notes, quote

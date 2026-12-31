@@ -19,6 +19,12 @@ BENT = [-0.312, 0, 0, 0.669, -0.363, 0] * 2 + [0, 0, 0] + [0.2, 0.2, 0, 0.6, 0, 
 T1 = [0, 0, 0.2, -1.35, 0, -0.5, 0, 0, 0, 0.2, 1.35, 0, 0.5, 0, 0, 0, 0] + [-0.2, 0, 0, 0.4, -0.25, 0] * 2
 
 
+def limits(m: Any) -> Any:
+    """Each motor's largest torque. A file may limit the motor, the joint or both: the smaller holds."""
+    motor, joint = m.actuator_ctrlrange[:, 1], m.jnt_actfrcrange[1:, 1]
+    return np.where(m.jnt_actfrclimited[1:].astype(bool), np.minimum(motor, joint), motor)
+
+
 @cache
 def made(robot: str) -> Any:
     """The robot on a flat floor, its joint friction hard as in a real gearbox (MuJoCo's own creeps)."""
@@ -26,9 +32,7 @@ def made(robot: str) -> Any:
     s.worldbody.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1], friction=[1.0, 0.005, 0.0001], contype=1, conaffinity=1, condim=3)  # type: ignore[attr-defined]
     m = s.compile()
     m.opt.timestep = DT
-    motor, joint = m.actuator_ctrlrange[:, 1], m.jnt_actfrcrange[1:, 1]                    # a file may limit the motor, the joint or both: the smaller holds
-    most = np.where(m.jnt_actfrclimited[1:].astype(bool), np.minimum(motor, joint), motor)
-    m.jnt_actfrcrange[1:] = np.c_[-most, most]
+    m.jnt_actfrcrange[1:] = np.outer(limits(m), [-1, 1])
     m.dof_solref[6:], m.dof_solimp[6:] = (0.004, 1.0), (0.99, 0.999, 0.001, 0.5, 2.0)
     return m
 
