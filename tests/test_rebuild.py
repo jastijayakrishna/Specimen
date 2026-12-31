@@ -119,11 +119,13 @@ def test_stage_ah() -> None:
 
 def test_stage_ul() -> None:
     assert same(layer.analysed(read_trials(layer.FIRST[1])), read_json(layer.FIRST[0]))
+    assert same(layer.by_motors(read_trials(layer.TRIALS)), read_json(layer.OUT))
 
 
 def test_stage_ul_does_not_rest_on_one_controller(monkeypatch: pytest.MonkeyPatch) -> None:
-    trials, every = read_trials(layer.FIRST[1]), dict(brains.BRAINS)
-    for out in every:
-        monkeypatch.setattr(brains, "BRAINS", {n: b for n, b in every.items() if n != out})
-        met = layer.analysed([t for t in trials if t["task"][0] != out])["met"]
-        assert met["UL3"] and met["UL4"] and met["UL6"], out
+    every = dict(brains.BRAINS)
+    for trials in (read_trials(layer.FIRST[1]), [t for t in read_trials(layer.TRIALS) if t["motors"] == "slow"]):
+        for out in every:
+            monkeypatch.setattr(brains, "BRAINS", {n: b for n, b in every.items() if n != out})
+            met = layer.analysed([t for t in trials if t["task"][0] != out])["met"]
+            assert met["UL3"] and met["UL4"] and met["UL6"], out

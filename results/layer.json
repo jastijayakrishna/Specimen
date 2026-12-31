@@ -1,0 +1,923 @@
+{
+  "slow": {
+    "met": {
+      "UL1": true,
+      "UL2": true,
+      "UL3": true,
+      "UL4": true,
+      "UL5": true,
+      "UL6": true
+    },
+    "comparisons": {
+      "UL1": {
+        "value": 0.7681,
+        "interval": [
+          0.7339,
+          0.8024
+        ]
+      },
+      "UL2": {
+        "AmazonPPO": {
+          "none": 67,
+          "stiffer": 39,
+          "stiffest": 48,
+          "one for all": 44,
+          "average": 39,
+          "self": 15,
+          "self, stiffer": 15,
+          "true, stiffer": 17
+        },
+        "AmazonSAC": {
+          "none": 67,
+          "stiffer": 24,
+          "stiffest": 35,
+          "one for all": 21,
+          "average": 25,
+          "self": 6,
+          "self, stiffer": 11,
+          "true, stiffer": 9
+        },
+        "Unitree": {
+          "none": 122,
+          "stiffer": 39,
+          "stiffest": 52,
+          "one for all": 38,
+          "average": 36,
+          "self": 14,
+          "self, stiffer": 12,
+          "true, stiffer": 10
+        },
+        "DeepMind": {
+          "none": 435,
+          "stiffer": 146,
+          "stiffest": 75,
+          "one for all": 100,
+          "average": 91,
+          "self": 155,
+          "self, stiffer": 38,
+          "true, stiffer": 22
+        },
+        "Falcon": {
+          "none": 89,
+          "stiffer": 76,
+          "stiffest": 99,
+          "one for all": 83,
+          "average": 78,
+          "self": 44,
+          "self, stiffer": 66,
+          "true, stiffer": 59
+        },
+        "OpenTrack": {
+          "none": 154,
+          "stiffer": 37,
+          "stiffest": 34,
+          "one for all": 31,
+          "average": 30,
+          "self": 38,
+          "self, stiffer": 19,
+          "true, stiffer": 16
+        },
+        "BoosterPPO": {
+          "none": 43,
+          "stiffer": 42,
+          "stiffest": 35,
+          "one for all": 39,
+          "average": 38,
+          "self": 43,
+          "self, stiffer": 40,
+          "true, stiffer": 34
+        },
+        "BoosterSAC": {
+          "none": 45,
+          "stiffer": 34,
+          "stiffest": 41,
+          "one for all": 35,
+          "average": 38,
+          "self": 32,
+          "self, stiffer": 36,
+          "true, stiffer": 35
+        }
+      },
+      "UL3": {
+        "value": 0.0272,
+        "interval": [
+          0.0199,
+          0.035
+        ]
+      },
+      "UL4": {
+        "value": 0.0486,
+        "interval": [
+          0.0321,
+          0.0655
+        ]
+      },
+      "UL5": {
+        "value": 0.0,
+        "interval": [
+          -0.0078,
+          0.0078
+        ]
+      },
+      "UL6": {
+        "value": 0.0395,
+        "interval": [
+          0.0299,
+          0.0493
+        ]
+      },
+      "average, even wear": {
+        "value": 0.0113,
+        "interval": [
+          0.0013,
+          0.0226
+        ]
+      },
+      "average, all worn": {
+        "value": 0.0299,
+        "interval": [
+          0.0202,
+          0.0399
+        ]
+      },
+      "gains alone": {
+        "value": 0.0239,
+        "interval": [
+          0.0163,
+          0.0317
+        ]
+      }
+    },
+    "falls by age": {
+      "even": {
+        "none": [
+          19,
+          59,
+          130,
+          322
+        ],
+        "stiffer": [
+          17,
+          19,
+          31,
+          117
+        ],
+        "stiffest": [
+          43,
+          36,
+          33,
+          65
+        ],
+        "one for all": [
+          27,
+          18,
+          26,
+          93
+        ],
+        "average": [
+          17,
+          19,
+          23,
+          68
+        ],
+        "self": [
+          17,
+          29,
+          35,
+          75
+        ],
+        "self, stiffer": [
+          15,
+          20,
+          24,
+          40
+        ],
+        "true, stiffer": [
+          17,
+          22,
+          22,
+          31
+        ]
+      },
+      "two": {
+        "none": [
+          22,
+          60,
+          161,
+          290
+        ],
+        "stiffer": [
+          19,
+          18,
+          62,
+          190
+        ],
+        "stiffest": [
+          48,
+          54,
+          64,
+          167
+        ],
+        "one for all": [
+          27,
+          23,
+          54,
+          177
+        ],
+        "average": [
+          19,
+          25,
+          61,
+          179
+        ],
+        "self": [
+          22,
+          25,
+          39,
+          144
+        ],
+        "self, stiffer": [
+          26,
+          22,
+          23,
+          108
+        ],
+        "true, stiffer": [
+          19,
+          19,
+          23,
+          85
+        ]
+      }
+    },
+    "walks per number": 768,
+    "heat over no correction, worn": {
+      "none": 1.0,
+      "stiffer": 1.12,
+      "stiffest": 1.34,
+      "one for all": 1.19,
+      "average": 1.23,
+      "self": 1.17,
+      "self, stiffer": 1.32,
+      "true, stiffer": 1.31
+    },
+    "reading, correlation of strength and friction": {
+      "AmazonPPO": [
+        0.84,
+        0.94
+      ],
+      "AmazonSAC": [
+        0.84,
+        0.9
+      ],
+      "Unitree": [
+        0.82,
+        0.9
+      ],
+      "DeepMind": [
+        0.21,
+        0.81
+      ],
+      "Falcon": [
+        0.85,
+        0.92
+      ],
+      "OpenTrack": [
+        0.76,
+        0.87
+      ],
+      "BoosterPPO": [
+        0.92,
+        0.95
+      ],
+      "BoosterSAC": [
+        0.9,
+        0.93
+      ]
+    },
+    "falls in check walks": {
+      "AmazonPPO": 0,
+      "AmazonSAC": 1,
+      "Unitree": 1,
+      "DeepMind": 81,
+      "Falcon": 1,
+      "OpenTrack": 0,
+      "BoosterPPO": 12,
+      "BoosterSAC": 16
+    }
+  },
+  "ideal": {
+    "met": {
+      "UL1": true,
+      "UL2": false,
+      "UL3": true,
+      "UL4": true,
+      "UL5": true,
+      "UL6": true
+    },
+    "comparisons": {
+      "UL1": {
+        "value": 0.7633,
+        "interval": [
+          0.7055,
+          0.8286
+        ]
+      },
+      "UL2": {
+        "AmazonPPO": {
+          "none": 15,
+          "stiffer": 6,
+          "stiffest": 13,
+          "one for all": 7,
+          "average": 7,
+          "self": 2,
+          "self, stiffer": 3,
+          "true, stiffer": 4
+        },
+        "AmazonSAC": {
+          "none": 26,
+          "stiffer": 5,
+          "stiffest": 9,
+          "one for all": 6,
+          "average": 5,
+          "self": 2,
+          "self, stiffer": 2,
+          "true, stiffer": 1
+        },
+        "Unitree": {
+          "none": 56,
+          "stiffer": 23,
+          "stiffest": 15,
+          "one for all": 16,
+          "average": 15,
+          "self": 15,
+          "self, stiffer": 4,
+          "true, stiffer": 5
+        },
+        "DeepMind": {
+          "none": 120,
+          "stiffer": 44,
+          "stiffest": 19,
+          "one for all": 29,
+          "average": 25,
+          "self": 66,
+          "self, stiffer": 18,
+          "true, stiffer": 9
+        },
+        "Falcon": {
+          "none": 15,
+          "stiffer": 15,
+          "stiffest": 16,
+          "one for all": 17,
+          "average": 14,
+          "self": 13,
+          "self, stiffer": 14,
+          "true, stiffer": 13
+        },
+        "OpenTrack": {
+          "none": 42,
+          "stiffer": 12,
+          "stiffest": 7,
+          "one for all": 10,
+          "average": 7,
+          "self": 11,
+          "self, stiffer": 7,
+          "true, stiffer": 4
+        },
+        "BoosterPPO": {
+          "none": 14,
+          "stiffer": 14,
+          "stiffest": 12,
+          "one for all": 14,
+          "average": 12,
+          "self": 13,
+          "self, stiffer": 11,
+          "true, stiffer": 12
+        },
+        "BoosterSAC": {
+          "none": 12,
+          "stiffer": 13,
+          "stiffest": 11,
+          "one for all": 13,
+          "average": 15,
+          "self": 13,
+          "self, stiffer": 12,
+          "true, stiffer": 10
+        }
+      },
+      "UL3": {
+        "value": 0.0293,
+        "interval": [
+          0.0111,
+          0.0482
+        ]
+      },
+      "UL4": {
+        "value": 0.0434,
+        "interval": [
+          0.0104,
+          0.0747
+        ]
+      },
+      "UL5": {
+        "value": -0.0078,
+        "interval": [
+          -0.0234,
+          0.0052
+        ]
+      },
+      "UL6": {
+        "value": 0.0269,
+        "interval": [
+          0.0113,
+          0.0408
+        ]
+      },
+      "average, even wear": {
+        "value": 0.0069,
+        "interval": [
+          -0.0174,
+          0.033
+        ]
+      },
+      "average, all worn": {
+        "value": 0.0252,
+        "interval": [
+          0.0052,
+          0.046
+        ]
+      },
+      "gains alone": {
+        "value": 0.0556,
+        "interval": [
+          0.0382,
+          0.072
+        ]
+      }
+    },
+    "falls by age": {
+      "even": {
+        "none": [
+          7,
+          23,
+          37,
+          86
+        ],
+        "stiffer": [
+          3,
+          8,
+          9,
+          33
+        ],
+        "stiffest": [
+          13,
+          8,
+          6,
+          19
+        ],
+        "one for all": [
+          6,
+          5,
+          3,
+          26
+        ],
+        "average": [
+          3,
+          6,
+          2,
+          18
+        ],
+        "self": [
+          7,
+          9,
+          17,
+          30
+        ],
+        "self, stiffer": [
+          4,
+          5,
+          5,
+          12
+        ],
+        "true, stiffer": [
+          3,
+          5,
+          4,
+          9
+        ]
+      },
+      "two": {
+        "none": [
+          3,
+          25,
+          50,
+          79
+        ],
+        "stiffer": [
+          3,
+          4,
+          25,
+          53
+        ],
+        "stiffest": [
+          9,
+          7,
+          16,
+          46
+        ],
+        "one for all": [
+          5,
+          5,
+          23,
+          50
+        ],
+        "average": [
+          3,
+          4,
+          21,
+          49
+        ],
+        "self": [
+          3,
+          7,
+          20,
+          52
+        ],
+        "self, stiffer": [
+          3,
+          4,
+          7,
+          38
+        ],
+        "true, stiffer": [
+          3,
+          3,
+          5,
+          32
+        ]
+      }
+    },
+    "walks per number": 192,
+    "heat over no correction, worn": {
+      "none": 1.0,
+      "stiffer": 1.07,
+      "stiffest": 1.19,
+      "one for all": 1.11,
+      "average": 1.13,
+      "self": 1.12,
+      "self, stiffer": 1.21,
+      "true, stiffer": 1.21
+    },
+    "reading, correlation of strength and friction": {
+      "AmazonPPO": [
+        0.87,
+        0.93
+      ],
+      "AmazonSAC": [
+        0.85,
+        0.9
+      ],
+      "Unitree": [
+        0.83,
+        0.91
+      ],
+      "DeepMind": [
+        0.24,
+        0.79
+      ],
+      "Falcon": [
+        0.86,
+        0.91
+      ],
+      "OpenTrack": [
+        0.81,
+        0.9
+      ],
+      "BoosterPPO": [
+        0.95,
+        0.94
+      ],
+      "BoosterSAC": [
+        0.94,
+        0.95
+      ]
+    },
+    "falls in check walks": {
+      "AmazonPPO": 0,
+      "AmazonSAC": 1,
+      "Unitree": 5,
+      "DeepMind": 42,
+      "Falcon": 0,
+      "OpenTrack": 0,
+      "BoosterPPO": 5,
+      "BoosterSAC": 6
+    }
+  },
+  "4 ms late": {
+    "met": {
+      "UL1": true,
+      "UL2": false,
+      "UL3": true,
+      "UL4": true,
+      "UL5": true,
+      "UL6": true
+    },
+    "comparisons": {
+      "UL1": {
+        "value": 0.7304,
+        "interval": [
+          0.6677,
+          0.8
+        ]
+      },
+      "UL2": {
+        "AmazonPPO": {
+          "none": 14,
+          "stiffer": 7,
+          "stiffest": 15,
+          "one for all": 12,
+          "average": 9,
+          "self": 4,
+          "self, stiffer": 3,
+          "true, stiffer": 3
+        },
+        "AmazonSAC": {
+          "none": 26,
+          "stiffer": 5,
+          "stiffest": 9,
+          "one for all": 8,
+          "average": 6,
+          "self": 1,
+          "self, stiffer": 4,
+          "true, stiffer": 3
+        },
+        "Unitree": {
+          "none": 96,
+          "stiffer": 38,
+          "stiffest": 69,
+          "one for all": 42,
+          "average": 38,
+          "self": 55,
+          "self, stiffer": 30,
+          "true, stiffer": 25
+        },
+        "DeepMind": {
+          "none": 105,
+          "stiffer": 37,
+          "stiffest": 26,
+          "one for all": 24,
+          "average": 24,
+          "self": 35,
+          "self, stiffer": 12,
+          "true, stiffer": 8
+        },
+        "Falcon": {
+          "none": 16,
+          "stiffer": 16,
+          "stiffest": 58,
+          "one for all": 23,
+          "average": 15,
+          "self": 13,
+          "self, stiffer": 16,
+          "true, stiffer": 16
+        },
+        "OpenTrack": {
+          "none": 62,
+          "stiffer": 22,
+          "stiffest": 83,
+          "one for all": 17,
+          "average": 11,
+          "self": 21,
+          "self, stiffer": 5,
+          "true, stiffer": 7
+        },
+        "BoosterPPO": {
+          "none": 14,
+          "stiffer": 15,
+          "stiffest": 13,
+          "one for all": 15,
+          "average": 13,
+          "self": 13,
+          "self, stiffer": 11,
+          "true, stiffer": 13
+        },
+        "BoosterSAC": {
+          "none": 12,
+          "stiffer": 15,
+          "stiffest": 14,
+          "one for all": 15,
+          "average": 14,
+          "self": 11,
+          "self, stiffer": 12,
+          "true, stiffer": 13
+        }
+      },
+      "UL3": {
+        "value": 0.0391,
+        "interval": [
+          0.0169,
+          0.0645
+        ]
+      },
+      "UL4": {
+        "value": 0.0521,
+        "interval": [
+          0.0156,
+          0.0799
+        ]
+      },
+      "UL5": {
+        "value": 0.0,
+        "interval": [
+          -0.0286,
+          0.026
+        ]
+      },
+      "UL6": {
+        "value": 0.1684,
+        "interval": [
+          0.1319,
+          0.2066
+        ]
+      },
+      "average, even wear": {
+        "value": 0.0122,
+        "interval": [
+          -0.0035,
+          0.0382
+        ]
+      },
+      "average, all worn": {
+        "value": 0.0321,
+        "interval": [
+          0.0122,
+          0.0512
+        ]
+      },
+      "gains alone": {
+        "value": 0.0521,
+        "interval": [
+          0.0365,
+          0.0686
+        ]
+      }
+    },
+    "falls by age": {
+      "even": {
+        "none": [
+          10,
+          26,
+          53,
+          90
+        ],
+        "stiffer": [
+          11,
+          7,
+          15,
+          37
+        ],
+        "stiffest": [
+          63,
+          33,
+          27,
+          30
+        ],
+        "one for all": [
+          8,
+          9,
+          9,
+          27
+        ],
+        "average": [
+          11,
+          12,
+          6,
+          19
+        ],
+        "self": [
+          13,
+          15,
+          16,
+          28
+        ],
+        "self, stiffer": [
+          9,
+          9,
+          8,
+          13
+        ],
+        "true, stiffer": [
+          11,
+          5,
+          8,
+          12
+        ]
+      },
+      "two": {
+        "none": [
+          12,
+          30,
+          60,
+          86
+        ],
+        "stiffer": [
+          8,
+          8,
+          28,
+          60
+        ],
+        "stiffest": [
+          64,
+          53,
+          56,
+          88
+        ],
+        "one for all": [
+          11,
+          22,
+          27,
+          62
+        ],
+        "average": [
+          8,
+          8,
+          27,
+          58
+        ],
+        "self": [
+          16,
+          19,
+          20,
+          55
+        ],
+        "self, stiffer": [
+          13,
+          10,
+          12,
+          41
+        ],
+        "true, stiffer": [
+          8,
+          14,
+          10,
+          39
+        ]
+      }
+    },
+    "walks per number": 192,
+    "heat over no correction, worn": {
+      "none": 1.0,
+      "stiffer": 1.1,
+      "stiffest": 1.6,
+      "one for all": 1.16,
+      "average": 1.19,
+      "self": 1.14,
+      "self, stiffer": 1.29,
+      "true, stiffer": 1.26
+    },
+    "reading, correlation of strength and friction": {
+      "AmazonPPO": [
+        0.9,
+        0.93
+      ],
+      "AmazonSAC": [
+        0.88,
+        0.91
+      ],
+      "Unitree": [
+        0.91,
+        0.91
+      ],
+      "DeepMind": [
+        0.34,
+        0.73
+      ],
+      "Falcon": [
+        0.89,
+        0.91
+      ],
+      "OpenTrack": [
+        0.63,
+        0.88
+      ],
+      "BoosterPPO": [
+        0.95,
+        0.95
+      ],
+      "BoosterSAC": [
+        0.93,
+        0.94
+      ]
+    },
+    "falls in check walks": {
+      "AmazonPPO": 0,
+      "AmazonSAC": 2,
+      "Unitree": 43,
+      "DeepMind": 22,
+      "Falcon": 0,
+      "OpenTrack": 4,
+      "BoosterPPO": 5,
+      "BoosterSAC": 6
+    }
+  }
+}

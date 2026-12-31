@@ -41,33 +41,34 @@ The robot uses only what it already senses: joint angles and speeds, its IMU and
 
 ## The same layer under other people's controllers
 
-**Being repeated now.** The numbers below come from motors that act at once, and with torque only 4 ms late the extra damping I used made even new robots shake and fall under two of the controllers. The test is run again on new robots with slower motors and no extra damping ([goals](report/notes.md)); its result will replace this one.
-
 Every controller assumes that a joint delivers the torque it asks for. Wear breaks that promise for all of them, so the correction should work *underneath* any controller. I put it, with no training and the same settings each time, under eight published walking controllers from five projects, on two robots: [Amazon's](https://github.com/amazon-far/holosoma) (two for the Unitree G1, two for the Booster T1), [Unitree's newer one](https://github.com/unitreerobotics/unitree_rl_lab), [Google DeepMind's](https://github.com/google-deepmind/mujoco_playground), [FALCON](https://github.com/LeCAR-Lab/FALCON) and [OpenTrack](https://github.com/GalaxyGeneralRobotics/OpenTrack). Two settings, the joint stiffness and how high a foot must be lifted to count as lifted, were chosen in practice under these same controllers, on other robots.
 
-**Under these eight controllers, worn robots that read themselves and stiffen their joints fell 70% less often (95% interval 67 to 74), and all six goals were met.** That is 1,071 falls down to 318, counting every fall, not only those that wear adds. Part of it is the stiffness: stiffer joints alone, without any reading, bring the falls to 579, and the reading alone to 466. The [goals](report/notes.md) (Stage UL) were public before the test ran, once, on 64 new robot designs under each controller. Simulation only.
+**Worn robots that read themselves and stiffen their joints fell 77% less often (95% interval 73 to 80), and 66% less often without DeepMind's controller, which gives half of the gain.** That is 1,022 falls down to 237, counting every fall, not only those that wear adds. **The gain is shown on the G1 only:** there it is 83%; on the T1, which hardly falls before one and a half design lives, it is 14% and may be chance. The test had [six goals](report/notes.md) (Stage UL), public before it ran, and all six were met. Simulation only.
 
-Falls of worn robots, 576 walks per number:
+Falls of worn robots, 576 walks per number, 64 robot designs under each controller, with motors that answer late and gradually:
 
-| Controller | No correction | Only stiffer joints | One average for all robots | Average for this wear and age | **Own reading** | True wear, told |
-|---|---|---|---|---|---|---|
-| Amazon, first (G1) | 63 | 13 | 13 | 12 | **6** | 5 |
-| Amazon, second (G1) | 74 | 17 | 20 | 17 | **5** | 5 |
-| Unitree, newer (G1) | 184 | 217 | 135 | 120 | **75** | 65 |
-| DeepMind (G1) | 411 | 87 | 125 | 100 | **98** | 27 |
-| FALCON (G1) | 94 | 86 | 82 | 83 | **72** | 76 |
-| OpenTrack (G1) | 151 | 33 | 36 | 19 | **12** | 12 |
-| Amazon, first (T1) | 49 | 32 | 30 | 29 | **26** | 27 |
-| Amazon, second (T1) | 45 | 33 | 30 | 29 | **24** | 28 |
-| **All eight** | **1071** | **518** | **471** | **409** | **318** | **245** |
+| Controller | No correction | Only stiffer (2 times) | One average for all robots, stiffer | Average for this wear and age, stiffer | Own reading only | **Own reading, stiffer** | True wear, told, stiffer |
+|---|---|---|---|---|---|---|---|
+| Amazon, first (G1) | 67 | 48 | 44 | 39 | 15 | **15** | 17 |
+| Amazon, second (G1) | 67 | 35 | 21 | 25 | 6 | **11** | 9 |
+| Unitree, newer (G1) | 122 | 52 | 38 | 36 | 14 | **12** | 10 |
+| DeepMind (G1) | 435 | 75 | 100 | 91 | 155 | **38** | 22 |
+| FALCON (G1) | 89 | 99 | 83 | 78 | 44 | **66** | 59 |
+| OpenTrack (G1) | 154 | 34 | 31 | 30 | 38 | **19** | 16 |
+| Amazon, first (T1) | 43 | 35 | 39 | 38 | 43 | **40** | 34 |
+| Amazon, second (T1) | 45 | 41 | 35 | 38 | 32 | **36** | 35 |
+| **All eight** | 1022 | 419 | 391 | 375 | 347 | **237** | 202 |
 
-Every joint is 1.5 times as stiff and damped with a correction, and 2 times in "only stiffer joints": in practice each did best, or nearly best, that way.
+"Stiffer" is 1.5 times the stiffness for every correction, the rivals' too, with the controllers' own damping. "Only stiffer" has 2 times, which did best for it in practice.
 
-- **Reading its own wear beats one average correction for every robot:** 373 falls against 522 in 6,144 walks, new robots included. It also beats an average that is told the kind of wear and the robot's age when two joints are bad (175 against 244).
-- **New robots are not harmed:** 55 falls with it and 55 without.
-- **Where it does not win.** When every joint wears, it is not clearly better than the average told the kind and the age (143 falls against 165). Up to half a design life it is no better than either average: the gain comes later. Under DeepMind's controller only stiffer joints did better, lost strength was read badly, and robots fell in 126 of their 448 check walks. Under Unitree's and FALCON's, its own reading without stiffer joints did better (44 falls against 75, and 61 against 72).
-- **What it costs:** the worn motors ran 27% hotter than with no correction, from 18% cooler under OpenTrack to 45% hotter under one of the T1's, in walks without a push.
-- **What is missing:** loose gears and realistic motors, which the main results above do have. The two kinds of wear are chosen, not measured. Each robot read itself at the very age it was tested, not months before.
+- **Reading its own wear beats one average correction for every robot:** 278 falls against 445 in 6,144 walks, new robots included. When two joints are bad it also beats an average that is told the kind of wear and the robot's age (153 against 265).
+- **New robots are not harmed:** 41 falls with it and 41 without.
+- **Later motors do not break it.** With torque 4 ms late, on 16 of these robots, worn ones fell 93 times instead of 345 and new ones 22 times with it and 22 without. Joints 2 times as stiff did break: new robots fell 127 times. With ideal motors it was 71 instead of 300.
+- **The extra stiffness is not always worth it.** Without DeepMind's controller, reading alone did as well (192 falls against 199). Under FALCON it did better (44 against 66), probably because FALCON is trained to give way to outside forces; that reason is not tested.
+- **Where it does not win.** When every joint wears, it is only just better than the average told the kind and the age (84 falls against 110). Up to half a design life it is no better than that average: the gain comes later. Under DeepMind's controller lost strength was read badly, and robots fell in 81 of their 448 check walks.
+- **What it costs:** the worn motors ran 32% hotter than with no correction, in walks without a push. It is protection until the joint is replaced, not a way to run a dying motor for good.
+- **What is missing:** loose gears, loads, the motors' speed limit and friction that grows with load, which the main results above do have. The two kinds of wear are chosen, not measured. Each robot read itself at the very age it was tested, not months before.
+- **This is the second test.** The first gave 70%, but its motors answered at once, one joint had a wrong torque limit, and it raised the damping too, which with torque 4 ms late made even new robots shake and fall. Its numbers are in the [notebook](report/notes.md).
 - **Practice only, no goals set:** under a ninth controller, [GMT](https://github.com/zixuan417/humanoid-general-motion-tracking), which copies human motions, 24 worn G1s fell in 89 of 96 runs, 45 with the average correction and 29 with their own reading (6 when new). With two bad joints the gain was smaller: 75, 55 and 37 (5 when new).
 
 The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already adapts five frozen controllers and was shown on real robots. It is trained separately for each controller and robot; this layer is not trained. The two have not been compared.

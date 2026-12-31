@@ -56,7 +56,7 @@ git clone https://github.com/google-deepmind/mujoco_menagerie.git data/humanoid/
 git -C data/humanoid/menagerie checkout --detach 1b86ece576591213e2b666ebf59508454200ca97
 ```
 
-`robot.layer` (Stage UL, about 2 hours 30 minutes with 15 workers) runs other projects' controllers, each pinned to one commit, and one more package:
+`robot.layer` (Stage UL, about 3 hours 30 minutes with 15 workers) runs other projects' controllers, each pinned to one commit, and one more package:
 
 ```bash
 get() { git clone "https://github.com/$1.git" "data/src-$2" && git -C "data/src-$2" checkout --detach "$3"; }

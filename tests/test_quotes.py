@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 
 from report import render_video
 from robot import (
@@ -15,6 +16,7 @@ from robot import (
     ageing_rivals,
     ageing_stronger,
     ageing_worlds,
+    brains,
     gearbox,
     informed,
     layer,
@@ -404,26 +406,52 @@ def test_the_everyday_reader_on_a_real_robot_is_quoted_right() -> None:
     assert "off by {1:.2f} against {0:.2f}".format(*(after["wear and load"][r]["rmse"][1] for r in ("first", "repaired"))) in results
 
 
-def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers() -> None:
-    r, readme, notes = read_json(layer.FIRST[0]), text(ROOT / "README.md"), text(ROOT / "report" / "notes.md")
-    c, age, me = r["comparisons"], r["falls by age"], "self, stiffer"
-    count = lambda arm, kinds=("even", "two"), ages=slice(1, None): sum(sum(age[k][arm][ages]) for k in kinds)  # noqa: E731
-    shown = ("none", "stiffest", "one for all", "average", me, "true, stiffer")
-    for falls in [*c["UL2"].values(), {a: count(a) for a in shown}]:
-        assert "| " + " | ".join(f"{falls[a]:d}" for a in shown) + " |" in readme
-    low, high = (pc(x) for x in c["UL1"]["interval"])
-    every, early = slice(None), slice(0, 2)
-    unitree, deep = c["UL2"]["Unitree"], c["UL2"]["DeepMind"]
-    for quote in (f"fell {pc(c['UL1']['value'])}% less often (95% interval {low} to {high})",
-                  f"{count('none'):,} falls down to {count(me)}", f"bring the falls to {count('stiffer')}, and the reading alone to {count('self')}",
-                  f"{count(me, ages=every)} falls against {count('one for all', ages=every)} in {8 * r['walks per number']:,} walks",
-                  f"({count(me, ['two'])} against {count('average', ['two'])})", f"({count(me, ['even'])} falls against {count('average', ['even'])})",
-                  f"{count(me, ages=slice(0, 1))} falls with it and {count('none', ages=slice(0, 1))} without", f"({unitree['self']} falls against {unitree[me]}, and {c['UL2']['Falcon']['self']} against {c['UL2']['Falcon'][me]})",
-                  f"fell in {r['falls in check walks']['DeepMind']} of their 448 check walks", f"ran {pc(r['heat over no correction, worn'][me] - 1)}% hotter"):
-        assert quote in readme, quote
-    for quote in (f"fell {count('none'):,} times in 4,608 walks with no correction and {count(me)} times", f"{count(me)} against {count('stiffest')} for stiffest",
-                  f"from {count('none'):,} to {count('stiffer')}; the reading alone to {count('self')}; both to {count(me)}; the true wear, told, to {count('true, stiffer')}",
-                  f"in {sum(r['falls in check walks'].values())} of their 3,584 check walks", f"{count(me, ages=early)} falls against {count('one for all', ages=early)} for one for all",
-                  f"at one design life {count(me, ages=slice(2, 3))} against {count('one for all', ages=slice(2, 3))}, at one and a half {count(me, ages=slice(3, 4))} against {count('one for all', ages=slice(3, 4))}",
+def falls(r: dict[str, Any], arm: str, kinds: tuple[str, ...] = ("even", "two"), ages: slice = slice(1, None)) -> int:
+    return sum(sum(r["falls by age"][k][arm][ages]) for k in kinds)
+
+
+def test_the_notes_quote_the_first_test_of_the_layer() -> None:
+    r, notes, me, early = read_json(layer.FIRST[0]), text(ROOT / "report" / "notes.md"), "self, stiffer", slice(0, 2)
+    deep = r["comparisons"]["UL2"]["DeepMind"]
+    for quote in (f"fell {falls(r, 'none'):,} times in 4,608 walks with no correction and {falls(r, me)} times", f"{falls(r, me)} against {falls(r, 'stiffest')} for stiffest",
+                  f"from {falls(r, 'none'):,} to {falls(r, 'stiffer')}; the reading alone to {falls(r, 'self')}; both to {falls(r, me)}; the true wear, told, to {falls(r, 'true, stiffer')}",
+                  f"in {sum(r['falls in check walks'].values())} of their 3,584 check walks", f"{falls(r, me, ages=early)} falls against {falls(r, 'one for all', ages=early)} for one for all",
+                  f"at one design life {falls(r, me, ages=slice(2, 3))} against {falls(r, 'one for all', ages=slice(2, 3))}, at one and a half {falls(r, me, ages=slice(3, 4))} against {falls(r, 'one for all', ages=slice(3, 4))}",
                   f"({deep['stiffest']} against {deep[me]})"):
+        assert quote in notes, quote
+
+
+def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers(monkeypatch: pytest.MonkeyPatch) -> None:
+    saved, readme, notes, me = read_json(layer.OUT), text(ROOT / "README.md"), text(ROOT / "report" / "notes.md"), "self, stiffer"
+    r, ideal, late = (saved[w] for w in ("slow", "ideal", "4 ms late"))
+    c, every, new = r["comparisons"], slice(None), slice(0, 1)
+    shown = ("none", "stiffest", "one for all", "average", "self", me, "true, stiffer")
+    for x in [*c["UL2"].values(), {a: falls(r, a) for a in shown}]:
+        assert "| " + " | ".join(str(x[a]) for a in shown) + " |" in readme
+
+    robots, trials = {n: b.robot for n, b in brains.BRAINS.items()}, [t for t in read_trials(layer.TRIALS) if t["motors"] == "slow"]
+
+    def under(names: list[str]) -> dict[str, Any]:
+        monkeypatch.setattr(brains, "BRAINS", dict.fromkeys(names))
+        return layer.analysed([t for t in trials if t["task"][0] in names])
+
+    rest, g1, t1 = (under([n for n in robots if keep(n)]) for keep in (lambda n: n != "DeepMind", lambda n: robots[n] == "g1", lambda n: robots[n] == "t1"))
+    low, high = (pc(x) for x in c["UL1"]["interval"])
+    less = [pc(x["comparisons"]["UL1"]["value"]) for x in (r, rest, g1, t1)]
+    span = [[pc(q) for q in x["comparisons"]["UL1"]["interval"]] for x in (rest, g1)]
+    worse, better = t1["comparisons"]["UL1"]["interval"]
+    falcon, check = c["UL2"]["Falcon"], r["falls in check walks"]
+    hot = pc(r["heat over no correction, worn"][me] - 1)
+    for quote in (f"fell {less[0]}% less often (95% interval {low} to {high}), and {less[1]}% less often without DeepMind's", f"{falls(r, 'none'):,} falls down to {falls(r, me)}", f"there it is {less[2]}%; on the T1", f"it is {less[3]}% and may be chance",
+                  f"{falls(r, me, ages=every)} falls against {falls(r, 'one for all', ages=every)} in {8 * r['walks per number']:,} walks", f"({falls(r, me, ('two',))} against {falls(r, 'average', ('two',))})",
+                  f"({falls(r, me, ('even',))} falls against {falls(r, 'average', ('even',))})", f"{falls(r, me, ages=new)} falls with it and {falls(r, 'none', ages=new)} without",
+                  f"worn ones fell {falls(late, me)} times instead of {falls(late, 'none')} and new ones {falls(late, me, ages=new)} times with it and {falls(late, 'none', ages=new)} without",
+                  f"new robots fell {falls(late, 'stiffest', ages=new)} times", f"it was {falls(ideal, me)} instead of {falls(ideal, 'none')}", f"({falls(rest, 'self')} falls against {falls(rest, me)})",
+                  f"({falcon['self']} against {falcon[me]})", f"fell in {check['DeepMind']} of their 448 check walks", f"ran {hot}% hotter"):
+        assert quote in readme, quote
+    for quote in (f"fell {falls(r, 'none'):,} times in 4,608 walks with no correction and {falls(r, me)} times", f"{falls(r, me)} against {falls(r, 'stiffest')} for stiffest", f"{falls(r, me, ages=every)} falls against {falls(r, 'one for all', ages=every)} for one for all",
+                  f"from {falls(r, 'none'):,} to {falls(r, 'stiffer')}; the reading alone to {falls(r, 'self')}; both to {falls(r, me)}; the true wear, told, to {falls(r, 'true, stiffer')}", f"ran {hot}% hotter, and {pc(r['heat over no correction, worn']['stiffest'] - 1)}% with",
+                  f"in {sum(check.values())} of their 3,584 check walks, {check['DeepMind']} of them", f"by {less[1]}% ({span[0][0]} to {span[0][1]})", f"by {less[2]}% ({span[1][0]} to {span[1][1]})",
+                  f"by {less[3]}% ({pc(-worse)}% more to {pc(better)}% fewer)", f"told its true wear it falls as often ({falls(t1, 'true, stiffer')})",
+                  *(f"| {name} | " + " | ".join(f"{falls(x, a)} / {falls(x, a, ages=new)}" for a in ("none", "stiffest", "average", "self", me)) + " |" for name, x in (("ideal motors", ideal), ("torque 4 ms late", late)))):
         assert quote in notes, quote

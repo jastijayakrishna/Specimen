@@ -979,3 +979,25 @@ Damping is what a delay turns into shaking, so the damping now stays as each con
 **Expected.** UL1, UL2, UL3 and UL5 met. UL4 and UL6 are less sure than before: without the extra damping, the average correction and the stiffest robot both got better in practice (30 and 38 falls of 256 with ideal motors, where they had 45 and 59 at 1.5 with it). Practice had *average* against the method at 33 against 24, too few to be sure.
 
 **What it still leaves out:** loose gears, the motors' speed limit, friction that grows with load, loads, and late joint speeds in the correction itself. The first test's result stays in this notebook, with its trials in `results/layer-first*`; the README will give this one, whatever it is.
+
+**Result, 2026-12-31, run once (`results/layer.json`).** All six goals met, with slow motors.
+
+- **UL1 met.** Worn robots fell 1,022 times in 4,608 walks with no correction and 237 times with the method: 77% fewer (73 to 80).
+- **UL2 met by its letter:** fewer falls under each of the eight controllers. Under the T1's two it is 43 against 40 and 45 against 36, which may be chance.
+- **UL3 met.** 278 falls against 445 for *one for all* in 6,144 walks: 2.7 fewer per 100 (2.0 to 3.5).
+- **UL4 met.** With two bad joints 153 against 265 for *average* in 2,304 walks: 4.9 fewer per 100 (3.2 to 6.6).
+- **UL5 met.** New robots fell 41 times with it and 41 without; upper end of the interval 0.8 per 100.
+- **UL6 met.** 237 against 419 for *stiffest*: 3.9 fewer per 100 (3.0 to 4.9).
+
+**Without a goal.** Even wear: 84 against 110 for *average* (0.1 to 2.3 fewer per 100). The stiffness alone takes the falls from 1,022 to 437; the reading alone to 347; both to 237; the true wear, told, to 202. The worn motors ran 32% hotter, and 34% with *stiffest*. The robots fell in 112 of their 3,584 check walks, 81 of them under DeepMind's controller.
+
+| 16 robots, worn / new falls | no correction | *stiffest* | *average* | reading alone | the method |
+|---|---|---|---|---|---|
+| ideal motors | 300 / 10 | 102 / 22 | 100 / 6 | 135 / 10 | 71 / 7 |
+| torque 4 ms late | 345 / 22 | 287 / 127 | 130 / 19 | 153 / 29 | 93 / 22 |
+
+With torque 4 ms late the method did no better than nothing under FALCON and one T1 controller (16 against 16, 12 against 12). New robots under Unitree's fell 9 times of 48 with it, 8 without and 17 with the reading alone. New robots' motors ran 23% hotter with it than without, as they did with slow motors (22%), so there is no sign of shaking.
+
+**Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. Without DeepMind's the falls drop by 66% (61 to 71), and the reading alone does as well as the method (192 against 199). On the G1 alone they drop by 83% (80 to 85). On the T1 alone by 14% (11% more to 33% fewer): nothing is shown there. The T1 hardly falls before one and a half design lives, and told its true wear it falls as often (69), so there is little to win. FALCON's authors train it against outside forces, which may be why more stiffness hurts it; not tested.
+
+**The run stopped once.** With torque 4 ms late a new robot fell within two seconds of its first walk, and the code could not read a walk that short. All robots of the goals and of the ideal motors were done by then. Such a walk is now left out; 14 finished lives were run again with the change and came out identical, and the last 70 followed.
