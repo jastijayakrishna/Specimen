@@ -446,6 +446,7 @@ def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers(monkey
     walks = {k: [float(np.mean([t["heat"][0][0][layer.ARMS.index(a)] for t in read_trials(layer.TRIALS) if t["motors"] == k])) for a in (me, "none")] for k in ("4 ms late", "slow")}
     warm = {k: pc(a / b - 1) for k, (a, b) in walks.items()}
     hot = pc(r["heat over no correction, worn"][me] - 1)
+    assert f"{falls(r, 'none'):,} in all without a correction, {falls(r, 'average')} with an average correction and {falls(r, me)} when each robot reads its own wear" in readme
     top = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split("## The problem")[0].split())
     assert f"cut worn robots' falls by {less[0]}%: from {falls(r, 'none'):,} to {falls(r, me)}.** This is in simulation and shown on the Unitree G1 only; without Google DeepMind's controller it is {less[1]}%" in top
     for quote in (f"fell {less[0]}% less often (95% interval {low} to {high}, for these eight controllers), and {less[1]}% less often without DeepMind's", f"{falls(r, 'none'):,} falls down to {falls(r, me)}", f"there it is {less[2]}%; on the T1", f"it is {less[3]}% and may be chance",

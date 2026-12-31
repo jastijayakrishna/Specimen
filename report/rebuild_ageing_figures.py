@@ -13,7 +13,7 @@ from matplotlib.lines import Line2D
 from PIL import Image
 
 from robot import ageing as ag
-from robot import ageing_calendar, ageing_stronger
+from robot import ageing_calendar, ageing_stronger, layer
 from robot import ageing_worlds as aw
 from robot import real_g1 as rg
 from robot import retrained as wr
@@ -125,6 +125,27 @@ def worlds() -> Any:
     return fig
 
 
+def controllers() -> Any:
+    """Worn robots' falls under the eight controllers made by others, with slow motors."""
+    falls = read_json(layer.OUT)["slow"]["comparisons"]["UL2"]
+    arms = (("none", "No correction", NONE), ("average", "Average correction for that wear and age, stiffer joints", FLEET), ("self, stiffer", "Each robot reads its own wear, stiffer joints", OWN))
+    robots = (("Unitree G1", {"DeepMind": "DeepMind", "OpenTrack": "OpenTrack", "Unitree": "Unitree, newer", "Falcon": "FALCON", "AmazonPPO": "Amazon, first", "AmazonSAC": "Amazon, second"}),
+              ("Booster T1", {"BoosterPPO": "Amazon, first", "BoosterSAC": "Amazon, second"}))
+    fig, axes = plt.subplots(2, 1, figsize=(8, 6.6), sharex=True, height_ratios=[6, 2], layout="constrained")
+    for ax, (robot, names) in zip(axes, robots, strict=True):
+        plain(ax, robot)
+        for i, (arm, label, color) in enumerate(arms):
+            bars = ax.barh(np.arange(len(names)) + 0.27 * (i - 1), [falls[n][arm] for n in names], 0.24, color=color, label=f"{label}: {sum(x[arm] for x in falls.values()):,} falls in all")
+            ax.bar_label(bars, padding=3, fontsize=8.5, color=INK)
+        ax.set_yticks(range(len(names)), names.values(), color=INK)
+        ax.margins(y=0.02)
+        ax.invert_yaxis()
+        ax.spines["bottom"].set_visible(False)
+        ax.tick_params(axis="x", bottom=False, labelbottom=False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper left", frameon=False, fontsize=10)
+    return fig
+
+
 def frames() -> Any:
     """Three moments of the README's video: the push, the fall, and the end."""
     video, moments = Image.open(Path(__file__).with_name("ageing.gif")), (20, 30, 70)
@@ -142,7 +163,7 @@ def main() -> None:
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})
-    for name, draw in (("everyday", everyday), ("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("paper-frames", frames)):
+    for name, draw in (("everyday", everyday), ("ageing", life), ("trained", rivals), ("real-g1", real), ("worlds", worlds), ("controllers", controllers), ("paper-frames", frames)):
         draw().savefig(args.output / f"{name}.png", dpi=200, facecolor="white")
 
 

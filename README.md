@@ -47,21 +47,9 @@ Every controller assumes that a joint delivers the torque it asks for. Wear brea
 
 **Worn robots that read themselves and stiffen their joints fell 77% less often (95% interval 73 to 80, for these eight controllers), and 66% less often without DeepMind's controller, which gives half of the gain.** That is 1,022 falls down to 237, counting every fall, not only those that wear adds. **The gain is shown on the G1 only:** there it is 83%; on the T1, which hardly falls before one and a half design lives, it is 14% and may be chance. The test had [six goals](report/notes.md) (Stage UL), public before it ran, and all six were met. Simulation only.
 
-Falls of worn robots, 576 walks per number, 64 robot designs under each controller, with motors that answer late and gradually:
+![Falls of worn robots under eight controllers, 1,022 in all without a correction, 375 with an average correction and 237 when each robot reads its own wear: far fewer on the G1, about the same on the T1](report/controllers.png)
 
-| Controller | No correction | Only stiffer (2 times) | One average for all robots, stiffer | Average for this wear and age, stiffer | Own reading only | **Own reading, stiffer** | True wear, told, stiffer |
-|---|---|---|---|---|---|---|---|
-| Amazon, first (G1) | 67 | 48 | 44 | 39 | 15 | **15** | 17 |
-| Amazon, second (G1) | 67 | 35 | 21 | 25 | 6 | **11** | 9 |
-| Unitree, newer (G1) | 122 | 52 | 38 | 36 | 14 | **12** | 10 |
-| DeepMind (G1) | 435 | 75 | 100 | 91 | 155 | **38** | 22 |
-| FALCON (G1) | 89 | 99 | 83 | 78 | 44 | **66** | 59 |
-| OpenTrack (G1) | 154 | 34 | 31 | 30 | 38 | **19** | 16 |
-| Amazon, first (T1) | 43 | 35 | 39 | 38 | 43 | **40** | 34 |
-| Amazon, second (T1) | 45 | 41 | 35 | 38 | 32 | **36** | 35 |
-| **All eight** | 1022 | 419 | 391 | 375 | 347 | **237** | 202 |
-
-"Stiffer" is 1.5 times the stiffness for every correction, the rivals' too, with the controllers' own damping. "Only stiffer" has 2 times, which did best for it in practice.
+*Simulation. Falls of worn robots in 576 walks per bar, with motors that answer late and gradually. "Stiffer" is 1.5 times the stiffness. [All seven ways, as a table](report/results.md#the-same-layer-under-other-peoples-controllers).*
 
 - **Reading its own wear beats one average correction for every robot:** 278 falls against 445, new robots included.
 - **New robots are not harmed:** 41 falls with it and 41 without.
@@ -72,6 +60,8 @@ Falls of worn robots, 576 walks per number, 64 robot designs under each controll
 [Every detail and limit of this test](report/results.md#the-same-layer-under-other-peoples-controllers), and what it leaves out, such as loose gears and loads · Code: [the layer](robot/layer.py), [the eight controllers](robot/brains.py)
 
 ## See it yourself, in about two minutes
+
+You need git and [uv](https://docs.astral.sh/uv/), which fetches Python and the packages. No graphics card is needed.
 
 ```bash
 git clone https://github.com/jastijayakrishna/Specimen.git

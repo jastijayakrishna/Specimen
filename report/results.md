@@ -31,7 +31,23 @@ The numbers behind the README, with every limit that was found. A "life" is a de
 
 ## The same layer under other people's controllers
 
-The table and the main result are in the [README](../README.md#the-same-layer-under-other-peoples-controllers). Two settings, the joint stiffness and how high a foot must be lifted to count as lifted, were chosen in practice under these same controllers, on other robots.
+The main result is in the [README](../README.md#the-same-layer-under-other-peoples-controllers). Two settings, the joint stiffness and how high a foot must be lifted to count as lifted, were chosen in practice under these same controllers, on other robots.
+
+Falls of worn robots, 576 walks per number, 64 robot designs under each controller, with motors that answer late and gradually:
+
+| Controller | No correction | Only stiffer (2 times) | One average for all robots, stiffer | Average for this wear and age, stiffer | Own reading only | **Own reading, stiffer** | True wear, told, stiffer |
+|---|---|---|---|---|---|---|---|
+| Amazon, first (G1) | 67 | 48 | 44 | 39 | 15 | **15** | 17 |
+| Amazon, second (G1) | 67 | 35 | 21 | 25 | 6 | **11** | 9 |
+| Unitree, newer (G1) | 122 | 52 | 38 | 36 | 14 | **12** | 10 |
+| DeepMind (G1) | 435 | 75 | 100 | 91 | 155 | **38** | 22 |
+| FALCON (G1) | 89 | 99 | 83 | 78 | 44 | **66** | 59 |
+| OpenTrack (G1) | 154 | 34 | 31 | 30 | 38 | **19** | 16 |
+| Amazon, first (T1) | 43 | 35 | 39 | 38 | 43 | **40** | 34 |
+| Amazon, second (T1) | 45 | 41 | 35 | 38 | 32 | **36** | 35 |
+| **All eight** | 1022 | 419 | 391 | 375 | 347 | **237** | 202 |
+
+"Stiffer" is 1.5 times the stiffness for every correction, the rivals' too, with the controllers' own damping. "Only stiffer" has 2 times, which did best for it in practice.
 
 - **Reading its own wear beats one average correction for every robot:** 278 falls against 445 in 6,144 walks, new robots included. When two joints are bad it also beats an average that is told the kind of wear and the robot's age (153 against 265).
 - **New robots are not harmed:** 41 falls with it and 41 without.
