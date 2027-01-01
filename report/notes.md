@@ -1005,3 +1005,37 @@ With torque 4 ms late the method did no better than nothing under FALCON and one
 **Exploratory, asked after reading the result.** With any one controller left out, UL3, UL4 and UL6 still hold. The interval of UL1 is for these eight controllers; with the controllers too drawn by chance it is 47 to 89%. Without DeepMind's the falls drop by 66% (61 to 71), and the reading alone does as well as the method (192 against 199). On the G1 alone they drop by 83% (80 to 85). On the T1 alone by 14% (11% more to 33% fewer): nothing is shown there. The T1 hardly falls before one and a half design lives, and told its true wear it falls as often (69), so there is little to win. The reading alone also did better under Amazon's second G1 controller (6 against 11). FALCON's authors train it against outside forces, which may be why more stiffness hurts it; not tested.
 
 **The run stopped once.** With torque 4 ms late a new robot fell within two seconds of its first walk, and the code could not read a walk that short. All robots of the goals and of the ideal motors were done by then. Such a walk is now left out; 14 finished lives were run again with the change and came out identical, and the last 70 followed.
+
+## Stage SS: does the wear layer know when to stop? Question, goals and practice plan, fixed 2027-01-01 before any of its robots ran
+
+**Why.** The layer of Stage UL limits its torque but never asks whether its reading still makes sense. A company would ask first what it does when it is wrong. In Stage UL the worn robot also walked in the same physics engine that the reader's model uses (the stages before it used PhysX).
+
+**Question.** Can the layer tell, from the robot's own sensors, that its correction is wrong, and turn itself down, without losing what it gains when it is right?
+
+**The test.** Stage UL's eight controllers, wear, ages and pushes, slow motors, in **PhysX**, while the reader keeps the maker's MuJoCo model. New robot designs, seeds from 24,000 (*even*) and 25,000 (*two*), read once. Each robot lives five times:
+
+- *right*: as in Stage UL;
+- *load*: from the first check after it was new it carries a load on its trunk that nobody tells it about;
+- *model*: the maker's model has wrong link masses and centres of mass;
+- *late*: its torque comes 4 ms late;
+- *mixed up*: its readings are given to the wrong joints, a fault in the software.
+
+The size of each fault, and how many robots, are fixed after practice and before the test. If a fault turns out harmless to the unchecked layer in practice it stays in the test, at the largest size that the robots can walk with at all.
+
+**Arms:** *none*; *stiffer* (1.5 times, no reading); *unchecked* (Stage UL's method); *half* (always half of that correction, the simplest careful rival); *checked* (the method with its check).
+
+**Goals** (worn robots are those at 0.5, 1 and 1.5 design lives; 95% intervals over robots, each robot's walks kept together):
+
+- **SS1, it does no harm when it is wrong:** over the four faults together *checked* falls at most 1 per 100 walks more than *none*, by the upper end of the interval, and at most 3 more under each fault alone. New robots included.
+- **SS2, the check is needed:** over the four faults together *checked* falls less than *unchecked*, the interval above 0.
+- **SS3, it keeps the gain:** with *right* readings *checked* removes at least 80% as many worn falls as *unchecked* does, by its value.
+- **SS4, the layer works in another engine:** with *right* readings *unchecked* removes at least half of worn robots' falls, the lower end above 40%.
+- **SS5, better than simply being careful:** over *right* and the four faults together *checked* falls less than *half*, the interval above 0.
+
+**What would make this fail.** The stiffness alone helps worn robots, so a wrong reading may still fall less than nothing; then SS2 is missed and the check is not needed, which is worth knowing. Nothing here can show that the layer is safe in general: only that it did no harm under these faults.
+
+**Practice plan** (throwaway seeds from 6,800; any number of robots, used freely). First, does each controller walk in PhysX at all, and how much does the unchecked layer harm under each fault and size. Then three checks, the simplest that works wins:
+
+1. *explained*: each joint's correction is scaled by how much of the change in its missing torque since it was new the wear explains;
+2. *tremble*: the whole correction is turned down when the joints shake more above 15 Hz than they did without it;
+3. *outcome*: the robot walks with and without its correction and keeps it only as far as it brings the joints' tracking back towards what it was when new.
