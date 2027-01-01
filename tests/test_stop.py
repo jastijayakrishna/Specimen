@@ -86,3 +86,30 @@ def test_capsules_boxes_and_fixed_parts_rest_and_are_pushed_alike_in_both_engine
         ends.append(d.qpos[2])
     assert ends[0] == pytest.approx(0.5, abs=0.02) and ends[2] == pytest.approx(0.5, abs=0.02)
     assert ends[1] == pytest.approx(0.05, abs=0.01) and ends[3] == pytest.approx(0.05, abs=0.01)
+
+
+def trials_where(falls: dict[str, int], cost: dict[str, list[float] | None]) -> list[dict[str, object]]:
+    row = [[[falls[a] for a in stop.ARMS]] * 3] * 4
+    return [{"task": [n, k, s], "falls": [row] * 5, "cost": [[[cost[a] for a in stop.ARMS]] * 4] * 5, "trust": np.ones((5, 4, 12)).tolist()} for n in brains.BRAINS for k in stop.KINDS for s in range(3)]
+
+
+@pytest.mark.parametrize(("falls", "use"), [((1, 1, 1, 1, 0), "checked"), ((1, 1, 0, 1, 0), "half"), ((1, 1, 0, 0, 0), "unchecked"), ((1, 1, 0, 1, 1), "half")])
+def test_the_simpler_rule_is_used_unless_the_check_falls_less(falls: tuple[int, ...], use: str) -> None:
+    r = stop.fair(trials_where(dict(zip(stop.ARMS, falls, strict=True)), {a: [1.0, 1.0] for a in stop.ARMS}))
+    assert r["use"] == use and r["met"]["FH1"] == (use == "checked")
+
+
+def test_heat_and_shaking_are_compared_where_neither_robot_fell() -> None:
+    trials = trials_where(dict.fromkeys(stop.ARMS, 0), {"none": [1.0, 2.0], "stiffer": [1.5, 3.0], "half": [1.2, 5.0], "unchecked": None, "checked": [2.4, 4.0]})
+    trials[0]["cost"] = [[[[9.0, 9.0], None, None, None, None]] * 4] * 5                    # only the robot without a correction stayed up
+    times = stop.fair([{**t, "cost": [[[c or ([7.0, 7.0] if a == "unchecked" else None) for a, c in zip(stop.ARMS, age, strict=True)] for age in life] for life in t["cost"]]} for t in trials])["times no correction"]  # type: ignore[attr-defined]
+    worn = times["heat"]["right"]["worn"]
+    assert worn["stiffer"] == {"value": 1.5, "interval": [1.5, 1.5]} and worn["half over checked"]["value"] == 0.5
+    assert times["shaking"]["late"]["new"]["half"]["value"] == 2.5
+
+
+def test_shaking_is_what_is_faster_than_15_hz() -> None:
+    t, legs = np.arange(4000) * brains.DT, np.arange(12)
+    for hz, left in ((2, 0.0), (40, 1.0)):
+        log = [(None, np.full(18, np.sqrt(2) * np.sin(2 * np.pi * hz * x))) for x in t]
+        assert stop.shaking(log, legs) == pytest.approx(left, abs=0.02)

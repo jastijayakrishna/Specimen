@@ -1113,3 +1113,21 @@ So why read at all? In Stage UL more stiffness soon stops helping: 437 falls at 
 **The layer in C++** (`robot/wear_layer.cpp`, one file, nothing to link): the correction of each step and the check, for a robot's own control loop. A test gives the same numbers to it and to the Python code that was tested, and fails if an answer differs by more than 1e-10. A value that is not a number never reaches the motor: such a reading gets no trust, and such a correction gives way to the torque that the controller asked for. The reading itself (the fit, and the torque each joint needed, which takes the maker's model) is still in Python only.
 
 **Second check, 2027-01-01.** Another AI agent, which had not written the code, reviewed it against the saved trials. No published number changed. It found what is said above about *half*, late torque, the mix-up, heat, the trust without samples, and values that are not numbers in the C++ file.
+
+## Stage FH: does the check beat a fair careful rule? Goals and rule of decision, fixed 2027-01-01 before any of its robots ran (`stop.py`)
+
+**Why.** In Stage SS the careful rival, *half*, had half of the correction and by mistake only half of the extra stiffness too. So nobody knows yet whether the check is worth having, or whether always using half of the reading does as well. In a small trial by the reviewer, on robots of Stage SS, a fair *half* fell as often as *checked*.
+
+**The test.** Stage SS again, with the same five lives, controllers, ages and pushes, on 32 new designs (seeds from 26,000 and 27,000, read once). One thing changes: *half* is now 1.5 times as stiff, like every other arm. New and recorded: each arm's heat (mean squared share of the torque limit) and shaking (the legs' joint speed above 15 Hz) in the walks without a push. The changed code gives eight robots of Stage SS their saved falls and readings again, in two lives, for every arm but *half*.
+
+**Goals** (95% intervals over robots, as in Stage SS):
+
+- **FH1, the check is worth having:** over the five lives together, new robots included, *checked* falls less than the fair *half*, the interval above 0.
+- **FH2, SS2 again:** over the four faults *checked* falls less than *unchecked*, the interval above 0.
+- **FH3, SS7 again:** over the four faults *checked* falls at most 1 per 100 walks more than *stiffer*, by the upper end of the interval.
+
+**What is used afterwards, decided now.** If FH1 is met, the check stays. If it is missed, the check is dropped, and the simpler rule is *half* if that falls less than *unchecked* over the five lives (interval above 0), and *unchecked*, the method of Stage UL, if not.
+
+**Reported without a goal:** *half* against *checked* in each life, and with right readings on worn robots; the heat and shaking of every arm against no correction, and of *half* against *checked*, in walks in which neither fell.
+
+**Expected.** FH2 and FH3 met. FH1 uncertain: *half* should lose with right readings, where it gives up half of a good correction, and may win under a load. *Half* should run cooler than *checked* on worn robots. It does not close the hole of the joints that give no samples: it follows half of every reading, a wrong one too.

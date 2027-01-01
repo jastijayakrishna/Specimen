@@ -2,6 +2,7 @@
 
 Stage UL's robots and controllers, now in PhysX, while the reader keeps the maker's MuJoCo model. Each robot lives with right readings and with
 four faults, of which a load and exchanged readings clearly spoil them. The check trusts each joint's reading only as far as it explains what that joint feels.
+Stage FH is the same on new robots, with a fair careful rival and with heat and shaking. The first test ran at commit 0d3be7e.
 
     python -m robot.stop --workers 15
 """
@@ -15,6 +16,7 @@ from typing import Any
 
 import mujoco
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 
 from robot import ageing, brains, layer, sensing
 from robot.checkpoint import Checkpoint, start_worker, write_json, write_trials
@@ -23,9 +25,10 @@ from robot.paths import RESULTS, ROOT
 from robot.physx import PhysX
 
 OUT, TRIALS = RESULTS / "stop.json", RESULTS / "stop-trials.json.gz"
-KINDS, ROBOTS, BOOT = {"even": 24_000, "two": 25_000}, 16, 10_000             # each kind's first seed
+FAIR, FAIR_TRIALS = RESULTS / "stop-fair.json", RESULTS / "stop-fair-trials.json.gz"
+KINDS, ROBOTS, BOOT = {"even": 26_000, "two": 27_000}, 16, 10_000             # each kind's first seed; 24,000 and 25,000 in the first test
 WORLDS = {"right": {}, "load": {"load": 10.0}, "model": {"wrong": 0.2}, "late": {"motors": "4 ms late"}, "mixed up": {"swap": True}}
-ARMS = {"none": 1.0, "stiffer": 1.5, "half": 1.25, "unchecked": 1.5, "checked": 1.5}       # how many times as stiff every joint is; half halves the extra stiffness too
+ARMS = {"none": 1.0, "stiffer": 1.5, "half": 1.5, "unchecked": 1.5, "checked": 1.5}       # how many times as stiff every joint is; in the first test half had 1.25
 DOUBT, TRUST = 0.7, 0.9                             # a reading that explains less than the first is not used, more than the second used whole
 
 
@@ -70,6 +73,14 @@ def mistaken(size: float, seed: int) -> None:
     mujoco.mj_setConst(m, sensing.nominal["data"])  # type: ignore[attr-defined]
 
 
+SHAKING = butter(4, 15, "high", fs=1 / brains.DT, output="sos")
+
+
+def shaking(log: list[Any], legs: np.ndarray) -> float:
+    """The legs' joint speed above 15 Hz, rad/s."""
+    return float(np.sqrt(np.mean(sosfiltfilt(SHAKING, np.array([x[1][6 + legs] for x in log]), axis=0) ** 2)))
+
+
 def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
     """One robot's five lives under one controller. All arms of a life share its readings, which are taken while the checked correction acts. A walk
     that two lives or arms have in common is simulated once."""
@@ -79,15 +90,15 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
     body = {"mass": rng.uniform(0.95, 1.05, brains.made(robot).nbody), "strength": rng.uniform(0.95, 1.05, 12), "friction": rng.uniform(0, 0.1, 12) * size}
     loss, friction = layer.drawn(kind, np.random.default_rng([seed, 0]))
     known: dict[Any, Any] = {}
-    out: dict[str, Any] = {"task": [name, kind, seed], "falls": [], "trust": [], "explained": [], "read": []}
+    out: dict[str, Any] = {"task": [name, kind, seed], "falls": [], "cost": [], "trust": [], "explained": [], "read": []}
 
     def walk(age: float, fix: Wear, s: int, push: float, stiffer: float, motors: str, load: float, keep: bool) -> Any:
         key = age, fix[0].tobytes(), fix[1].tobytes(), s, push, stiffer, motors, load
         if key not in known:
-            fell, _, log = layer.walk(name, body, (loss * age, friction * age * size), fix, s, push, keep, stiffer, motors, load, physics)
+            fell, heat, log = layer.walk(name, body, (loss * age, friction * age * size), fix, s, push, keep or not push, stiffer, motors, load, physics)
             if keep and age:                                                # a check's log is large and no other life needs it
                 return log
-            known[key] = log if keep else fell
+            known[key] = log if keep else (int(fell), None if fell or push else [round(heat, 5), round(shaking(log, legs), 4)])
         return known[key]
 
     for world in WORLDS.values():
@@ -99,7 +110,7 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
         first = [layer.told(log, s, torque) for s, log in logs if len(log) > 1]
         new = last = ageing.read({k: np.concatenate([x[k] for x in first]) for k in first[0]}, None, None) if first else {}
         own, share = (np.zeros(12), np.zeros(12)), np.zeros(12)
-        life: dict[str, list[Any]] = {"falls": [], "trust": [], "explained": [], "read": []}
+        life: dict[str, list[Any]] = {"falls": [], "cost": [], "trust": [], "explained": [], "read": []}
         for i, age in enumerate(CHECKS):
             s, trust = seed * 100 + 10 + i, trusted(share)
             log = walk(age, (trust * own[0], trust * own[1] * size), s, 0.0, 1.0, motors, load, True)
@@ -114,7 +125,9 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
             if age in TESTED:
                 whole = own[0], own[1] * size
                 fix = {"none": NONE, "stiffer": NONE, "half": (whole[0] / 2, whole[1] / 2), "unchecked": whole, "checked": (trust * whole[0], trust * whole[1])}
-                life["falls"].append([[int(walk(age, fix[a], seed * 100 + 50 + 10 * TESTED.index(age) + p, push, ARMS[a], motors, load, False)) for a in ARMS] for p, push in enumerate(PUSHES)])
+                walks = [[walk(age, fix[a], seed * 100 + 50 + 10 * TESTED.index(age) + p, push, ARMS[a], motors, load, False) for a in ARMS] for p, push in enumerate(PUSHES)]
+                life["falls"].append([[fell for fell, _ in row] for row in walks])
+                life["cost"].append([cost for _, cost in walks[0]])
                 life["trust"].append(trust.round(3).tolist())
                 life["explained"].append(share.round(3).tolist())
                 life["read"].append([own[0].round(4).tolist(), own[1].round(4).tolist()])
@@ -123,7 +136,7 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
     return out
 
 
-def analysed(trials: list[dict[str, Any]]) -> dict[str, Any]:
+def analysed(trials: list[dict[str, Any]], more_pairs: Any = None) -> dict[str, Any]:
     """Falls by life and arm, and each comparison in falls per 100 walks with a 95% interval over robots, resampled within each kind of wear, with
     everything a robot went through kept together."""
     names, seeds = list(brains.BRAINS), {k: sorted({t["task"][2] for t in trials if t["task"][1] == k}) for k in KINDS}
@@ -152,6 +165,7 @@ def analysed(trials: list[dict[str, Any]]) -> dict[str, Any]:
          "SS3": {a: removed(a) for a in ("checked", "unchecked")}, "SS4": removed("unchecked"), "SS5": more("half", "checked", worlds),
          "SS6": more("stiffer", "checked", ["right"], worn), "SS7": more("checked", "stiffer", faults),
          "unchecked against none by fault, new robots": {w: more("unchecked", "none", [w], slice(0, 1)) for w in faults}, "unchecked against checked by fault": {w: more("unchecked", "checked", [w]) for w in faults}}
+    r |= {k: more(*pair) for k, pair in (more_pairs or {}).items()}
     met = {"SS1": r["SS1"]["interval"][1] <= 1 and all(x["interval"][1] <= 3 for x in r["SS1 by fault"].values()), "SS2": r["SS2"]["interval"][0] > 0,
            "SS3": r["SS3"]["checked"]["value"] >= 0.8 * r["SS3"]["unchecked"]["value"], "SS4": r["SS4"]["value"] >= 0.5 and r["SS4"]["interval"][0] >= 0.4,
            "SS5": r["SS5"]["interval"][0] > 0, "SS6": r["SS6"]["interval"][0] > 0, "SS7": r["SS7"]["interval"][1] <= 1}
@@ -161,24 +175,51 @@ def analysed(trials: list[dict[str, Any]]) -> dict[str, Any]:
     return {"met": {k: bool(v) for k, v in met.items()}, "comparisons": r, "falls by age": table, "walks per number": int(next(iter(falls.values()))[:, :, 0, 0, :, 0].size * len(KINDS)), "falls by controller": each, "mean trust, worn": trust}
 
 
+def fair(trials: list[dict[str, Any]]) -> dict[str, Any]:
+    """Stage FH: the falls as in Stage SS, and what each arm costs in quiet walks."""
+    worlds, arms, worn = list(WORLDS), list(ARMS), slice(1, None)
+    pairs = {"half against checked": ("half", "checked", worlds), "half against checked, right, worn": ("half", "checked", ["right"], worn), "half against checked, faults": ("half", "checked", worlds[1:]),
+             "unchecked against half": ("unchecked", "half", worlds), **{f"half against checked, {w}": ("half", "checked", [w]) for w in worlds}}
+    r = analysed(trials, pairs)
+    c, seeds = r["comparisons"], sorted({tuple(t["task"][1:]) for t in trials})
+    cost = np.array([[[[x or [np.nan] * 2 for x in age] for age in life] for life in t["cost"]] for t in trials])        # robot life, life, age, arm, heat and shaking
+    of = np.array([seeds.index(tuple(t["task"][1:])) for t in trials])
+    rng = np.random.default_rng(0)
+    draws = np.concatenate([(i := np.flatnonzero([s[0] == k for s in seeds]))[rng.integers(0, len(i), (BOOT, len(i)))] for k in KINDS], 1)
+
+    def against(a: str, b: str, life: str, ages: slice, what: int) -> dict[str, Any]:
+        """The mean of a over that of b, in the walks in which neither fell."""
+        pair = cost[:, worlds.index(life), ages][:, :, [arms.index(a), arms.index(b)], what]
+        pair = np.where(np.isnan(pair).any(-1, keepdims=True), 0, pair).sum(1)
+        each = np.array([pair[of == i].sum(0) for i in range(len(seeds))])
+        boot = each[draws].sum(1)
+        return {"value": round(float(each[:, 0].sum() / each[:, 1].sum()), 4), "interval": [round(float(q), 4) for q in np.quantile(boot[:, 0] / boot[:, 1], (0.025, 0.975))]}
+
+    times = {name: {w: {when: {**{a: against(a, "none", w, ages, i) for a in arms[1:]}, "half over checked": against("half", "checked", w, ages, i)}
+                        for when, ages in (("new", slice(0, 1)), ("worn", worn))} for w in worlds} for i, name in enumerate(("heat", "shaking"))}
+    met = {"FH1": c["half against checked"]["interval"][0] > 0, "FH2": c["SS2"]["interval"][0] > 0, "FH3": c["SS7"]["interval"][1] <= 1}
+    use = "checked" if met["FH1"] else "half" if c["unchecked against half"]["interval"][0] > 0 else "unchecked"
+    return {"met": met, "use": use, "comparisons": {k: c[k] for k in (*pairs, "SS2", "SS6", "SS7")}, **{k: r[k] for k in ("falls by age", "walks per number", "falls by controller", "mean trust, worn")}, "times no correction": times}
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=15)
     p.add_argument("--practice", type=int, default=0, help="this many practice robots of each kind, printed and not saved")
-    p.add_argument("--run-dir", type=Path, default=ROOT / "data" / "stop")
+    p.add_argument("--run-dir", type=Path, default=ROOT / "data" / "stop-fair")
     args = p.parse_args()
     robots = {k: [(6_860 if args.practice else first) + s for s in range(args.practice or ROBOTS)] for k, first in KINDS.items()}
     with Pool(args.workers, start_worker) as pool:
         each = dict(zip(brains.BRAINS, pool.map(layer.usual, brains.BRAINS), strict=True))
     torque = {r: np.mean([q for n, q in each.items() if brains.BRAINS[n].robot == r], 0).round(4).tolist() for r in brains.BODY}
     tasks = [(n, k, robots[k][i], torque[brains.BRAINS[n].robot]) for i in range(args.practice or ROBOTS) for k in KINDS for n in brains.BRAINS]
-    plan = {"stage": "SS", "robots": robots, "ages": TESTED, "pushes": PUSHES, "arms": ARMS, "lives": WORLDS, "trust": [DOUBT, TRUST], "usual torque": torque}
+    plan = {"stage": "FH", "robots": robots, "ages": TESTED, "pushes": PUSHES, "arms": ARMS, "lives": WORLDS, "trust": [DOUBT, TRUST], "usual torque": torque}
     trials = Checkpoint(args.run_dir / f"stop{'-practice' * bool(args.practice)}.json", plan).collect_in("lives", tasks, lived, args.workers)
     if args.practice:
-        print(json.dumps(analysed(trials), indent=1))
+        print(json.dumps(fair(trials), indent=1))
     else:
-        write_trials(TRIALS, trials)
-        write_json(OUT, analysed(trials))
+        write_trials(FAIR_TRIALS, trials)
+        write_json(FAIR, fair(trials))
 
 
 if __name__ == "__main__":
