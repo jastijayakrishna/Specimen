@@ -64,3 +64,17 @@ def test_a_reading_is_trusted_as_much(cpp: Any) -> None:
 def test_a_joint_that_never_moved_is_trusted_blindly_in_both(cpp: Any) -> None:
     assert cpp.wear_trust(0, None, None, None, None, 0.0, 0.0, 0.0, 0.5, 1.0) == 1.0 == stop.trusted(stop.explained(
         {k: np.zeros((0, 12), bool if k == "free" else float) for k in ("missing", "asked", "way", "free")}, {k: np.zeros(12) for k in ("loss", "friction", "offset")}, (np.full(12, 0.5), np.ones(12)), np.arange(12)))[0]
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_what_is_not_a_number_never_reaches_the_motor(cpp: Any, bad: float) -> None:
+    good = [20.0, 0.1, 0.3, 8.0, 1.0, 88.0]                                # asked, speed, loss, friction, trust, limit
+    for i in (1, 2, 3, 4):
+        assert abs(cpp.wear_torque(*[bad if k == i else x for k, x in enumerate(good)])) <= 88
+    assert cpp.wear_torque(20.0, np.nan, 0.3, 8.0, 1.0, 88.0) == 20 and cpp.wear_torque(200.0, 0.1, np.nan, 8.0, 1.0, 88.0) == 88
+    asked, way, usable = np.linspace(-1, 1, 50), np.ones(50), np.ones(50, bool)
+    missing = -0.5 * asked
+    data = [c.ctypes.data for c in (missing, asked, way, usable)]
+    assert cpp.wear_trust(50, *data, 0.0, 0.0, 0.0, 0.5, 0.0) == 1
+    missing[7] = bad
+    assert cpp.wear_trust(50, *data, 0.0, 0.0, 0.0, 0.5, 0.0) == 0

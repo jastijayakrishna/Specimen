@@ -1,7 +1,7 @@
 """Stage SS: does the wear layer know when to stop? Protocol in report/notes.md.
 
 Stage UL's robots and controllers, now in PhysX, while the reader keeps the maker's MuJoCo model. Each robot lives with right readings and with
-four faults that make its readings wrong. The check trusts each joint's reading only as far as it explains what that joint feels.
+four faults, of which a load and exchanged readings clearly spoil them. The check trusts each joint's reading only as far as it explains what that joint feels.
 
     python -m robot.stop --workers 15
 """
@@ -25,7 +25,7 @@ from robot.physx import PhysX
 OUT, TRIALS = RESULTS / "stop.json", RESULTS / "stop-trials.json.gz"
 KINDS, ROBOTS, BOOT = {"even": 24_000, "two": 25_000}, 16, 10_000             # each kind's first seed
 WORLDS = {"right": {}, "load": {"load": 10.0}, "model": {"wrong": 0.2}, "late": {"motors": "4 ms late"}, "mixed up": {"swap": True}}
-ARMS = {"none": 1.0, "stiffer": 1.5, "half": 1.25, "unchecked": 1.5, "checked": 1.5}       # how many times as stiff every joint is
+ARMS = {"none": 1.0, "stiffer": 1.5, "half": 1.25, "unchecked": 1.5, "checked": 1.5}       # how many times as stiff every joint is; half halves the extra stiffness too
 DOUBT, TRUST = 0.7, 0.9                             # a reading that explains less than the first is not used, more than the second used whole
 
 

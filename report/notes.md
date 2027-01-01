@@ -1077,22 +1077,39 @@ All of it in PhysX, with throwaway robots (seeds 6,799 to 6,841). Every controll
 
 - **SS1 met.** Over the four faults *checked* fell 21.9 times less per 100 walks than no correction (20.4 to 23.3), and less under each fault alone.
 - **SS2 met.** 1,189 falls against 1,402 for *unchecked* in 12,288 walks: 1.7 fewer per 100 (1.2 to 2.2).
-- **SS3 met.** With right readings *checked* removes 77.0% of worn robots' falls and *unchecked* 77.2%: the check costs nothing that shows.
+- **SS3 met.** With right readings *checked* removes 77.0% of worn robots' falls and *unchecked* 77.2%: the check costs no extra falls that show.
 - **SS4 met.** The layer works in another engine than the reader's model: 77% fewer falls of worn robots (72 to 82).
-- **SS5 met.** 1,342 falls against 2,027 for *half* in 15,360 walks: 4.5 fewer per 100 (3.9 to 5.0).
+- **SS5 met.** 1,342 falls against 2,027 for *half* in 15,360 walks: 4.5 fewer per 100 (3.9 to 5.0). **But *half* was not a fair careful rival:** it also had only half the extra stiffness (1.25 times, not 1.5), which the goal does not say. It fell more than *stiffer*, which reads nothing (2,027 against 1,787), so much of this gap is stiffness. That the check beats simply being careful is not shown.
 - **SS6 met.** With right readings worn robots fell 143 times with *checked* and 250 with *stiffer* in 2,304 walks: 4.6 fewer per 100 (3.2 to 6.1).
 - **SS7 met.** Over the faults 1,189 falls against 1,527 for *stiffer*: 2.8 fewer per 100 (1.9 to 3.6).
 
 **What weakens it** (all worked out after the data were read, so exploratory):
 
 - **Doing better than no correction needs no check.** *Unchecked* fell 1,402 times over the faults and no correction 3,879: the extra stiffness does most of that. What the check adds is small, and it shows under two faults only: 10 kg (3.8 fewer per 100, 2.3 to 5.3) and exchanged readings (2.6, 1.2 to 3.9). With a wrong model (0.5, −0.2 to 1.2) and late torque (0.1, −0.6 to 0.7) it is not shown to help.
+- **Late torque hardly spoils the reading,** so there was little to catch: its error was 0.17 in strength and 0.30 in friction, against 0.18 and 0.27 with right readings. *Late* (4 ms, every fast signal passed on) is another kind of motor than the usual *slow* one (2 ms and 60 Hz), not that one with 4 ms more.
+- **The easy kind of mix-up was tested.** The finished readings were exchanged, and then checked against signals with the right names. If the signals themselves had the wrong names, reading and check would agree with each other and the wrong correction would be trusted.
 - **With exchanged readings the best it does is nothing:** 266 falls against 260 for *stiffer*. That is what a check is for, but it is not a gain.
 - **New robots with a fault fell slightly more often than with stiffness alone:** 101 falls against 86 in 3,072 walks, 0.5 more per 100 (0.1 to 0.9). No correction fell 337 times and *unchecked* 126.
 - **Much of it is DeepMind's controller:** 62 of the 107 falls saved against *stiffer* in SS6. Without it, *checked* still falls less than *unchecked* over the faults (1.2 per 100, 0.8 to 1.6) and less than *stiffer* with right readings (2.2, 0.9 to 3.6). SS2, SS6 and SS7 hold whichever controller is left out.
-- **On the T1 there is no gain** over stiffness: worn ones fell 53 times with *stiffer* and 53 with *checked*, 59 with no correction.
-- **A joint that never moves is trusted blindly.** It gives the check no samples, and the check then says 1. Up to 1,388 of the 46,080 readings of worn robots' joints (3.0%) were of this kind, found while the C++ version was written. Not changed: such a joint may be one stuck in its own friction, which needs the correction most, and refusing it would need a new test.
+- **On the T1 there is no gain** over stiffness with right readings: worn ones fell 53 times with *stiffer* and 53 with *checked*, 59 with no correction.
+- **WARNING: without samples the check says "trust it".** 1,388 of the 46,080 readings of worn robots' joints (3.0%) were trusted this way, because nothing in the walk could contradict them. 1,220 are single joints that hardly move. The other 168 are 14 whole readings under DeepMind's controller with 10 kg, where no joint gave a sample. Wrong readings do get through here: with exchanged readings these joints hold 38% of all the trust that was given. Not changed: a joint stuck in its own friction needs the correction most, so refusing it may cost falls, and that needs a new test.
 - **10 kg is still dangerous:** 535 falls in 3,072 walks with the check, 153 without a load.
+
+- **The intervals are for these eight controllers.** And *none* and *stiffer* do not use the reading, so their rows for right readings, a wrong model and exchanged readings are the same walks.
+
+**What it costs.** This test did not record heat or shaking. In Stage UL, with slow motors, the worn motors ran 32% hotter with the method and 12% with *stiffer*, so **the reading is not the cooler choice**. Practice in PhysX afterwards (seeds 6900 and 6901, 32 robot lives, quiet walks, ages 1 and 1.5 for worn; the change against no correction, in walks where neither fell; shaking is the median of the legs' joint speed above 15 Hz):
+
+| | new: heat | new: shaking | worn: heat | worn: shaking |
+|---|---|---|---|---|
+| 1.5 times as stiff | +16% | +34% | +18% | +29% |
+| 2 times as stiff | +45% | +71% | +41% | +65% |
+| reading alone | 0% | −2% | +27% | +13% |
+| *checked* | +16% | +34% | +44% | +47% |
+
+So why read at all? In Stage UL more stiffness soon stops helping: 437 falls at 1.5 times and 419 at 2. The reading alone has 347 and costs a new robot nothing; both together have 237, for about the heat of 2 times.
 
 **What it does not show.** That the layer is safe: four faults at one size each were tried, one at a time, in simulation. A fault that looks like wear to the joint itself would be trusted. A robot whose reading is refused keeps the extra stiffness, so the layer turns down its correction, never that.
 
-**The layer in C++** (`robot/wear_layer.cpp`, one file, nothing to link): the correction of each step and the check, for a robot's own control loop. A test gives the same numbers to it and to the Python code that was tested, and fails if an answer differs by more than 1e-10. It takes about 30 ns a joint on this laptop. The reading itself (the fit, and the torque each joint needed, which takes the maker's model) is still in Python only.
+**The layer in C++** (`robot/wear_layer.cpp`, one file, nothing to link): the correction of each step and the check, for a robot's own control loop. A test gives the same numbers to it and to the Python code that was tested, and fails if an answer differs by more than 1e-10. A value that is not a number never reaches the motor: such a reading gets no trust, and such a correction gives way to the torque that the controller asked for. The reading itself (the fit, and the torque each joint needed, which takes the maker's model) is still in Python only.
+
+**Second check, 2027-01-01.** Another AI agent, which had not written the code, reviewed it against the saved trials. No published number changed. It found what is said above about *half*, late torque, the mix-up, heat, the trust without samples, and values that are not numbers in the C++ file.

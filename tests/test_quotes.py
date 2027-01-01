@@ -497,9 +497,18 @@ def test_the_notes_and_the_results_page_quote_the_check(monkeypatch: pytest.Monk
     (kept, plain), other = (c["SS3"][a]["value"] for a in ("checked", "unchecked")), [pc(x) for x in c["SS4"]["interval"]]
     sums = {k: span(k) for k in ("SS1", "SS2", "SS5", "SS6", "SS7")}
     by = {w: span("unchecked against checked by fault", by=w) for w in faults}
-    blind = np.array([t["explained"] for t in trials])[:, :, 1:] >= 0.9995
-    assert f"{pc(10 * blind.mean()) / 10:.1f}% of the readings of worn" in page
-    for quote in (f"Up to {blind.sum():,} of the {blind.size:,} readings of worn robots' joints ({pc(10 * blind.mean()) / 10:.1f}%)", "fell {} times less per 100 walks than no correction ({})".format(*sums["SS1"]), "{:,} falls against {:,} for unchecked in 12,288 walks: {} fewer per 100 ({})".format(fell["checked"], fell["unchecked"], *sums["SS2"]),
+    blind, trust, read = (np.array([t[k] for t in trials])[:, :, 1:] for k in ("explained", "trust", "read"))
+    blind = blind == 1
+    whole, swapped = blind.all(-1), list(stop.WORLDS).index("mixed up")
+    assert {(trials[i]["task"][0], list(stop.WORLDS)[w]) for i, w, _ in np.argwhere(whole)} == {("DeepMind", "load")}
+    true = np.array([[np.outer(layer.TESTED[1:], x) for x in layer.drawn(t["task"][1], np.random.default_rng([t["task"][2], 0]))] for t in trials])
+    (ls, lf), (rs, rf) = ([float(np.sqrt(np.mean((read[:, list(stop.WORLDS).index(w), :, k] - true[:, k]) ** 2))) for k in (0, 1)] for w in ("late", "right"))
+    warm, before = read_json(layer.OUT)["slow"]["heat over no correction, worn"], read_json(layer.OUT)["slow"]
+    hot = f"{pc(warm['self, stiffer'] - 1)}% hotter with the {{}} and {pc(warm['stiffer'] - 1)}% with"
+    assert f"{100 * blind.mean():.1f}% of the readings of worn" in page and hot.format("layer") in page
+    for quote in (f"{blind.sum():,} of the {blind.size:,} readings of worn robots' joints ({100 * blind.mean():.1f}%)", f"{blind.sum() - 12 * whole.sum():,} are single joints", f"other {12 * whole.sum()} are {whole.sum()} whole readings",
+                  f"hold {pc(trust[:, swapped][blind[:, swapped]].sum() / trust[:, swapped].sum())}% of all the trust", f"{ls:.2f} in strength and {lf:.2f} in friction, against {rs:.2f} and {rf:.2f} with right", hot.format("method"),
+                  f"({c['SS5']['falls'][0]:,} against {sum(sum(x['stiffer']) for x in table.values()):,})", f"{falls(before, 'stiffer')} falls at 1.5 times and {falls(before, 'stiffest')} at 2", f"reading alone has {falls(before, 'self')} and", f"both together have {falls(before, 'self, stiffer')},", "fell {} times less per 100 walks than no correction ({})".format(*sums["SS1"]), "{:,} falls against {:,} for unchecked in 12,288 walks: {} fewer per 100 ({})".format(fell["checked"], fell["unchecked"], *sums["SS2"]),
                   f"removes {100 * kept:.1f}% of worn robots' falls and unchecked {100 * plain:.1f}%", f"{pc(c['SS4']['value'])}% fewer falls of worn robots ({other[0]} to {other[1]})",
                   "{:,} falls against {:,} for half in {:,} walks: {} fewer per 100 ({})".format(*c["SS5"]["falls"][::-1], c["SS5"]["walks"], *sums["SS5"]),
                   "fell {1} times with checked and {0} with stiffer in {2:,} walks: {3} fewer per 100 ({4})".format(*c["SS6"]["falls"], c["SS6"]["walks"], *sums["SS6"]),

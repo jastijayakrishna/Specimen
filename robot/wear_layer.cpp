@@ -12,19 +12,22 @@ constexpr double FEED = 0.7, SLOW = 0.2, WEAKEST = 0.3, MOVING = 0.3, DOUBT = 0.
 
 extern "C" {
 
-// Every control step: the torque to ask of a worn joint so that it gives what the controller asked for. All values must be finite.
-// asked, friction, limit: N m. speed: rad/s. loss: the share of its strength that is gone. trust: 0 to 1, from wear_trust.
+// Every control step: the torque to ask of a worn joint so that it gives what the controller asked for. If the correction is not a number,
+// what the controller asked for. asked must be finite and limit above 0.
+// asked, friction, limit: N m (friction: the reading times the joint's usual torque). speed: rad/s. loss: the share of its strength that is gone. trust: 0 to 1, from wear_trust.
 double wear_torque(double asked, double speed, double loss, double friction, double trust, double limit) {
     const double added = FEED * std::max(trust * friction, 0.0);
     const double keeps = std::clamp(1 - std::max(trust * loss, 0.0), WEAKEST, 1.0);
     const double moving = std::tanh(speed / SLOW);  // helped the way it moves or, if it is still, the way its motor pulls
     const double way = moving + (1 - std::abs(moving)) * std::tanh(asked / std::max(added, 1e-9));
-    return std::clamp((asked + added * way) / keeps, -limit, limit);
+    const double torque = (asked + added * way) / keeps;
+    return std::clamp(std::isfinite(torque) ? torque : asked, -limit, limit);
 }
 
 // After every reading: how far to trust it, from n samples of one joint. Torques in shares of the joint's usual torque.
 // missing, asked, way, usable: as layer.told gives them. new_*: the joint's reading when new. loss, friction: its wear since then.
-// A joint that never moved gives no samples to judge by, and its reading is trusted whole, as in the test.
+// WARNING: a joint that never moved gives no samples to judge by, and its reading is trusted whole, as in the test.
+// Samples that are not numbers give no trust.
 double wear_trust(int n, const double* missing, const double* asked, const double* way, const unsigned char* usable, double new_loss, double new_friction,
                   double new_offset, double loss, double friction) {
     loss = std::clamp(loss, 0.0, 1 - WEAKEST);
@@ -37,6 +40,7 @@ double wear_trust(int n, const double* missing, const double* asked, const doubl
         felt += change * change;
         left += rest * rest;
     }
-    return std::clamp((1 - left / std::max(felt, 1e-9) - DOUBT) / (TRUST - DOUBT), 0.0, 1.0);
+    const double share = 1 - left / std::max(felt, 1e-9);
+    return std::isfinite(share) ? std::clamp((share - DOUBT) / (TRUST - DOUBT), 0.0, 1.0) : 0.0;
 }
 }
