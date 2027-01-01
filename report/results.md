@@ -75,8 +75,9 @@ A robot can read itself wrongly, for example when it carries something nobody to
 
 - **All seven goals, public before the test ran, were met** ([Stage SS](notes.md)). With right readings the check costs no extra falls that show: worn robots fell 77% less often with it and without it.
 - **The check adds little, and only under two of the faults:** the load and the exchanged readings. Over all four it is 1.7 fewer falls per 100 walks (1.2 to 2.2). The stiffness does most of the work. Late torque hardly spoiled the reading, so there was little to catch.
-- **Not shown: that the check beats simply being careful.** The careful rival, half of the correction, also had only half of the extra stiffness. It fell more often, but that was not a fair fight.
-- **It is not the cooler choice.** Heat was not recorded here. In the test above worn motors ran 32% hotter with the layer and 12% with joints only 1.5 times as stiff, and in practice runs the joints also trembled more.
+- **It beats simply being careful, by little.** Always using half of the correction was first tested with too little stiffness, which was not fair. In a second test on 32 new designs, with three goals public before it ran and all met, the fair version fell 1,221 times and the check 1,106 in 15,360 walks: 0.7 fewer per 100 (0.3 to 1.2). Nearly half of that gain is under Unitree's controller ([Stage FH](notes.md)).
+- **When the reading is wrong it keeps the joints calmer.** With the untold 10 kg, worn joints shook 2.0 times as much as with no correction, 4.5 times without the check and 3.0 times with half of the correction.
+- **It is not the cooler choice.** With right readings worn motors ran 33% hotter than with no correction, 24% with half of it and 16% with the stiffness alone.
 - **New robots with a fault fell slightly more often than with stiffness alone:** 101 falls against 86 in 3,072 walks (worked out after the test).
 - **On the T1 the reading gave nothing over stiffness,** with right readings: 53 falls of worn robots with both.
 - **Warning: a joint that hardly moves is trusted blindly,** because it gives the check nothing to judge. That was 3.0% of the readings of worn robots' joints, and wrong readings do get through this way (worked out after the test). If the sensors' names were mixed up before the reading, the check would not notice either.

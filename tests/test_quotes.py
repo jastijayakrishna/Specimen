@@ -505,7 +505,7 @@ def test_the_notes_and_the_results_page_quote_the_check(monkeypatch: pytest.Monk
     (ls, lf), (rs, rf) = ([float(np.sqrt(np.mean((read[:, list(stop.WORLDS).index(w), :, k] - true[:, k]) ** 2))) for k in (0, 1)] for w in ("late", "right"))
     warm, before = read_json(layer.OUT)["slow"]["heat over no correction, worn"], read_json(layer.OUT)["slow"]
     hot = f"{pc(warm['self, stiffer'] - 1)}% hotter with the {{}} and {pc(warm['stiffer'] - 1)}% with"
-    assert f"{100 * blind.mean():.1f}% of the readings of worn" in page and hot.format("layer") in page
+    assert f"{100 * blind.mean():.1f}% of the readings of worn" in page
     for quote in (f"{blind.sum():,} of the {blind.size:,} readings of worn robots' joints ({100 * blind.mean():.1f}%)", f"{blind.sum() - 12 * whole.sum():,} are single joints", f"other {12 * whole.sum()} are {whole.sum()} whole readings",
                   f"hold {pc(trust[:, swapped][blind[:, swapped]].sum() / trust[:, swapped].sum())}% of all the trust", f"{ls:.2f} in strength and {lf:.2f} in friction, against {rs:.2f} and {rf:.2f} with right", hot.format("method"),
                   f"({c['SS5']['falls'][0]:,} against {sum(sum(x['stiffer']) for x in table.values()):,})", f"{falls(before, 'stiffer')} falls at 1.5 times and {falls(before, 'stiffest')} at 2", f"reading alone has {falls(before, 'self')} and", f"both together have {falls(before, 'self, stiffer')},", "fell {} times less per 100 walks than no correction ({})".format(*sums["SS1"]), "{:,} falls against {:,} for unchecked in 12,288 walks: {} fewer per 100 ({})".format(fell["checked"], fell["unchecked"], *sums["SS2"]),
@@ -521,3 +521,37 @@ def test_the_notes_and_the_results_page_quote_the_check(monkeypatch: pytest.Monk
     for quote in (f"fell {pc(kept)}% less often with it and without it", "{} fewer falls per 100 walks ({})".format(*sums["SS2"]), f"{new['checked']} falls against {new['stiffer']} in 3,072 walks", f"{worn['checked']} falls of worn robots with both"):
         assert quote in page, quote
     assert pc(kept) == pc(plain) and worn["checked"] == worn["stiffer"] and all(r["met"].values())
+
+
+def test_the_notes_and_the_results_page_quote_the_fair_test(monkeypatch: pytest.MonkeyPatch) -> None:
+    r, trials = read_json(stop.FAIR), read_trials(stop.FAIR_TRIALS)
+    notes, page = text(ROOT / "report" / "notes.md").split("Stage FH: results")[1], text(ROOT / "report" / "results.md")
+    c, table, cost = r["comparisons"], r["falls by age"], r["times no correction"]
+    monkeypatch.setattr(brains, "BRAINS", {n: b for n, b in brains.BRAINS.items() if n != "Unitree"})
+    rest = stop.fair([t for t in trials if t["task"][0] != "Unitree"])["comparisons"]["half against checked"]
+
+    def span(x: dict[str, Any], sign: int = 1) -> tuple[str, str]:
+        low, high = sorted(sign * q for q in x["interval"])
+        return f"{100 * sign * (x['falls'][0] - x['falls'][1]) / x['walks']:.1f}", f"{low:.1f} to {high:.1f}".replace("-", "−")
+
+    for life in table.values():
+        assert "| " + " | ".join(str(sum(life[a])) for a in stop.ARMS) + " |" in notes
+    half, checked = (sum(sum(x[a]) for x in table.values()) for a in ("half", "checked"))
+    new, worn = {a: sum(x[a][0] for x in table.values()) for a in stop.ARMS}, {a: sum(table["right"][a][1:]) for a in stop.ARMS}
+    gain = half - checked - (rest["falls"][0] - rest["falls"][1])
+    assert 0.4 < gain / (half - checked) < 0.5 and 0 < rest["interval"][0] < 0.2 and round(15360 / (half - checked), -1) == 130 and r["use"] == "checked" and all(r["met"].values())
+    rows = [[f"+{pc(cost[what]['right'][when][a]['value'] - 1)}%" for a in list(stop.ARMS)[1:]] for what, when in (("heat", "worn"), ("heat", "new"), ("shaking", "worn"))]
+    rows += [[f"{cost['shaking'][w]['worn'][a]['value']:.1f} times" for a in list(stop.ARMS)[1:]] for w in ("load", "mixed up")]
+    for row in rows:
+        assert "| " + " | ".join(row) + " |" in notes, row
+    for quote in ("Checked fell {1:,} times and the fair half {0:,} in {2:,} walks: {3} fewer per 100 ({4})".format(*c["half against checked"]["falls"], c["half against checked"]["walks"], *span(c["half against checked"])),
+                  "{1:,} falls against {0:,} for unchecked over the faults: {2} fewer per 100 ({3})".format(*c["SS2"]["falls"], *span(c["SS2"])), "{:,} against {:,} for stiffer: {} fewer per 100 ({})".format(*c["SS7"]["falls"], *span(c["SS7"], -1)),
+                  "unchecked either ({} per 100, {})".format(*span(c["unchecked against half"])), f"fell {worn['none']} times with no correction, {worn['stiffer']} with stiffer and {worn['checked']} with checked, {pc(1 - worn['checked'] / worn['none'])}% fewer",
+                  f"{gain} of the {half - checked} falls saved", f"the gain is {span(rest)[0]} per 100", f"({sum(table['mixed up']['checked'])} and {sum(table['mixed up']['half'])})", f"new robots fell {new['checked']} times with checked and {new['half']} with half",
+                  f"runs {pc(1 - cost['heat']['right']['worn']['half over checked']['value'])}% cooler"):
+        assert quote in notes, quote
+    heat, shakes = cost["heat"]["right"]["worn"], cost["shaking"]["load"]["worn"]
+    for quote in ("fell {:,} times and the check {:,} in {:,} walks: {} fewer per 100 ({})".format(half, checked, c["half against checked"]["walks"], *span(c["half against checked"])),
+                  f"shook {shakes['checked']['value']:.1f} times as much as with no correction, {shakes['unchecked']['value']:.1f} times without the check and {shakes['half']['value']:.1f} times with half",
+                  "ran {}% hotter than with no correction, {}% with half of it and {}% with the stiffness".format(*(pc(heat[a]["value"] - 1) for a in ("checked", "half", "stiffer")))):
+        assert quote in page, quote

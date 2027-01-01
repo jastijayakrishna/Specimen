@@ -69,7 +69,7 @@ uv pip install onnxruntime==1.32.0
 python -m robot.layer
 ```
 
-`python -m robot.stop` (Stage SS, about 6 hours 30 minutes with 15 workers) uses the same downloads and the `physx` packages.
+`python -m robot.stop` (Stage FH, about 6 hours with 15 workers) uses the same downloads and the `physx` packages. Stage SS ran with the same command at commit `0d3be7e`.
 
 The first test (`results/layer-first*`) ran at commit `a785878`.
 

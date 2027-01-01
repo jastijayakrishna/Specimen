@@ -1079,7 +1079,7 @@ All of it in PhysX, with throwaway robots (seeds 6,799 to 6,841). Every controll
 - **SS2 met.** 1,189 falls against 1,402 for *unchecked* in 12,288 walks: 1.7 fewer per 100 (1.2 to 2.2).
 - **SS3 met.** With right readings *checked* removes 77.0% of worn robots' falls and *unchecked* 77.2%: the check costs no extra falls that show.
 - **SS4 met.** The layer works in another engine than the reader's model: 77% fewer falls of worn robots (72 to 82).
-- **SS5 met.** 1,342 falls against 2,027 for *half* in 15,360 walks: 4.5 fewer per 100 (3.9 to 5.0). **But *half* was not a fair careful rival:** it also had only half the extra stiffness (1.25 times, not 1.5), which the goal does not say. It fell more than *stiffer*, which reads nothing (2,027 against 1,787), so much of this gap is stiffness. That the check beats simply being careful is not shown.
+- **SS5 met.** 1,342 falls against 2,027 for *half* in 15,360 walks: 4.5 fewer per 100 (3.9 to 5.0). **But *half* was not a fair careful rival:** it also had only half the extra stiffness (1.25 times, not 1.5), which the goal does not say. It fell more than *stiffer*, which reads nothing (2,027 against 1,787), so much of this gap is stiffness. That the check beats simply being careful is not shown by this test; Stage FH below asks it fairly.
 - **SS6 met.** With right readings worn robots fell 143 times with *checked* and 250 with *stiffer* in 2,304 walks: 4.6 fewer per 100 (3.2 to 6.1).
 - **SS7 met.** Over the faults 1,189 falls against 1,527 for *stiffer*: 2.8 fewer per 100 (1.9 to 3.6).
 
@@ -1131,3 +1131,35 @@ So why read at all? In Stage UL more stiffness soon stops helping: 437 falls at 
 **Reported without a goal:** *half* against *checked* in each life, and with right readings on worn robots; the heat and shaking of every arm against no correction, and of *half* against *checked*, in walks in which neither fell.
 
 **Expected.** FH2 and FH3 met. FH1 uncertain: *half* should lose with right readings, where it gives up half of a good correction, and may win under a load. *Half* should run cooler than *checked* on worn robots. It does not close the hole of the joints that give no samples: it follows half of every reading, a wrong one too.
+
+### Stage FH: results (`results/stop-fair.json`, run once and read once, 2027-01-02): all three goals met, the check stays
+
+Falls over all four ages, 3,072 walks per number, *half* now 1.5 times as stiff:
+
+| | no correction | *stiffer* | *half* | *unchecked* | ***checked*** |
+|---|---|---|---|---|---|
+| right readings | 547 | 207 | 146 | 126 | **129** |
+| 10 kg it is not told about | 1678 | 546 | 507 | 575 | **477** |
+| maker's model wrong by up to 20% | 547 | 207 | 156 | 137 | **126** |
+| torque 4 ms late | 747 | 279 | 222 | 211 | **187** |
+| the legs' readings exchanged | 547 | 207 | 190 | 225 | **187** |
+
+- **FH1 met, by little.** *Checked* fell 1,106 times and the fair *half* 1,221 in 15,360 walks: 0.7 fewer per 100 (0.3 to 1.2). In Stage SS, against the unfair *half*, it was 4.5.
+- **FH2 met.** 977 falls against 1,148 for *unchecked* over the faults: 1.4 fewer per 100 (1.0 to 1.8).
+- **FH3 met.** 977 against 1,239 for *stiffer*: 2.1 fewer per 100 (1.2 to 3.1).
+- **By the rule fixed before the run the check stays.** *Half* was not clearly better than *unchecked* either (0.3 per 100, −0.1 to 0.8).
+- **Stage SS's other results came back on new robots:** with right readings worn robots fell 519 times with no correction, 186 with *stiffer* and 108 with *checked*, 79% fewer than with none.
+
+**What weakens it.** The gain over *half* is about one fall in 130 walks. 53 of the 115 falls saved are under Unitree's controller; without it the gain is 0.5 per 100 and its interval starts just above 0. With exchanged readings the two do alike (187 and 190), and new robots fell 152 times with *checked* and 149 with *half*.
+
+**What each arm costs** (against no correction, in quiet walks in which neither fell; not a goal):
+
+| | *stiffer* | *half* | *unchecked* | *checked* |
+|---|---|---|---|---|
+| heat, worn, right readings | +16% | +24% | +35% | +33% |
+| heat, new, right readings | +23% | +23% | +23% | +23% |
+| shaking, worn, right readings | +27% | +32% | +41% | +38% |
+| shaking, worn, with 10 kg | 1.3 times | 3.0 times | 4.5 times | 2.0 times |
+| shaking, worn, readings exchanged | 1.3 times | 1.5 times | 2.1 times | 1.3 times |
+
+*Half* runs 7% cooler than *checked* on worn robots with right readings. But **when a reading is wrong the check keeps the joints much calmer,** and that is a clearer gain than its falls. With 10 kg the joints still shake twice as much as without a correction, which a real gearbox would feel. The practice table in Stage SS had shown more heat and shaking for *checked*; this one has eight times as many robot lives and replaces it.

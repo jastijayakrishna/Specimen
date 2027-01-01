@@ -132,6 +132,15 @@ def test_stage_ss_and_that_it_does_not_rest_on_one_controller(monkeypatch: pytes
         assert met["SS2"] and met["SS6"] and met["SS7"], out
 
 
+def test_stage_fh_and_that_it_does_not_rest_on_one_controller(monkeypatch: pytest.MonkeyPatch) -> None:
+    trials, every = read_trials(stop.FAIR_TRIALS), dict(brains.BRAINS)
+    assert same(stop.fair(trials), read_json(stop.FAIR))
+    for out in every:
+        monkeypatch.setattr(brains, "BRAINS", {n: b for n, b in every.items() if n != out})
+        met = stop.fair([t for t in trials if t["task"][0] != out])["met"]
+        assert all(met.values()), out
+
+
 def test_stage_ul_does_not_rest_on_one_controller(monkeypatch: pytest.MonkeyPatch) -> None:
     every = dict(brains.BRAINS)
     for trials in (read_trials(layer.FIRST[1]), [t for t in read_trials(layer.TRIALS) if t["motors"] == "slow"]):
