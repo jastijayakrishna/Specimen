@@ -85,6 +85,8 @@ def lived(task: tuple[str, str, int, list[float]]) -> dict[str, Any]:
         key = age, fix[0].tobytes(), fix[1].tobytes(), s, push, stiffer, motors, load
         if key not in known:
             fell, _, log = layer.walk(name, body, (loss * age, friction * age * size), fix, s, push, keep, stiffer, motors, load, physics)
+            if keep and age:                                                # a check's log is large and no other life needs it
+                return log
             known[key] = log if keep else fell
         return known[key]
 
