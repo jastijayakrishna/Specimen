@@ -14,6 +14,7 @@ HOLO, DEEP = DATA / "src-holosoma/src", DATA / "src-mujoco_playground/rss2025/mu
 BODY = {"g1": HOLO / "holosoma/holosoma/data/robots/g1/g1_29dof.xml", "t1": HOLO / "holosoma/holosoma/data/robots/t1/t1_29dof.xml"}
 LEGS = {"g1": np.arange(12), "t1": np.arange(17, 29)}
 FEET = {"g1": ("left_ankle_roll_link", "right_ankle_roll_link"), "t1": ("left_foot_link", "right_foot_link")}
+TRUNK = {"g1": "torso_link", "t1": "Trunk"}
 DT, SUB = 0.002, 10
 BENT = [-0.312, 0, 0, 0.669, -0.363, 0] * 2 + [0, 0, 0] + [0.2, 0.2, 0, 0.6, 0, 0, 0] + [0.2, -0.2, 0, 0.6, 0, 0, 0]
 T1 = [0, 0, 0.2, -1.35, 0, -0.5, 0, 0, 0, 0.2, 1.35, 0, 0.5, 0, 0, 0, 0] + [-0.2, 0, 0, 0.4, -0.25, 0] * 2
@@ -187,8 +188,9 @@ class OpenTrack(Brain):
 BRAINS = {b.__name__: b for b in (AmazonPPO, AmazonSAC, Unitree, DeepMind, Falcon, OpenTrack, BoosterPPO, BoosterSAC)}
 
 
-def walk(brain, m, seconds, command, hook=None):
-    """Whether it fell, and how far it went (m). hook(data, asked) returns the torque each motor really gives."""
+def walk(brain, m, seconds, command, hook=None, step=None):
+    """Whether it fell, and how far it went (m). hook(data, asked) returns the torque each motor really gives; step(m, data) is the physics, MuJoCo's if not given."""
+    step = step or mujoco.mj_step  # type: ignore[attr-defined]
     d = mujoco.MjData(m)  # type: ignore[attr-defined]
     d.qpos[7:], d.qpos[2] = brain.still, 0.0
     mujoco.mj_forward(m, d)  # type: ignore[attr-defined]
@@ -200,7 +202,7 @@ def walk(brain, m, seconds, command, hook=None):
             target = brain(Sense(d), command)
         asked = np.clip(brain.kp * (target - d.qpos[7:]) - brain.kd * d.qvel[6:], limit[:, 0], limit[:, 1])
         d.ctrl[:] = asked if hook is None else hook(d, asked)
-        mujoco.mj_step(m, d)  # type: ignore[attr-defined]
+        step(m, d)
         if d.qpos[2] < 0.6 * height or 1 - 2 * (d.qpos[4] ** 2 + d.qpos[5] ** 2) < 0.3:
             return t * DT, d.qpos[:2].copy()
     return None, d.qpos[:2].copy()

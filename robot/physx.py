@@ -49,6 +49,10 @@ class PhysX:
             out = physx.PhysxCollisionShapeSphere(radius=float(size[0]), material=material)
         elif kind == mujoco.mjtGeom.mjGEOM_CYLINDER:  # type: ignore[attr-defined]     # PhysX's lies along x, MuJoCo's along z
             out, place = physx.PhysxCollisionShapeCylinder(radius=float(size[0]), half_length=float(size[1]), material=material), place * pose([0, 0, 0], [HALF, 0, HALF, 0])
+        elif kind == mujoco.mjtGeom.mjGEOM_CAPSULE:  # type: ignore[attr-defined]
+            out, place = physx.PhysxCollisionShapeCapsule(radius=float(size[0]), half_length=float(size[1]), material=material), place * pose([0, 0, 0], [HALF, 0, HALF, 0])
+        elif kind == mujoco.mjtGeom.mjGEOM_BOX:  # type: ignore[attr-defined]
+            out = physx.PhysxCollisionShapeBox(half_size=size.astype(np.float32), material=material)
         else:
             raise ValueError(f"no PhysX shape for geom {g}")
         out.local_pose = place
@@ -78,7 +82,9 @@ class PhysX:
             link.max_depenetration_velocity = 1.0
             link.linear_damping = link.angular_damping = 0.0
             link.max_angular_velocity = link.max_linear_velocity = 1000.0
-            if parent:
+            if parent and m.body_jntnum[b] == 0:
+                link.joint.type, link.joint.pose_in_parent = "fixed", pose(m.body_pos[b], m.body_quat[b])
+            elif parent:
                 j, dof = int(m.body_jntadr[b]), int(m.body_dofadr[b])
                 turn, along = np.zeros(4), np.zeros(4)
                 mujoco.mju_quatZ2Vec(turn, m.jnt_axis[j])  # type: ignore[attr-defined]

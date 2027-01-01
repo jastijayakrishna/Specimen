@@ -1,6 +1,7 @@
 """The wear layer under published controllers: its motors, its rivals and its sums. The controllers themselves are not in the repository."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import mujoco
 import numpy as np
@@ -84,7 +85,7 @@ def test_a_robot_that_falls_at_once_when_new_never_corrects_itself(monkeypatch: 
 def test_a_walk_raises_the_stiffness_alone_and_gets_the_motors_it_asks_for(monkeypatch: pytest.MonkeyPatch) -> None:
     met = {}
 
-    def walked(brain, m, seconds, command, motor):
+    def walked(brain, m, seconds, command, motor, *_: Any):
         met.update(kp=brain.kp, kd=brain.kd, late=len(motor.coming), share=motor.share)
         motor.steps = 1
         return None, None

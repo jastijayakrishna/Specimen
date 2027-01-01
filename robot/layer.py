@@ -30,6 +30,7 @@ GAIN = {"none": 1.0, "stiffer": 1.5, "stiffest": 2.0, "one for all": 1.5, "avera
 ARMS = tuple(GAIN)                                  # and how many times as stiff every joint is, its damping unchanged: in practice 1.5 suited the averages best, 2 a robot that only stiffens
 AVERAGE = {"even": (0.0993, 0.4908), "two": (0.35 / 6, 1.75 / 6)}   # each kind's true mean by the design life: share of strength, usual torques of friction
 LIFT = 0.006                                        # a foot this high is in the air (m); Specimen's 0.02 came from walkers that lift their feet high
+BACK = np.array([-0.05, 0.0, 0.05])                  # where a load sits, from the trunk's centre of mass (m)
 Wear = tuple[np.ndarray, np.ndarray]                # lost strength (share) and added friction (N m) of each leg joint
 NONE: Wear = np.zeros(12), np.zeros(12)
 
@@ -85,16 +86,22 @@ class Motors:
         return self.reached
 
 
-def walk(name: str, body: dict[str, np.ndarray], wear: Wear, fix: Wear, seed: int, push: float = 0.0, keep: bool = False, stiffer: float = 1.0, motors: str = "ideal") -> tuple[bool, float, list[Any]]:
-    """Whether it fell; its motors' heat, as the mean squared share of the limit asked for; and the walk after its first second."""
+def walk(name: str, body: dict[str, np.ndarray], wear: Wear, fix: Wear, seed: int, push: float = 0.0, keep: bool = False, stiffer: float = 1.0, motors: str = "ideal",
+         load: float = 0.0, physics: Any = None) -> tuple[bool, float, list[Any]]:
+    """Whether it fell; its motors' heat, as the mean squared share of the limit asked for; and the walk after its first second. load: kg on the
+    back of its trunk. physics(m): the step of another engine for this robot."""
     b = brains.BRAINS[name]()
     b.kp = b.kp * stiffer
     m, rng = brains.model(b.robot), np.random.default_rng([seed, 3])
     m.body_mass[:] *= body["mass"]
     m.body_inertia[:] *= body["mass"][:, None]
+    if load:
+        t = m.body(brains.TRUNK[b.robot]).id
+        m.body_ipos[t] += load / (m.body_mass[t] + load) * BACK
+        m.body_mass[t], m.body_inertia[t] = m.body_mass[t] + load, m.body_inertia[t] + load * 0.02
     mujoco.mj_setConst(m, mujoco.MjData(m))  # type: ignore[attr-defined]
     motor = Motors(b.robot, m, body["strength"] * np.maximum(1 - wear[0], 0.05), body["friction"] + wear[1], fix, seed, push, keep, *MOTORS[motors][:2])
-    fell = brains.walk(b, m, SECONDS, (rng.uniform(0.3, 0.7), rng.uniform(-0.1, 0.1), rng.uniform(-0.2, 0.2)), motor)[0] is not None
+    fell = brains.walk(b, m, SECONDS, (rng.uniform(0.3, 0.7), rng.uniform(-0.1, 0.1), rng.uniform(-0.2, 0.2)), motor, physics and physics(m))[0] is not None
     return fell, motor.heat / motor.steps, motor.log[500:-500] if fell else motor.log[500:]
 
 

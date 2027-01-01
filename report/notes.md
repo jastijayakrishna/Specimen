@@ -1039,3 +1039,26 @@ The size of each fault, and how many robots, are fixed after practice and before
 1. *explained*: each joint's correction is scaled by how much of the change in its missing torque since it was new the wear explains;
 2. *tremble*: the whole correction is turned down when the joints shake more above 15 Hz than they did without it;
 3. *outcome*: the robot walks with and without its correction and keeps it only as far as it brings the joints' tracking back towards what it was when new.
+
+### Practice for Stage SS, and the version that is tested, fixed 2027-01-01 before any test seed ran
+
+All of it in PhysX, with throwaway robots (seeds 6,799 to 6,841). Every controller walks there: none fell in four quiet walks.
+
+- **Wrong readings hurt worn robots little.** 32 worn robot lives for each fault, 128 pushes: no correction, only stiffer and *unchecked* fell 49, 19 and 13 times with right readings; 71, 28 and 23 with 5 kg on the trunk; 107, 46 and 43 with 10 kg; 49, 19 and 13 with a model wrong by 20%; 52, 18 and 14 with torque 4 ms late; 49, 19 and 26 with the readings mixed up.
+- **They hurt healthy robots under some controllers.** 72 healthy robot lives for each fault, 216 walks: with 5 kg on the trunk no correction fell 20 times, only stiffer 6 and the robot's own reading 24, 16 of these under DeepMind's controller. With another robot's readings and torque 4 ms late: 17, 9 and 29.
+- **Whether a reading is right shows in what it explains.** For joints that are really worn, a right reading explains 85 to 100% of what the joint feels now and did not feel when new (10th to 90th percentile). For healthy joints that a load makes look worn it is about half, and with the readings mixed up it is mostly below zero.
+
+**The check** (*explained*, the first and simplest of the three; the other two were not needed): each joint's correction is multiplied by its trust, which is 0 when its reading explains 70% or less of that, 1 from 90%, and a straight line between. The extra stiffness stays. Nothing was tuned after its first trial: 32 lives for each fault, 288 walks; falls of no correction, *stiffer*, *half*, *unchecked*, *checked*:
+
+| right | 10 kg | model 20% | 4 ms late | mixed up |
+|---|---|---|---|---|
+| 53, 14, 13, 13, 10 | 163, 53, 73, 66, 54 | 53, 14, 15, 14, 12 | 74, 28, 21, 14, 21 | 53, 14, 18, 20, 13 |
+
+**The size of the test.** 32 new robot designs, 16 of each kind (seeds from 24,000 and 25,000), under eight controllers: 256 robots, each living five times, at four ages with three pushes. The faults: 10 kg on the back of the trunk; masses wrong by up to 20% and centres of mass by up to 2 cm; 4 ms; the legs' readings exchanged. All arms of a life share its readings, which are taken while the checked correction acts; that favours *unchecked*, whose own wrong correction would make its check walks worse.
+
+**Two goals more,** because practice showed who the real rival is. Only making the joints stiffer does nearly as well as any reading when the readings are wrong:
+
+- **SS6, the reading is worth having in this engine too:** with *right* readings *checked* falls less than *stiffer* on worn robots, the interval above 0.
+- **SS7, a wrong reading costs nothing against not reading at all:** over the four faults together *checked* falls at most 1 per 100 walks more than *stiffer*, by the upper end of the interval.
+
+**Expected.** SS1, SS3, SS4, SS5 and SS7 met. SS2 and SS6 uncertain: in practice *checked* fell 0.8 per 100 walks less than *unchecked* over the faults (5 kg among them), more often on two of four designs and less on the other two, and four times less than *stiffer* with right readings.
