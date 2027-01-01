@@ -1,0 +1,714 @@
+{
+  "met": {
+    "SS1": true,
+    "SS2": true,
+    "SS3": true,
+    "SS4": true,
+    "SS5": true,
+    "SS6": true,
+    "SS7": true
+  },
+  "comparisons": {
+    "SS1": {
+      "falls": [
+        1189,
+        3879
+      ],
+      "walks": 12288,
+      "value": -21.891,
+      "interval": [
+        -23.332,
+        -20.443
+      ]
+    },
+    "SS1 by fault": {
+      "load": {
+        "falls": [
+          535,
+          1783
+        ],
+        "walks": 3072,
+        "value": -40.625,
+        "interval": [
+          -42.578,
+          -38.477
+        ]
+      },
+      "model": {
+        "falls": [
+          164,
+          638
+        ],
+        "walks": 3072,
+        "value": -15.43,
+        "interval": [
+          -17.643,
+          -13.281
+        ]
+      },
+      "late": {
+        "falls": [
+          224,
+          820
+        ],
+        "walks": 3072,
+        "value": -19.401,
+        "interval": [
+          -20.964,
+          -17.806
+        ]
+      },
+      "mixed up": {
+        "falls": [
+          266,
+          638
+        ],
+        "walks": 3072,
+        "value": -12.109,
+        "interval": [
+          -13.672,
+          -10.677
+        ]
+      }
+    },
+    "SS2": {
+      "falls": [
+        1402,
+        1189
+      ],
+      "walks": 12288,
+      "value": 1.733,
+      "interval": [
+        1.237,
+        2.214
+      ]
+    },
+    "SS3": {
+      "checked": {
+        "value": 0.7701,
+        "interval": [
+          0.7228,
+          0.8169
+        ]
+      },
+      "unchecked": {
+        "value": 0.7717,
+        "interval": [
+          0.7198,
+          0.8217
+        ]
+      }
+    },
+    "SS4": {
+      "value": 0.7717,
+      "interval": [
+        0.7198,
+        0.8217
+      ]
+    },
+    "SS5": {
+      "falls": [
+        2027,
+        1342
+      ],
+      "walks": 15360,
+      "value": 4.46,
+      "interval": [
+        3.913,
+        5.046
+      ]
+    },
+    "SS6": {
+      "falls": [
+        250,
+        143
+      ],
+      "walks": 2304,
+      "value": 4.644,
+      "interval": [
+        3.212,
+        6.12
+      ]
+    },
+    "SS7": {
+      "falls": [
+        1189,
+        1527
+      ],
+      "walks": 12288,
+      "value": -2.751,
+      "interval": [
+        -3.589,
+        -1.945
+      ]
+    },
+    "unchecked against none by fault, new robots": {
+      "load": {
+        "falls": [
+          77,
+          247
+        ],
+        "walks": 768,
+        "value": -22.135,
+        "interval": [
+          -24.219,
+          -20.052
+        ]
+      },
+      "model": {
+        "falls": [
+          14,
+          16
+        ],
+        "walks": 768,
+        "value": -0.26,
+        "interval": [
+          -1.302,
+          0.781
+        ]
+      },
+      "late": {
+        "falls": [
+          18,
+          58
+        ],
+        "walks": 768,
+        "value": -5.208,
+        "interval": [
+          -6.901,
+          -3.646
+        ]
+      },
+      "mixed up": {
+        "falls": [
+          17,
+          16
+        ],
+        "walks": 768,
+        "value": 0.13,
+        "interval": [
+          -0.911,
+          1.172
+        ]
+      }
+    },
+    "unchecked against checked by fault": {
+      "load": {
+        "falls": [
+          651,
+          535
+        ],
+        "walks": 3072,
+        "value": 3.776,
+        "interval": [
+          2.279,
+          5.306
+        ]
+      },
+      "model": {
+        "falls": [
+          179,
+          164
+        ],
+        "walks": 3072,
+        "value": 0.488,
+        "interval": [
+          -0.195,
+          1.172
+        ]
+      },
+      "late": {
+        "falls": [
+          226,
+          224
+        ],
+        "walks": 3072,
+        "value": 0.065,
+        "interval": [
+          -0.586,
+          0.716
+        ]
+      },
+      "mixed up": {
+        "falls": [
+          346,
+          266
+        ],
+        "walks": 3072,
+        "value": 2.604,
+        "interval": [
+          1.237,
+          3.939
+        ]
+      }
+    }
+  },
+  "falls by age": {
+    "right": {
+      "none": [
+        16,
+        87,
+        168,
+        367
+      ],
+      "stiffer": [
+        10,
+        14,
+        50,
+        186
+      ],
+      "half": [
+        13,
+        17,
+        56,
+        161
+      ],
+      "unchecked": [
+        13,
+        17,
+        21,
+        104
+      ],
+      "checked": [
+        10,
+        14,
+        24,
+        105
+      ]
+    },
+    "load": {
+      "none": [
+        247,
+        341,
+        532,
+        663
+      ],
+      "stiffer": [
+        46,
+        95,
+        180,
+        337
+      ],
+      "half": [
+        108,
+        155,
+        208,
+        346
+      ],
+      "unchecked": [
+        77,
+        131,
+        170,
+        273
+      ],
+      "checked": [
+        60,
+        89,
+        137,
+        249
+      ]
+    },
+    "model": {
+      "none": [
+        16,
+        87,
+        168,
+        367
+      ],
+      "stiffer": [
+        10,
+        14,
+        50,
+        186
+      ],
+      "half": [
+        15,
+        15,
+        67,
+        158
+      ],
+      "unchecked": [
+        14,
+        19,
+        36,
+        110
+      ],
+      "checked": [
+        10,
+        20,
+        21,
+        113
+      ]
+    },
+    "late": {
+      "none": [
+        58,
+        143,
+        218,
+        401
+      ],
+      "stiffer": [
+        20,
+        34,
+        85,
+        210
+      ],
+      "half": [
+        31,
+        38,
+        86,
+        204
+      ],
+      "unchecked": [
+        18,
+        22,
+        45,
+        141
+      ],
+      "checked": [
+        21,
+        25,
+        42,
+        136
+      ]
+    },
+    "mixed up": {
+      "none": [
+        16,
+        87,
+        168,
+        367
+      ],
+      "stiffer": [
+        10,
+        14,
+        50,
+        186
+      ],
+      "half": [
+        15,
+        18,
+        76,
+        240
+      ],
+      "unchecked": [
+        17,
+        16,
+        72,
+        241
+      ],
+      "checked": [
+        10,
+        17,
+        54,
+        185
+      ]
+    }
+  },
+  "walks per number": 768,
+  "falls by controller": {
+    "AmazonPPO": {
+      "right": {
+        "none": 30,
+        "stiffer": 2,
+        "half": 0,
+        "unchecked": 1,
+        "checked": 1
+      },
+      "load": {
+        "none": 122,
+        "stiffer": 10,
+        "half": 4,
+        "unchecked": 2,
+        "checked": 3
+      },
+      "model": {
+        "none": 30,
+        "stiffer": 2,
+        "half": 0,
+        "unchecked": 1,
+        "checked": 0
+      },
+      "late": {
+        "none": 29,
+        "stiffer": 3,
+        "half": 0,
+        "unchecked": 0,
+        "checked": 2
+      },
+      "mixed up": {
+        "none": 30,
+        "stiffer": 2,
+        "half": 10,
+        "unchecked": 14,
+        "checked": 4
+      }
+    },
+    "AmazonSAC": {
+      "right": {
+        "none": 44,
+        "stiffer": 10,
+        "half": 3,
+        "unchecked": 2,
+        "checked": 3
+      },
+      "load": {
+        "none": 104,
+        "stiffer": 14,
+        "half": 6,
+        "unchecked": 3,
+        "checked": 5
+      },
+      "model": {
+        "none": 44,
+        "stiffer": 10,
+        "half": 3,
+        "unchecked": 2,
+        "checked": 2
+      },
+      "late": {
+        "none": 42,
+        "stiffer": 10,
+        "half": 3,
+        "unchecked": 2,
+        "checked": 3
+      },
+      "mixed up": {
+        "none": 44,
+        "stiffer": 10,
+        "half": 19,
+        "unchecked": 24,
+        "checked": 9
+      }
+    },
+    "Unitree": {
+      "right": {
+        "none": 99,
+        "stiffer": 32,
+        "half": 18,
+        "unchecked": 18,
+        "checked": 12
+      },
+      "load": {
+        "none": 234,
+        "stiffer": 66,
+        "half": 71,
+        "unchecked": 66,
+        "checked": 32
+      },
+      "model": {
+        "none": 99,
+        "stiffer": 32,
+        "half": 19,
+        "unchecked": 15,
+        "checked": 12
+      },
+      "late": {
+        "none": 230,
+        "stiffer": 102,
+        "half": 114,
+        "unchecked": 62,
+        "checked": 67
+      },
+      "mixed up": {
+        "none": 99,
+        "stiffer": 32,
+        "half": 39,
+        "unchecked": 54,
+        "checked": 34
+      }
+    },
+    "DeepMind": {
+      "right": {
+        "none": 257,
+        "stiffer": 107,
+        "half": 123,
+        "unchecked": 44,
+        "checked": 45
+      },
+      "load": {
+        "none": 383,
+        "stiffer": 138,
+        "half": 210,
+        "unchecked": 207,
+        "checked": 135
+      },
+      "model": {
+        "none": 257,
+        "stiffer": 107,
+        "half": 129,
+        "unchecked": 61,
+        "checked": 55
+      },
+      "late": {
+        "none": 264,
+        "stiffer": 108,
+        "half": 123,
+        "unchecked": 59,
+        "checked": 49
+      },
+      "mixed up": {
+        "none": 257,
+        "stiffer": 107,
+        "half": 137,
+        "unchecked": 101,
+        "checked": 107
+      }
+    },
+    "Falcon": {
+      "right": {
+        "none": 53,
+        "stiffer": 37,
+        "half": 27,
+        "unchecked": 30,
+        "checked": 28
+      },
+      "load": {
+        "none": 384,
+        "stiffer": 237,
+        "half": 338,
+        "unchecked": 240,
+        "checked": 237
+      },
+      "model": {
+        "none": 53,
+        "stiffer": 37,
+        "half": 29,
+        "unchecked": 27,
+        "checked": 32
+      },
+      "late": {
+        "none": 55,
+        "stiffer": 37,
+        "half": 31,
+        "unchecked": 30,
+        "checked": 29
+      },
+      "mixed up": {
+        "none": 53,
+        "stiffer": 37,
+        "half": 43,
+        "unchecked": 55,
+        "checked": 36
+      }
+    },
+    "OpenTrack": {
+      "right": {
+        "none": 96,
+        "stiffer": 19,
+        "half": 22,
+        "unchecked": 6,
+        "checked": 11
+      },
+      "load": {
+        "none": 204,
+        "stiffer": 51,
+        "half": 57,
+        "unchecked": 32,
+        "checked": 21
+      },
+      "model": {
+        "none": 96,
+        "stiffer": 19,
+        "half": 18,
+        "unchecked": 15,
+        "checked": 9
+      },
+      "late": {
+        "none": 144,
+        "stiffer": 37,
+        "half": 35,
+        "unchecked": 21,
+        "checked": 24
+      },
+      "mixed up": {
+        "none": 96,
+        "stiffer": 19,
+        "half": 36,
+        "unchecked": 35,
+        "checked": 16
+      }
+    },
+    "BoosterPPO": {
+      "right": {
+        "none": 26,
+        "stiffer": 23,
+        "half": 21,
+        "unchecked": 21,
+        "checked": 21
+      },
+      "load": {
+        "none": 224,
+        "stiffer": 81,
+        "half": 69,
+        "unchecked": 52,
+        "checked": 53
+      },
+      "model": {
+        "none": 26,
+        "stiffer": 23,
+        "half": 22,
+        "unchecked": 24,
+        "checked": 22
+      },
+      "late": {
+        "none": 25,
+        "stiffer": 24,
+        "half": 20,
+        "unchecked": 22,
+        "checked": 21
+      },
+      "mixed up": {
+        "none": 26,
+        "stiffer": 23,
+        "half": 29,
+        "unchecked": 25,
+        "checked": 24
+      }
+    },
+    "BoosterSAC": {
+      "right": {
+        "none": 33,
+        "stiffer": 30,
+        "half": 33,
+        "unchecked": 33,
+        "checked": 32
+      },
+      "load": {
+        "none": 128,
+        "stiffer": 61,
+        "half": 62,
+        "unchecked": 49,
+        "checked": 49
+      },
+      "model": {
+        "none": 33,
+        "stiffer": 30,
+        "half": 35,
+        "unchecked": 34,
+        "checked": 32
+      },
+      "late": {
+        "none": 31,
+        "stiffer": 28,
+        "half": 33,
+        "unchecked": 30,
+        "checked": 29
+      },
+      "mixed up": {
+        "none": 33,
+        "stiffer": 30,
+        "half": 36,
+        "unchecked": 38,
+        "checked": 36
+      }
+    }
+  },
+  "mean trust, worn": {
+    "right": 0.44,
+    "load": 0.41,
+    "model": 0.41,
+    "late": 0.44,
+    "mixed up": 0.11
+  }
+}

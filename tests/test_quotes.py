@@ -25,6 +25,7 @@ from robot import (
     repeated,
     retrained,
     simulated,
+    stop,
 )
 from robot.checkpoint import read_json, read_trials
 from robot.paths import ROOT
@@ -467,3 +468,47 @@ def test_the_readme_and_the_notes_quote_the_layer_under_other_controllers(monkey
                   f"by {less[3]}% ({pc(-worse)}% more to {pc(better)}% fewer)", f"told its true wear it falls as often ({falls(t1, 'true, stiffer')})",
                   *(f"| {name} | " + " | ".join(f"{falls(x, a)} / {falls(x, a, ages=new)}" for a in ("none", "stiffer", "stiffest", "one for all", "average", "self", me)) + " |" for name, x in (("ideal motors", ideal), ("torque 4 ms late", late)))):
         assert quote in notes, quote
+
+
+def test_the_notes_and_the_results_page_quote_the_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    r, notes, page = read_json(stop.OUT), text(ROOT / "report" / "notes.md"), text(ROOT / "report" / "results.md")
+    c, table, trials = r["comparisons"], r["falls by age"], read_trials(stop.TRIALS)
+    robots = {n: b.robot for n, b in brains.BRAINS.items()}
+
+    def under(keep: Any) -> dict[str, Any]:
+        names = [n for n in robots if keep(n)]
+        monkeypatch.setattr(brains, "BRAINS", dict.fromkeys(names))
+        return stop.analysed([t for t in trials if t["task"][0] in names])
+
+    def span(name: str, of: dict[str, Any] = c, by: str = "") -> tuple[str, str]:
+        x = of[name][by] if by else of[name]
+        value, low, high = 100 * (x["falls"][0] - x["falls"][1]) / x["walks"], *x["interval"]
+        if value < 0 and high < 0:
+            value, low, high = -value, -high, -low
+        return f"{value:.1f}", f"{low:.1f} to {high:.1f}".replace("-", "−")
+
+    for life in table.values():
+        all_arms, shown = ([str(sum(life[a])) for a in arms] for arms in (stop.ARMS, ("none", "stiffer", "unchecked", "checked")))
+        assert "| " + " | ".join(all_arms) + " |" in notes and "| " + " | ".join(shown) + " |" in page
+    rest, t1, faults = under(lambda n: n != "DeepMind"), under(lambda n: robots[n] == "t1"), list(stop.WORLDS)[1:]
+    worn, new = {a: sum(t1["falls by age"]["right"][a][1:]) for a in stop.ARMS}, {a: sum(table[w][a][0] for w in faults) for a in stop.ARMS}
+    fell = {a: sum(sum(table[w][a]) for w in faults) for a in stop.ARMS}
+    deep = [sum(table["right"][a][1:]) - sum(rest["falls by age"]["right"][a][1:]) for a in ("stiffer", "checked")]
+    (kept, plain), other = (c["SS3"][a]["value"] for a in ("checked", "unchecked")), [pc(x) for x in c["SS4"]["interval"]]
+    sums = {k: span(k) for k in ("SS1", "SS2", "SS5", "SS6", "SS7")}
+    by = {w: span("unchecked against checked by fault", by=w) for w in faults}
+    blind = np.array([t["explained"] for t in trials])[:, :, 1:] >= 0.9995
+    assert f"{pc(10 * blind.mean()) / 10:.1f}% of the readings of worn" in page
+    for quote in (f"Up to {blind.sum():,} of the {blind.size:,} readings of worn robots' joints ({pc(10 * blind.mean()) / 10:.1f}%)", "fell {} times less per 100 walks than no correction ({})".format(*sums["SS1"]), "{:,} falls against {:,} for unchecked in 12,288 walks: {} fewer per 100 ({})".format(fell["checked"], fell["unchecked"], *sums["SS2"]),
+                  f"removes {100 * kept:.1f}% of worn robots' falls and unchecked {100 * plain:.1f}%", f"{pc(c['SS4']['value'])}% fewer falls of worn robots ({other[0]} to {other[1]})",
+                  "{:,} falls against {:,} for half in {:,} walks: {} fewer per 100 ({})".format(*c["SS5"]["falls"][::-1], c["SS5"]["walks"], *sums["SS5"]),
+                  "fell {1} times with checked and {0} with stiffer in {2:,} walks: {3} fewer per 100 ({4})".format(*c["SS6"]["falls"], c["SS6"]["walks"], *sums["SS6"]),
+                  "{:,} falls against {:,} for stiffer: {} fewer per 100 ({})".format(*c["SS7"]["falls"], *sums["SS7"]), f"fell {fell['unchecked']:,} times over the faults and no correction {fell['none']:,}",
+                  "10 kg ({} fewer per 100, {})".format(*by["load"]), "exchanged readings ({}, {})".format(*by["mixed up"]), "wrong model ({}, {})".format(*by["model"]), "late torque ({}, {})".format(*by["late"]),
+                  f"{new['checked']} falls against {new['stiffer']} in 3,072 walks, {100 * (new['checked'] - new['stiffer']) / 3072:.1f} more per 100", f"No correction fell {new['none']} times and unchecked {new['unchecked']}",
+                  f"{deep[0] - deep[1]} of the {c['SS6']['falls'][0] - c['SS6']['falls'][1]} falls saved", "over the faults ({} per 100, {})".format(*span("SS2", rest["comparisons"])), "with right readings ({}, {})".format(*span("SS6", rest["comparisons"])),
+                  f"fell {worn['stiffer']} times with stiffer and {worn['checked']} with checked, {worn['none']} with no correction"):
+        assert quote in notes, quote
+    for quote in (f"fell {pc(kept)}% less often with it and without it", "{} fewer falls per 100 walks ({})".format(*sums["SS2"]), f"{new['checked']} falls against {new['stiffer']} in 3,072 walks", f"{worn['checked']} falls of worn robots with both"):
+        assert quote in page, quote
+    assert pc(kept) == pc(plain) and worn["checked"] == worn["stiffer"] and all(r["met"].values())

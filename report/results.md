@@ -61,6 +61,25 @@ Falls of worn robots, 576 walks per number, 64 robot designs under each controll
 
 The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already adapts five frozen controllers and was shown on real robots. It is trained separately for each controller and robot; this layer is not trained. The two have not been compared.
 
+## What the layer does when its reading is wrong
+
+A robot can read itself wrongly: it carries something nobody told it about, its maker's model is off, its motors answer late, or the software mixes up two joints. So the layer now checks itself. Each joint's correction is used only as far as the wear it reads explains what that joint feels now and did not feel when new. The stiffness stays. 32 new robot designs walked under the same eight controllers, in another physics engine than the one the reader's model uses. Falls in 3,072 walks per number, new robots included:
+
+| | No correction | Only stiffer (1.5 times) | Own reading, stiffer | **The same, checking itself** |
+|---|---|---|---|---|
+| Right readings | 638 | 260 | 155 | **153** |
+| 10 kg it is not told about | 1783 | 658 | 651 | **535** |
+| Maker's model wrong by up to 20% | 638 | 260 | 179 | **164** |
+| Torque 4 ms late | 820 | 349 | 226 | **224** |
+| The legs' readings exchanged | 638 | 260 | 346 | **266** |
+
+- **All seven goals, public before the test ran, were met** ([Stage SS](notes.md)). With right readings the check costs nothing that shows: worn robots fell 77% less often with it and without it.
+- **The check adds little, and only under two of the faults:** the load and the exchanged readings. Over all four it is 1.7 fewer falls per 100 walks (1.2 to 2.2). The stiffness does most of the work.
+- **New robots with a fault fell slightly more often than with stiffness alone:** 101 falls against 86 in 3,072 walks (worked out after the test).
+- **On the T1 the reading gave nothing over stiffness,** with right readings: 53 falls of worn robots with both.
+- **A joint that never moves is trusted blindly,** because it gives the check nothing to judge: up to 3.0% of the readings of worn robots' joints (worked out after the test).
+- **This does not show that the layer is safe.** Four faults were tried, at one size each, one at a time, in simulation. A fault that looks just like wear would be trusted.
+
 ## What it cannot do yet, in full
 
 - **No fall was tested on a real robot.** The real recordings contain no known wear and no falls, so I added wear to their signals by calculation.
@@ -94,6 +113,8 @@ The closest work is [ReTone](https://arxiv.org/abs/2612.38709), which already ad
 | [`robot/informed.py`](../robot/informed.py) | A controller trained on robots that correct themselves, told its wear or not; telling did not help |
 | [`robot/repeated.py`](../robot/repeated.py) | The untold one trained a second time, from another random start: the same gain |
 | [`robot/layer.py`](../robot/layer.py) · [`robot/brains.py`](../robot/brains.py) | The correction under eight controllers made by others, and those controllers |
+| [`robot/stop.py`](../robot/stop.py) | The check, and its test with four kinds of wrong readings |
+| [`robot/wear_layer.cpp`](../robot/wear_layer.cpp) | The correction and the check in C++, for a robot's own control loop; a test holds it to the Python code |
 | [`robot/gmt.py`](../robot/gmt.py) | Practice under a ninth controller, GMT, which copies human motions |
 | [`robot/ageing_worlds.py`](../robot/ageing_worlds.py) | Six different ways of wearing out |
 | [`robot/gearbox.py`](../robot/gearbox.py) | The test on a robot arm whose gearbox really failed |
