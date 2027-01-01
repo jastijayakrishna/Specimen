@@ -1110,7 +1110,7 @@ So why read at all? In Stage UL more stiffness soon stops helping: 437 falls at 
 
 **What it does not show.** That the layer is safe: four faults at one size each were tried, one at a time, in simulation. A fault that looks like wear to the joint itself would be trusted. A robot whose reading is refused keeps the extra stiffness, so the layer turns down its correction, never that.
 
-**The layer in C++** (`robot/wear_layer.cpp`, one file, nothing to link): the correction of each step and the check, for a robot's own control loop. A test gives the same numbers to it and to the Python code that was tested, and fails if an answer differs by more than 1e-10. A value that is not a number never reaches the motor: such a reading gets no trust, and such a correction gives way to the torque that the controller asked for. The reading itself (the fit, and the torque each joint needed, which takes the maker's model) is still in Python only.
+**The layer in C++** (`robot/wear_layer.cpp`, one file, nothing to link): the correction of each step and the check, for a robot's own control loop. A test gives the same numbers to it and to the Python code that was tested, and fails if an answer differs by more than 1e-10. A correction that is not a number never reaches the motor: such a reading gets no trust, and such a correction gives way to the torque that the controller asked for, which must be a number itself. It refuses to build with `-ffast-math`, which would remove this protection. The reading itself (the fit, and the torque each joint needed, which takes the maker's model) is still in Python only.
 
 **Second check, 2027-01-01.** Another AI agent, which had not written the code, reviewed it against the saved trials. No published number changed. It found what is said above about *half*, late torque, the mix-up, heat, the trust without samples, and values that are not numbers in the C++ file.
 
@@ -1162,4 +1162,8 @@ Falls over all four ages, 3,072 walks per number, *half* now 1.5 times as stiff:
 | shaking, worn, with 10 kg | 1.3 times | 3.0 times | 4.5 times | 2.0 times |
 | shaking, worn, readings exchanged | 1.3 times | 1.5 times | 2.1 times | 1.3 times |
 
-*Half* runs 7% cooler than *checked* on worn robots with right readings. But **when a reading is wrong the check keeps the joints much calmer,** and that is a clearer gain than its falls. With 10 kg the joints still shake twice as much as without a correction, which a real gearbox would feel. The practice table in Stage SS had shown more heat and shaking for *checked*; this one has eight times as many robot lives and replaces it.
+*Half* runs 7% cooler than *checked* on worn robots with right readings. **When a reading is wrong the check keeps the joints calmer than *unchecked*,** under all eight controllers, with 10 kg and with exchanged readings. Against *half* it is not that clear: with 10 kg the check is calmer under four controllers and *half* under the other four. And stiffness alone is calmer than both. The row with 10 kg holds six controllers only, because no worn robot stayed up without a correction under DeepMind's or FALCON's. Joints that shake twice as much would be felt by a real gearbox.
+
+**Also seen again** (worked out after the data were read): new robots with a fault fell 131 times with *checked* and 121 with *stiffer*, and 1,377 of the 46,080 readings of worn robots' joints were trusted without a sample to judge by, with 38% of all the trust given to exchanged readings. The intervals are for these eight controllers.
+
+The practice table in Stage SS had shown more heat and shaking for *checked*; this one has eight times as many robot lives and replaces those two rows.

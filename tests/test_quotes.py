@@ -552,6 +552,20 @@ def test_the_notes_and_the_results_page_quote_the_fair_test(monkeypatch: pytest.
         assert quote in notes, quote
     heat, shakes = cost["heat"]["right"]["worn"], cost["shaking"]["load"]["worn"]
     for quote in ("fell {:,} times and the check {:,} in {:,} walks: {} fewer per 100 ({})".format(half, checked, c["half against checked"]["walks"], *span(c["half against checked"])),
-                  f"shook {shakes['checked']['value']:.1f} times as much as with no correction, {shakes['unchecked']['value']:.1f} times without the check and {shakes['half']['value']:.1f} times with half",
+                  f"shook {shakes['checked']['value']:.1f} times as much as with no correction, {shakes['unchecked']['value']:.1f} times without the check, {shakes['half']['value']:.1f} times with half of the correction and {shakes['stiffer']['value']:.1f} times with the stiffness",
                   "ran {}% hotter than with no correction, {}% with half of it and {}% with the stiffness".format(*(pc(heat[a]["value"] - 1) for a in ("checked", "half", "stiffer")))):
         assert quote in page, quote
+
+    worlds, arms, by = list(stop.WORLDS), list(stop.ARMS), {n: [t for t in trials if t["task"][0] == n] for n in [*brains.BRAINS, "Unitree"]}
+
+    def shaken(name: str, world: str, a: str, b: str) -> float | None:
+        """How many times as much a worn robot's joints shake with a as with b, under this controller, where neither fell."""
+        pairs = [(x[arms.index(a)][1], x[arms.index(b)][1]) for t in by[name] for x in t["cost"][worlds.index(world)][1:] if x[arms.index(a)] and x[arms.index(b)]]
+        return sum(x for x, _ in pairs) / sum(y for _, y in pairs) if pairs else None
+
+    assert all((shaken(n, w, "unchecked", "checked") or 0) > 1 for n in by for w in ("load", "mixed up"))
+    assert sum((shaken(n, "load", "half", "checked") or 0) > 1 for n in by) == 4 and all((shaken(n, "load", a, "stiffer") or 0) > 1 for n in by for a in ("half", "checked"))
+    assert {n for n in by if shaken(n, "load", "checked", "none") is None} == {"DeepMind", "Falcon"}
+    faulty, blind, trust = {a: sum(table[w][a][0] for w in worlds[1:]) for a in arms}, np.array([t["explained"] for t in trials])[:, :, 1:] == 1, np.array([t["trust"] for t in trials])[:, :, 1:]
+    for quote in (f"fell {faulty['checked']} times with checked and {faulty['stiffer']} with stiffer", f"{blind.sum():,} of the {blind.size:,} readings", f"{pc(trust[:, 4][blind[:, 4]].sum() / trust[:, 4].sum())}% of all the trust"):
+        assert quote in notes, quote

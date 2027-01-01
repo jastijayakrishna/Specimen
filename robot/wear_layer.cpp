@@ -3,6 +3,10 @@
 //
 //     g++ -O2 -std=c++17 -shared -fPIC robot/wear_layer.cpp -o wear_layer.so
 
+#ifdef __FAST_MATH__
+#error "-ffast-math removes the checks for values that are not numbers"
+#endif
+
 #include <algorithm>
 #include <cmath>
 

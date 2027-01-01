@@ -78,3 +78,8 @@ def test_what_is_not_a_number_never_reaches_the_motor(cpp: Any, bad: float) -> N
     assert cpp.wear_trust(50, *data, 0.0, 0.0, 0.0, 0.5, 0.0) == 1
     missing[7] = bad
     assert cpp.wear_trust(50, *data, 0.0, 0.0, 0.0, 0.5, 0.0) == 0
+
+
+def test_it_refuses_to_build_without_its_protection(cpp: Any) -> None:
+    built = subprocess.run([shutil.which("g++") or "clang++", "-std=c++17", "-ffast-math", "-fsyntax-only", str(ROOT / "robot" / "wear_layer.cpp")], capture_output=True, text=True)
+    assert built.returncode and "not numbers" in built.stderr
